@@ -49,7 +49,7 @@ import {
 } from "@/lib/race/catalog";
 import { raceLocaleFor, raceRenderInput, useRaceStore } from "@/stores/raceStore";
 import { songDisplayTitle, songRenderInput, useSongStore } from "@/stores/songStore";
-import { useSongTextSync } from "@/lib/song/editor-actions";
+import { useSongColorSync, useSongTextSync } from "@/lib/song/editor-actions";
 import {
   SONG_TEMPLATE_ALIASES,
   defaultModeForHandle,
@@ -324,8 +324,9 @@ export default function EditorPage() {
   useRaceStore((s) => s.autoSelected);
   useSongStore((s) => s.song);
   useSongStore((s) => s.lyrics);
-  // Låttavla: titel/artist/längd-lagren följer vald låt.
+  // Låttavla: titel/artist/längd-lagren följer vald låt, färgerna kundens val.
   useSongTextSync();
+  useSongColorSync();
   const blockReason = isFreeform ? null : orderBlockReason();
   const canAddToCart = (!isFreeform || hasDesignContent()) && blockReason === null;
   const blockHint = blockReason

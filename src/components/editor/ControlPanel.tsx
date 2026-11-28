@@ -1013,7 +1013,8 @@ function FormTextField({
   const committed = value?.overrideText ?? layer.defaults.text;
   // Lokal buffert medan fältet har fokus, så markören inte hoppar.
   const [draft, setDraft] = useState<string | null>(null);
-  const visible = value?.visible ?? true;
+  const hiddenByStore = useEditorStore((s) => !!s.hiddenLayerIds[layer.id]);
+  const visible = (value?.visible ?? true) && !hiddenByStore;
   const isSum = !!layer.defaults.sumTimesOf?.length;
   const inputId = `form-${layer.id}`;
   return (
@@ -1103,7 +1104,8 @@ function TextLayerSection({
   const text = draft !== null ? draft : committedText;
 
   const font = value?.font ?? layer.defaults.font;
-  const visible = value?.visible ?? true;
+  const hiddenByStore = useEditorStore((s) => !!s.hiddenLayerIds[layer.id]);
+  const visible = (value?.visible ?? true) && !hiddenByStore;
   const allowedFonts =
     productOptions?.allowedFonts && productOptions.allowedFonts.length > 0
       ? productOptions.allowedFonts

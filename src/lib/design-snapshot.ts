@@ -95,7 +95,7 @@ export interface DesignSnapshot {
 
 type SongSnapshot = Pick<
   ReturnType<typeof useSongStore.getState>,
-  "song" | "mode" | "lyrics" | "lyricsEdited" | "synced" | "labelTitle" | "labelArtist"
+  "song" | "mode" | "lyrics" | "lyricsEdited" | "synced" | "labelTitle" | "labelArtist" | "accent" | "background"
 >;
 
 // ---------- uppladdning av kundens foton ----------
@@ -279,6 +279,8 @@ export async function saveDesignSnapshot(designId: string): Promise<boolean> {
             synced: song.synced,
             labelTitle: song.labelTitle,
             labelArtist: song.labelArtist,
+            accent: song.accent,
+            background: song.background,
           }
         : null,
     };

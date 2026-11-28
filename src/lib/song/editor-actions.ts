@@ -5,6 +5,9 @@ import { useEditorStore } from "@/stores/editorStore";
 import { songFieldText, useSongStore } from "@/stores/songStore";
 import { fetchLyrics } from "./api";
 import { layoutIdsForMode, songModeOfLayout } from "./products";
+import { songColorPatches } from "./colors";
+import { getActiveLayoutBlock, type TemplateLayer } from "@/lib/template-schema";
+import { resolveTemplate } from "@/lib/template-migrate";
 import type { SongMode } from "./types";
 
 /** Hämta låttexten för låten som är vald nu. Ignorerar svaret om kunden
@@ -62,4 +65,39 @@ export function useSongTextSync(): void {
       state.setLayerText(l.id, text);
     }
   }, [enabled, song, labelTitle, labelArtist, layoutId, orientation, template]);
+}
+
+/** Den aktiva stilens lager som de ser ut i mallen, före kundens färgval. */
+function originalLayers(): TemplateLayer[] {
+  const { config, layoutId, orientation } = useEditorStore.getState();
+  if (!config) return [];
+  const raw = (config as unknown as { template?: unknown }).template;
+  const tpl = resolveTemplate(config, raw).template;
+  return getActiveLayoutBlock(tpl, config.product_type, layoutId)[orientation]?.layers ?? [];
+}
+
+/**
+ * Lägger kundens färgval (bakgrund och motivfärg) på den aktiva stilen och
+ * håller texterna läsbara mot bakgrunden. Körs igen vid byte av stil eller
+ * orientering, eftersom varje stil har egna lager.
+ */
+export function useSongColorSync(): void {
+  const enabled = useEditorStore((s) => !!s.template?.productOptions.songOptions?.enabled);
+  const layoutId = useEditorStore((s) => s.layoutId);
+  const orientation = useEditorStore((s) => s.orientation);
+  const template = useEditorStore((s) => s.template);
+  const posterBgColor = useEditorStore((s) => s.posterBgColor);
+  const accent = useSongStore((s) => s.accent);
+  const background = useSongStore((s) => s.background);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const state = useEditorStore.getState();
+    if (background && state.posterBgColor.toLowerCase() !== background.toLowerCase()) {
+      state.setPosterBgColor(background);
+      return; // effekten körs igen med den nya bakgrunden
+    }
+    const patches = songColorPatches(originalLayers(), state.templateLayers(), state.posterBgColor, accent);
+    for (const { id, patch } of patches) state.updateLayerDefaults(id, patch);
+  }, [enabled, layoutId, orientation, template, posterBgColor, accent, background]);
 }

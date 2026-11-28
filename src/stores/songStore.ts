@@ -23,6 +23,9 @@ interface SongStoreState {
    *  Påverkar inte vågen — den följer låten. */
   labelTitle: string | null;
   labelArtist: string | null;
+  /** Kundens färgval (null ⇒ stilens egna färger). */
+  accent: string | null;
+  background: string | null;
 
   setSong: (hit: SongHit) => void;
   setManual: (fields: { title: string; artist: string; durationSec: number | null }) => void;
@@ -30,12 +33,17 @@ interface SongStoreState {
   setMode: (mode: SongMode) => void;
   setLyrics: (text: string) => void;
   setLabel: (field: "title" | "artist", text: string | null) => void;
+  setAccent: (hex: string | null) => void;
+  setBackground: (hex: string | null) => void;
   setLyricsLoading: () => void;
   setLyricsResult: (result: { plain: string; synced: SyncedLine[] | null } | null, failed?: boolean) => void;
   /** Återställ från en sparad design ("Redigera design"). */
   restore: (
     s: Partial<
-      Pick<SongStoreState, "song" | "mode" | "lyrics" | "lyricsEdited" | "synced" | "labelTitle" | "labelArtist">
+      Pick<
+        SongStoreState,
+        "song" | "mode" | "lyrics" | "lyricsEdited" | "synced" | "labelTitle" | "labelArtist" | "accent" | "background"
+      >
     >,
   ) => void;
   reset: () => void;
@@ -50,6 +58,8 @@ const initial = {
   lyricsStatus: "idle" as LyricsStatus,
   labelTitle: null as string | null,
   labelArtist: null as string | null,
+  accent: null as string | null,
+  background: null as string | null,
 };
 
 export const useSongStore = create<SongStoreState>((set, get) => ({
@@ -98,6 +108,8 @@ export const useSongStore = create<SongStoreState>((set, get) => ({
   setLyrics: (text) => set({ lyrics: text, lyricsEdited: true }),
 
   setLabel: (field, text) => set(field === "title" ? { labelTitle: text } : { labelArtist: text }),
+  setAccent: (hex) => set({ accent: hex }),
+  setBackground: (hex) => set({ background: hex }),
 
   setLyricsLoading: () => set({ lyricsStatus: "loading" }),
 

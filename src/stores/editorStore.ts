@@ -1729,7 +1729,16 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
   setLayerTextFont: (id, f) => updateText(set, get, id, { font: f }),
   setLayerTextFontSizePt: (id, pt) => updateText(set, get, id, { fontSizePt: pt }),
-  setLayerTextVisible: (id, v) => updateText(set, get, id, { visible: v }),
+  setLayerTextVisible: (id, v) => {
+    updateText(set, get, id, { visible: v });
+    // Lager som startar dolda (hiddenByDefault, t.ex. "Egen rad") ligger i
+    // hiddenLayerIds — kundens Visa-knapp måste plocka bort dem därifrån.
+    if (v && get().hiddenLayerIds[id]) {
+      const next = { ...get().hiddenLayerIds };
+      delete next[id];
+      set({ hiddenLayerIds: next });
+    }
+  },
   setLayerPhotoShape: (id, s) => updatePhoto(set, get, id, { shape: s }),
   setLayerPhotoOffset: (id, x, y) =>
     // Clamp is performed at the call site (PhotoLayerView) where natural

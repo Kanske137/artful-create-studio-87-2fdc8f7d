@@ -24,7 +24,7 @@ vi.mock("@/lib/song/api", () => ({
 }));
 
 import { SongSection } from "./SongSection";
-import { useSongTextSync } from "@/lib/song/editor-actions";
+import { useSongColorSync, useSongTextSync } from "@/lib/song/editor-actions";
 import { useEditorStore } from "@/stores/editorStore";
 import { useSongStore } from "@/stores/songStore";
 import { applySongSeed, SONG_LAYER_IDS } from "@/lib/song/seed-template";
@@ -113,6 +113,7 @@ function loadSongTemplate() {
 /** Panelen + synk-hooken (som EditorPage kör). */
 function Harness() {
   useSongTextSync();
+  useSongColorSync();
   return <SongSection />;
 }
 
@@ -175,6 +176,28 @@ describe("Låttavlans kundpanel", () => {
     typeInto(area, "Vår egen text");
     expect(useSongStore.getState().lyricsEdited).toBe(true);
     expect(useEditorStore.getState().orderBlockReason()).toBeNull();
+  });
+
+  it("visar Egen rad när kunden slår på den", () => {
+    const st = () => useEditorStore.getState();
+    expect(st().hiddenLayerIds[SONG_LAYER_IDS.custom]).toBe(true);
+    act(() => st().setLayerTextVisible(SONG_LAYER_IDS.custom, true));
+    expect(st().hiddenLayerIds[SONG_LAYER_IDS.custom]).toBeUndefined();
+    expect(st().templateLayers().some((l) => l.id === SONG_LAYER_IDS.custom)).toBe(true);
+  });
+
+  it("mörk bakgrund ger ljus text, och motivfärgen färgar vågen", async () => {
+    render(<Harness />);
+    const layer = (id: string) => useEditorStore.getState().templateLayers().find((l) => l.id === id)!;
+    act(() => useSongStore.getState().setBackground("#0E0E0E"));
+    await waitFor(() => expect(useEditorStore.getState().posterBgColor).toBe("#0E0E0E"));
+    await waitFor(() => expect((layer(SONG_LAYER_IDS.title).defaults as { color: string }).color).toBe("#F5F1E8"));
+    act(() => useSongStore.getState().setAccent("#C9A227"));
+    await waitFor(() => expect((layer(SONG_LAYER_IDS.wave).defaults as { color: string }).color).toBe("#C9A227"));
+    // Valen följer med till en annan stil.
+    act(() => button("Låttext").click());
+    await waitFor(() => expect((layer(SONG_LAYER_IDS.lyrics).defaults as { discColor?: string }).discColor).toBe("#C9A227"));
+    expect(useEditorStore.getState().posterBgColor).toBe("#0E0E0E");
   });
 
   it("låter kunden ange låten själv", async () => {

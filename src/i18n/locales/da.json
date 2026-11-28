@@ -527,6 +527,13 @@
     "lyricsRefetch": "Hent sangens tekst igen",
     "waveAria": "Lydbølge for den valgte sang",
     "lyricsAria": "Sangtekst på plakaten",
-    "sampleLyrics": "Vi dansede i køkkenet, mens regnen faldt, og radioen spillede vores sang. Hvert vers en ny dag og hvert omkvæd et minde, vi deler. Tag min hånd, og lad musikken bære os hjem igen. Tag min hånd, og lad musikken bære os hjem igen. Tag min hånd, og lad musikken bære os hjem igen."
+    "sampleLyrics": "Vi dansede i køkkenet, mens regnen faldt, og radioen spillede vores sang. Hvert vers en ny dag og hvert omkvæd et minde, vi deler. Tag min hånd, og lad musikken bære os hjem igen. Tag min hånd, og lad musikken bære os hjem igen. Tag min hånd, og lad musikken bære os hjem igen.",
+    "colorsHeading": "Farver",
+    "background": "Baggrund",
+    "colorWave": "Lydbølgens farve",
+    "colorDisc": "Pladens farve",
+    "colorText": "Tekstens farve",
+    "colorDefault": "Stilens farve",
+    "colorCustom": "Egen farve"
   }
 }

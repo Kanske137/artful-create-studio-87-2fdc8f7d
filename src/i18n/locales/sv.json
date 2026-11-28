@@ -527,6 +527,13 @@
     "lyricsRefetch": "Hämta låtens text igen",
     "waveAria": "Ljudvåg för vald låt",
     "lyricsAria": "Låttext på tavlan",
-    "sampleLyrics": "Vi dansade i köket när regnet föll och radion spelade vår låt. Varje vers en ny dag och varje refräng ett minne vi delar. Ta min hand och låt musiken bära oss hem igen. Ta min hand och låt musiken bära oss hem igen. Ta min hand och låt musiken bära oss hem igen."
+    "sampleLyrics": "Vi dansade i köket när regnet föll och radion spelade vår låt. Varje vers en ny dag och varje refräng ett minne vi delar. Ta min hand och låt musiken bära oss hem igen. Ta min hand och låt musiken bära oss hem igen. Ta min hand och låt musiken bära oss hem igen.",
+    "colorsHeading": "Färger",
+    "background": "Bakgrund",
+    "colorWave": "Ljudvågens färg",
+    "colorDisc": "Skivans färg",
+    "colorText": "Textens färg",
+    "colorDefault": "Stilens färg",
+    "colorCustom": "Egen färg"
   }
 }

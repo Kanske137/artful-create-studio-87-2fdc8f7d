@@ -17,6 +17,7 @@ import { loadLyricsForCurrentSong, switchSongMode } from "@/lib/song/editor-acti
 import { searchSongs } from "@/lib/song/api";
 import { formatSongDuration, parseSongDuration } from "@/lib/song/lyrics";
 import { layoutIdsForMode, songModeOfLayout } from "@/lib/song/products";
+import { SONG_ACCENTS, SONG_BACKGROUNDS } from "@/lib/song/colors";
 import type { SongHit, SongMode } from "@/lib/song/types";
 import type { TemplateLayer } from "@/lib/template-schema";
 
@@ -317,6 +318,118 @@ function LyricsEditor() {
   );
 }
 
+
+function Swatch({
+  color,
+  selected,
+  label,
+  onClick,
+}: {
+  color: string;
+  selected: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={selected}
+      className={cn(
+        "h-8 w-8 rounded-full transition border",
+        selected ? "ring-2 ring-primary ring-offset-2 ring-offset-card border-transparent" : "border-border",
+      )}
+      style={{ background: color }}
+    />
+  );
+}
+
+function CustomColor({ value, label, onChange }: { value: string; label: string; onChange: (hex: string) => void }) {
+  return (
+    <label
+      className="h-8 w-8 rounded-full border border-dashed border-border flex items-center justify-center cursor-pointer relative overflow-hidden"
+      title={label}
+    >
+      <input
+        type="color"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="absolute inset-0 opacity-0 cursor-pointer"
+        aria-label={label}
+      />
+      <span className="text-[10px] text-muted-foreground">+</span>
+    </label>
+  );
+}
+
+/** Bakgrund och motivfärg. Texterna hålls läsbara automatiskt (useSongColorSync). */
+function SongColors({ layers }: { layers: TemplateLayer[] }) {
+  const { t } = useTranslation();
+  const accent = useSongStore((s) => s.accent);
+  const background = useSongStore((s) => s.background);
+  const setAccent = useSongStore((s) => s.setAccent);
+  const setBackground = useSongStore((s) => s.setBackground);
+  const posterBgColor = useEditorStore((s) => s.posterBgColor);
+  const templateColors = useEditorStore((s) => s.template?.productOptions.songOptions?.colors ?? []);
+  const accents = templateColors.length > 0 ? templateColors : [...SONG_ACCENTS];
+
+  const lyricsLayer = layers.find((l) => l.type === "lyrics");
+  const accentLabel = lyricsLayer
+    ? lyricsLayer.type === "lyrics" && lyricsLayer.defaults.style === "spiral"
+      ? t("song.colorDisc")
+      : t("song.colorText")
+    : t("song.colorWave");
+  const bg = (background ?? posterBgColor).toLowerCase();
+
+  return (
+    <div className="space-y-4">
+      <SectionHeading>{t("song.colorsHeading")}</SectionHeading>
+      <div className="space-y-2">
+        <Label className="text-[12px]">{t("song.background")}</Label>
+        <div className="flex flex-wrap gap-2 items-center">
+          {SONG_BACKGROUNDS.map((c) => (
+            <Swatch
+              key={c}
+              color={c}
+              label={c}
+              selected={bg === c.toLowerCase()}
+              onClick={() => setBackground(c)}
+            />
+          ))}
+          <CustomColor value={background ?? posterBgColor} label={t("song.colorCustom")} onChange={setBackground} />
+        </div>
+      </div>
+      <div className="space-y-2">
+        <Label className="text-[12px]">{accentLabel}</Label>
+        <div className="flex flex-wrap gap-2 items-center">
+          <button
+            type="button"
+            onClick={() => setAccent(null)}
+            aria-pressed={accent === null}
+            className={cn(
+              "h-8 px-3 rounded-full border text-[11px] transition",
+              accent === null ? "ring-2 ring-primary ring-offset-2 ring-offset-card border-transparent" : "border-border",
+            )}
+          >
+            {t("song.colorDefault")}
+          </button>
+          {accents.map((c) => (
+            <Swatch
+              key={c}
+              color={c}
+              label={c}
+              selected={accent?.toLowerCase() === c.toLowerCase()}
+              onClick={() => setAccent(c)}
+            />
+          ))}
+          <CustomColor value={accent ?? "#1E1E1E"} label={t("song.colorCustom")} onChange={setAccent} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function SongSection() {
   const { t } = useTranslation();
   const song = useSongStore((s) => s.song);
@@ -380,6 +493,7 @@ export function SongSection() {
       </div>
 
       <ModeToggle />
+      <SongColors layers={layers} />
       <SongLabels layers={layers} />
       {mode === "lyrics" && <LyricsEditor />}
     </div>
