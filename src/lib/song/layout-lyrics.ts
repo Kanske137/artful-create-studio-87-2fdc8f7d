@@ -160,6 +160,20 @@ export function scanSegments(poly: Array<[number, number]>, y: number): LineSegm
 
 export type SegmentsAt = (yTop: number, yBottom: number) => LineSegment[];
 
+/** Slå ihop segment med smalt mellanrum (hjärtats skåra). Annars blir två
+ *  utfyllda segment kant i kant och sista ordet i det vänstra flyter ihop med
+ *  första ordet i det högra ("och stjärnorna" → "ochstjärnorna"). */
+export function mergeNarrowGaps(segs: LineSegment[], fontPx: number): LineSegment[] {
+  const sorted = [...segs].sort((a, b) => a.x0 - b.x0);
+  const out: LineSegment[] = [];
+  for (const s of sorted) {
+    const prev = out[out.length - 1];
+    if (prev && s.x0 - prev.x1 < fontPx * 1.2) prev.x1 = Math.max(prev.x1, s.x1);
+    else out.push({ ...s });
+  }
+  return out;
+}
+
 function fillLines(
   words: string[],
   fontPx: number,
@@ -175,7 +189,10 @@ function fillLines(
   const pitch = fontPx * lineHeight;
   for (let y = top + fontPx * 0.9; y <= bottom - fontPx * 0.15 && wi < words.length; y += pitch) {
     // Segmentet måste rymma hela raden (tak + baslinje), annars kapas bokstäverna.
-    const segs = segmentsAt(y - fontPx * 0.75, y + fontPx * 0.2).filter((s) => s.x1 - s.x0 > fontPx * 1.5);
+    const segs = mergeNarrowGaps(
+      segmentsAt(y - fontPx * 0.75, y + fontPx * 0.2),
+      fontPx,
+    ).filter((s) => s.x1 - s.x0 > fontPx * 1.5);
     const placed: PlacedLine = { y, segments: [] };
     for (const seg of segs) {
       const avail = seg.x1 - seg.x0;

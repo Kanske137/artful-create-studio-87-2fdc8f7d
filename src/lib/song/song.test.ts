@@ -14,7 +14,7 @@ import {
   parseLrc,
   parseSongDuration,
 } from "./lyrics";
-import { heartPolygon, layoutSpiral, layoutTextInShape, scanSegments } from "./layout-lyrics";
+import { heartPolygon, layoutSpiral, layoutTextInShape, mergeNarrowGaps, scanSegments } from "./layout-lyrics";
 import { catalogCountry } from "./api";
 
 // Fejkad mätning: varje tecken är 55 % av teckenstorleken (vid 100 px).
@@ -147,6 +147,20 @@ describe("textlayout", () => {
     const bottom = Math.max(...ys);
     expect(scanSegments(poly, top + (bottom - top) * 0.08)).toHaveLength(2);
     expect(scanSegments(poly, top + (bottom - top) * 0.7)).toHaveLength(1);
+  });
+
+  it("segment med smal skåra slås ihop så att ord inte flyter ihop", () => {
+    const merged = mergeNarrowGaps([{ x0: 60, x1: 100 }, { x0: 0, x1: 50 }, { x0: 200, x1: 260 }], 10);
+    expect(merged).toEqual([{ x0: 0, x1: 100 }, { x0: 200, x1: 260 }]);
+    const res = layoutTextInShape("aa bb cc dd ee ff gg hh", {
+      top: 0,
+      bottom: 40,
+      segmentsAt: () => [{ x0: 0, x1: 60 }, { x0: 64, x1: 124 }],
+      measure,
+      minFontPx: 10,
+      maxFontPx: 10,
+    });
+    expect(res.lines[0]!.segments).toHaveLength(1);
   });
 
   it("texten ryms i blocket och krymper vid behov", () => {
