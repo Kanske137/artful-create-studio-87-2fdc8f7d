@@ -7,6 +7,7 @@ import { getActiveLayoutBlock, getAllLayouts } from "@/lib/template-schema";
 import { applyFlowLayout } from "@/lib/flow-layout";
 import type { Bounds } from "@/lib/race/types";
 import { useRaceStore } from "@/stores/raceStore";
+import { useSongStore } from "@/stores/songStore";
 import { raceInactiveLayerIds } from "@/lib/race/derive";
 import { resolveTemplate } from "@/lib/template-migrate";
 import { localizeTemplate } from "@/lib/template-i18n";
@@ -422,7 +423,18 @@ export interface EditorState {
    *   - "customize": mall utan bildlager (t.ex. karttavla) där kunden inte
    *     ändrat någon parameter alls från default
    *  Freeform-mallar hanteras separat via hasDesignContent(). */
-  orderBlockReason: () => "generation" | "photo" | "photoMulti" | "customize" | "demo" | "race" | "raceExample" | null;
+  orderBlockReason: () =>
+    | "generation"
+    | "photo"
+    | "photoMulti"
+    | "customize"
+    | "demo"
+    | "race"
+    | "raceExample"
+    | "song"
+    | "songLyrics"
+    | "songTexts"
+    | null;
 
   // ---------- legacy globals (derived getters; mutators apply to first layer) ----------
   // These setters/getters keep older code (EditorPage cart payload, snapshot
@@ -1965,6 +1977,23 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       if (race.autoSelected) return "raceExample";
     }
 
+    // Låttavla: en låt (sökt eller egen) måste vara vald; låttextstilar
+    // kräver dessutom text — exempeltexten får aldrig tryckas.
+    const songEnabled = !!state.template.productOptions.songOptions?.enabled;
+    if (songEnabled) {
+      const song = useSongStore.getState();
+      if (!song.song || !song.song.title.trim()) return "song";
+      if (layers.some((l) => l.type === "lyrics") && !song.lyrics.trim()) return "songLyrics";
+      // Mallens exempelrader ("Anna & Erik", datum) får aldrig tryckas:
+      // kunden skriver egna eller döljer raden.
+      const untouchedExample = layers.some((l) => {
+        if (l.type !== "text" || l.defaults.songField || l.locks.content || !l.defaults.text.trim()) return false;
+        const v = state.layerValues[l.id];
+        return v?.kind === "text" && v.visible && v.overrideText === null;
+      });
+      if (untouchedExample) return "songTexts";
+    }
+
     // 0) Demo-resultat ("Prova med exempelbild") får aldrig beställas.
     const demoActive = layers.some((l) => {
       const demoUrl = (l.defaults as { demoResultUrl?: string }).demoResultUrl;
@@ -1998,7 +2027,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     // 3) Mallar utan bildlager (karttavlor m.fl.): kräv att kunden ändrat
     //    NÅGON parameter från default innan beställning.
     const hasImageLayers = layers.some((l) => l.type === "photo" || l.type === "aiPhoto");
-    if (!hasImageLayers && layers.some((l) => l.type === "map" || l.type === "text")) {
+    // Låttavla: vald låt räknas redan som personalisering.
+    if (!songEnabled && !hasImageLayers && layers.some((l) => l.type === "map" || l.type === "text")) {
       const block = getActiveLayoutBlock(state.template, state.config?.product_type, state.layoutId)[state.orientation];
       const defaultBg = block?.background?.color;
       const customized =

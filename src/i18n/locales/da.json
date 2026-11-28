@@ -53,7 +53,8 @@
     "starmap": "Stjernehimmel",
     "variant": "Motiv",
     "race": "Løb",
-    "raceDetails": "Dine oplysninger"
+    "raceDetails": "Dine oplysninger",
+    "song": "Sang"
   },
   "format": {
     "backgroundColor": "Baggrundsfarve",
@@ -268,7 +269,10 @@
     "freeformEmptyHint": "Tilføj mindst ét billede, kort eller tekst, før du går til kassen.",
     "blockedRace": "Vælg et løb, eller upload din GPX-fil, før du bestiller",
     "blockedRaceExample": "Ruten vises som eksempel. Vælg dit løb, eller udfyld dine oplysninger, før du bestiller",
-    "updated": "Kurven er opdateret"
+    "updated": "Kurven er opdateret",
+    "blockedSong": "Vælg en sang, før du bestiller",
+    "blockedSongLyrics": "Tilføj sangteksten, før du bestiller – eksempelteksten bliver ikke trykt",
+    "blockedSongTexts": "Skriv dine egne tekster – eller skjul linjerne – før du bestiller"
   },
   "scene": {
     "livingroom": "Stue",
@@ -485,10 +489,44 @@
   "cartProps": {
     "orientation": "Orientering",
     "race": "Løb",
-    "ownGpx": "Egen GPX-fil"
+    "ownGpx": "Egen GPX-fil",
+    "song": "Sang"
   },
   "editRestore": {
     "loading": "Åbner dit design…",
     "failed": "Det gemte design kunne ikke åbnes. Dit billede ligger stadig i kurven."
+  },
+  "song": {
+    "heading": "Vælg sang",
+    "searchPlaceholder": "Søg efter sang eller kunstner",
+    "searchHint": "Søg blandt millioner af sange. Titel, kunstner og længde udfyldes automatisk.",
+    "searchError": "Søgningen virker ikke lige nu. Prøv igen, eller indtast sangen selv.",
+    "noResults": "Ingen resultater. Prøv en anden stavemåde, eller indtast sangen selv.",
+    "change": "Skift sang",
+    "cancel": "Annuller",
+    "manualLink": "Kan du ikke finde sangen? Indtast den selv",
+    "manualTitle": "Sangens titel",
+    "manualArtist": "Kunstner",
+    "manualLength": "Længde (valgfrit, fx 3:45)",
+    "manualLengthInvalid": "Skriv længden som minutter:sekunder, fx 3:45.",
+    "manualSave": "Brug sangen",
+    "modeHeading": "Vis sangen som",
+    "modeWave": "Lydbølge",
+    "modeLyrics": "Sangtekst",
+    "modeHint": "Du kan skifte når som helst – sangen og dine tekster følger med.",
+    "labelsHeading": "Tekst på plakaten",
+    "labelTitle": "Titel",
+    "labelArtist": "Kunstner",
+    "labelsReset": "Nulstil til sangens oplysninger",
+    "lyricsHeading": "Sangtekst",
+    "lyricsLoading": "Henter sangteksten…",
+    "lyricsMissing": "Vi fandt ingen sangtekst til denne sang. Skriv eller indsæt den selv.",
+    "lyricsError": "Sangteksten kunne ikke hentes lige nu. Prøv igen, eller skriv den selv.",
+    "lyricsPlaceholder": "Skriv eller indsæt teksten her",
+    "lyricsReview": "Læs teksten igennem – den bliver trykt præcis, som den står her. Du kan også skrive din helt egen tekst.",
+    "lyricsRefetch": "Hent sangens tekst igen",
+    "waveAria": "Lydbølge for den valgte sang",
+    "lyricsAria": "Sangtekst på plakaten",
+    "sampleLyrics": "Vi dansede i køkkenet, mens regnen faldt, og radioen spillede vores sang. Hvert vers en ny dag og hvert omkvæd et minde, vi deler. Tag min hånd, og lad musikken bære os hjem igen. Tag min hånd, og lad musikken bære os hjem igen. Tag min hånd, og lad musikken bære os hjem igen."
   }
 }

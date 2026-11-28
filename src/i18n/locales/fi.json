@@ -53,7 +53,8 @@
     "starmap": "Tähtitaivas",
     "variant": "Aihe",
     "race": "Juoksutapahtuma",
-    "raceDetails": "Tietosi"
+    "raceDetails": "Tietosi",
+    "song": "Kappale"
   },
   "format": {
     "backgroundColor": "Taustaväri",
@@ -268,7 +269,10 @@
     "freeformEmptyHint": "Lisää vähintään yksi kuva, kartta tai teksti ennen kassalle siirtymistä.",
     "blockedRace": "Valitse juoksutapahtuma tai lataa GPX-tiedostosi ennen tilaamista",
     "blockedRaceExample": "Reitti näytetään esimerkkinä. Valitse juoksutapahtumasi tai täytä tietosi ennen tilaamista",
-    "updated": "Ostoskori on päivitetty"
+    "updated": "Ostoskori on päivitetty",
+    "blockedSong": "Valitse kappale ennen tilaamista",
+    "blockedSongLyrics": "Lisää sanoitus ennen tilaamista – esimerkkitekstiä ei tulosteta",
+    "blockedSongTexts": "Kirjoita omat tekstisi – tai piilota rivit – ennen tilaamista"
   },
   "scene": {
     "livingroom": "Olohuone",
@@ -485,10 +489,44 @@
   "cartProps": {
     "orientation": "Suunta",
     "race": "Tapahtuma",
-    "ownGpx": "Oma GPX-tiedosto"
+    "ownGpx": "Oma GPX-tiedosto",
+    "song": "Kappale"
   },
   "editRestore": {
     "loading": "Avataan suunnitelmaasi…",
     "failed": "Tallennettua suunnitelmaa ei voitu avata. Taulusi on yhä ostoskorissa."
+  },
+  "song": {
+    "heading": "Valitse kappale",
+    "searchPlaceholder": "Hae kappaletta tai artistia",
+    "searchHint": "Hae miljoonien kappaleiden joukosta. Nimi, artisti ja kesto täytetään automaattisesti.",
+    "searchError": "Haku ei toimi juuri nyt. Yritä uudelleen tai syötä kappale itse.",
+    "noResults": "Ei tuloksia. Kokeile toista kirjoitusasua tai syötä kappale itse.",
+    "change": "Vaihda kappale",
+    "cancel": "Peruuta",
+    "manualLink": "Etkö löydä kappaletta? Syötä se itse",
+    "manualTitle": "Kappaleen nimi",
+    "manualArtist": "Artisti",
+    "manualLength": "Kesto (valinnainen, esim. 3:45)",
+    "manualLengthInvalid": "Kirjoita kesto muodossa minuutit:sekunnit, esim. 3:45.",
+    "manualSave": "Käytä kappaletta",
+    "modeHeading": "Näytä kappale",
+    "modeWave": "Ääniaalto",
+    "modeLyrics": "Sanoitus",
+    "modeHint": "Voit vaihtaa milloin tahansa – kappale ja tekstisi säilyvät.",
+    "labelsHeading": "Taulun tekstit",
+    "labelTitle": "Nimi",
+    "labelArtist": "Artisti",
+    "labelsReset": "Palauta kappaleen tiedot",
+    "lyricsHeading": "Sanoitus",
+    "lyricsLoading": "Haetaan sanoitusta…",
+    "lyricsMissing": "Emme löytäneet tälle kappaleelle sanoitusta. Kirjoita tai liitä se itse.",
+    "lyricsError": "Sanoitusta ei voitu hakea juuri nyt. Yritä uudelleen tai kirjoita se itse.",
+    "lyricsPlaceholder": "Kirjoita tai liitä teksti tähän",
+    "lyricsReview": "Lue teksti läpi – se tulostetaan juuri sellaisena kuin se on tässä. Voit myös kirjoittaa täysin oman tekstin.",
+    "lyricsRefetch": "Hae kappaleen sanoitus uudelleen",
+    "waveAria": "Valitun kappaleen ääniaalto",
+    "lyricsAria": "Sanoitus taulussa",
+    "sampleLyrics": "Tanssimme keittiössä, kun sade satoi ja radiosta soi meidän kappaleemme. Jokainen säkeistö uusi päivä ja jokainen kertosäe yhteinen muisto. Ota kädestäni ja anna musiikin kantaa meidät taas kotiin. Ota kädestäni ja anna musiikin kantaa meidät taas kotiin. Ota kädestäni ja anna musiikin kantaa meidät taas kotiin."
   }
 }

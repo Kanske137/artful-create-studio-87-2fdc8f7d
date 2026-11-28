@@ -48,6 +48,15 @@ import {
   raceFromParam,
 } from "@/lib/race/catalog";
 import { raceLocaleFor, raceRenderInput, useRaceStore } from "@/stores/raceStore";
+import { songDisplayTitle, songRenderInput, useSongStore } from "@/stores/songStore";
+import { useSongTextSync } from "@/lib/song/editor-actions";
+import {
+  SONG_TEMPLATE_ALIASES,
+  defaultModeForHandle,
+  layoutIdsForMode,
+  productHandleForMode,
+  songModeOfLayout,
+} from "@/lib/song/products";
 import { ensureSession, getSessionKey, track } from "@/lib/analytics";
 import { SubscriberGateDialog } from "@/components/editor/SubscriberGateDialog";
 import { toast } from "sonner";
@@ -63,7 +72,8 @@ const FRAME_COLORS: Record<string, string> = {
   Ek: "#c8a371",
   Valnöt: "#5a3a26",
 };
-const FRAME_WIDTH_CM = FRAME_FRONT_CM; // Gelato frp_w12xt22-mm (12 mm front) — se lib/gelato-geometry
+const FRAME_WIDTH_CM = FRAME_FRONT_CM;
+const TEMPLATE_ALIASES: Record<string, string> = { ...RACE_TEMPLATE_ALIASES, ...SONG_TEMPLATE_ALIASES }; // Gelato frp_w12xt22-mm (12 mm front) — se lib/gelato-geometry
 
 function normalizeType(raw: string | null): ProductType | undefined {
   if (!raw) return undefined;
@@ -263,8 +273,9 @@ export default function EditorPage() {
     const active = resolveConfigForHandle(configs, handleParam, typeParam);
     if (active) {
       setNotFound(false);
-      // Maratontavla/Halvmaratontavla läser layouten från Löpartavla.
-      setConfig(withTemplateAlias(active, configs, RACE_TEMPLATE_ALIASES));
+      // Maratontavla/Halvmaratontavla läser layouten från Löpartavla,
+      // Låttext-tavla från Vår låt.
+      setConfig(withTemplateAlias(active, configs, TEMPLATE_ALIASES));
     } else {
       setNotFound(true);
     }
@@ -284,7 +295,7 @@ export default function EditorPage() {
     nextParams.set("handle", newHandle);
     nextParams.set("type", nextTypeParam);
     setParams(nextParams, { replace: true });
-    setConfig(withTemplateAlias(next, configs, RACE_TEMPLATE_ALIASES));
+    setConfig(withTemplateAlias(next, configs, TEMPLATE_ALIASES));
     // Ny mall → börja om onboarding-guidningen.
     useOnboardingStore.getState().reset();
   };
@@ -311,6 +322,10 @@ export default function EditorPage() {
   // Lopptavla: spärren beror på raceStore — prenumerera så CTA:n uppdateras.
   useRaceStore((s) => s.route);
   useRaceStore((s) => s.autoSelected);
+  useSongStore((s) => s.song);
+  useSongStore((s) => s.lyrics);
+  // Låttavla: titel/artist/längd-lagren följer vald låt.
+  useSongTextSync();
   const blockReason = isFreeform ? null : orderBlockReason();
   const canAddToCart = (!isFreeform || hasDesignContent()) && blockReason === null;
   const blockHint = blockReason
@@ -327,7 +342,13 @@ export default function EditorPage() {
                 ? "cartAdd.blockedRace"
                 : blockReason === "raceExample"
                   ? "cartAdd.blockedRaceExample"
-                  : "cartAdd.blockedCustomize",
+                  : blockReason === "song"
+                    ? "cartAdd.blockedSong"
+                    : blockReason === "songLyrics"
+                      ? "cartAdd.blockedSongLyrics"
+                      : blockReason === "songTexts"
+                        ? "cartAdd.blockedSongTexts"
+                        : "cartAdd.blockedCustomize",
       )
     : isFreeform && !hasDesignContent()
       ? t("cartAdd.freeformEmpty")
@@ -390,6 +411,22 @@ export default function EditorPage() {
       .catch((err) => console.warn("[race] preselect failed", err));
   }, [config, editId, raceParam, raceTemplate]);
 
+  // Låttavla: produktsidan bestämmer startläget (Låttext-tavla → låttext,
+  // Vår låt → ljudvåg). Kunden kan sedan växla fritt i editorn.
+  const songModeDone = useRef(false);
+  useEffect(() => {
+    if (songModeDone.current || editId || !config) return;
+    const tpl = raceTemplate;
+    if (!tpl?.productOptions.songOptions?.enabled) return;
+    songModeDone.current = true;
+    const mode = defaultModeForHandle(config.shopify_handle);
+    useSongStore.getState().setMode(mode);
+    const { layoutId, setLayoutId } = useEditorStore.getState();
+    if (songModeOfLayout(tpl, config.product_type, layoutId) === mode) return;
+    const first = layoutIdsForMode(tpl, config.product_type, mode)[0];
+    if (first) setLayoutId(first);
+  }, [config, editId, raceTemplate]);
+
   const handleAddToCart = async () => {
     if (!config || !size || !variant) return;
     if (isFreeform && !hasDesignContent()) {
@@ -429,8 +466,21 @@ export default function EditorPage() {
     const raceConfig = raceCategory
       ? configs.find((c) => c.shopify_handle === productHandleForCategory(raceCategory))
       : undefined;
-    const effectiveHandle = raceConfig?.shopify_handle ?? dedicatedConfig?.shopify_handle ?? config.shopify_handle;
-    const effectiveTitle = raceConfig?.title ?? dedicatedConfig?.title ?? config.title;
+    // Låttavla: kundvagnen får produkten som hör till läget (ljudvåg → Vår
+    // låt, låttext → Låttext-tavla), oavsett produktsida.
+    const isSongTemplate = !!template.productOptions.songOptions?.enabled;
+    const songState = useSongStore.getState();
+    const songMode = isSongTemplate
+      ? songModeOfLayout(template, config.product_type, useEditorStore.getState().layoutId) ?? songState.mode
+      : "wave";
+    const songConfig = isSongTemplate
+      ? configs.find(
+          (c) => c.shopify_handle === productHandleForMode(songMode) && c.product_type === config.product_type,
+        ) ?? configs.find((c) => c.shopify_handle === productHandleForMode(songMode))
+      : undefined;
+    const effectiveHandle =
+      raceConfig?.shopify_handle ?? songConfig?.shopify_handle ?? dedicatedConfig?.shopify_handle ?? config.shopify_handle;
+    const effectiveTitle = raceConfig?.title ?? songConfig?.title ?? dedicatedConfig?.title ?? config.title;
 
     // Strip hidden layers from the template before snapshot/print so the
     // customer's "öga av"-val faktiskt syns i tryckfilen och kundvagnsbilden.
@@ -470,6 +520,7 @@ export default function EditorPage() {
       aiPhotoResults,
       aiPhotoSelectedRefUrl: useEditorStore.getState().aiPhotoSelectedRefUrl,
       race: isRaceTemplate ? raceRenderInput(raceLocaleFor(i18n.language)) : null,
+      song: isSongTemplate ? songRenderInput() : null,
     };
 
     setIsPreparing(true);
@@ -544,6 +595,14 @@ export default function EditorPage() {
       properties[t("cartProps.race")] = raceState.fields.title || (raceState.source === "gpx" ? t("cartProps.ownGpx") : "");
       properties._race_source = raceState.source ?? "";
       if (raceState.raceId) properties._race_id = raceState.raceId;
+    }
+    if (isSongTemplate && songState.song) {
+      // Synligt i kundvagn/order — underlättar support.
+      properties[t("cartProps.song")] = [songDisplayTitle(songState.song), songState.song.artist]
+        .filter((x) => x && x.trim())
+        .join(" – ");
+      properties._song_source = songState.song.source;
+      properties._song_mode = songMode;
     }
 
     track("add_to_cart", {

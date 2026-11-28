@@ -45,6 +45,10 @@ import { drawElevationProfile } from "./race/render-elevation";
 import { drawRaceStats, ensureRaceStatsFonts } from "./race/render-stats";
 import { drawSplits } from "./race/render-splits";
 import type { Bounds, RaceRenderInput, RaceRoute } from "./race/types";
+import { drawWaveform } from "./song/render-waveform";
+import { drawLyrics, ensureLyricsFont } from "./song/render-lyrics";
+import { generateWaveSamples } from "./song/waveform";
+import type { SongRenderInput } from "./song/types";
 
 /** Samma luft runt banan som editorns första anpassning (MapLayerInstance). */
 const ROUTE_FIT_FRAC = 0.06;
@@ -65,6 +69,11 @@ export interface TemplateSnapshotInput {
 
   /** Lopptavla: bana, kundens fält och reglage. Utelämnad ⇒ inga loppdata. */
   race?: RaceRenderInput | null;
+
+  /** Låttavla: vald låt (vågens frö) och låttexten. Utelämnad ⇒ exempelvåg. */
+  song?: SongRenderInput | null;
+  /** Text i låttextlagret när kunden inte har någon (förhandsbilder). */
+  songPlaceholderLyrics?: string;
 
   // Per-layer values keyed by layer id. When provided, these override the
   // legacy live* fields. Falls back to layer.defaults when missing.
@@ -1261,6 +1270,30 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
           /* fallback-font */
         }
         drawSplits(ctx, rect, sp, layer.defaults, input.race?.routeColor ?? baseColor, Math.min(frontPxW, frontPxH));
+      }
+    } else if (layer.type === "waveform") {
+      // Låttavla: samma renderare som editorns WaveformView.
+      const song = input.song;
+      const samples = generateWaveSamples(
+        song?.seedKey ?? "arthena||0",
+        song?.durationSec ?? null,
+        song?.synced ?? null,
+      );
+      if (layer.defaults.style === "player" && layer.defaults.font) {
+        try {
+          await document.fonts?.load(`500 20px "${layer.defaults.font}"`);
+        } catch {
+          /* fallback-font */
+        }
+      }
+      drawWaveform(ctx, rect, samples, layer.defaults, Math.min(frontPxW, frontPxH), {
+        durationSec: song?.durationSec ?? null,
+      });
+    } else if (layer.type === "lyrics") {
+      const text = input.song?.lyricsText?.trim() ? input.song.lyricsText : input.songPlaceholderLyrics ?? "";
+      if (text.trim() || layer.defaults.discColor || layer.defaults.holeColor) {
+        await ensureLyricsFont(layer.defaults);
+        drawLyrics(ctx, rect, text, layer.defaults, Math.min(frontPxW, frontPxH));
       }
     } else if (layer.type === "raceStats") {
       if (input.race) {

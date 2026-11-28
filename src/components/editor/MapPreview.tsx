@@ -13,6 +13,8 @@ import { ShapeLayerView } from "./layers/ShapeLayerView";
 import StarmapLayerView from "./layers/StarmapLayerView";
 import { RaceElevationView, RaceSplitsView, RaceStatsView } from "./layers/RaceLayerViews";
 import { useRaceStore, raceLocaleFor } from "@/stores/raceStore";
+import { LyricsView, WaveformView } from "./layers/SongLayerViews";
+import { songRenderInput, useSongStore } from "@/stores/songStore";
 import { elevationSeries } from "@/lib/race/geo";
 import { raceFieldText, raceInactiveLayerIds, raceStatItems } from "@/lib/race/derive";
 import type { RaceRenderInput } from "@/lib/race/types";
@@ -331,6 +333,14 @@ export function MapPreview({
   const raceElevation = useMemo(
     () => (raceRoute?.ele ? elevationSeries(raceRoute.coords, raceRoute.ele) : []),
     [raceRoute],
+  );
+  // Låttavla: vald låt + text. Utan låt ritas en exempelvåg och exempeltext.
+  const songSel = useSongStore((s) => s.song);
+  const songLyrics = useSongStore((s) => s.lyrics);
+  const songSynced = useSongStore((s) => s.synced);
+  const song = useMemo(
+    () => songRenderInput({ song: songSel, lyrics: songLyrics, synced: songSynced }),
+    [songSel, songLyrics, songSynced],
   );
   /** Per-layer Mapbox instance refs, populated by `MapLayerInstance` via
    *  `onMapReady`. Used by `MapIconsOverlay` to project geo-anchored icons. */
@@ -1118,6 +1128,23 @@ export function MapPreview({
                   routeColor={race.routeColor ?? baseColor}
                   canvasShortPx={frontShortPx}
                 />
+              </div>
+            );
+          }
+
+          if (l.type === "waveform") {
+            return (
+              <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
+                <WaveformView layer={l} song={song} canvasShortPx={frontShortPx} />
+              </div>
+            );
+          }
+
+          if (l.type === "lyrics") {
+            const text = song.lyricsText.trim() ? song.lyricsText : t("song.sampleLyrics");
+            return (
+              <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
+                <LyricsView layer={l} text={text} canvasShortPx={frontShortPx} />
               </div>
             );
           }

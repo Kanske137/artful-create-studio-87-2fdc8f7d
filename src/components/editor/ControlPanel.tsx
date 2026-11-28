@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Image as ImageIcon, Images, Sparkles, MapPin, Palette, Type, Ruler, Layers, Star, Route, PenLine, type LucideIcon } from "lucide-react";
+import { Image as ImageIcon, Images, Sparkles, MapPin, Palette, Type, Ruler, Layers, Star, Route, PenLine, Music, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,6 +23,9 @@ import { AiPhotoSection } from "./AiPhotoSection";
 import { MultiFaceUploadSection } from "./MultiFaceUploadSection";
 import { LayersSection } from "./LayersSection";
 import { RaceDetailsPanel, RacePickerPanel } from "./RaceSection";
+import { SongSection } from "./SongSection";
+import { useSongStore } from "@/stores/songStore";
+import { songModeOfLayout } from "@/lib/song/products";
 import { Loader2, Search } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
@@ -126,7 +129,8 @@ export type SectionId =
   | "text"
   | "format"
   | "lopp"
-  | "loppinfo";
+  | "loppinfo"
+  | "lat";
 
 export interface SectionMeta {
   id: SectionId;
@@ -134,7 +138,7 @@ export interface SectionMeta {
   icon: LucideIcon;
 }
 
-const SECTION_ORDER: SectionId[] = ["lopp", "loppinfo", "motiv", "lager", "bild", "forvandling", "karta", "stjarnhimmel", "stil", "text", "format"];
+const SECTION_ORDER: SectionId[] = ["lat", "lopp", "loppinfo", "motiv", "lager", "bild", "forvandling", "karta", "stjarnhimmel", "stil", "text", "format"];
 
 const SECTION_META: Record<SectionId, { labelKey: string; icon: LucideIcon }> = {
   motiv: { labelKey: "section.variant", icon: Images },
@@ -148,6 +152,7 @@ const SECTION_META: Record<SectionId, { labelKey: string; icon: LucideIcon }> = 
   format: { labelKey: "section.format", icon: Ruler },
   lopp: { labelKey: "section.race", icon: Route },
   loppinfo: { labelKey: "section.raceDetails", icon: PenLine },
+  lat: { labelKey: "section.song", icon: Music },
 };
 
 /** Computes which sections are available for the currently loaded template. */
@@ -176,8 +181,11 @@ export function useAvailableSections(): SectionMeta[] {
     const isFreeform = !!config?.is_freeform;
     // Lopptavla: loppanelen äger ruttkartan, loppets texter och fotot.
     const isRace = !!template?.productOptions.raceOptions?.enabled;
+    // Låttavla: låtpanelen äger titel/artist/längd-lagren.
+    const isSong = !!template?.productOptions.songOptions?.enabled;
 
     const flags: Record<SectionId, boolean> = {
+      lat: isSong,
       lopp: isRace,
       loppinfo: isRace,
       motiv: (template?.contentVariants?.length ?? 0) > 0,
@@ -187,8 +195,16 @@ export function useAvailableSections(): SectionMeta[] {
       karta: editableMaps.filter((l: any) => !l.defaults.routeStyle).length > 0,
       stjarnhimmel: starmapLayers.length > 0,
       // Lopptavla: stilarna väljs som "Bakgrund" i loppanelen.
-      stil: !isRace && allLayouts.length > 1,
-      text: editableTexts.filter((l: any) => !l.defaults.raceField).length > 0,
+      stil:
+        !isRace &&
+        (isSong && template
+          ? allLayouts.filter(
+              (l) =>
+                songModeOfLayout(template, config?.product_type, l.id) ===
+                (songModeOfLayout(template, config?.product_type, layoutId) ?? "wave"),
+            ).length > 1
+          : allLayouts.length > 1),
+      text: editableTexts.filter((l: any) => !l.defaults.raceField && !l.defaults.songField).length > 0,
       format: true,
     };
     return SECTION_ORDER.filter((id) => flags[id]).map((id) => ({
@@ -214,6 +230,7 @@ export function ControlPanel({ configs, activeHandle, activeProductType, onProdu
   const orientation = useEditorStore((s) => s.orientation);
   const contentVariantId = useEditorStore((s) => s.contentVariantId);
   const setContentVariant = useEditorStore((s) => s.setContentVariant);
+  const songStoreMode = useSongStore((s) => s.mode);
 
   if (!config) return null;
   if (!sectionId) return null;
@@ -233,14 +250,24 @@ export function ControlPanel({ configs, activeHandle, activeProductType, onProdu
   const editableTexts = textLayers.filter(
     (l) =>
       !l.defaults.raceField &&
+      !l.defaults.songField &&
       (!l.locks.content || !l.locks.font || !l.locks.visibility || !l.locks.size || !l.locks.move),
   );
   const aiStyles = productOptions?.aiStyles ?? [];
-  const allLayouts = template ? getAllLayouts(template) : [];
   const productType = config.product_type ?? null;
+  // Låttavla: stilväljaren visar bara stilarna för aktivt läge (ljudvåg/låttext).
+  const songMode =
+    template?.productOptions.songOptions?.enabled
+      ? songModeOfLayout(template, productType, layoutId) ?? songStoreMode
+      : null;
+  const allLayouts = (template ? getAllLayouts(template) : []).filter(
+    (l) => !songMode || !template || songModeOfLayout(template, productType, l.id) === songMode,
+  );
 
   const renderSection = () => {
     switch (sectionId) {
+    case "lat":
+      return <SongSection />;
     case "lopp":
       return <RacePickerPanel />;
     case "loppinfo":

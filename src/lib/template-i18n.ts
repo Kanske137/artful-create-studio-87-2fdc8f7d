@@ -266,7 +266,7 @@ function customerSeesLayerName(layer: TemplateLayer): boolean {
     if (layer.defaults.mirrorTextLayerId) return false;
     return !l.content || !l.font || !l.visibility || !l.size || !l.move;
   }
-  return ["map", "photo", "aiPhoto", "starmap", "elevation", "raceStats", "splits"].includes(layer.type);
+  return ["map", "photo", "aiPhoto", "starmap", "elevation", "raceStats", "splits", "waveform", "lyrics"].includes(layer.type);
 }
 
 /** Alla svenska texter i mallen som kunden kan se, en gång var, i den

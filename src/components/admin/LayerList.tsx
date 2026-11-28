@@ -33,6 +33,8 @@ const typeLabel: Record<TemplateLayer["type"], string> = {
   elevation: "Höjdprofil",
   raceStats: "Loppstatistik",
   splits: "Kilometertider",
+  waveform: "Ljudvåg",
+  lyrics: "Låttext",
 };
 
 export default function LayerList({

@@ -8,6 +8,7 @@
 //     wrapper that sets `aspect-ratio`). `width`/`height` then act only as
 //     resolution hints for Mapbox/text scaling (default 240×320).
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { studBackgroundCss } from "@/lib/acrylic-stud";
 import type { Orientation, Template } from "@/lib/template-schema";
 import MapLayerPreview from "./MapLayerPreview";
@@ -16,6 +17,8 @@ import { ShapeLayerView } from "@/components/editor/layers/ShapeLayerView";
 import StarmapLayerView from "@/components/editor/layers/StarmapLayerView";
 import { RaceElevationView, RaceSplitsView, RaceStatsView } from "@/components/editor/layers/RaceLayerViews";
 import { SAMPLE_ELEVATION, SAMPLE_SPLITS, SAMPLE_STATS } from "@/lib/race/sample";
+import { LyricsView, WaveformView } from "@/components/editor/layers/SongLayerViews";
+import { SAMPLE_LYRICS, SAMPLE_SONG } from "@/lib/song/sample";
 
 type LayoutOverride = {
   defaultLayout: Template["defaultLayout"];
@@ -48,6 +51,9 @@ export default function TemplateThumbnail({
   layoutOverride,
   productType,
 }: Props) {
+  // Låttextstilarnas exempeltext på kundens språk (admin visar svenska).
+  const { t } = useTranslation();
+  const sampleLyrics = t("song.sampleLyrics", { defaultValue: SAMPLE_LYRICS });
   // I fill-läget styrs storleken av föräldern: mät den, så att text och
   // linjer skalas mot miniatyrens verkliga bredd (annars blev texten för
   // stor i små miniatyrer, t.ex. stilväljaren).
@@ -136,6 +142,20 @@ export default function TemplateThumbnail({
                 width={w}
                 canvasShortPx={Math.min(width, height)}
               />
+            </div>
+          );
+        }
+        if (layer.type === "waveform") {
+          return (
+            <div key={layer.id} style={style}>
+              <WaveformView layer={layer} song={SAMPLE_SONG} canvasShortPx={Math.min(width, height)} />
+            </div>
+          );
+        }
+        if (layer.type === "lyrics") {
+          return (
+            <div key={layer.id} style={style}>
+              <LyricsView layer={layer} text={sampleLyrics} canvasShortPx={Math.min(width, height)} />
             </div>
           );
         }

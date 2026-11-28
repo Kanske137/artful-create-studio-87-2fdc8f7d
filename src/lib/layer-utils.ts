@@ -565,6 +565,53 @@ export function createLayer(type: LayerType, existing: TemplateLayer[]): Templat
         },
         locks: defaultLocks({ content: true, visibility: false }),
       };
+    case "waveform":
+      return {
+        ...base,
+        xPct: 10,
+        yPct: 40,
+        wPct: 80,
+        hPct: 20,
+        type: "waveform",
+        name: `Ljudvåg ${countOfType(existing, "waveform") + 1}`,
+        defaults: {
+          style: "mirror",
+          color: "#1A1A1A",
+          bars: 96,
+          gapRatio: 0.45,
+          minHeightPct: 0.06,
+          roundCaps: true,
+          innerRadiusPct: 0.42,
+          progress: 0.38,
+          showControls: true,
+        },
+        // Vågen följer vald låt; kunden byter stil via stilraden.
+        locks: defaultLocks({ content: true, visibility: true }),
+      };
+    case "lyrics":
+      return {
+        ...base,
+        xPct: 10,
+        yPct: 22,
+        wPct: 80,
+        hPct: 60,
+        type: "lyrics",
+        name: `Låttext ${countOfType(existing, "lyrics") + 1}`,
+        defaults: {
+          style: "spiral",
+          font: "Montserrat",
+          color: "#1A1A1A",
+          maxSizePt: 14,
+          minSizePt: 3.2,
+          lineHeight: 1.25,
+          letterSpacingEm: 0,
+          uppercase: false,
+          innerRadiusPct: 0.32,
+          discColor: "#A9B9A2",
+          holeColor: "#111111",
+        },
+        locks: defaultLocks({ content: true, visibility: true }),
+      };
   }
 }
 

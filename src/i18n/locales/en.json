@@ -53,7 +53,8 @@
     "starmap": "Night sky",
     "variant": "Design",
     "race": "Race",
-    "raceDetails": "Your details"
+    "raceDetails": "Your details",
+    "song": "Song"
   },
   "format": {
     "backgroundColor": "Background colour",
@@ -263,7 +264,10 @@
     "freeformEmptyHint": "Add at least one image, map or text before checking out.",
     "blockedRace": "Choose a race or upload your GPX file before ordering",
     "blockedRaceExample": "The course is shown as an example. Choose your race or fill in your details before ordering",
-    "updated": "Cart updated"
+    "updated": "Cart updated",
+    "blockedSong": "Choose a song before you order",
+    "blockedSongLyrics": "Add the lyrics before you order – the sample text isn't printed",
+    "blockedSongTexts": "Write your own texts – or hide the lines – before you order"
   },
   "scene": {
     "livingroom": "Living room",
@@ -485,10 +489,44 @@
   "cartProps": {
     "orientation": "Orientation",
     "race": "Race",
-    "ownGpx": "Your own GPX file"
+    "ownGpx": "Your own GPX file",
+    "song": "Song"
   },
   "editRestore": {
     "loading": "Opening your design…",
     "failed": "Your saved design couldn't be opened. Your print is still in the cart."
+  },
+  "song": {
+    "heading": "Choose a song",
+    "searchPlaceholder": "Search for a song or artist",
+    "searchHint": "Search millions of songs. Title, artist and length are filled in automatically.",
+    "searchError": "Search isn't working right now. Try again or enter the song yourself.",
+    "noResults": "No matches. Try another spelling or enter the song yourself.",
+    "change": "Change song",
+    "cancel": "Cancel",
+    "manualLink": "Can't find the song? Enter it yourself",
+    "manualTitle": "Song title",
+    "manualArtist": "Artist",
+    "manualLength": "Length (optional, e.g. 3:45)",
+    "manualLengthInvalid": "Write the length as minutes:seconds, e.g. 3:45.",
+    "manualSave": "Use this song",
+    "modeHeading": "Show the song as",
+    "modeWave": "Sound wave",
+    "modeLyrics": "Lyrics",
+    "modeHint": "Switch any time – your song and texts come along.",
+    "labelsHeading": "Text on the print",
+    "labelTitle": "Title",
+    "labelArtist": "Artist",
+    "labelsReset": "Reset to the song's details",
+    "lyricsHeading": "Lyrics",
+    "lyricsLoading": "Fetching the lyrics…",
+    "lyricsMissing": "We couldn't find lyrics for this song. Type or paste them yourself.",
+    "lyricsError": "The lyrics couldn't be fetched right now. Try again or type them yourself.",
+    "lyricsPlaceholder": "Type or paste the text here",
+    "lyricsReview": "Read it through – it's printed exactly as written here. You can also write a text of your own.",
+    "lyricsRefetch": "Fetch the song's lyrics again",
+    "waveAria": "Sound wave of the chosen song",
+    "lyricsAria": "Lyrics on the print",
+    "sampleLyrics": "We danced in the kitchen while the rain fell and the radio played our song. Every verse a new day and every chorus a memory we share. Take my hand and let the music carry us home again. Take my hand and let the music carry us home again. Take my hand and let the music carry us home again."
   }
 }

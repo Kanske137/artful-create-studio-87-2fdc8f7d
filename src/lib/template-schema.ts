@@ -316,6 +316,9 @@ export const textDefaultsSchema = z.object({
   raceField: z.enum(["title", "subtitle", "runnerName", "date", "customLine", "finishTime"]).optional(),
   /** Skriv loppvärdet med versaler (t.ex. "STOCKHOLM MARATHON"). */
   raceFieldUppercase: z.boolean().optional(),
+  /** Låttavla: lagret fylls i med vald låts titel/artist/längd. Kunden
+   *  ändrar formuleringen i låtpanelen (lagret visas inte i textpanelen). */
+  songField: z.enum(["title", "artist", "duration"]).optional(),
   /** Lodrät placering i lagret. Utelämnad ⇒ mitten (tidigare beteende).
    *  "top" behövs för rubriker vars radantal varierar (ett eller två rader). */
   valign: z.enum(["top", "middle", "bottom"]).optional(),
@@ -480,6 +483,58 @@ export const splitsDefaultsSchema = z.object({
 });
 export type SplitsDefaults = z.infer<typeof splitsDefaultsSchema>;
 
+// ---------- låttavlor: ljudvåg + låttext ----------
+// Ritas av src/lib/song/render-*.ts — identiska i editor och tryckfil.
+// Vågen är stiliserad (räknas fram ur titel, artist och längd), se
+// src/lib/song/waveform.ts.
+export const waveformStyleSchema = z.enum(["bars", "mirror", "line", "dots", "circle", "heart", "player"]);
+export type WaveformStyle = z.infer<typeof waveformStyleSchema>;
+
+export const waveformDefaultsSchema = z.object({
+  style: waveformStyleSchema.default("mirror"),
+  color: hexColorSchema,
+  /** Spelarstilen: färgen på den ospelade delen. Utelämnad ⇒ `color` med 30 % opacitet. */
+  trackColor: hexColorSchema.optional(),
+  /** Antal staplar/linjer. */
+  bars: z.number().int().min(12).max(400).default(96),
+  /** Mellanrum som andel av varje stapels fack (0 = inga mellanrum). */
+  gapRatio: z.number().min(0).max(0.9).default(0.45),
+  /** Lägsta stapelhöjd som andel av höjden, så tysta partier syns. */
+  minHeightPct: z.number().min(0).max(0.5).default(0.06),
+  roundCaps: z.boolean().default(true),
+  /** Cirkel: mittcirkelns radie som andel av ytterradien. */
+  innerRadiusPct: z.number().min(0.1).max(0.9).default(0.42),
+  /** Spelare: var uppspelningen står (0–1). */
+  progress: z.number().min(0).max(1).default(0.38),
+  /** Spelare: visa tider och knappar. */
+  showControls: z.boolean().default(true),
+  font: z.string().min(1).optional(),
+  labelSizePt: z.number().positive().max(60).optional(),
+});
+export type WaveformDefaults = z.infer<typeof waveformDefaultsSchema>;
+
+export const lyricsDefaultsSchema = z.object({
+  style: z.enum(["spiral", "heart", "block"]).default("spiral"),
+  font: z.string().min(1),
+  color: hexColorSchema,
+  /** Största tillåtna teckenstorlek i pt (A4-relativ). Texten krymper för att få plats. */
+  maxSizePt: z.number().positive().max(120).default(14),
+  /** Minsta teckenstorlek i pt — under den kapas texten hellre än blir oläslig. */
+  minSizePt: z.number().positive().max(40).default(3.2),
+  lineHeight: z.number().min(0.8).max(3).default(1.25),
+  letterSpacingEm: z.number().min(-0.1).max(0.5).default(0),
+  uppercase: z.boolean().default(false),
+  /** Spiral: mittcirkelns radie som andel av ytterradien. */
+  innerRadiusPct: z.number().min(0.1).max(0.8).default(0.32),
+  /** Spiral: mittcirkelns färg (som etiketten på en skiva). Utelämnad ⇒ ingen cirkel. */
+  discColor: hexColorSchema.optional(),
+  /** Spiral: hålet i mitten. Utelämnad ⇒ inget hål. */
+  holeColor: hexColorSchema.optional(),
+  /** Platshållartext när kunden inte valt låt eller skrivit egen text. */
+  placeholder: z.string().optional(),
+});
+export type LyricsDefaults = z.infer<typeof lyricsDefaultsSchema>;
+
 // ---------- flödesgrupper (valfria fält utan hål) ----------
 // En lodrät stapel av lager inom ett område. Dolda (eller borttagna) lager
 // hoppas över och lagren under flyttar upp; `grow`-lager (t.ex. kartan) tar
@@ -569,6 +624,14 @@ export const splitsLayerSchema = layerBase.extend({
   type: z.literal("splits"),
   defaults: splitsDefaultsSchema,
 });
+export const waveformLayerSchema = layerBase.extend({
+  type: z.literal("waveform"),
+  defaults: waveformDefaultsSchema,
+});
+export const lyricsLayerSchema = layerBase.extend({
+  type: z.literal("lyrics"),
+  defaults: lyricsDefaultsSchema,
+});
 
 export const layerSchema = z.discriminatedUnion("type", [
   mapLayerSchema,
@@ -583,6 +646,8 @@ export const layerSchema = z.discriminatedUnion("type", [
   elevationLayerSchema,
   raceStatsLayerSchema,
   splitsLayerSchema,
+  waveformLayerSchema,
+  lyricsLayerSchema,
 ]);
 export type TemplateLayer = z.infer<typeof layerSchema>;
 export type LayerType = TemplateLayer["type"];
@@ -682,6 +747,14 @@ export const productOptionsSchema = z.object({
       allowGpx: z.boolean().default(true),
       /** Ruttfärger kunden kan välja mellan. Första = standard. */
       routeColors: z.array(hexColorSchema).default(["#FC4C02"]),
+    })
+    .optional(),
+  /** Låttavla: när enabled visas låtpanelen (sök, läge ljudvåg/låttext, text). */
+  songOptions: z
+    .object({
+      enabled: z.boolean(),
+      /** Färger kunden kan välja för vågen/texten. Första = standard. */
+      colors: z.array(hexColorSchema).default([]),
     })
     .optional(),
 });

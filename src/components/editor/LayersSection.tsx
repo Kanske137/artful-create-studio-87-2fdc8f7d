@@ -21,6 +21,7 @@ import {
   HelpCircle,
   Mountain,
   Timer,
+  AudioWaveform,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -97,6 +98,8 @@ const LAYER_TYPE_ICON: Record<TemplateLayer["type"], LucideIcon> = {
   elevation: Mountain,
   raceStats: Timer,
   splits: Timer,
+  waveform: AudioWaveform,
+  lyrics: Type,
 };
 
 const MAX_LAYERS = 12;

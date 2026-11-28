@@ -28,6 +28,7 @@ import type {
 } from "@/stores/editorStore";
 import { useEditorStore } from "@/stores/editorStore";
 import { useRaceStore } from "@/stores/raceStore";
+import { useSongStore } from "@/stores/songStore";
 import { uploadPrintFileBlob } from "@/lib/upload-preview";
 
 const KEY_PREFIX = "arthena.design.";
@@ -88,7 +89,14 @@ export interface DesignSnapshot {
   aiPhotos: Record<string, StoredFile>;
   multiFace: Record<string, Record<string, StoredFile>>;
   race: RaceSnapshot | null;
+  /** Låttavla: vald låt, läge och text. Saknas i designer sparade före låttavlorna. */
+  song?: SongSnapshot | null;
 }
+
+type SongSnapshot = Pick<
+  ReturnType<typeof useSongStore.getState>,
+  "song" | "mode" | "lyrics" | "lyricsEdited" | "synced" | "labelTitle" | "labelArtist"
+>;
 
 // ---------- uppladdning av kundens foton ----------
 
@@ -223,6 +231,7 @@ export async function saveDesignSnapshot(designId: string): Promise<boolean> {
     }
 
     const r = useRaceStore.getState();
+    const song = useSongStore.getState();
     const snap: DesignSnapshot = {
       v: 1,
       savedAt: Date.now(),
@@ -259,6 +268,17 @@ export async function saveDesignSnapshot(designId: string): Promise<boolean> {
             fields: r.fields,
             show: r.show,
             routeColor: r.routeColor,
+          }
+        : null,
+      song: s.template?.productOptions.songOptions?.enabled
+        ? {
+            song: song.song,
+            mode: song.mode,
+            lyrics: song.lyrics,
+            lyricsEdited: song.lyricsEdited,
+            synced: song.synced,
+            labelTitle: song.labelTitle,
+            labelArtist: song.labelArtist,
           }
         : null,
     };
@@ -348,5 +368,9 @@ export async function restoreDesignSnapshot(snap: DesignSnapshot): Promise<void>
       error: null,
       fitNonce: prev.fitNonce + 1,
     }));
+  }
+
+  if (snap.song) {
+    useSongStore.getState().restore(snap.song);
   }
 }

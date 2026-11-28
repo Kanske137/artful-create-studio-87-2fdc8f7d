@@ -53,7 +53,8 @@
     "starmap": "Stjärnhimmel",
     "variant": "Motiv",
     "race": "Lopp",
-    "raceDetails": "Dina uppgifter"
+    "raceDetails": "Dina uppgifter",
+    "song": "Låt"
   },
   "format": {
     "backgroundColor": "Bakgrundsfärg",
@@ -268,7 +269,10 @@
     "freeformEmptyHint": "Lägg till minst en bild, karta eller text innan du går till kassan.",
     "blockedRace": "Välj ett lopp eller ladda upp din GPX-fil innan du beställer",
     "blockedRaceExample": "Banan visas som exempel. Välj ditt lopp eller fyll i dina uppgifter innan du beställer",
-    "updated": "Varukorgen är uppdaterad"
+    "updated": "Varukorgen är uppdaterad",
+    "blockedSong": "Välj en låt innan du beställer",
+    "blockedSongLyrics": "Lägg till låttexten innan du beställer – exempeltexten trycks inte",
+    "blockedSongTexts": "Skriv dina egna texter – eller dölj raderna – innan du beställer"
   },
   "scene": {
     "livingroom": "Vardagsrum",
@@ -485,10 +489,44 @@
   "cartProps": {
     "orientation": "Orientering",
     "race": "Lopp",
-    "ownGpx": "Egen GPX-fil"
+    "ownGpx": "Egen GPX-fil",
+    "song": "Låt"
   },
   "editRestore": {
     "loading": "Öppnar din design…",
     "failed": "Den sparade designen kunde inte öppnas. Din tavla ligger kvar i varukorgen."
+  },
+  "song": {
+    "heading": "Välj låt",
+    "searchPlaceholder": "Sök låt eller artist",
+    "searchHint": "Sök bland miljontals låtar. Titel, artist och längd fylls i automatiskt.",
+    "searchError": "Sökningen fungerar inte just nu. Försök igen eller ange låten själv.",
+    "noResults": "Inga träffar. Prova en annan stavning eller ange låten själv.",
+    "change": "Byt låt",
+    "cancel": "Avbryt",
+    "manualLink": "Hittar du inte låten? Ange den själv",
+    "manualTitle": "Låtens titel",
+    "manualArtist": "Artist",
+    "manualLength": "Längd (valfritt, t.ex. 3:45)",
+    "manualLengthInvalid": "Skriv längden som minuter:sekunder, t.ex. 3:45.",
+    "manualSave": "Använd låten",
+    "modeHeading": "Visa låten som",
+    "modeWave": "Ljudvåg",
+    "modeLyrics": "Låttext",
+    "modeHint": "Du kan växla när som helst – låten och dina texter följer med.",
+    "labelsHeading": "Text på tavlan",
+    "labelTitle": "Titel",
+    "labelArtist": "Artist",
+    "labelsReset": "Återställ till låtens uppgifter",
+    "lyricsHeading": "Låttext",
+    "lyricsLoading": "Hämtar låttexten…",
+    "lyricsMissing": "Vi hittade ingen låttext för den här låten. Skriv eller klistra in den själv.",
+    "lyricsError": "Låttexten kunde inte hämtas just nu. Försök igen eller skriv in den själv.",
+    "lyricsPlaceholder": "Skriv eller klistra in texten här",
+    "lyricsReview": "Läs igenom texten – den trycks precis som den står här. Du kan också skriva en helt egen text.",
+    "lyricsRefetch": "Hämta låtens text igen",
+    "waveAria": "Ljudvåg för vald låt",
+    "lyricsAria": "Låttext på tavlan",
+    "sampleLyrics": "Vi dansade i köket när regnet föll och radion spelade vår låt. Varje vers en ny dag och varje refräng ett minne vi delar. Ta min hand och låt musiken bära oss hem igen. Ta min hand och låt musiken bära oss hem igen. Ta min hand och låt musiken bära oss hem igen."
   }
 }

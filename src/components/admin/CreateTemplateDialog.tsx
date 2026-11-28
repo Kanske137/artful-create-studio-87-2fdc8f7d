@@ -24,9 +24,10 @@ import { DEFAULT_PRODUCT_VARIANTS } from "@/lib/product-defaults";
 import type { Template } from "@/lib/template-schema";
 import type { ProductType } from "@/lib/product-config";
 import { applyRaceSeed } from "@/lib/race/seed-template";
+import { applySongSeed } from "@/lib/song/seed-template";
 import { applySportSeed, SPORT_MAX_CHARS, SPORT_PRESET_META, type SportSeedKey } from "@/lib/sport/seed-templates";
 
-type Preset = "empty" | "race" | SportSeedKey;
+type Preset = "empty" | "race" | "song" | SportSeedKey;
 
 const isSportPreset = (p: Preset): p is SportSeedKey => p in SPORT_PRESET_META;
 
@@ -158,12 +159,15 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
     const tpl =
       preset === "race"
         ? applyRaceSeed(buildSeedTemplate(kinds))
-        : isSportPreset(preset)
+        : preset === "song"
+          ? applySongSeed(buildSeedTemplate(kinds))
+          : isSportPreset(preset)
           ? applySportSeed(buildSeedTemplate(kinds), preset)
           : buildSeedTemplate(kinds);
     const baseTextConfig = {
       fonts: ["Inter", "Playfair Display"],
-      maxChars: isSportPreset(preset) ? SPORT_MAX_CHARS : 24,
+      // Låttitlar är ofta längre än 24 tecken.
+      maxChars: isSportPreset(preset) ? SPORT_MAX_CHARS : preset === "song" ? 60 : 24,
       defaultFont: "Inter",
     } as unknown as never;
     const baseStyles = ["light-v11", "dark-v11", "outdoors-v12", "satellite-v9"] as unknown as never;
@@ -252,6 +256,7 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
               {([
                 { id: "empty", label: "Tom mall", hint: "Bygg från grunden" },
                 { id: "race", label: "Löpartavla", hint: "Rutt, höjdprofil, statistik" },
+                { id: "song", label: "Låttavla (Vår låt)", hint: "Låtsök, ljudvåg och låttext" },
                 ...(Object.keys(SPORT_PRESET_META) as SportSeedKey[]).map((k) => ({
                   id: k,
                   label: SPORT_PRESET_META[k].label,
@@ -264,6 +269,7 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
                   onClick={() => {
                     setPreset(p.id);
                     if (isSportPreset(p.id) && !title.trim()) setTitle(SPORT_PRESET_META[p.id].title);
+                    if (p.id === "song" && !title.trim()) setTitle("Vår låt");
                   }}
                   className={`rounded-md border p-3 text-left transition ${
                     preset === p.id ? "ring-2 ring-primary border-transparent" : "hover:bg-muted/40"

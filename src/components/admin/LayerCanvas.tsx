@@ -26,6 +26,8 @@ import { LineLayerView, MarginLayerView } from "@/components/editor/layers/Stati
 import { ShapeLayerView } from "@/components/editor/layers/ShapeLayerView";
 import StarmapLayerView from "@/components/editor/layers/StarmapLayerView";
 import { RaceElevationView, RaceSplitsView, RaceStatsView } from "@/components/editor/layers/RaceLayerViews";
+import { LyricsView, WaveformView } from "@/components/editor/layers/SongLayerViews";
+import { SAMPLE_LYRICS, SAMPLE_SONG } from "@/lib/song/sample";
 import { SAMPLE_ELEVATION, SAMPLE_SPLITS, SAMPLE_STATS } from "@/lib/race/sample";
 import { AcrylicCornerOverlay } from "@/components/editor/AcrylicCornerOverlay";
 
@@ -176,6 +178,10 @@ export default function LayerCanvas({
           />
         );
       }
+      case "waveform":
+        return <WaveformView layer={layer} song={SAMPLE_SONG} canvasShortPx={Math.min(size.w, size.h)} />;
+      case "lyrics":
+        return <LyricsView layer={layer} text={SAMPLE_LYRICS} canvasShortPx={Math.min(size.w, size.h)} />;
       case "splits":
         return <RaceSplitsView layer={layer} splits={SAMPLE_SPLITS} routeColor="#FC4C02" canvasShortPx={Math.min(size.w, size.h)} />;
       case "raceStats":
