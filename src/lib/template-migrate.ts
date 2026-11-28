@@ -293,7 +293,32 @@ function migrateTemplate(template: Template): Template {
       productOptions: { ...next.productOptions, aiStyles: [...DEFAULT_AI_STYLES] },
     };
   }
+  if (next.productOptions.songOptions?.enabled) next = songTextsFitWidth(next);
   return autoLinkSingleLayerTemplate(next);
+}
+
+/** Låttavlor: låttitlar, artister och namn kan bli hur långa som helst.
+ *  Texterna krymper hellre till en rad än radbryts in i raden under. */
+function songTextsFitWidth(t: Template): Template {
+  const fixLayers = (layers: TemplateLayer[]) =>
+    layers.map((l) =>
+      l.type === "text" && !l.defaults.fitWidth ? ({ ...l, defaults: { ...l.defaults, fitWidth: true } } as TemplateLayer) : l,
+    );
+  const fixBlock = <B extends { portrait: OrientationLayout; landscape: OrientationLayout }>(b: B): B => ({
+    ...b,
+    portrait: { ...b.portrait, layers: fixLayers(b.portrait.layers) },
+    landscape: { ...b.landscape, layers: fixLayers(b.landscape.layers) },
+  });
+  return {
+    ...t,
+    defaultLayout: fixBlock(t.defaultLayout),
+    ...(t.canvasLayout ? { canvasLayout: fixBlock(t.canvasLayout) } : {}),
+    extraLayouts: t.extraLayouts.map((x) => ({
+      ...x,
+      defaultLayout: fixBlock(x.defaultLayout),
+      ...(x.canvasLayout ? { canvasLayout: fixBlock(x.canvasLayout) } : {}),
+    })),
+  };
 }
 
 export function resolveTemplate(

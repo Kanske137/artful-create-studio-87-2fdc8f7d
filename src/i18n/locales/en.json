@@ -267,7 +267,8 @@
     "updated": "Cart updated",
     "blockedSong": "Choose a song before you order",
     "blockedSongLyrics": "Add the lyrics before you order – the sample text isn't printed",
-    "blockedSongTexts": "Write your own texts – or hide the lines – before you order"
+    "blockedSongTexts": "Write your own texts – or hide the lines – before you order",
+    "blockedSongLyricsReview": "Confirm that you have read the lyrics before you order"
   },
   "scene": {
     "livingroom": "Living room",
@@ -534,6 +535,7 @@
     "colorDisc": "Record colour",
     "colorText": "Text colour",
     "colorDefault": "Style colour",
-    "colorCustom": "Custom colour"
+    "colorCustom": "Custom colour",
+    "lyricsConfirm": "I have read the text – print it like this"
   }
 }

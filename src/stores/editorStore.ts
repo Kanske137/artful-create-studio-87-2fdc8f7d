@@ -434,6 +434,7 @@ export interface EditorState {
     | "song"
     | "songLyrics"
     | "songTexts"
+    | "songLyricsReview"
     | null;
 
   // ---------- legacy globals (derived getters; mutators apply to first layer) ----------
@@ -1992,7 +1993,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (songEnabled) {
       const song = useSongStore.getState();
       if (!song.song || !song.song.title.trim()) return "song";
-      if (layers.some((l) => l.type === "lyrics") && !song.lyrics.trim()) return "songLyrics";
+      if (layers.some((l) => l.type === "lyrics")) {
+        if (!song.lyrics.trim()) return "songLyrics";
+        // Texten trycks exakt som den står: kunden bekräftar att den är granskad.
+        if (!song.lyricsConfirmed) return "songLyricsReview";
+      }
       // Mallens exempelrader ("Anna & Erik", datum) får aldrig tryckas:
       // kunden skriver egna eller döljer raden.
       const untouchedExample = layers.some((l) => {

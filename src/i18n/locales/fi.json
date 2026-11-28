@@ -272,7 +272,8 @@
     "updated": "Ostoskori on päivitetty",
     "blockedSong": "Valitse kappale ennen tilaamista",
     "blockedSongLyrics": "Lisää sanoitus ennen tilaamista – esimerkkitekstiä ei tulosteta",
-    "blockedSongTexts": "Kirjoita omat tekstisi – tai piilota rivit – ennen tilaamista"
+    "blockedSongTexts": "Kirjoita omat tekstisi – tai piilota rivit – ennen tilaamista",
+    "blockedSongLyricsReview": "Vahvista, että olet lukenut sanoituksen ennen tilaamista"
   },
   "scene": {
     "livingroom": "Olohuone",
@@ -534,6 +535,7 @@
     "colorDisc": "Levyn väri",
     "colorText": "Tekstin väri",
     "colorDefault": "Tyylin väri",
-    "colorCustom": "Oma väri"
+    "colorCustom": "Oma väri",
+    "lyricsConfirm": "Olen lukenut tekstin – se painetaan näin"
   }
 }

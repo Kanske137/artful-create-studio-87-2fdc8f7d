@@ -26,6 +26,8 @@ interface SongStoreState {
   /** Kundens färgval (null ⇒ stilens egna färger). */
   accent: string | null;
   background: string | null;
+  /** Kunden har bekräftat att låttexten är granskad (krävs i textläget). */
+  lyricsConfirmed: boolean;
 
   setSong: (hit: SongHit) => void;
   setManual: (fields: { title: string; artist: string; durationSec: number | null }) => void;
@@ -35,6 +37,7 @@ interface SongStoreState {
   setLabel: (field: "title" | "artist", text: string | null) => void;
   setAccent: (hex: string | null) => void;
   setBackground: (hex: string | null) => void;
+  setLyricsConfirmed: (v: boolean) => void;
   setLyricsLoading: () => void;
   setLyricsResult: (result: { plain: string; synced: SyncedLine[] | null } | null, failed?: boolean) => void;
   /** Återställ från en sparad design ("Redigera design"). */
@@ -42,7 +45,16 @@ interface SongStoreState {
     s: Partial<
       Pick<
         SongStoreState,
-        "song" | "mode" | "lyrics" | "lyricsEdited" | "synced" | "labelTitle" | "labelArtist" | "accent" | "background"
+                | "song"
+        | "mode"
+        | "lyrics"
+        | "lyricsEdited"
+        | "synced"
+        | "labelTitle"
+        | "labelArtist"
+        | "accent"
+        | "background"
+        | "lyricsConfirmed"
       >
     >,
   ) => void;
@@ -60,6 +72,7 @@ const initial = {
   labelArtist: null as string | null,
   accent: null as string | null,
   background: null as string | null,
+  lyricsConfirmed: false,
 };
 
 export const useSongStore = create<SongStoreState>((set, get) => ({
@@ -76,6 +89,7 @@ export const useSongStore = create<SongStoreState>((set, get) => ({
       lyricsStatus: "idle",
       labelTitle: null,
       labelArtist: null,
+      lyricsConfirmed: false,
     });
   },
 
@@ -92,12 +106,23 @@ export const useSongStore = create<SongStoreState>((set, get) => ({
       },
       labelTitle: null,
       labelArtist: null,
-      ...(keepLyrics ? {} : { lyrics: "", lyricsEdited: false, synced: null, lyricsStatus: "idle" as LyricsStatus }),
+      ...(keepLyrics
+        ? {}
+        : { lyrics: "", lyricsEdited: false, synced: null, lyricsStatus: "idle" as LyricsStatus, lyricsConfirmed: false }),
     });
   },
 
   clearSong: () =>
-    set({ song: null, lyrics: "", lyricsEdited: false, synced: null, lyricsStatus: "idle", labelTitle: null, labelArtist: null }),
+    set({
+      song: null,
+      lyrics: "",
+      lyricsEdited: false,
+      synced: null,
+      lyricsStatus: "idle",
+      labelTitle: null,
+      labelArtist: null,
+      lyricsConfirmed: false,
+    }),
 
   setMode: (mode) => {
     if (get().mode === mode) return;
@@ -110,6 +135,7 @@ export const useSongStore = create<SongStoreState>((set, get) => ({
   setLabel: (field, text) => set(field === "title" ? { labelTitle: text } : { labelArtist: text }),
   setAccent: (hex) => set({ accent: hex }),
   setBackground: (hex) => set({ background: hex }),
+  setLyricsConfirmed: (v) => set({ lyricsConfirmed: v }),
 
   setLyricsLoading: () => set({ lyricsStatus: "loading" }),
 
@@ -122,7 +148,8 @@ export const useSongStore = create<SongStoreState>((set, get) => ({
     set({
       synced: result.synced,
       lyricsStatus: "ready",
-      ...(s.lyricsEdited ? {} : { lyrics: result.plain }),
+      // Ny hämtad text ⇒ kunden behöver läsa igenom den igen.
+      ...(s.lyricsEdited ? {} : { lyrics: result.plain, lyricsConfirmed: false }),
     });
   },
 

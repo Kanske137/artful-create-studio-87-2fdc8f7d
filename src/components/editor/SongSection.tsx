@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { useEditorStore } from "@/stores/editorStore";
 import { useShopContextStore } from "@/stores/shopContextStore";
@@ -282,6 +283,8 @@ function LyricsEditor() {
   const lyrics = useSongStore((s) => s.lyrics);
   const status = useSongStore((s) => s.lyricsStatus);
   const setLyrics = useSongStore((s) => s.setLyrics);
+  const confirmed = useSongStore((s) => s.lyricsConfirmed);
+  const setConfirmed = useSongStore((s) => s.setLyricsConfirmed);
   const canRefetch = !!song && !!song.title.trim() && !!song.artist.trim();
 
   const refetch = () => {
@@ -309,6 +312,17 @@ function LyricsEditor() {
         className="text-[13px] leading-relaxed"
       />
       <p className="text-[11px] text-muted-foreground">{t("song.lyricsReview")}</p>
+      {lyrics.trim() && (
+        <label className="flex items-start gap-2 rounded-lg border border-border p-2.5 cursor-pointer">
+          <Checkbox
+            checked={confirmed}
+            onCheckedChange={(v) => setConfirmed(v === true)}
+            className="mt-0.5"
+            aria-label={t("song.lyricsConfirm")}
+          />
+          <span className="text-[12px] leading-snug">{t("song.lyricsConfirm")}</span>
+        </label>
+      )}
       {canRefetch && status !== "loading" && (
         <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-[11px]" onClick={refetch}>
           <RotateCcw className="h-3 w-3 mr-1" /> {t("song.lyricsRefetch")}

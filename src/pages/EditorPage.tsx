@@ -324,6 +324,7 @@ export default function EditorPage() {
   useRaceStore((s) => s.autoSelected);
   useSongStore((s) => s.song);
   useSongStore((s) => s.lyrics);
+  useSongStore((s) => s.lyricsConfirmed);
   // Låttavla: titel/artist/längd-lagren följer vald låt, färgerna kundens val.
   useSongTextSync();
   useSongColorSync();
@@ -349,7 +350,9 @@ export default function EditorPage() {
                       ? "cartAdd.blockedSongLyrics"
                       : blockReason === "songTexts"
                         ? "cartAdd.blockedSongTexts"
-                        : "cartAdd.blockedCustomize",
+                        : blockReason === "songLyricsReview"
+                          ? "cartAdd.blockedSongLyricsReview"
+                          : "cartAdd.blockedCustomize",
       )
     : isFreeform && !hasDesignContent()
       ? t("cartAdd.freeformEmpty")

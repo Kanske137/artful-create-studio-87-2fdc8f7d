@@ -70,6 +70,8 @@ function songText(id: string, name: string, field: "title" | "artist", text: str
       letterSpacingEm: o.spacing ?? 0,
       ...(o.lineHeight ? { lineHeight: o.lineHeight } : {}),
       ...(o.bold ? { spans: BOLD } : {}),
+      // Låttitlar kan vara långa: krymp till en rad i stället för att radbryta.
+      fitWidth: true,
       songField: field,
     },
   };
@@ -95,6 +97,7 @@ function ownText(id: string, name: string, text: string, rect: Rect, z: number, 
       color: o.color,
       letterSpacingEm: o.spacing ?? 0,
       ...(o.bold ? { spans: BOLD } : {}),
+      fitWidth: true,
     },
   };
 }
@@ -253,10 +256,10 @@ const WAVE_STYLES: StyleDef[] = [
     name: "Cirkelvåg",
     palette: { bg: "#16213E", ink: "#FFFFFF", muted: "#A9B4CF", accent: "#E9D9B6" },
     motif: (o, p) =>
-      waveLayer(o === "portrait" ? { xPct: 14, yPct: 8, wPct: 72, hPct: 54 } : { xPct: 8, yPct: 12, wPct: 57, hPct: 76 }, {
+      waveLayer(o === "portrait" ? { xPct: 14, yPct: 8, wPct: 72, hPct: 54 } : { xPct: 8, yPct: 14, wPct: 54, hPct: 72 }, {
         style: "circle", color: p.accent, bars: 160, innerRadiusPct: 0.46, gapRatio: 0.5,
       }),
-    block: (o) => ({ ...(o === "portrait" ? stackBelow(66) : columnRight(68, 24)), ...MODERN }),
+    block: (o) => ({ ...(o === "portrait" ? stackBelow(66) : columnRight(66, 26)), ...MODERN }),
   },
   {
     key: "spelare",
@@ -307,32 +310,32 @@ const LYRICS_STYLES: StyleDef[] = [
     name: "Vinylskiva",
     palette: { bg: "#F4F1EA", ink: "#1E1E1E", muted: "#6F6A62", accent: "#1C1C1C" },
     motif: (o, p) =>
-      lyricsLayer(o === "portrait" ? { xPct: 11.5, yPct: 7, wPct: 77, hPct: 57.75 } : { xPct: 8, yPct: 10, wPct: 60, hPct: 80 }, {
+      lyricsLayer(o === "portrait" ? { xPct: 11.5, yPct: 7, wPct: 77, hPct: 57.75 } : { xPct: 8, yPct: 14, wPct: 54, hPct: 72 }, {
         // Texten spiralar runt en mörk etikett, som en vinylskiva. Hög
         // maxstorlek så att även korta texter fyller skivan.
         style: "spiral", color: p.ink, discColor: p.accent, holeColor: p.bg, innerRadiusPct: 0.3, maxSizePt: 20,
       }),
-    block: (o) => ({ ...(o === "portrait" ? stackBelow(67) : columnRight(72, 20)), ...ROMANTIC }),
+    block: (o) => ({ ...(o === "portrait" ? stackBelow(67) : columnRight(66, 26)), ...ROMANTIC }),
   },
   {
     key: "hjarta-text",
     name: "Hjärta av text",
     palette: { bg: "#F3E3E0", ink: "#4A2B2F", muted: "#8A6A6D", accent: "#4A2B2F" },
     motif: (o, p) =>
-      lyricsLayer(o === "portrait" ? { xPct: 12.5, yPct: 7, wPct: 75, hPct: 56.25 } : { xPct: 8, yPct: 10, wPct: 60, hPct: 80 }, {
+      lyricsLayer(o === "portrait" ? { xPct: 12.5, yPct: 7, wPct: 75, hPct: 56.25 } : { xPct: 8, yPct: 14, wPct: 54, hPct: 72 }, {
         style: "heart", color: p.accent, font: "Cormorant Garamond", maxSizePt: 18,
       }),
-    block: (o) => ({ ...(o === "portrait" ? stackBelow(66) : columnRight(72, 20)), ...ROMANTIC }),
+    block: (o) => ({ ...(o === "portrait" ? stackBelow(66) : columnRight(66, 26)), ...ROMANTIC }),
   },
   {
     key: "textblock",
     name: "Textblock",
     palette: { bg: "#16213E", ink: "#FFFFFF", muted: "#A9B4CF", accent: "#E9E4D8" },
     motif: (o, p) =>
-      lyricsLayer(o === "portrait" ? { xPct: 12, yPct: 9, wPct: 76, hPct: 52 } : { xPct: 8, yPct: 10, wPct: 56, hPct: 80 }, {
+      lyricsLayer(o === "portrait" ? { xPct: 12, yPct: 9, wPct: 76, hPct: 52 } : { xPct: 8, yPct: 10, wPct: 52, hPct: 80 }, {
         style: "block", color: p.accent, uppercase: true, letterSpacingEm: 0.04, maxSizePt: 16,
       }),
-    block: (o) => ({ ...(o === "portrait" ? stackBelow(66) : columnRight(70, 22)), ...MODERN }),
+    block: (o) => ({ ...(o === "portrait" ? stackBelow(66) : columnRight(64, 28)), ...MODERN }),
   },
 ];
 

@@ -272,7 +272,8 @@
     "updated": "Varukorgen är uppdaterad",
     "blockedSong": "Välj en låt innan du beställer",
     "blockedSongLyrics": "Lägg till låttexten innan du beställer – exempeltexten trycks inte",
-    "blockedSongTexts": "Skriv dina egna texter – eller dölj raderna – innan du beställer"
+    "blockedSongTexts": "Skriv dina egna texter – eller dölj raderna – innan du beställer",
+    "blockedSongLyricsReview": "Bekräfta att du har läst igenom låttexten innan du beställer"
   },
   "scene": {
     "livingroom": "Vardagsrum",
@@ -534,6 +535,7 @@
     "colorDisc": "Skivans färg",
     "colorText": "Textens färg",
     "colorDefault": "Stilens färg",
-    "colorCustom": "Egen färg"
+    "colorCustom": "Egen färg",
+    "lyricsConfirm": "Jag har läst igenom texten – den ska tryckas så här"
   }
 }

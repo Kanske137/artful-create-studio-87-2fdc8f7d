@@ -175,6 +175,11 @@ describe("Låttavlans kundpanel", () => {
     const area = document.body.querySelector<HTMLTextAreaElement>("textarea")!;
     typeInto(area, "Vår egen text");
     expect(useSongStore.getState().lyricsEdited).toBe(true);
+    // Texten måste bekräftas som granskad innan beställning.
+    expect(useEditorStore.getState().orderBlockReason()).toBe("songLyricsReview");
+    const box = document.body.querySelector<HTMLElement>('button[role="checkbox"]')!;
+    act(() => box.click());
+    expect(useSongStore.getState().lyricsConfirmed).toBe(true);
     expect(useEditorStore.getState().orderBlockReason()).toBeNull();
   });
 
