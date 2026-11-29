@@ -320,7 +320,7 @@ export function ControlPanel({ configs, activeHandle, activeProductType, onProdu
       return (
         <div className="space-y-5">
           {aiPhotoLayers.map((l, idx, arr) => (
-            <div key={l.id} className="space-y-3">
+            <div key={l.id} className="space-y-3 rounded-xl" data-layer-id={l.id}>
               {l.defaults.multiFaceSwap?.enabled ? (
                 <MultiFaceUploadSection
                   layer={l}
@@ -505,7 +505,7 @@ function MapTabs({
       <Tabs value={activeId} onValueChange={setActiveId}>
         <TabsList className="w-full justify-start overflow-x-auto">
           {layers.map((l, idx) => (
-            <TabsTrigger key={l.id} value={l.id} className="text-xs">
+            <TabsTrigger key={l.id} value={l.id} className="text-xs" data-layer-id={l.id}>
               {l.name || t("map.tab", { n: idx + 1 })}
             </TabsTrigger>
           ))}
@@ -545,7 +545,7 @@ function PhotoLayersControls({
     const hasUpload = !!photoSources[l.id];
     const showAi = hasUpload && aiStyles.length > 0;
     return (
-      <div className="space-y-4">
+      <div className="space-y-4 rounded-xl" data-layer-id={l.id}>
         <PhotoUploadSection layerId={l.id} />
         {showShape && (
           <div className="pt-4 border-t">
@@ -580,7 +580,7 @@ function PhotoLayersControls({
           {photoLayers.map((l, idx) => {
             const hasUpload = !!photoSources[l.id];
             return (
-              <TabsTrigger key={l.id} value={l.id} className="text-xs gap-1.5">
+              <TabsTrigger key={l.id} value={l.id} className="text-xs gap-1.5" data-layer-id={l.id}>
                 {l.name || t("layer.imageTab", { n: idx + 1 })}
                 {hasUpload && (
                   <span
@@ -647,7 +647,7 @@ function PlaceLayerSection({
   const placeName = value?.placeName || "—";
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 rounded-xl" data-layer-id={layer.id}>
       {heading && (
         <h4 className="text-[11px] font-semibold uppercase tracking-wider text-foreground">
           {heading}
@@ -754,7 +754,7 @@ function StarmapSection({
   const placeName = value?.placeName || layer.defaults.placeName || "—";
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 rounded-xl" data-layer-id={layer.id}>
       <div className="space-y-1">
         <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">{t("map.selectedPlace")}</Label>
         <p className="text-sm font-medium font-serif-display">{placeName}</p>
@@ -1018,7 +1018,10 @@ function FormTextField({
   const isSum = !!layer.defaults.sumTimesOf?.length;
   const inputId = `form-${layer.id}`;
   return (
-    <div className={cn("space-y-1.5 min-w-0", layer.defaults.formHalf ? "col-span-1" : "col-span-2")}>
+    <div
+      className={cn("space-y-1.5 min-w-0 rounded-xl", layer.defaults.formHalf ? "col-span-1" : "col-span-2")}
+      data-layer-id={layer.id}
+    >
       <div className="flex items-center justify-between gap-2 min-h-5">
         <Label htmlFor={inputId} className="text-[11px] text-muted-foreground truncate">
           {layer.name}
@@ -1112,7 +1115,7 @@ function TextLayerSection({
       : FONT_FAMILIES;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 rounded-xl" data-layer-id={layer.id}>
       {heading && (
         <h4 className="text-[11px] font-semibold uppercase tracking-wider text-foreground">
           {heading}
@@ -1277,7 +1280,7 @@ function MapIconsSection({ layerId }: { layerId: string }) {
   const visible = showAll || query ? filtered : filtered.slice(0, MAP_ICON_INITIAL_COUNT);
 
   return (
-    <div className="space-y-3" data-layer-id={layerId}>
+    <div className="space-y-3" data-icons-layer-id={layerId}>
       <div className="space-y-1">
         <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">
           {t("mapIcons.heading", { defaultValue: "Ikoner" })}

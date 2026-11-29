@@ -1,0 +1,101 @@
+// Beställningsspärren förklarad: när kunden trycker på den gråa
+// beställ-knappen visar editorn VAD som saknas (orsak + exakt vilka fält) och
+// öppnar rätt panelflik med fälten markerade.
+
+export type OrderBlockReason =
+  | "generation"
+  | "photo"
+  | "photoMulti"
+  | "customize"
+  | "demo"
+  | "race"
+  | "raceExample"
+  | "song"
+  | "songLyrics"
+  | "songTexts"
+  | "songLyricsReview";
+
+/** Panelflikar som en spärr kan peka på (delmängd av ControlPanel.SectionId). */
+export type OrderBlockSection = "bild" | "forvandling" | "karta" | "stjarnhimmel" | "text" | "lopp" | "lat" | "lager";
+
+export interface OrderBlockTarget {
+  /** Lagrets id. Fälten i panelen bär samma id i data-layer-id. */
+  layerId: string;
+  /** Lagrets namn som kunden ser det (översatt). */
+  label: string;
+  /** Panelfliken där fältet finns. */
+  section: OrderBlockSection;
+}
+
+export interface OrderBlockDetails {
+  reason: OrderBlockReason | "freeformEmpty";
+  section: OrderBlockSection | null;
+  targets: OrderBlockTarget[];
+}
+
+/** Översättningsnyckel för orsakens mening (samma som hinten under priset). */
+export function orderBlockHintKey(reason: OrderBlockDetails["reason"]): string {
+  switch (reason) {
+    case "generation":
+      return "cartAdd.blockedGeneration";
+    case "demo":
+      return "cartAdd.blockedDemo";
+    case "photo":
+      return "cartAdd.blockedPhoto";
+    case "photoMulti":
+      return "cartAdd.blockedPhotoMulti";
+    case "race":
+      return "cartAdd.blockedRace";
+    case "raceExample":
+      return "cartAdd.blockedRaceExample";
+    case "song":
+      return "cartAdd.blockedSong";
+    case "songLyrics":
+      return "cartAdd.blockedSongLyrics";
+    case "songTexts":
+      return "cartAdd.blockedSongTexts";
+    case "songLyricsReview":
+      return "cartAdd.blockedSongLyricsReview";
+    case "freeformEmpty":
+      return "cartAdd.freeformEmptyHint";
+    default:
+      return "cartAdd.blockedCustomize";
+  }
+}
+
+/** Rubrik ovanför fältlistan, eller null när orsaken saknar fält. */
+export function orderBlockListKey(reason: OrderBlockDetails["reason"]): string | null {
+  switch (reason) {
+    case "customize":
+      return "cartAdd.listCustomize";
+    case "songTexts":
+      return "cartAdd.listSongTexts";
+    case "photo":
+    case "photoMulti":
+    case "demo":
+    case "generation":
+      return "cartAdd.listPhoto";
+    default:
+      return null;
+  }
+}
+
+/** Markera fälten i panelen och skrolla till det första. Körs efter att
+ *  panelfliken hunnit öppnas (mobilens bottenlåda animeras in). */
+export function highlightOrderBlockTargets(layerIds: string[], delayMs = 350): void {
+  if (typeof document === "undefined" || layerIds.length === 0) return;
+  window.setTimeout(() => {
+    const els = layerIds.flatMap((id) =>
+      Array.from(document.querySelectorAll<HTMLElement>(`[data-layer-id="${CSS.escape(id)}"]`)),
+    );
+    if (els.length === 0) return;
+    els[0]!.scrollIntoView({ behavior: "smooth", block: "center" });
+    for (const el of els) {
+      el.classList.remove("order-block-highlight");
+      // Starta om animationen även om fältet redan var markerat.
+      void el.offsetWidth;
+      el.classList.add("order-block-highlight");
+      window.setTimeout(() => el.classList.remove("order-block-highlight"), 3200);
+    }
+  }, delayMs);
+}

@@ -32,6 +32,7 @@ import {
   saveFaceSwapCache,
 } from "@/lib/face-swap-cache";
 import { track } from "@/lib/analytics";
+import type { OrderBlockDetails, OrderBlockTarget } from "@/lib/order-block";
 
 /** Namn på lager som kunden lägger till själv (fri mall), på kundens språk. */
 const FREEFORM_LAYER_NAME_KEY: Record<string, string> = {
@@ -436,6 +437,9 @@ export interface EditorState {
     | "songTexts"
     | "songLyricsReview"
     | null;
+  /** Samma spärr som orderBlockReason, plus vilken panelflik och exakt vilka
+   *  fält kunden behöver ändra. null = OK att beställa. */
+  orderBlockDetails: () => OrderBlockDetails | null;
 
   // ---------- legacy globals (derived getters; mutators apply to first layer) ----------
   // These setters/getters keep older code (EditorPage cart payload, snapshot
@@ -2080,6 +2084,88 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
 
     return null;
+  },
+  orderBlockDetails: () => {
+    const state = get();
+    if (state.config?.is_freeform) {
+      return state.hasDesignContent() ? null : { reason: "freeformEmpty", section: "lager", targets: [] };
+    }
+    const reason = state.orderBlockReason();
+    if (!reason) return null;
+    const layers = state.templateLayers().filter((l) => !state.hiddenLayerIds[l.id]);
+    const target = (l: TemplateLayer, section: OrderBlockTarget["section"]): OrderBlockTarget => ({
+      layerId: l.id,
+      label: (l.name ?? "").trim() || l.id,
+      section,
+    });
+    const editableText = (l: TemplateLayer) =>
+      l.type === "text" && !l.locks.content && !l.defaults.raceField && !l.defaults.songField;
+
+    switch (reason) {
+      case "race":
+      case "raceExample":
+        return { reason, section: "lopp", targets: [] };
+      case "song":
+      case "songLyrics":
+      case "songLyricsReview":
+        return { reason, section: "lat", targets: [] };
+      case "songTexts": {
+        const targets = layers
+          .filter((l) => {
+            if (l.type !== "text" || l.defaults.songField || l.locks.content || !l.defaults.text.trim()) return false;
+            const v = state.layerValues[l.id];
+            return v?.kind === "text" && v.visible && v.overrideText === null;
+          })
+          .map((l) => target(l, "text"));
+        return { reason, section: "text", targets };
+      }
+      case "demo": {
+        const targets = layers
+          .filter((l) => {
+            const demoUrl = (l.defaults as { demoResultUrl?: string }).demoResultUrl;
+            if (!demoUrl) return false;
+            if (l.type === "aiPhoto") return state.aiPhotoResults[l.id] === demoUrl;
+            if (l.type === "photo") return state.photoAiResults[l.id] === demoUrl;
+            return false;
+          })
+          .map((l) => target(l, l.type === "aiPhoto" ? "forvandling" : "bild"));
+        return { reason, section: targets[0]?.section ?? "bild", targets };
+      }
+      case "generation": {
+        const targets = layers
+          .filter((l) => l.type === "aiPhoto" && !state.aiPhotoResults[l.id])
+          .map((l) => target(l, "forvandling"));
+        return { reason, section: "forvandling", targets };
+      }
+      case "photo":
+      case "photoMulti": {
+        const photoLayers = layers.filter((l) => l.type === "photo");
+        const filled = photoLayers.filter((l) => !!state.photoSources[l.id]).length;
+        const missing = photoLayers.filter(
+          (l) =>
+            !state.photoSources[l.id] &&
+            (filled === 0 || (l.type === "photo" && !!l.defaults.placeholderUrl)),
+        );
+        return { reason, section: "bild", targets: missing.map((l) => target(l, "bild")) };
+      }
+      case "customize": {
+        const maps = layers.filter(
+          (l) =>
+            l.type === "map" &&
+            !l.defaults.routeStyle &&
+            (!l.locks.position || !l.locks.style || !l.locks.shape || !l.locks.visibility || !l.locks.size || !l.locks.move),
+        );
+        const stars = layers.filter((l) => l.type === "starmap");
+        const texts = layers.filter(editableText);
+        const targets = [
+          ...maps.map((l) => target(l, "karta")),
+          ...stars.map((l) => target(l, "stjarnhimmel")),
+          ...texts.map((l) => target(l, "text")),
+        ];
+        return { reason, section: targets[0]?.section ?? null, targets };
+      }
+    }
+    return { reason, section: null, targets: [] };
   },
   hasDesignContent: () => {
     const state = get();

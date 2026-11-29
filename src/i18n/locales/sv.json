@@ -273,7 +273,12 @@
     "blockedSong": "Välj en låt innan du beställer",
     "blockedSongLyrics": "Lägg till låttexten innan du beställer – exempeltexten trycks inte",
     "blockedSongTexts": "Skriv dina egna texter – eller dölj raderna – innan du beställer",
-    "blockedSongLyricsReview": "Bekräfta att du har läst igenom låttexten innan du beställer"
+    "blockedSongLyricsReview": "Bekräfta att du har läst igenom låttexten innan du beställer",
+    "blockedTitle": "Innan du kan beställa",
+    "listCustomize": "Ändra minst ett av fälten:",
+    "listSongTexts": "Skriv egen text eller dölj raden:",
+    "listPhoto": "Bild saknas i:",
+    "listMore": "+{{count}} till"
   },
   "scene": {
     "livingroom": "Vardagsrum",

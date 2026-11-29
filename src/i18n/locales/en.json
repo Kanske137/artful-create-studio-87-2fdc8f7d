@@ -268,7 +268,12 @@
     "blockedSong": "Choose a song before you order",
     "blockedSongLyrics": "Add the lyrics before you order – the sample text isn't printed",
     "blockedSongTexts": "Write your own texts – or hide the lines – before you order",
-    "blockedSongLyricsReview": "Confirm that you have read the lyrics before you order"
+    "blockedSongLyricsReview": "Confirm that you have read the lyrics before you order",
+    "blockedTitle": "Before you can order",
+    "listCustomize": "Change at least one of these:",
+    "listSongTexts": "Write your own text or hide the line:",
+    "listPhoto": "Photo missing in:",
+    "listMore": "+{{count}} more"
   },
   "scene": {
     "livingroom": "Living room",

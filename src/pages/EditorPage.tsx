@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Check, Loader2, Palette, ShoppingCart, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useResultActionsStore } from "@/stores/resultActionsStore";
+import { useOrderBlockStore } from "@/stores/orderBlockStore";
 import { useShopContextStore } from "@/stores/shopContextStore";
 import { formatPrice, formatMoney, hasKnownRate } from "@/lib/format-price";
 import { useShopifyPriceMap, priceFromMap } from "@/hooks/useShopifyPriceMap";
@@ -357,6 +358,20 @@ export default function EditorPage() {
     : isFreeform && !hasDesignContent()
       ? t("cartAdd.freeformEmpty")
       : undefined;
+
+  // Tryck på den gråa beställ-knappen: visa rutan "Innan du kan beställa"
+  // överst i panelen, öppna fliken där det saknas något och markera fälten.
+  const handleBlockedClick = () => {
+    const details = useEditorStore.getState().orderBlockDetails();
+    if (!details) return;
+    useOrderBlockStore.getState().show(details);
+    if (details.section) openSection(details.section);
+    track("order_blocked_click", {
+      reason: details.reason,
+      fields: details.targets.length,
+      handle: config?.shopify_handle,
+    });
+  };
 
   // Återställ sparad design när rätt mall och material är laddade. Byter
   // först till radens material om sidan öppnades med ett annat.
@@ -811,6 +826,7 @@ export default function EditorPage() {
         disabled={!canAddToCart}
         disabledHint={blockHint}
         onAdd={handleAddToCart}
+        onBlockedClick={handleBlockedClick}
         showCartHint={showCartHint}
         isUpdate={editRestored}
       />

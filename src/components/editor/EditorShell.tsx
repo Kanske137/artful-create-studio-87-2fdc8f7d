@@ -8,6 +8,7 @@ import type { ProductConfig, ProductType } from "@/lib/product-config";
 import { cn } from "@/lib/utils";
 import { postEditorResize } from "@/lib/iframe-resize";
 import { AiBusyOverlay } from "./AiBusyOverlay";
+import { OrderBlockNotice } from "./OrderBlockNotice";
 import { useIsAnyAiBusy } from "@/stores/aiBusyStore";
 import { useResultActionsStore } from "@/stores/resultActionsStore";
 import { useParentViewport } from "@/hooks/useParentViewport";
@@ -86,13 +87,16 @@ export function EditorShell({ configs, activeHandle, activeProductType, onProduc
   const activeLabel = activeMeta ? t(activeMeta.labelKey) : "";
 
   const sectionContent = activeId ? (
-    <ControlPanel
-      configs={configs}
-      activeHandle={activeHandle}
-      activeProductType={activeProductType}
-      onProductChange={onProductChange}
-      sectionId={activeId}
-    />
+    <>
+      <OrderBlockNotice />
+      <ControlPanel
+        configs={configs}
+        activeHandle={activeHandle}
+        activeProductType={activeProductType}
+        onProductChange={onProductChange}
+        sectionId={activeId}
+      />
+    </>
   ) : null;
 
   return (

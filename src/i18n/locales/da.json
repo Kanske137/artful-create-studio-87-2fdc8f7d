@@ -273,7 +273,12 @@
     "blockedSong": "Vælg en sang, før du bestiller",
     "blockedSongLyrics": "Tilføj sangteksten, før du bestiller – eksempelteksten bliver ikke trykt",
     "blockedSongTexts": "Skriv dine egne tekster – eller skjul linjerne – før du bestiller",
-    "blockedSongLyricsReview": "Bekræft, at du har læst sangteksten igennem, før du bestiller"
+    "blockedSongLyricsReview": "Bekræft, at du har læst sangteksten igennem, før du bestiller",
+    "blockedTitle": "Før du kan bestille",
+    "listCustomize": "Ændr mindst ét af felterne:",
+    "listSongTexts": "Skriv din egen tekst, eller skjul linjen:",
+    "listPhoto": "Billede mangler i:",
+    "listMore": "+{{count}} mere"
   },
   "scene": {
     "livingroom": "Stue",

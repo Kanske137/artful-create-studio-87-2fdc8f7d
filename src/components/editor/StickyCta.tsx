@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Loader2, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,9 @@ interface Props {
    *  behöver göra innan beställning (t.ex. ladda upp bild / trycka Skapa). */
   disabledHint?: string;
   onAdd: () => void;
+  /** Tryck på den gråa knappen: visa vad som saknas i stället för att inget
+   *  händer. Utan den är knappen helt inaktiverad som förut. */
+  onBlockedClick?: () => void;
   /** Show a pulsing "Är du nöjd?"-badge above the cart button (mobile only). */
   showCartHint?: boolean;
   /** Redigerar en rad från kundvagnen: knappen uppdaterar raden. */
@@ -22,9 +26,25 @@ interface Props {
   className?: string;
 }
 
-export function StickyCta({ price, compareAtPrice, summary, loading, disabled, disabledHint, onAdd, showCartHint, isUpdate, className }: Props) {
+export function StickyCta({ price, compareAtPrice, summary, loading, disabled, disabledHint, onAdd, onBlockedClick, showCartHint, isUpdate, className }: Props) {
   const { t } = useTranslation();
   const hintVisible = !!showCartHint && !loading && !disabled;
+  // Kort markering av hinten efter ett tryck på den gråa knappen.
+  const [flash, setFlash] = useState(0);
+  useEffect(() => {
+    if (!flash) return;
+    const id = window.setTimeout(() => setFlash(0), 2400);
+    return () => window.clearTimeout(id);
+  }, [flash]);
+  const blocked = !!disabled && !!onBlockedClick;
+  const onClick = () => {
+    if (blocked) {
+      setFlash((n) => n + 1);
+      onBlockedClick!();
+      return;
+    }
+    onAdd();
+  };
   return (
     <div
       className={cn(
@@ -57,14 +77,27 @@ export function StickyCta({ price, compareAtPrice, summary, loading, disabled, d
           <div className="text-base md:text-lg font-semibold leading-tight">{price}</div>
         )}
         {disabled && !loading && disabledHint && (
-          <div className="text-[11px] opacity-85 leading-tight mt-0.5">{disabledHint}</div>
+          <div
+            className={cn(
+              "text-[11px] leading-tight mt-0.5 transition-colors",
+              flash ? "text-amber-300 font-semibold opacity-100" : "opacity-85",
+            )}
+            data-testid="cta-block-hint"
+          >
+            {disabledHint}
+          </div>
         )}
       </div>
       <Button
-        onClick={onAdd}
-        disabled={loading || disabled}
+        onClick={onClick}
+        disabled={loading || (disabled && !blocked)}
+        aria-disabled={disabled || undefined}
         aria-label={t(isUpdate ? "cart.update" : "common.addToCart")}
-        className="h-12 md:h-12 rounded-full bg-background text-foreground hover:bg-background/90 px-5 md:px-7 font-semibold disabled:opacity-50"
+        title={blocked ? disabledHint : undefined}
+        className={cn(
+          "h-12 md:h-12 rounded-full bg-background text-foreground hover:bg-background/90 px-5 md:px-7 font-semibold disabled:opacity-50",
+          blocked && "opacity-50 hover:bg-background",
+        )}
       >
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin" />

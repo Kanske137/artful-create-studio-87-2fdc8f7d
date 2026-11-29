@@ -273,7 +273,12 @@
     "blockedSong": "Valitse kappale ennen tilaamista",
     "blockedSongLyrics": "Lisää sanoitus ennen tilaamista – esimerkkitekstiä ei tulosteta",
     "blockedSongTexts": "Kirjoita omat tekstisi – tai piilota rivit – ennen tilaamista",
-    "blockedSongLyricsReview": "Vahvista, että olet lukenut sanoituksen ennen tilaamista"
+    "blockedSongLyricsReview": "Vahvista, että olet lukenut sanoituksen ennen tilaamista",
+    "blockedTitle": "Ennen kuin voit tilata",
+    "listCustomize": "Muuta vähintään yhtä näistä kentistä:",
+    "listSongTexts": "Kirjoita oma teksti tai piilota rivi:",
+    "listPhoto": "Kuva puuttuu:",
+    "listMore": "+{{count}} lisää"
   },
   "scene": {
     "livingroom": "Olohuone",
