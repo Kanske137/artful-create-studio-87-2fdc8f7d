@@ -1,0 +1,2818 @@
+{
+ "orientations": [
+  "portrait"
+ ],
+ "defaultOrientation": "portrait",
+ "defaultLayoutName": "Typografisk",
+ "defaultLayout": {
+  "portrait": {
+   "aspect": "3:4",
+   "background": {
+    "color": "#F4F1EA"
+   },
+   "layers": [
+    {
+     "id": "mt-a-bar",
+     "name": "Färgyta",
+     "type": "image",
+     "xPct": 11.0867,
+     "yPct": 9.59,
+     "wPct": 77.8267,
+     "hPct": 1.347,
+     "rotation": 0,
+     "zIndex": 2,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": true,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "url": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-rod-vit.svg?v=1",
+      "fit": "cover",
+      "shape": "rect"
+     }
+    },
+    {
+     "id": "mt-a-rule1",
+     "name": "Linje",
+     "type": "shape",
+     "xPct": 11.0867,
+     "yPct": 67.96,
+     "wPct": 77.8267,
+     "hPct": 0.2245,
+     "rotation": 0,
+     "zIndex": 6,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": true,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "kind": "line-horizontal",
+      "strokeMm": 0.5987,
+      "color": "#171717"
+     }
+    },
+    {
+     "id": "mt-a-rule2",
+     "name": "Linje",
+     "type": "shape",
+     "xPct": 11.0867,
+     "yPct": 87.267,
+     "wPct": 77.8267,
+     "hPct": 0.1123,
+     "rotation": 0,
+     "zIndex": 6,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": true,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "kind": "line-horizontal",
+      "strokeMm": 0.2993,
+      "color": "#171717"
+     }
+    },
+    {
+     "id": "mt-kicker",
+     "name": "Rubrik",
+     "type": "text",
+     "xPct": 11.0867,
+     "yPct": 12.9575,
+     "wPct": 77.8267,
+     "hPct": 2.694,
+     "rotation": 0,
+     "zIndex": 10,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": false,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "text": "En dag att minnas",
+      "font": "JetBrains Mono",
+      "fontSizePt": 11.58,
+      "align": "center",
+      "valign": "middle",
+      "color": "#171717",
+      "letterSpacingEm": 0.2,
+      "lineHeight": 1.15,
+      "uppercase": true,
+      "fitWidth": true,
+      "formGroup": "Matchen"
+     }
+    },
+    {
+     "id": "mt-home",
+     "name": "Hemmalag",
+     "type": "text",
+     "xPct": 11.0867,
+     "yPct": 17.672,
+     "wPct": 77.8267,
+     "hPct": 9.429,
+     "rotation": 0,
+     "zIndex": 10,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": false,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "text": "Björkvallens IF",
+      "font": "Anton",
+      "fontSizePt": 58.8,
+      "align": "center",
+      "valign": "middle",
+      "color": "#171717",
+      "letterSpacingEm": 0.0,
+      "lineHeight": 1.15,
+      "uppercase": true,
+      "fitWidth": true,
+      "formGroup": "Matchen"
+     }
+    },
+    {
+     "id": "mt-away",
+     "name": "Bortalag",
+     "type": "text",
+     "xPct": 11.0867,
+     "yPct": 30.244,
+     "wPct": 77.8267,
+     "hPct": 9.429,
+     "rotation": 0,
+     "zIndex": 10,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": false,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "text": "IK Ekhagen",
+      "font": "Anton",
+      "fontSizePt": 58.8,
+      "align": "center",
+      "valign": "middle",
+      "color": "#171717",
+      "letterSpacingEm": 0.0,
+      "lineHeight": 1.15,
+      "uppercase": true,
+      "fitWidth": true,
+      "formGroup": "Matchen"
+     }
+    },
+    {
+     "id": "mt-score",
+     "name": "Resultat",
+     "type": "text",
+     "xPct": 11.0867,
+     "yPct": 40.571,
+     "wPct": 77.8267,
+     "hPct": 25.8175,
+     "rotation": 0,
+     "zIndex": 10,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": false,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "text": "3–2",
+      "font": "Anton",
+      "fontSizePt": 204.91,
+      "align": "center",
+      "valign": "middle",
+      "color": "#B3202A",
+      "letterSpacingEm": 0.0,
+      "lineHeight": 1.15,
+      "fitWidth": true,
+      "formGroup": "Matchen"
+     }
+    },
+    {
+     "id": "mt-date",
+     "name": "Datum",
+     "type": "text",
+     "xPct": 11.0867,
+     "yPct": 69.5315,
+     "wPct": 38.9133,
+     "hPct": 2.694,
+     "rotation": 0,
+     "zIndex": 10,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": false,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "text": "14 juni 2026",
+      "font": "JetBrains Mono",
+      "fontSizePt": 11.58,
+      "align": "left",
+      "valign": "middle",
+      "color": "#171717",
+      "letterSpacingEm": 0.1,
+      "lineHeight": 1.15,
+      "uppercase": true,
+      "fitWidth": true,
+      "formGroup": "Matchen",
+      "formHalf": true
+     }
+    },
+    {
+     "id": "mt-time",
+     "name": "Avspark",
+     "type": "text",
+     "xPct": 11.0867,
+     "yPct": 72.45,
+     "wPct": 38.9133,
+     "hPct": 2.694,
+     "rotation": 0,
+     "zIndex": 10,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": false,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "text": "15.00",
+      "font": "JetBrains Mono",
+      "fontSizePt": 11.58,
+      "align": "left",
+      "valign": "middle",
+      "color": "#171717",
+      "letterSpacingEm": 0.1,
+      "lineHeight": 1.15,
+      "uppercase": true,
+      "fitWidth": true,
+      "formGroup": "Matchen",
+      "formHalf": true
+     }
+    },
+    {
+     "id": "mt-venue",
+     "name": "Arena",
+     "type": "text",
+     "xPct": 50.0,
+     "yPct": 69.5315,
+     "wPct": 38.9133,
+     "hPct": 2.694,
+     "rotation": 0,
+     "zIndex": 10,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": false,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "text": "Björkvallen",
+      "font": "JetBrains Mono",
+      "fontSizePt": 11.58,
+      "align": "right",
+      "valign": "middle",
+      "color": "#171717",
+      "letterSpacingEm": 0.1,
+      "lineHeight": 1.15,
+      "uppercase": true,
+      "fitWidth": true,
+      "formGroup": "Matchen",
+      "formHalf": true
+     }
+    },
+    {
+     "id": "mt-crowd",
+     "name": "Publik",
+     "type": "text",
+     "xPct": 50.0,
+     "yPct": 72.45,
+     "wPct": 38.9133,
+     "hPct": 2.694,
+     "rotation": 0,
+     "zIndex": 10,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": false,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "text": "Publik: 212",
+      "font": "JetBrains Mono",
+      "fontSizePt": 11.58,
+      "align": "right",
+      "valign": "middle",
+      "color": "#171717",
+      "letterSpacingEm": 0.1,
+      "lineHeight": 1.15,
+      "uppercase": true,
+      "fitWidth": true,
+      "formGroup": "Matchen",
+      "formHalf": true
+     }
+    },
+    {
+     "id": "mt-custom",
+     "name": "Egen rad",
+     "type": "text",
+     "xPct": 11.0867,
+     "yPct": 88.165,
+     "wPct": 77.8267,
+     "hPct": 3.8165,
+     "rotation": 0,
+     "zIndex": 10,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": false,
+      "visibility": false,
+      "style": true
+     },
+     "defaults": {
+      "text": "Första matchen med pappa på läktaren",
+      "font": "Cormorant Garamond",
+      "fontSizePt": 17.82,
+      "align": "center",
+      "valign": "middle",
+      "color": "#171717",
+      "letterSpacingEm": 0.0,
+      "lineHeight": 1.15,
+      "spans": [
+       {
+        "start": 0,
+        "end": 200,
+        "italic": true
+       }
+      ],
+      "fitWidth": true,
+      "formGroup": "Matchen"
+     }
+    },
+    {
+     "id": "mt-a-vs",
+     "name": "Etikett",
+     "type": "text",
+     "xPct": 11.0867,
+     "yPct": 27.3255,
+     "wPct": 77.8267,
+     "hPct": 2.694,
+     "rotation": 0,
+     "zIndex": 10,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": true,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "text": "mot",
+      "font": "Cormorant Garamond",
+      "fontSizePt": 21.38,
+      "align": "center",
+      "valign": "middle",
+      "color": "#6B665C",
+      "letterSpacingEm": 0.0,
+      "lineHeight": 1.15,
+      "spans": [
+       {
+        "start": 0,
+        "end": 200,
+        "italic": true
+       }
+      ],
+      "fitWidth": true
+     }
+    },
+    {
+     "id": "mt-hg",
+     "name": "Textruta",
+     "type": "text",
+     "xPct": 11.0867,
+     "yPct": 76.94,
+     "wPct": 37.4167,
+     "hPct": 9.429,
+     "rotation": 0,
+     "zIndex": 10,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": false,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "text": "Alva Lindqvist 12', 38'\nElsa Holm 51'",
+      "font": "Barlow",
+      "fontSizePt": 13.36,
+      "align": "left",
+      "valign": "top",
+      "color": "#171717",
+      "letterSpacingEm": 0.0,
+      "lineHeight": 1.15
+     }
+    },
+    {
+     "id": "mt-ag",
+     "name": "Textruta",
+     "type": "text",
+     "xPct": 51.4967,
+     "yPct": 76.94,
+     "wPct": 37.4167,
+     "hPct": 9.429,
+     "rotation": 0,
+     "zIndex": 10,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": false,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "text": "Noah Berg 23'\nLiam Ek 77'",
+      "font": "Barlow",
+      "fontSizePt": 13.36,
+      "align": "right",
+      "valign": "top",
+      "color": "#171717",
+      "letterSpacingEm": 0.0,
+      "lineHeight": 1.15
+     }
+    }
+   ]
+  },
+  "landscape": {
+   "aspect": "4:3",
+   "background": {
+    "color": "#F4F1EA"
+   },
+   "layers": []
+  }
+ },
+ "extraLayouts": [
+  {
+   "id": "mt-b",
+   "name": "Stjärnhimmel över arenan",
+   "defaultLayout": {
+    "portrait": {
+     "aspect": "3:4",
+     "background": {
+      "color": "#F2EEE6"
+     },
+     "layers": [
+      {
+       "id": "mt-sky",
+       "name": "Stjärnhimmel",
+       "type": "starmap",
+       "xPct": 20.6133,
+       "yPct": 12.88,
+       "wPct": 58.7733,
+       "hPct": 44.08,
+       "rotation": 0,
+       "zIndex": 3,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "dateISO": "2026-06-14",
+        "timeHHMM": "15:00",
+        "center": [
+         18.0686,
+         59.3293
+        ],
+        "placeName": "Björkvallen",
+        "bgColor": "#0F1A2E",
+        "starColor": "#F4EBD0",
+        "lineColor": "#8A9BB8",
+        "showConstellations": true,
+        "showGrid": false,
+        "shape": "circle"
+       }
+      },
+      {
+       "id": "mt-b-rule",
+       "name": "Linje",
+       "type": "shape",
+       "xPct": 45.36,
+       "yPct": 81.552,
+       "wPct": 9.28,
+       "hPct": 0.232,
+       "rotation": 0,
+       "zIndex": 6,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "kind": "line-horizontal",
+        "strokeMm": 0.6187,
+        "color": "#171717"
+       }
+      },
+      {
+       "id": "mt-kicker",
+       "name": "Rubrik",
+       "type": "text",
+       "xPct": 9.7867,
+       "yPct": 8.704,
+       "wPct": 80.4267,
+       "hPct": 2.552,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "En dag att minnas",
+        "font": "JetBrains Mono",
+        "fontSizePt": 11.97,
+        "align": "center",
+        "valign": "middle",
+        "color": "#171717",
+        "letterSpacingEm": 0.2,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Matchen"
+       }
+      },
+      {
+       "id": "mt-home",
+       "name": "Hemmalag",
+       "type": "text",
+       "xPct": 9.7867,
+       "yPct": 58.816,
+       "wPct": 80.4267,
+       "hPct": 5.336,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Björkvallens IF",
+        "font": "Anton",
+        "fontSizePt": 31.3,
+        "align": "center",
+        "valign": "middle",
+        "color": "#171717",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Matchen"
+       }
+      },
+      {
+       "id": "mt-away",
+       "name": "Bortalag",
+       "type": "text",
+       "xPct": 9.7867,
+       "yPct": 74.824,
+       "wPct": 80.4267,
+       "hPct": 5.336,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "IK Ekhagen",
+        "font": "Anton",
+        "fontSizePt": 31.3,
+        "align": "center",
+        "valign": "middle",
+        "color": "#171717",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Matchen"
+       }
+      },
+      {
+       "id": "mt-score",
+       "name": "Resultat",
+       "type": "text",
+       "xPct": 9.7867,
+       "yPct": 64.152,
+       "wPct": 80.4267,
+       "hPct": 10.672,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "3–2",
+        "font": "Anton",
+        "fontSizePt": 77.34,
+        "align": "center",
+        "valign": "middle",
+        "color": "#B3202A",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "fitWidth": true,
+        "formGroup": "Matchen"
+       }
+      },
+      {
+       "id": "mt-date",
+       "name": "Datum",
+       "type": "text",
+       "xPct": 9.7867,
+       "yPct": 82.944,
+       "wPct": 80.4267,
+       "hPct": 2.784,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "14 juni 2026",
+        "font": "JetBrains Mono",
+        "fontSizePt": 12.89,
+        "align": "center",
+        "valign": "middle",
+        "color": "#171717",
+        "letterSpacingEm": 0.12,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Matchen",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "mt-venue",
+       "name": "Arena",
+       "type": "text",
+       "xPct": 9.7867,
+       "yPct": 85.96,
+       "wPct": 80.4267,
+       "hPct": 2.784,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Björkvallen",
+        "font": "JetBrains Mono",
+        "fontSizePt": 12.89,
+        "align": "center",
+        "valign": "middle",
+        "color": "#171717",
+        "letterSpacingEm": 0.12,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Matchen",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "mt-coords",
+       "name": "Koordinater",
+       "type": "text",
+       "xPct": 9.7867,
+       "yPct": 89.44,
+       "wPct": 80.4267,
+       "hPct": 2.552,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": false,
+        "style": true
+       },
+       "defaults": {
+        "text": "59.3293° N, 18.0686° E",
+        "font": "JetBrains Mono",
+        "fontSizePt": 10.12,
+        "align": "center",
+        "valign": "middle",
+        "color": "#6B665C",
+        "letterSpacingEm": 0.12,
+        "lineHeight": 1.15,
+        "fitWidth": true,
+        "formGroup": "Matchen"
+       }
+      }
+     ]
+    },
+    "landscape": {
+     "aspect": "4:3",
+     "background": {
+      "color": "#F2EEE6"
+     },
+     "layers": []
+    }
+   }
+  },
+  {
+   "id": "mt-c",
+   "name": "Biljetten",
+   "defaultLayout": {
+    "portrait": {
+     "aspect": "3:4",
+     "background": {
+      "color": "#D9D3C7"
+     },
+     "layers": [
+      {
+       "id": "mt-c-body",
+       "name": "Färgyta",
+       "type": "image",
+       "xPct": 15.0,
+       "yPct": 7.0,
+       "wPct": 70.0,
+       "hPct": 86.0,
+       "rotation": 0,
+       "zIndex": 2,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-solid-ffffff.svg?v=1",
+        "fit": "cover",
+        "shape": "rect"
+       }
+      },
+      {
+       "id": "mt-c-head",
+       "name": "Färgyta",
+       "type": "image",
+       "xPct": 15.0,
+       "yPct": 7.0,
+       "wPct": 70.0,
+       "hPct": 14.0,
+       "rotation": 0,
+       "zIndex": 3,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-rod-vit.svg?v=1",
+        "fit": "cover",
+        "shape": "rect"
+       }
+      },
+      {
+       "id": "mt-c-perf",
+       "name": "Linje",
+       "type": "shape",
+       "xPct": 15.0,
+       "yPct": 70.75,
+       "wPct": 70.0,
+       "hPct": 0.25,
+       "rotation": 0,
+       "zIndex": 6,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "kind": "line-horizontal",
+        "strokeMm": 0.6667,
+        "color": "#BDB6A8"
+       }
+      },
+      {
+       "id": "mt-c-notch1",
+       "name": "Färgyta",
+       "type": "image",
+       "xPct": 12.0,
+       "yPct": 68.625,
+       "wPct": 6.0,
+       "hPct": 4.5,
+       "rotation": 0,
+       "zIndex": 4,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-solid-d9d3c7.svg?v=1",
+        "fit": "cover",
+        "shape": "circle"
+       }
+      },
+      {
+       "id": "mt-c-notch2",
+       "name": "Färgyta",
+       "type": "image",
+       "xPct": 82.0,
+       "yPct": 68.625,
+       "wPct": 6.0,
+       "hPct": 4.5,
+       "rotation": 0,
+       "zIndex": 4,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-solid-d9d3c7.svg?v=1",
+        "fit": "cover",
+        "shape": "circle"
+       }
+      },
+      {
+       "id": "mt-home",
+       "name": "Hemmalag",
+       "type": "text",
+       "xPct": 18.3333,
+       "yPct": 23.5,
+       "wPct": 63.3333,
+       "hPct": 7.25,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Björkvallens IF",
+        "font": "Anton",
+        "fontSizePt": 41.67,
+        "align": "center",
+        "valign": "middle",
+        "color": "#171717",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Matchen"
+       }
+      },
+      {
+       "id": "mt-away",
+       "name": "Bortalag",
+       "type": "text",
+       "xPct": 18.3333,
+       "yPct": 33.5,
+       "wPct": 63.3333,
+       "hPct": 7.25,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "IK Ekhagen",
+        "font": "Anton",
+        "fontSizePt": 41.67,
+        "align": "center",
+        "valign": "middle",
+        "color": "#171717",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Matchen"
+       }
+      },
+      {
+       "id": "mt-score",
+       "name": "Resultat",
+       "type": "text",
+       "xPct": 18.3333,
+       "yPct": 41.25,
+       "wPct": 63.3333,
+       "hPct": 15.5,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "3–2",
+        "font": "Anton",
+        "fontSizePt": 111.12,
+        "align": "center",
+        "valign": "middle",
+        "color": "#B3202A",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "fitWidth": true,
+        "formGroup": "Matchen"
+       }
+      },
+      {
+       "id": "mt-date",
+       "name": "Datum",
+       "type": "text",
+       "xPct": 18.3333,
+       "yPct": 14.5,
+       "wPct": 63.3333,
+       "hPct": 3.75,
+       "rotation": 0,
+       "zIndex": 11,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "14 juni 2026",
+        "font": "JetBrains Mono",
+        "fontSizePt": 13.89,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.14,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Matchen",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "mt-time",
+       "name": "Avspark",
+       "type": "text",
+       "xPct": 50.0,
+       "yPct": 61.75,
+       "wPct": 31.6667,
+       "hPct": 2.75,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "15.00",
+        "font": "JetBrains Mono",
+        "fontSizePt": 13.89,
+        "align": "right",
+        "valign": "middle",
+        "color": "#171717",
+        "letterSpacingEm": 0.1,
+        "lineHeight": 1.15,
+        "fitWidth": true,
+        "formGroup": "Matchen",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "mt-venue",
+       "name": "Arena",
+       "type": "text",
+       "xPct": 18.3333,
+       "yPct": 57.75,
+       "wPct": 63.3333,
+       "hPct": 3.25,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Björkvallen",
+        "font": "Barlow",
+        "fontSizePt": 16.87,
+        "align": "center",
+        "valign": "middle",
+        "color": "#171717",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "spans": [
+         {
+          "start": 0,
+          "end": 200,
+          "bold": true
+         }
+        ],
+        "fitWidth": true,
+        "formGroup": "Matchen",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "mt-crowd",
+       "name": "Publik",
+       "type": "text",
+       "xPct": 18.3333,
+       "yPct": 65.0,
+       "wPct": 63.3333,
+       "hPct": 2.75,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Publik: 212",
+        "font": "JetBrains Mono",
+        "fontSizePt": 11.91,
+        "align": "left",
+        "valign": "middle",
+        "color": "#6B665C",
+        "letterSpacingEm": 0.14,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Matchen",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "mt-custom",
+       "name": "Egen rad",
+       "type": "text",
+       "xPct": 18.3333,
+       "yPct": 84.5,
+       "wPct": 63.3333,
+       "hPct": 6.5,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": false,
+        "style": true
+       },
+       "defaults": {
+        "text": "Första matchen med pappa på läktaren",
+        "font": "Cormorant Garamond",
+        "fontSizePt": 18.85,
+        "align": "center",
+        "valign": "middle",
+        "color": "#171717",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "spans": [
+         {
+          "start": 0,
+          "end": 200,
+          "italic": true
+         }
+        ],
+        "formGroup": "Matchen"
+       }
+      },
+      {
+       "id": "mt-sec",
+       "name": "Sektion",
+       "type": "text",
+       "xPct": 18.3333,
+       "yPct": 76.5,
+       "wPct": 15.8333,
+       "hPct": 6.0,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "B",
+        "font": "Anton",
+        "fontSizePt": 35.72,
+        "align": "center",
+        "valign": "middle",
+        "color": "#171717",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "fitWidth": true,
+        "formGroup": "Biljetten",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "mt-row",
+       "name": "Rad",
+       "type": "text",
+       "xPct": 34.1667,
+       "yPct": 76.5,
+       "wPct": 15.8333,
+       "hPct": 6.0,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "7",
+        "font": "Anton",
+        "fontSizePt": 35.72,
+        "align": "center",
+        "valign": "middle",
+        "color": "#171717",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "fitWidth": true,
+        "formGroup": "Biljetten",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "mt-seat",
+       "name": "Plats",
+       "type": "text",
+       "xPct": 50.0,
+       "yPct": 76.5,
+       "wPct": 15.8333,
+       "hPct": 6.0,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "14",
+        "font": "Anton",
+        "fontSizePt": 35.72,
+        "align": "center",
+        "valign": "middle",
+        "color": "#171717",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "fitWidth": true,
+        "formGroup": "Biljetten",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "mt-gate",
+       "name": "Ingång",
+       "type": "text",
+       "xPct": 65.8333,
+       "yPct": 76.5,
+       "wPct": 15.8333,
+       "hPct": 6.0,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "3",
+        "font": "Anton",
+        "fontSizePt": 35.72,
+        "align": "center",
+        "valign": "middle",
+        "color": "#171717",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "fitWidth": true,
+        "formGroup": "Biljetten",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "mt-c-label",
+       "name": "Etikett",
+       "type": "text",
+       "xPct": 18.3333,
+       "yPct": 9.0,
+       "wPct": 63.3333,
+       "hPct": 5.0,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Inträdesbiljett",
+        "font": "Anton",
+        "fontSizePt": 31.75,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.04,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true
+       }
+      },
+      {
+       "id": "mt-c-vs",
+       "name": "Etikett",
+       "type": "text",
+       "xPct": 18.3333,
+       "yPct": 30.75,
+       "wPct": 63.3333,
+       "hPct": 2.75,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "mot",
+        "font": "Cormorant Garamond",
+        "fontSizePt": 21.83,
+        "align": "center",
+        "valign": "middle",
+        "color": "#6B665C",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "spans": [
+         {
+          "start": 0,
+          "end": 200,
+          "italic": true
+         }
+        ],
+        "fitWidth": true
+       }
+      },
+      {
+       "id": "mt-c-kick",
+       "name": "Etikett",
+       "type": "text",
+       "xPct": 18.3333,
+       "yPct": 61.75,
+       "wPct": 31.6667,
+       "hPct": 2.75,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Avspark",
+        "font": "JetBrains Mono",
+        "fontSizePt": 11.91,
+        "align": "left",
+        "valign": "middle",
+        "color": "#6B665C",
+        "letterSpacingEm": 0.14,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true
+       }
+      },
+      {
+       "id": "mt-c-l0",
+       "name": "Etikett",
+       "type": "text",
+       "xPct": 18.3333,
+       "yPct": 73.75,
+       "wPct": 15.8333,
+       "hPct": 2.5,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Sektion",
+        "font": "JetBrains Mono",
+        "fontSizePt": 10.91,
+        "align": "center",
+        "valign": "middle",
+        "color": "#6B665C",
+        "letterSpacingEm": 0.14,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true
+       }
+      },
+      {
+       "id": "mt-c-l1",
+       "name": "Etikett",
+       "type": "text",
+       "xPct": 34.1667,
+       "yPct": 73.75,
+       "wPct": 15.8333,
+       "hPct": 2.5,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Rad",
+        "font": "JetBrains Mono",
+        "fontSizePt": 10.91,
+        "align": "center",
+        "valign": "middle",
+        "color": "#6B665C",
+        "letterSpacingEm": 0.14,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true
+       }
+      },
+      {
+       "id": "mt-c-l2",
+       "name": "Etikett",
+       "type": "text",
+       "xPct": 50.0,
+       "yPct": 73.75,
+       "wPct": 15.8333,
+       "hPct": 2.5,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Plats",
+        "font": "JetBrains Mono",
+        "fontSizePt": 10.91,
+        "align": "center",
+        "valign": "middle",
+        "color": "#6B665C",
+        "letterSpacingEm": 0.14,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true
+       }
+      },
+      {
+       "id": "mt-c-l3",
+       "name": "Etikett",
+       "type": "text",
+       "xPct": 65.8333,
+       "yPct": 73.75,
+       "wPct": 15.8333,
+       "hPct": 2.5,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Ingång",
+        "font": "JetBrains Mono",
+        "fontSizePt": 10.91,
+        "align": "center",
+        "valign": "middle",
+        "color": "#6B665C",
+        "letterSpacingEm": 0.14,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true
+       }
+      }
+     ]
+    },
+    "landscape": {
+     "aspect": "4:3",
+     "background": {
+      "color": "#D9D3C7"
+     },
+     "layers": []
+    }
+   }
+  },
+  {
+   "id": "mt-d",
+   "name": "Målen i tur och ordning",
+   "defaultLayout": {
+    "portrait": {
+     "aspect": "3:4",
+     "background": {
+      "color": "#B3202A"
+     },
+     "layers": [
+      {
+       "id": "mt-paint",
+       "name": "Färgyta",
+       "type": "image",
+       "xPct": 0.0,
+       "yPct": 0.0,
+       "wPct": 100.0,
+       "hPct": 100.0,
+       "rotation": 0,
+       "zIndex": 0,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-rod-vit.svg?v=1",
+        "fit": "cover",
+        "shape": "rect"
+       }
+      },
+      {
+       "id": "mt-d-chip",
+       "name": "Färgyta",
+       "type": "image",
+       "xPct": 41.6187,
+       "yPct": 14.529,
+       "wPct": 16.7627,
+       "hPct": 9.429,
+       "rotation": 0,
+       "zIndex": 4,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-fill-band-rod-vit.svg?v=1",
+        "fit": "cover",
+        "shape": "rect"
+       }
+      },
+      {
+       "id": "mt-d-axis",
+       "name": "Linje",
+       "type": "shape",
+       "xPct": 49.8503,
+       "yPct": 27.101,
+       "wPct": 0.2993,
+       "hPct": 54.329,
+       "rotation": 0,
+       "zIndex": 6,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "kind": "line-vertical",
+        "strokeMm": 0.5987,
+        "color": "#FFFFFF"
+       }
+      },
+      {
+       "id": "mt-d-dot0",
+       "name": "Färgyta",
+       "type": "image",
+       "xPct": 48.653,
+       "yPct": 29.1215,
+       "wPct": 2.694,
+       "hPct": 2.0205,
+       "rotation": 0,
+       "zIndex": 7,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-solid-ffffff.svg?v=1",
+        "fit": "cover",
+        "shape": "circle"
+       }
+      },
+      {
+       "id": "mt-d-dot1",
+       "name": "Färgyta",
+       "type": "image",
+       "xPct": 48.653,
+       "yPct": 37.877,
+       "wPct": 2.694,
+       "hPct": 2.0205,
+       "rotation": 0,
+       "zIndex": 7,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-solid-ffffff.svg?v=1",
+        "fit": "cover",
+        "shape": "circle"
+       }
+      },
+      {
+       "id": "mt-d-dot2",
+       "name": "Färgyta",
+       "type": "image",
+       "xPct": 48.653,
+       "yPct": 46.6325,
+       "wPct": 2.694,
+       "hPct": 2.0205,
+       "rotation": 0,
+       "zIndex": 7,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-solid-ffffff.svg?v=1",
+        "fit": "cover",
+        "shape": "circle"
+       }
+      },
+      {
+       "id": "mt-d-dot3",
+       "name": "Färgyta",
+       "type": "image",
+       "xPct": 48.653,
+       "yPct": 55.388,
+       "wPct": 2.694,
+       "hPct": 2.0205,
+       "rotation": 0,
+       "zIndex": 7,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-solid-ffffff.svg?v=1",
+        "fit": "cover",
+        "shape": "circle"
+       }
+      },
+      {
+       "id": "mt-d-dot4",
+       "name": "Färgyta",
+       "type": "image",
+       "xPct": 48.653,
+       "yPct": 64.1435,
+       "wPct": 2.694,
+       "hPct": 2.0205,
+       "rotation": 0,
+       "zIndex": 7,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-solid-ffffff.svg?v=1",
+        "fit": "cover",
+        "shape": "circle"
+       }
+      },
+      {
+       "id": "mt-d-dot5",
+       "name": "Färgyta",
+       "type": "image",
+       "xPct": 48.653,
+       "yPct": 72.899,
+       "wPct": 2.694,
+       "hPct": 2.0205,
+       "rotation": 0,
+       "zIndex": 7,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-solid-ffffff.svg?v=1",
+        "fit": "cover",
+        "shape": "circle"
+       }
+      },
+      {
+       "id": "mt-d-rule",
+       "name": "Linje",
+       "type": "shape",
+       "xPct": 11.0867,
+       "yPct": 83.675,
+       "wPct": 77.8267,
+       "hPct": 0.1122,
+       "rotation": 0,
+       "zIndex": 6,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "kind": "line-horizontal",
+        "strokeMm": 0.2993,
+        "color": "#FFFFFF"
+       }
+      },
+      {
+       "id": "mt-kicker",
+       "name": "Rubrik",
+       "type": "text",
+       "xPct": 11.0867,
+       "yPct": 10.039,
+       "wPct": 77.8267,
+       "hPct": 2.4695,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "En dag att minnas",
+        "font": "JetBrains Mono",
+        "fontSizePt": 11.58,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.2,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Matchen"
+       }
+      },
+      {
+       "id": "mt-home",
+       "name": "Hemmalag",
+       "type": "text",
+       "xPct": 11.0867,
+       "yPct": 14.529,
+       "wPct": 28.4367,
+       "hPct": 9.429,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Björkvallens IF",
+        "font": "Anton",
+        "fontSizePt": 26.72,
+        "align": "right",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "formGroup": "Matchen"
+       }
+      },
+      {
+       "id": "mt-away",
+       "name": "Bortalag",
+       "type": "text",
+       "xPct": 60.4767,
+       "yPct": 14.529,
+       "wPct": 28.4367,
+       "hPct": 9.429,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "IK Ekhagen",
+        "font": "Anton",
+        "fontSizePt": 26.72,
+        "align": "left",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "formGroup": "Matchen"
+       }
+      },
+      {
+       "id": "mt-score",
+       "name": "Resultat",
+       "type": "text",
+       "xPct": 41.6187,
+       "yPct": 14.529,
+       "wPct": 16.7627,
+       "hPct": 9.429,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "3–2",
+        "font": "Anton",
+        "fontSizePt": 44.55,
+        "align": "center",
+        "valign": "middle",
+        "color": "#B3202A",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "fitWidth": true,
+        "formGroup": "Matchen"
+       }
+      },
+      {
+       "id": "mt-date",
+       "name": "Datum",
+       "type": "text",
+       "xPct": 11.0867,
+       "yPct": 85.022,
+       "wPct": 38.9133,
+       "hPct": 2.694,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "14 juni 2026",
+        "font": "JetBrains Mono",
+        "fontSizePt": 11.58,
+        "align": "left",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.1,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Matchen",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "mt-venue",
+       "name": "Arena",
+       "type": "text",
+       "xPct": 50.0,
+       "yPct": 85.022,
+       "wPct": 38.9133,
+       "hPct": 2.694,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Björkvallen",
+        "font": "JetBrains Mono",
+        "fontSizePt": 11.58,
+        "align": "right",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.1,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Matchen",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "mt-custom",
+       "name": "Egen rad",
+       "type": "text",
+       "xPct": 11.0867,
+       "yPct": 88.165,
+       "wPct": 77.8267,
+       "hPct": 3.8165,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": false,
+        "style": true
+       },
+       "defaults": {
+        "text": "Första matchen med pappa på läktaren",
+        "font": "Cormorant Garamond",
+        "fontSizePt": 17.82,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "spans": [
+         {
+          "start": 0,
+          "end": 200,
+          "italic": true
+         }
+        ],
+        "fitWidth": true,
+        "formGroup": "Matchen"
+       }
+      },
+      {
+       "id": "mt-e1",
+       "name": "Händelse 1",
+       "type": "text",
+       "xPct": 11.0867,
+       "yPct": 28.2235,
+       "wPct": 36.5187,
+       "hPct": 3.592,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "12'  Alva Lindqvist  1–0",
+        "font": "Barlow",
+        "fontSizePt": 15.15,
+        "align": "right",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "spans": [
+         {
+          "start": 0,
+          "end": 200,
+          "bold": true
+         }
+        ],
+        "fitWidth": true,
+        "formGroup": "Målen"
+       }
+      },
+      {
+       "id": "mt-e2",
+       "name": "Händelse 2",
+       "type": "text",
+       "xPct": 52.3947,
+       "yPct": 36.979,
+       "wPct": 36.5187,
+       "hPct": 3.592,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "23'  Noah Berg  1–1",
+        "font": "Barlow",
+        "fontSizePt": 15.15,
+        "align": "left",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "spans": [
+         {
+          "start": 0,
+          "end": 200,
+          "bold": true
+         }
+        ],
+        "fitWidth": true,
+        "formGroup": "Målen"
+       }
+      },
+      {
+       "id": "mt-e3",
+       "name": "Händelse 3",
+       "type": "text",
+       "xPct": 11.0867,
+       "yPct": 45.7345,
+       "wPct": 36.5187,
+       "hPct": 3.592,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "38'  Alva Lindqvist  2–1",
+        "font": "Barlow",
+        "fontSizePt": 15.15,
+        "align": "right",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "spans": [
+         {
+          "start": 0,
+          "end": 200,
+          "bold": true
+         }
+        ],
+        "fitWidth": true,
+        "formGroup": "Målen"
+       }
+      },
+      {
+       "id": "mt-e4",
+       "name": "Händelse 4",
+       "type": "text",
+       "xPct": 52.3947,
+       "yPct": 54.49,
+       "wPct": 36.5187,
+       "hPct": 3.592,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "51'  Elsa Holm  3–1",
+        "font": "Barlow",
+        "fontSizePt": 15.15,
+        "align": "left",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "spans": [
+         {
+          "start": 0,
+          "end": 200,
+          "bold": true
+         }
+        ],
+        "fitWidth": true,
+        "formGroup": "Målen"
+       }
+      },
+      {
+       "id": "mt-e5",
+       "name": "Händelse 5",
+       "type": "text",
+       "xPct": 11.0867,
+       "yPct": 63.2455,
+       "wPct": 36.5187,
+       "hPct": 3.592,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": false,
+        "style": true
+       },
+       "defaults": {
+        "text": "77'  Liam Ek  3–2",
+        "font": "Barlow",
+        "fontSizePt": 15.15,
+        "align": "right",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "spans": [
+         {
+          "start": 0,
+          "end": 200,
+          "bold": true
+         }
+        ],
+        "fitWidth": true,
+        "formGroup": "Målen"
+       }
+      },
+      {
+       "id": "mt-e6",
+       "name": "Händelse 6",
+       "type": "text",
+       "xPct": 52.3947,
+       "yPct": 72.001,
+       "wPct": 36.5187,
+       "hPct": 3.592,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": false,
+        "style": true
+       },
+       "defaults": {
+        "text": "90+2'  Slutsignal",
+        "font": "Barlow",
+        "fontSizePt": 15.15,
+        "align": "left",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "spans": [
+         {
+          "start": 0,
+          "end": 200,
+          "bold": true
+         }
+        ],
+        "fitWidth": true,
+        "formGroup": "Målen"
+       }
+      }
+     ]
+    },
+    "landscape": {
+     "aspect": "4:3",
+     "background": {
+      "color": "#B3202A"
+     },
+     "layers": []
+    }
+   }
+  }
+ ],
+ "contentVariants": [
+  {
+   "id": "rod-vit",
+   "name": "Rött och vitt",
+   "thumbnailUrl": "https://artful-create-studio-87.lovable.app/sport/fb-swatch-rod-vit.svg?v=1",
+   "overrides": {
+    "mt-a-bar": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-rod-vit.svg?v=1"
+    },
+    "mt-c-head": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-rod-vit.svg?v=1"
+    },
+    "mt-paint": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-rod-vit.svg?v=1"
+    },
+    "mt-d-chip": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-band-rod-vit.svg?v=1"
+    },
+    "mt-score": {
+     "color": "#B3202A"
+    },
+    "mt-c-label": {
+     "color": "#FFFFFF"
+    }
+   }
+  },
+  {
+   "id": "bla-gul",
+   "name": "Blått och gult",
+   "thumbnailUrl": "https://artful-create-studio-87.lovable.app/sport/fb-swatch-bla-gul.svg?v=1",
+   "overrides": {
+    "mt-a-bar": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-bla-gul.svg?v=1"
+    },
+    "mt-c-head": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-bla-gul.svg?v=1"
+    },
+    "mt-paint": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-bla-gul.svg?v=1"
+    },
+    "mt-d-chip": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-band-bla-gul.svg?v=1"
+    },
+    "mt-score": {
+     "color": "#1D3B8F"
+    },
+    "mt-c-label": {
+     "color": "#F2C230"
+    }
+   }
+  },
+  {
+   "id": "gron-vit",
+   "name": "Grönt och vitt",
+   "thumbnailUrl": "https://artful-create-studio-87.lovable.app/sport/fb-swatch-gron-vit.svg?v=1",
+   "overrides": {
+    "mt-a-bar": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-gron-vit.svg?v=1"
+    },
+    "mt-c-head": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-gron-vit.svg?v=1"
+    },
+    "mt-paint": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-gron-vit.svg?v=1"
+    },
+    "mt-d-chip": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-band-gron-vit.svg?v=1"
+    },
+    "mt-score": {
+     "color": "#0E5A3A"
+    },
+    "mt-c-label": {
+     "color": "#FFFFFF"
+    }
+   }
+  },
+  {
+   "id": "svart-vit",
+   "name": "Svart och vitt",
+   "thumbnailUrl": "https://artful-create-studio-87.lovable.app/sport/fb-swatch-svart-vit.svg?v=1",
+   "overrides": {
+    "mt-a-bar": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-svart-vit.svg?v=1"
+    },
+    "mt-c-head": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-svart-vit.svg?v=1"
+    },
+    "mt-paint": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-svart-vit.svg?v=1"
+    },
+    "mt-d-chip": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-band-svart-vit.svg?v=1"
+    },
+    "mt-score": {
+     "color": "#171717"
+    },
+    "mt-c-label": {
+     "color": "#FFFFFF"
+    }
+   }
+  },
+  {
+   "id": "bla-vit",
+   "name": "Blått och vitt",
+   "thumbnailUrl": "https://artful-create-studio-87.lovable.app/sport/fb-swatch-bla-vit.svg?v=1",
+   "overrides": {
+    "mt-a-bar": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-bla-vit.svg?v=1"
+    },
+    "mt-c-head": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-bla-vit.svg?v=1"
+    },
+    "mt-paint": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-bla-vit.svg?v=1"
+    },
+    "mt-d-chip": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-band-bla-vit.svg?v=1"
+    },
+    "mt-score": {
+     "color": "#1D3B8F"
+    },
+    "mt-c-label": {
+     "color": "#FFFFFF"
+    }
+   }
+  },
+  {
+   "id": "rod-svart",
+   "name": "Rött och svart",
+   "thumbnailUrl": "https://artful-create-studio-87.lovable.app/sport/fb-swatch-rod-svart.svg?v=1",
+   "overrides": {
+    "mt-a-bar": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-rod-svart.svg?v=1"
+    },
+    "mt-c-head": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-rod-svart.svg?v=1"
+    },
+    "mt-paint": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-rod-svart.svg?v=1"
+    },
+    "mt-d-chip": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-band-rod-svart.svg?v=1"
+    },
+    "mt-score": {
+     "color": "#B3202A"
+    },
+    "mt-c-label": {
+     "color": "#FFFFFF"
+    }
+   }
+  },
+  {
+   "id": "svart-gul",
+   "name": "Svart och gult",
+   "thumbnailUrl": "https://artful-create-studio-87.lovable.app/sport/fb-swatch-svart-gul.svg?v=1",
+   "overrides": {
+    "mt-a-bar": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-svart-gul.svg?v=1"
+    },
+    "mt-c-head": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-svart-gul.svg?v=1"
+    },
+    "mt-paint": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-svart-gul.svg?v=1"
+    },
+    "mt-d-chip": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-band-svart-gul.svg?v=1"
+    },
+    "mt-score": {
+     "color": "#171717"
+    },
+    "mt-c-label": {
+     "color": "#F2C230"
+    }
+   }
+  },
+  {
+   "id": "himmelsbla",
+   "name": "Himmelsblått och vitt",
+   "thumbnailUrl": "https://artful-create-studio-87.lovable.app/sport/fb-swatch-himmelsbla.svg?v=1",
+   "overrides": {
+    "mt-a-bar": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-himmelsbla.svg?v=1"
+    },
+    "mt-c-head": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-himmelsbla.svg?v=1"
+    },
+    "mt-paint": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-himmelsbla.svg?v=1"
+    },
+    "mt-d-chip": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-band-himmelsbla.svg?v=1"
+    },
+    "mt-score": {
+     "color": "#2C76B8"
+    },
+    "mt-c-label": {
+     "color": "#FFFFFF"
+    }
+   }
+  }
+ ],
+ "contentVariantLabel": "Lagfärger",
+ "defaultContentVariantId": "rod-vit",
+ "i18n": {
+  "en": {
+   "Lagfärger": "Team colours",
+   "Etikett": "Label",
+   "Färgyta": "Colour block",
+   "Linje": "Line",
+   "Stjärnhimmel": "Star map",
+   "Textruta": "Text box",
+   "Rött och vitt": "Red and white",
+   "Blått och gult": "Blue and yellow",
+   "Grönt och vitt": "Green and white",
+   "Svart och vitt": "Black and white",
+   "Blått och vitt": "Blue and white",
+   "Rött och svart": "Red and black",
+   "Svart och gult": "Black and yellow",
+   "Himmelsblått och vitt": "Sky blue and white",
+   "Typografisk": "Typographic",
+   "Stjärnhimmel över arenan": "Stars over the ground",
+   "Biljetten": "The ticket",
+   "Målen i tur och ordning": "Goal by goal",
+   "Matchen": "The match",
+   "Målen": "The goals",
+   "Rubrik": "Heading",
+   "Hemmalag": "Home team",
+   "Bortalag": "Away team",
+   "Resultat": "Score",
+   "Datum": "Date",
+   "Avspark": "Kick-off",
+   "Arena": "Ground",
+   "Publik": "Attendance",
+   "Koordinater": "Coordinates",
+   "Egen rad": "Your own line",
+   "Händelse 1": "Event 1",
+   "Händelse 2": "Event 2",
+   "Händelse 3": "Event 3",
+   "Händelse 4": "Event 4",
+   "Händelse 5": "Event 5",
+   "Händelse 6": "Event 6",
+   "Sektion": "Section",
+   "Rad": "Row",
+   "Plats": "Seat",
+   "Ingång": "Gate",
+   "En dag att minnas": "A day to remember",
+   "Björkvallens IF": "Björkvallens IF",
+   "IK Ekhagen": "IK Ekhagen",
+   "3–2": "3–2",
+   "14 juni 2026": "14 June 2026",
+   "15.00": "3 pm",
+   "Björkvallen": "Björkvallen",
+   "Publik: 212": "Attendance: 212",
+   "59.3293° N, 18.0686° E": "59.3293° N, 18.0686° E",
+   "Första matchen med pappa på läktaren": "First match with Dad in the stands",
+   "12'  Alva Lindqvist  1–0": "12'  Alva Lindqvist  1–0",
+   "23'  Noah Berg  1–1": "23'  Noah Berg  1–1",
+   "38'  Alva Lindqvist  2–1": "38'  Alva Lindqvist  2–1",
+   "51'  Elsa Holm  3–1": "51'  Elsa Holm  3–1",
+   "77'  Liam Ek  3–2": "77'  Liam Ek  3–2",
+   "90+2'  Slutsignal": "90+2'  Full time",
+   "B": "B",
+   "7": "7",
+   "14": "14",
+   "3": "3",
+   "Alva Lindqvist 12', 38'\nElsa Holm 51'": "Alva Lindqvist 12', 38'\nElsa Holm 51'",
+   "Noah Berg 23'\nLiam Ek 77'": "Noah Berg 23'\nLiam Ek 77'",
+   "mot": "vs",
+   "Inträdesbiljett": "Admission ticket"
+  },
+  "da": {
+   "Lagfärger": "Holdfarver",
+   "Etikett": "Etiket",
+   "Färgyta": "Farvefelt",
+   "Linje": "Linje",
+   "Stjärnhimmel": "Stjernehimmel",
+   "Textruta": "Tekstboks",
+   "Rött och vitt": "Rødt og hvidt",
+   "Blått och gult": "Blåt og gult",
+   "Grönt och vitt": "Grønt og hvidt",
+   "Svart och vitt": "Sort og hvidt",
+   "Blått och vitt": "Blåt og hvidt",
+   "Rött och svart": "Rødt og sort",
+   "Svart och gult": "Sort og gult",
+   "Himmelsblått och vitt": "Himmelblåt og hvidt",
+   "Typografisk": "Typografisk",
+   "Stjärnhimmel över arenan": "Stjernehimlen over stadion",
+   "Biljetten": "Billetten",
+   "Målen i tur och ordning": "Målene i rækkefølge",
+   "Matchen": "Kampen",
+   "Målen": "Målene",
+   "Rubrik": "Overskrift",
+   "Hemmalag": "Hjemmehold",
+   "Bortalag": "Udehold",
+   "Resultat": "Resultat",
+   "Datum": "Dato",
+   "Avspark": "Kampstart",
+   "Arena": "Stadion",
+   "Publik": "Tilskuere",
+   "Koordinater": "Koordinater",
+   "Egen rad": "Egen linje",
+   "Händelse 1": "Hændelse 1",
+   "Händelse 2": "Hændelse 2",
+   "Händelse 3": "Hændelse 3",
+   "Händelse 4": "Hændelse 4",
+   "Händelse 5": "Hændelse 5",
+   "Händelse 6": "Hændelse 6",
+   "Sektion": "Sektion",
+   "Rad": "Række",
+   "Plats": "Plads",
+   "Ingång": "Indgang",
+   "En dag att minnas": "En dag at huske",
+   "Björkvallens IF": "Björkvallens IF",
+   "IK Ekhagen": "IK Ekhagen",
+   "3–2": "3–2",
+   "14 juni 2026": "14. juni 2026",
+   "15.00": "15.00",
+   "Björkvallen": "Björkvallen",
+   "Publik: 212": "Tilskuere: 212",
+   "59.3293° N, 18.0686° E": "59.3293° N, 18.0686° E",
+   "Första matchen med pappa på läktaren": "Første kamp med far på lægterne",
+   "12'  Alva Lindqvist  1–0": "12'  Alva Lindqvist  1–0",
+   "23'  Noah Berg  1–1": "23'  Noah Berg  1–1",
+   "38'  Alva Lindqvist  2–1": "38'  Alva Lindqvist  2–1",
+   "51'  Elsa Holm  3–1": "51'  Elsa Holm  3–1",
+   "77'  Liam Ek  3–2": "77'  Liam Ek  3–2",
+   "90+2'  Slutsignal": "90+2'  Slutfløjt",
+   "B": "B",
+   "7": "7",
+   "14": "14",
+   "3": "3",
+   "Alva Lindqvist 12', 38'\nElsa Holm 51'": "Alva Lindqvist 12', 38'\nElsa Holm 51'",
+   "Noah Berg 23'\nLiam Ek 77'": "Noah Berg 23'\nLiam Ek 77'",
+   "mot": "mod",
+   "Inträdesbiljett": "Adgangsbillet"
+  },
+  "fi": {
+   "Lagfärger": "Joukkueen värit",
+   "Etikett": "Tunniste",
+   "Färgyta": "Väripinta",
+   "Linje": "Viiva",
+   "Stjärnhimmel": "Tähtitaivas",
+   "Textruta": "Tekstiruutu",
+   "Rött och vitt": "Punainen ja valkoinen",
+   "Blått och gult": "Sininen ja keltainen",
+   "Grönt och vitt": "Vihreä ja valkoinen",
+   "Svart och vitt": "Musta ja valkoinen",
+   "Blått och vitt": "Sininen ja valkoinen",
+   "Rött och svart": "Punainen ja musta",
+   "Svart och gult": "Musta ja keltainen",
+   "Himmelsblått och vitt": "Taivaansininen ja valkoinen",
+   "Typografisk": "Typografinen",
+   "Stjärnhimmel över arenan": "Tähtitaivas kentän yllä",
+   "Biljetten": "Lippu",
+   "Målen i tur och ordning": "Maalit järjestyksessä",
+   "Matchen": "Ottelu",
+   "Målen": "Maalit",
+   "Rubrik": "Otsikko",
+   "Hemmalag": "Kotijoukkue",
+   "Bortalag": "Vierasjoukkue",
+   "Resultat": "Tulos",
+   "Datum": "Päivämäärä",
+   "Avspark": "Aloitus",
+   "Arena": "Kenttä",
+   "Publik": "Yleisö",
+   "Koordinater": "Koordinaatit",
+   "Egen rad": "Oma rivi",
+   "Händelse 1": "Tapahtuma 1",
+   "Händelse 2": "Tapahtuma 2",
+   "Händelse 3": "Tapahtuma 3",
+   "Händelse 4": "Tapahtuma 4",
+   "Händelse 5": "Tapahtuma 5",
+   "Händelse 6": "Tapahtuma 6",
+   "Sektion": "Katsomo",
+   "Rad": "Rivi",
+   "Plats": "Paikka",
+   "Ingång": "Portti",
+   "En dag att minnas": "Päivä, jota ei unohda",
+   "Björkvallens IF": "Björkvallens IF",
+   "IK Ekhagen": "IK Ekhagen",
+   "3–2": "3–2",
+   "14 juni 2026": "14. kesäkuuta 2026",
+   "15.00": "15.00",
+   "Björkvallen": "Björkvallen",
+   "Publik: 212": "Yleisö: 212",
+   "59.3293° N, 18.0686° E": "59.3293° N, 18.0686° E",
+   "Första matchen med pappa på läktaren": "Ensimmäinen ottelu isän kanssa katsomossa",
+   "12'  Alva Lindqvist  1–0": "12'  Alva Lindqvist  1–0",
+   "23'  Noah Berg  1–1": "23'  Noah Berg  1–1",
+   "38'  Alva Lindqvist  2–1": "38'  Alva Lindqvist  2–1",
+   "51'  Elsa Holm  3–1": "51'  Elsa Holm  3–1",
+   "77'  Liam Ek  3–2": "77'  Liam Ek  3–2",
+   "90+2'  Slutsignal": "90+2'  Loppuvihellys",
+   "B": "B",
+   "7": "7",
+   "14": "14",
+   "3": "3",
+   "Alva Lindqvist 12', 38'\nElsa Holm 51'": "Alva Lindqvist 12', 38'\nElsa Holm 51'",
+   "Noah Berg 23'\nLiam Ek 77'": "Noah Berg 23'\nLiam Ek 77'",
+   "mot": "vastaan",
+   "Inträdesbiljett": "Pääsylippu"
+  }
+ }
+}

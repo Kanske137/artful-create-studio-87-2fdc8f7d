@@ -25,7 +25,7 @@ import type { Template } from "@/lib/template-schema";
 import type { ProductType } from "@/lib/product-config";
 import { applyRaceSeed } from "@/lib/race/seed-template";
 import { applySongSeed } from "@/lib/song/seed-template";
-import { applySportSeed, SPORT_MAX_CHARS, SPORT_PRESET_META, type SportSeedKey } from "@/lib/sport/seed-templates";
+import { applySportSeed, sportMaxChars, SPORT_PRESET_META, type SportSeedKey } from "@/lib/sport/seed-templates";
 
 type Preset = "empty" | "race" | "song" | SportSeedKey;
 
@@ -167,7 +167,7 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
     const baseTextConfig = {
       fonts: ["Inter", "Playfair Display"],
       // Låttitlar är ofta längre än 24 tecken.
-      maxChars: isSportPreset(preset) ? SPORT_MAX_CHARS : preset === "song" ? 60 : 24,
+      maxChars: isSportPreset(preset) ? sportMaxChars(preset) : preset === "song" ? 60 : 24,
       defaultFont: "Inter",
     } as unknown as never;
     const baseStyles = ["light-v11", "dark-v11", "outdoors-v12", "satellite-v9"] as unknown as never;

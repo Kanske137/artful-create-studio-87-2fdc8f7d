@@ -1,0 +1,2073 @@
+{
+ "orientations": [
+  "portrait"
+ ],
+ "defaultOrientation": "portrait",
+ "defaultLayoutName": "Tröjan",
+ "defaultLayout": {
+  "portrait": {
+   "aspect": "3:4",
+   "background": {
+    "color": "#F4F1EA"
+   },
+   "layers": [
+    {
+     "id": "ft-jersey",
+     "name": "Grafik",
+     "type": "image",
+     "xPct": 17.7,
+     "yPct": 8.333,
+     "wPct": 64.6,
+     "hPct": 57.8372,
+     "rotation": 0,
+     "zIndex": 2,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": true,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "url": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-rod-vit.svg?v=1",
+      "fit": "contain",
+      "shape": "rect"
+     }
+    },
+    {
+     "id": "ft-a-rule",
+     "name": "Linje",
+     "type": "shape",
+     "xPct": 45.155,
+     "yPct": 83.915,
+     "wPct": 9.69,
+     "hPct": 0.2423,
+     "rotation": 0,
+     "zIndex": 6,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": true,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "kind": "line-horizontal",
+      "strokeMm": 0.646,
+      "color": "#171717"
+     }
+    },
+    {
+     "id": "ft-name",
+     "name": "Namn på tröjan",
+     "type": "text",
+     "xPct": 29.4088,
+     "yPct": 13.4808,
+     "wPct": 41.1825,
+     "hPct": 6.0563,
+     "rotation": 0,
+     "zIndex": 11,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": false,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "text": "Pappa",
+      "font": "Anton",
+      "fontSizePt": 40.86,
+      "align": "center",
+      "valign": "middle",
+      "color": "#FFFFFF",
+      "letterSpacingEm": 0.06,
+      "lineHeight": 1.15,
+      "uppercase": true,
+      "fitWidth": true,
+      "formGroup": "Tröjan",
+      "formHalf": true
+     }
+    },
+    {
+     "id": "ft-number",
+     "name": "Nummer",
+     "type": "text",
+     "xPct": 33.0425,
+     "yPct": 22.2624,
+     "wPct": 33.915,
+     "hPct": 28.7672,
+     "rotation": 0,
+     "zIndex": 11,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": false,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "text": "1",
+      "font": "Anton",
+      "fontSizePt": 204.29,
+      "align": "center",
+      "valign": "middle",
+      "color": "#FFFFFF",
+      "letterSpacingEm": 0.0,
+      "lineHeight": 1.15,
+      "fitWidth": true,
+      "formGroup": "Tröjan",
+      "formHalf": true
+     }
+    },
+    {
+     "id": "ft-title",
+     "name": "Rubrik",
+     "type": "text",
+     "xPct": 8.01,
+     "yPct": 70.1068,
+     "wPct": 83.98,
+     "hPct": 7.5097,
+     "rotation": 0,
+     "zIndex": 10,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": false,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "text": "Världens bästa pappa",
+      "font": "Anton",
+      "fontSizePt": 46.14,
+      "align": "center",
+      "valign": "middle",
+      "color": "#171717",
+      "letterSpacingEm": 0.0,
+      "lineHeight": 1.15,
+      "uppercase": true,
+      "fitWidth": true,
+      "formGroup": "Tröjan"
+     }
+    },
+    {
+     "id": "ft-sub",
+     "name": "Underrad",
+     "type": "text",
+     "xPct": 8.01,
+     "yPct": 78.101,
+     "wPct": 83.98,
+     "hPct": 3.1492,
+     "rotation": 0,
+     "zIndex": 10,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": false,
+      "visibility": true,
+      "style": true
+     },
+     "defaults": {
+      "text": "Sedan 2015",
+      "font": "JetBrains Mono",
+      "fontSizePt": 13.46,
+      "align": "center",
+      "valign": "middle",
+      "color": "#6B665C",
+      "letterSpacingEm": 0.2,
+      "lineHeight": 1.15,
+      "uppercase": true,
+      "fitWidth": true,
+      "formGroup": "Tröjan"
+     }
+    },
+    {
+     "id": "ft-custom",
+     "name": "Egen rad",
+     "type": "text",
+     "xPct": 8.01,
+     "yPct": 86.3375,
+     "wPct": 83.98,
+     "hPct": 4.845,
+     "rotation": 0,
+     "zIndex": 10,
+     "locks": {
+      "position": true,
+      "move": true,
+      "size": true,
+      "shape": true,
+      "font": true,
+      "content": false,
+      "visibility": false,
+      "style": true
+     },
+     "defaults": {
+      "text": "Tack för alla skjutsar till träningen",
+      "font": "Cormorant Garamond",
+      "fontSizePt": 20.18,
+      "align": "center",
+      "valign": "middle",
+      "color": "#171717",
+      "letterSpacingEm": 0.0,
+      "lineHeight": 1.15,
+      "spans": [
+       {
+        "start": 0,
+        "end": 200,
+        "italic": true
+       }
+      ],
+      "fitWidth": true,
+      "formGroup": "Tröjan"
+     }
+    }
+   ]
+  },
+  "landscape": {
+   "aspect": "4:3",
+   "background": {
+    "color": "#F4F1EA"
+   },
+   "layers": []
+  }
+ },
+ "extraLayouts": [
+  {
+   "id": "ft-b",
+   "name": "Familjens tröjor",
+   "defaultLayout": {
+    "portrait": {
+     "aspect": "3:4",
+     "background": {
+      "color": "#F2EEE6"
+     },
+     "layers": [
+      {
+       "id": "ft-j1",
+       "name": "Grafik",
+       "type": "image",
+       "xPct": 4.78,
+       "yPct": 13.178,
+       "wPct": 38.76,
+       "hPct": 34.7023,
+       "rotation": 0,
+       "zIndex": 2,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-rod-vit.svg?v=1",
+        "fit": "contain",
+        "shape": "rect"
+       }
+      },
+      {
+       "id": "ft-j3",
+       "name": "Grafik",
+       "type": "image",
+       "xPct": 56.46,
+       "yPct": 13.178,
+       "wPct": 38.76,
+       "hPct": 34.7023,
+       "rotation": 0,
+       "zIndex": 2,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-rod-vit.svg?v=1",
+        "fit": "contain",
+        "shape": "rect"
+       }
+      },
+      {
+       "id": "ft-j2",
+       "name": "Grafik",
+       "type": "image",
+       "xPct": 35.465,
+       "yPct": 36.6762,
+       "wPct": 29.07,
+       "hPct": 26.0268,
+       "rotation": 0,
+       "zIndex": 4,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-rod-vit.svg?v=1",
+        "fit": "contain",
+        "shape": "rect"
+       }
+      },
+      {
+       "id": "ft-b-rule",
+       "name": "Linje",
+       "type": "shape",
+       "xPct": 45.155,
+       "yPct": 83.4305,
+       "wPct": 9.69,
+       "hPct": 0.2423,
+       "rotation": 0,
+       "zIndex": 6,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "kind": "line-horizontal",
+        "strokeMm": 0.646,
+        "color": "#171717"
+       }
+      },
+      {
+       "id": "ft-custom",
+       "name": "Egen rad",
+       "type": "text",
+       "xPct": 8.01,
+       "yPct": 85.853,
+       "wPct": 83.98,
+       "hPct": 4.845,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": false,
+        "style": true
+       },
+       "defaults": {
+        "text": "Tack för alla skjutsar till träningen",
+        "font": "Cormorant Garamond",
+        "fontSizePt": 20.18,
+        "align": "center",
+        "valign": "middle",
+        "color": "#171717",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "spans": [
+         {
+          "start": 0,
+          "end": 200,
+          "italic": true
+         }
+        ],
+        "fitWidth": true,
+        "formGroup": "Tröjan"
+       }
+      },
+      {
+       "id": "ft-family",
+       "name": "Familjens namn",
+       "type": "text",
+       "xPct": 8.01,
+       "yPct": 69.38,
+       "wPct": 83.98,
+       "hPct": 7.752,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Familjen Lindqvist",
+        "font": "Anton",
+        "fontSizePt": 48.07,
+        "align": "center",
+        "valign": "middle",
+        "color": "#171717",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Familjen"
+       }
+      },
+      {
+       "id": "ft-familysub",
+       "name": "Underrad",
+       "type": "text",
+       "xPct": 8.01,
+       "yPct": 77.6165,
+       "wPct": 83.98,
+       "hPct": 3.1492,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Startelvan sedan 2015",
+        "font": "JetBrains Mono",
+        "fontSizePt": 13.46,
+        "align": "center",
+        "valign": "middle",
+        "color": "#6B665C",
+        "letterSpacingEm": 0.2,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Familjen"
+       }
+      },
+      {
+       "id": "ft-n1",
+       "name": "Namn 1",
+       "type": "text",
+       "xPct": 11.8052,
+       "yPct": 16.2667,
+       "wPct": 24.7095,
+       "hPct": 3.6337,
+       "rotation": 0,
+       "zIndex": 11,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Mamma",
+        "font": "Anton",
+        "fontSizePt": 24.52,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.06,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Familjen",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "ft-num1",
+       "name": "Nummer 1",
+       "type": "text",
+       "xPct": 13.9855,
+       "yPct": 21.5356,
+       "wPct": 20.349,
+       "hPct": 17.2603,
+       "rotation": 0,
+       "zIndex": 11,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "10",
+        "font": "Anton",
+        "fontSizePt": 122.58,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "fitWidth": true,
+        "formGroup": "Familjen",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "ft-n2",
+       "name": "Namn 2",
+       "type": "text",
+       "xPct": 40.7339,
+       "yPct": 38.9927,
+       "wPct": 18.5321,
+       "hPct": 2.7253,
+       "rotation": 0,
+       "zIndex": 12,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Alva",
+        "font": "Anton",
+        "fontSizePt": 18.38,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.06,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Familjen",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "ft-num2",
+       "name": "Nummer 2",
+       "type": "text",
+       "xPct": 42.3691,
+       "yPct": 42.9445,
+       "wPct": 15.2618,
+       "hPct": 12.9453,
+       "rotation": 0,
+       "zIndex": 12,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "9",
+        "font": "Anton",
+        "fontSizePt": 91.93,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "fitWidth": true,
+        "formGroup": "Familjen",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "ft-n3",
+       "name": "Namn 3",
+       "type": "text",
+       "xPct": 63.4853,
+       "yPct": 16.2667,
+       "wPct": 24.7095,
+       "hPct": 3.6337,
+       "rotation": 0,
+       "zIndex": 11,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Pappa",
+        "font": "Anton",
+        "fontSizePt": 24.52,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.06,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Familjen",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "ft-num3",
+       "name": "Nummer 3",
+       "type": "text",
+       "xPct": 65.6655,
+       "yPct": 21.5356,
+       "wPct": 20.349,
+       "hPct": 17.2603,
+       "rotation": 0,
+       "zIndex": 11,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "1",
+        "font": "Anton",
+        "fontSizePt": 122.58,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "fitWidth": true,
+        "formGroup": "Familjen",
+        "formHalf": true
+       }
+      }
+     ]
+    },
+    "landscape": {
+     "aspect": "4:3",
+     "background": {
+      "color": "#F2EEE6"
+     },
+     "layers": []
+    }
+   }
+  },
+  {
+   "id": "ft-c",
+   "name": "Museiexemplaret",
+   "defaultLayout": {
+    "portrait": {
+     "aspect": "3:4",
+     "background": {
+      "color": "#F2EEE6"
+     },
+     "layers": [
+      {
+       "id": "ft-c-hanger",
+       "name": "Grafik",
+       "type": "image",
+       "xPct": 40.31,
+       "yPct": 6.395,
+       "wPct": 19.38,
+       "hPct": 8.4787,
+       "rotation": 0,
+       "zIndex": 2,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-hanger.svg?v=1",
+        "fit": "contain",
+        "shape": "rect"
+       }
+      },
+      {
+       "id": "ft-sash",
+       "name": "Grafik",
+       "type": "image",
+       "xPct": 23.191,
+       "yPct": 13.178,
+       "wPct": 53.618,
+       "hPct": 48.0048,
+       "rotation": 0,
+       "zIndex": 2,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-sash-rod-vit.svg?v=1",
+        "fit": "contain",
+        "shape": "rect"
+       }
+      },
+      {
+       "id": "ft-c-card",
+       "name": "Färgyta",
+       "type": "image",
+       "xPct": 19.315,
+       "yPct": 66.9575,
+       "wPct": 61.37,
+       "hPct": 24.225,
+       "rotation": 0,
+       "zIndex": 3,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-rod-vit.svg?v=1",
+        "fit": "cover",
+        "shape": "rect"
+       }
+      },
+      {
+       "id": "ft-name",
+       "name": "Namn på tröjan",
+       "type": "text",
+       "xPct": 23.191,
+       "yPct": 68.8955,
+       "wPct": 53.618,
+       "hPct": 6.783,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Pappa",
+        "font": "Anton",
+        "fontSizePt": 44.23,
+        "align": "left",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.06,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Tröjan",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "ft-title",
+       "name": "Rubrik",
+       "type": "text",
+       "xPct": 8.01,
+       "yPct": 62.597,
+       "wPct": 83.98,
+       "hPct": 3.1493,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Världens bästa pappa",
+        "font": "JetBrains Mono",
+        "fontSizePt": 12.5,
+        "align": "center",
+        "valign": "middle",
+        "color": "#6B665C",
+        "letterSpacingEm": 0.2,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Tröjan"
+       }
+      },
+      {
+       "id": "ft-sub",
+       "name": "Underrad",
+       "type": "text",
+       "xPct": 23.191,
+       "yPct": 75.9207,
+       "wPct": 53.618,
+       "hPct": 2.907,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Sedan 2015",
+        "font": "JetBrains Mono",
+        "fontSizePt": 12.5,
+        "align": "left",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.14,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Tröjan"
+       }
+      },
+      {
+       "id": "ft-clubs",
+       "name": "Klubbar",
+       "type": "text",
+       "xPct": 23.191,
+       "yPct": 79.07,
+       "wPct": 53.618,
+       "hPct": 3.1493,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Björkvallens IF · IK Ekhagen",
+        "font": "Barlow",
+        "fontSizePt": 15.38,
+        "align": "left",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "spans": [
+         {
+          "start": 0,
+          "end": 200,
+          "bold": true
+         }
+        ],
+        "fitWidth": true,
+        "formGroup": "Tröjan"
+       }
+      },
+      {
+       "id": "ft-custom",
+       "name": "Egen rad",
+       "type": "text",
+       "xPct": 23.191,
+       "yPct": 82.946,
+       "wPct": 53.618,
+       "hPct": 6.2985,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": false,
+        "style": true
+       },
+       "defaults": {
+        "text": "Tack för alla skjutsar till träningen",
+        "font": "Cormorant Garamond",
+        "fontSizePt": 18.27,
+        "align": "left",
+        "valign": "top",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "spans": [
+         {
+          "start": 0,
+          "end": 200,
+          "italic": true
+         }
+        ],
+        "formGroup": "Tröjan"
+       }
+      }
+     ]
+    },
+    "landscape": {
+     "aspect": "4:3",
+     "background": {
+      "color": "#F2EEE6"
+     },
+     "layers": []
+    }
+   }
+  },
+  {
+   "id": "ft-d",
+   "name": "Karriärnumret",
+   "defaultLayout": {
+    "portrait": {
+     "aspect": "3:4",
+     "background": {
+      "color": "#B3202A"
+     },
+     "layers": [
+      {
+       "id": "ft-paint",
+       "name": "Färgyta",
+       "type": "image",
+       "xPct": 0.0,
+       "yPct": 0.0,
+       "wPct": 100.0,
+       "hPct": 100.0,
+       "rotation": 0,
+       "zIndex": 0,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "url": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-rod-vit.svg?v=1",
+        "fit": "cover",
+        "shape": "rect"
+       }
+      },
+      {
+       "id": "ft-d-rule",
+       "name": "Linje",
+       "type": "shape",
+       "xPct": 11.0867,
+       "yPct": 76.491,
+       "wPct": 77.8267,
+       "hPct": 0.1123,
+       "rotation": 0,
+       "zIndex": 6,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": true,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "kind": "line-horizontal",
+        "strokeMm": 0.2993,
+        "color": "#FFFFFF"
+       }
+      },
+      {
+       "id": "ft-name",
+       "name": "Namn på tröjan",
+       "type": "text",
+       "xPct": 11.0867,
+       "yPct": 59.6535,
+       "wPct": 77.8267,
+       "hPct": 8.531,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Pappa",
+        "font": "Anton",
+        "fontSizePt": 60.58,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.04,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Tröjan",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "ft-number",
+       "name": "Nummer",
+       "type": "text",
+       "xPct": 11.0867,
+       "yPct": 13.182,
+       "wPct": 77.8267,
+       "hPct": 46.0225,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "1",
+        "font": "Anton",
+        "fontSizePt": 374.19,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "fitWidth": true,
+        "formGroup": "Tröjan",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "ft-title",
+       "name": "Rubrik",
+       "type": "text",
+       "xPct": 11.0867,
+       "yPct": 10.039,
+       "wPct": 77.8267,
+       "hPct": 2.694,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Världens bästa pappa",
+        "font": "JetBrains Mono",
+        "fontSizePt": 11.58,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.2,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Tröjan"
+       }
+      },
+      {
+       "id": "ft-years",
+       "name": "År",
+       "type": "text",
+       "xPct": 11.0867,
+       "yPct": 68.6335,
+       "wPct": 77.8267,
+       "hPct": 2.694,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "1998–2026",
+        "font": "JetBrains Mono",
+        "fontSizePt": 12.47,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.2,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Tröjan",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "ft-clubs",
+       "name": "Klubbar",
+       "type": "text",
+       "xPct": 11.0867,
+       "yPct": 71.552,
+       "wPct": 77.8267,
+       "hPct": 2.9185,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Björkvallens IF · IK Ekhagen",
+        "font": "Barlow",
+        "fontSizePt": 14.25,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "spans": [
+         {
+          "start": 0,
+          "end": 200,
+          "bold": true
+         }
+        ],
+        "fitWidth": true,
+        "formGroup": "Tröjan"
+       }
+      },
+      {
+       "id": "ft-custom",
+       "name": "Egen rad",
+       "type": "text",
+       "xPct": 11.0867,
+       "yPct": 87.9405,
+       "wPct": 77.8267,
+       "hPct": 4.041,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": false,
+        "style": true
+       },
+       "defaults": {
+        "text": "Tack för alla skjutsar till träningen",
+        "font": "Cormorant Garamond",
+        "fontSizePt": 17.82,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "spans": [
+         {
+          "start": 0,
+          "end": 200,
+          "italic": true
+         }
+        ],
+        "fitWidth": true,
+        "formGroup": "Tröjan"
+       }
+      },
+      {
+       "id": "ft-l1",
+       "name": "Etikett 1",
+       "type": "text",
+       "xPct": 11.0867,
+       "yPct": 78.0625,
+       "wPct": 25.144,
+       "hPct": 2.4695,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Matcher",
+        "font": "JetBrains Mono",
+        "fontSizePt": 10.7,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.16,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Statistik",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "ft-v1",
+       "name": "Värde 1",
+       "type": "text",
+       "xPct": 11.0867,
+       "yPct": 80.532,
+       "wPct": 25.144,
+       "hPct": 6.286,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "212",
+        "font": "Anton",
+        "fontSizePt": 42.76,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "fitWidth": true,
+        "formGroup": "Statistik",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "ft-l2",
+       "name": "Etikett 2",
+       "type": "text",
+       "xPct": 37.428,
+       "yPct": 78.0625,
+       "wPct": 25.144,
+       "hPct": 2.4695,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Mål",
+        "font": "JetBrains Mono",
+        "fontSizePt": 10.7,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.16,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Statistik",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "ft-v2",
+       "name": "Värde 2",
+       "type": "text",
+       "xPct": 37.428,
+       "yPct": 80.532,
+       "wPct": 25.144,
+       "hPct": 6.286,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "87",
+        "font": "Anton",
+        "fontSizePt": 42.76,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "fitWidth": true,
+        "formGroup": "Statistik",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "ft-l3",
+       "name": "Etikett 3",
+       "type": "text",
+       "xPct": 63.7693,
+       "yPct": 78.0625,
+       "wPct": 25.144,
+       "hPct": 2.4695,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "Säsonger",
+        "font": "JetBrains Mono",
+        "fontSizePt": 10.7,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.16,
+        "lineHeight": 1.15,
+        "uppercase": true,
+        "fitWidth": true,
+        "formGroup": "Statistik",
+        "formHalf": true
+       }
+      },
+      {
+       "id": "ft-v3",
+       "name": "Värde 3",
+       "type": "text",
+       "xPct": 63.7693,
+       "yPct": 80.532,
+       "wPct": 25.144,
+       "hPct": 6.286,
+       "rotation": 0,
+       "zIndex": 10,
+       "locks": {
+        "position": true,
+        "move": true,
+        "size": true,
+        "shape": true,
+        "font": true,
+        "content": false,
+        "visibility": true,
+        "style": true
+       },
+       "defaults": {
+        "text": "14",
+        "font": "Anton",
+        "fontSizePt": 42.76,
+        "align": "center",
+        "valign": "middle",
+        "color": "#FFFFFF",
+        "letterSpacingEm": 0.0,
+        "lineHeight": 1.15,
+        "fitWidth": true,
+        "formGroup": "Statistik",
+        "formHalf": true
+       }
+      }
+     ]
+    },
+    "landscape": {
+     "aspect": "4:3",
+     "background": {
+      "color": "#B3202A"
+     },
+     "layers": []
+    }
+   }
+  }
+ ],
+ "contentVariants": [
+  {
+   "id": "rod-vit",
+   "name": "Rött och vitt",
+   "thumbnailUrl": "https://artful-create-studio-87.lovable.app/sport/fb-swatch-rod-vit.svg?v=1",
+   "overrides": {
+    "ft-jersey": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-rod-vit.svg?v=1"
+    },
+    "ft-j1": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-rod-vit.svg?v=1"
+    },
+    "ft-j3": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-rod-vit.svg?v=1"
+    },
+    "ft-j2": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-rod-vit.svg?v=1"
+    },
+    "ft-sash": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-sash-rod-vit.svg?v=1"
+    },
+    "ft-c-card": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-rod-vit.svg?v=1"
+    },
+    "ft-paint": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-rod-vit.svg?v=1"
+    },
+    "ft-name": {
+     "color": "#FFFFFF"
+    },
+    "ft-number": {
+     "color": "#FFFFFF"
+    },
+    "ft-n1": {
+     "color": "#FFFFFF"
+    },
+    "ft-num1": {
+     "color": "#FFFFFF"
+    },
+    "ft-n3": {
+     "color": "#FFFFFF"
+    },
+    "ft-num3": {
+     "color": "#FFFFFF"
+    },
+    "ft-n2": {
+     "color": "#FFFFFF"
+    },
+    "ft-num2": {
+     "color": "#FFFFFF"
+    }
+   }
+  },
+  {
+   "id": "bla-gul",
+   "name": "Blått och gult",
+   "thumbnailUrl": "https://artful-create-studio-87.lovable.app/sport/fb-swatch-bla-gul.svg?v=1",
+   "overrides": {
+    "ft-jersey": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-bla-gul.svg?v=1"
+    },
+    "ft-j1": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-bla-gul.svg?v=1"
+    },
+    "ft-j3": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-bla-gul.svg?v=1"
+    },
+    "ft-j2": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-bla-gul.svg?v=1"
+    },
+    "ft-sash": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-sash-bla-gul.svg?v=1"
+    },
+    "ft-c-card": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-bla-gul.svg?v=1"
+    },
+    "ft-paint": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-bla-gul.svg?v=1"
+    },
+    "ft-name": {
+     "color": "#F2C230"
+    },
+    "ft-number": {
+     "color": "#F2C230"
+    },
+    "ft-n1": {
+     "color": "#F2C230"
+    },
+    "ft-num1": {
+     "color": "#F2C230"
+    },
+    "ft-n3": {
+     "color": "#F2C230"
+    },
+    "ft-num3": {
+     "color": "#F2C230"
+    },
+    "ft-n2": {
+     "color": "#F2C230"
+    },
+    "ft-num2": {
+     "color": "#F2C230"
+    }
+   }
+  },
+  {
+   "id": "gron-vit",
+   "name": "Grönt och vitt",
+   "thumbnailUrl": "https://artful-create-studio-87.lovable.app/sport/fb-swatch-gron-vit.svg?v=1",
+   "overrides": {
+    "ft-jersey": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-gron-vit.svg?v=1"
+    },
+    "ft-j1": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-gron-vit.svg?v=1"
+    },
+    "ft-j3": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-gron-vit.svg?v=1"
+    },
+    "ft-j2": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-gron-vit.svg?v=1"
+    },
+    "ft-sash": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-sash-gron-vit.svg?v=1"
+    },
+    "ft-c-card": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-gron-vit.svg?v=1"
+    },
+    "ft-paint": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-gron-vit.svg?v=1"
+    },
+    "ft-name": {
+     "color": "#FFFFFF"
+    },
+    "ft-number": {
+     "color": "#FFFFFF"
+    },
+    "ft-n1": {
+     "color": "#FFFFFF"
+    },
+    "ft-num1": {
+     "color": "#FFFFFF"
+    },
+    "ft-n3": {
+     "color": "#FFFFFF"
+    },
+    "ft-num3": {
+     "color": "#FFFFFF"
+    },
+    "ft-n2": {
+     "color": "#FFFFFF"
+    },
+    "ft-num2": {
+     "color": "#FFFFFF"
+    }
+   }
+  },
+  {
+   "id": "svart-vit",
+   "name": "Svart och vitt",
+   "thumbnailUrl": "https://artful-create-studio-87.lovable.app/sport/fb-swatch-svart-vit.svg?v=1",
+   "overrides": {
+    "ft-jersey": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-svart-vit.svg?v=1"
+    },
+    "ft-j1": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-svart-vit.svg?v=1"
+    },
+    "ft-j3": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-svart-vit.svg?v=1"
+    },
+    "ft-j2": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-svart-vit.svg?v=1"
+    },
+    "ft-sash": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-sash-svart-vit.svg?v=1"
+    },
+    "ft-c-card": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-svart-vit.svg?v=1"
+    },
+    "ft-paint": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-svart-vit.svg?v=1"
+    },
+    "ft-name": {
+     "color": "#FFFFFF"
+    },
+    "ft-number": {
+     "color": "#FFFFFF"
+    },
+    "ft-n1": {
+     "color": "#FFFFFF"
+    },
+    "ft-num1": {
+     "color": "#FFFFFF"
+    },
+    "ft-n3": {
+     "color": "#FFFFFF"
+    },
+    "ft-num3": {
+     "color": "#FFFFFF"
+    },
+    "ft-n2": {
+     "color": "#FFFFFF"
+    },
+    "ft-num2": {
+     "color": "#FFFFFF"
+    }
+   }
+  },
+  {
+   "id": "bla-vit",
+   "name": "Blått och vitt",
+   "thumbnailUrl": "https://artful-create-studio-87.lovable.app/sport/fb-swatch-bla-vit.svg?v=1",
+   "overrides": {
+    "ft-jersey": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-bla-vit.svg?v=1"
+    },
+    "ft-j1": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-bla-vit.svg?v=1"
+    },
+    "ft-j3": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-bla-vit.svg?v=1"
+    },
+    "ft-j2": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-bla-vit.svg?v=1"
+    },
+    "ft-sash": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-sash-bla-vit.svg?v=1"
+    },
+    "ft-c-card": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-bla-vit.svg?v=1"
+    },
+    "ft-paint": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-bla-vit.svg?v=1"
+    },
+    "ft-name": {
+     "color": "#FFFFFF"
+    },
+    "ft-number": {
+     "color": "#FFFFFF"
+    },
+    "ft-n1": {
+     "color": "#FFFFFF"
+    },
+    "ft-num1": {
+     "color": "#FFFFFF"
+    },
+    "ft-n3": {
+     "color": "#FFFFFF"
+    },
+    "ft-num3": {
+     "color": "#FFFFFF"
+    },
+    "ft-n2": {
+     "color": "#FFFFFF"
+    },
+    "ft-num2": {
+     "color": "#FFFFFF"
+    }
+   }
+  },
+  {
+   "id": "rod-svart",
+   "name": "Rött och svart",
+   "thumbnailUrl": "https://artful-create-studio-87.lovable.app/sport/fb-swatch-rod-svart.svg?v=1",
+   "overrides": {
+    "ft-jersey": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-rod-svart.svg?v=1"
+    },
+    "ft-j1": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-rod-svart.svg?v=1"
+    },
+    "ft-j3": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-rod-svart.svg?v=1"
+    },
+    "ft-j2": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-rod-svart.svg?v=1"
+    },
+    "ft-sash": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-sash-rod-svart.svg?v=1"
+    },
+    "ft-c-card": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-rod-svart.svg?v=1"
+    },
+    "ft-paint": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-rod-svart.svg?v=1"
+    },
+    "ft-name": {
+     "color": "#FFFFFF"
+    },
+    "ft-number": {
+     "color": "#FFFFFF"
+    },
+    "ft-n1": {
+     "color": "#FFFFFF"
+    },
+    "ft-num1": {
+     "color": "#FFFFFF"
+    },
+    "ft-n3": {
+     "color": "#FFFFFF"
+    },
+    "ft-num3": {
+     "color": "#FFFFFF"
+    },
+    "ft-n2": {
+     "color": "#FFFFFF"
+    },
+    "ft-num2": {
+     "color": "#FFFFFF"
+    }
+   }
+  },
+  {
+   "id": "svart-gul",
+   "name": "Svart och gult",
+   "thumbnailUrl": "https://artful-create-studio-87.lovable.app/sport/fb-swatch-svart-gul.svg?v=1",
+   "overrides": {
+    "ft-jersey": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-svart-gul.svg?v=1"
+    },
+    "ft-j1": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-svart-gul.svg?v=1"
+    },
+    "ft-j3": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-svart-gul.svg?v=1"
+    },
+    "ft-j2": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-svart-gul.svg?v=1"
+    },
+    "ft-sash": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-sash-svart-gul.svg?v=1"
+    },
+    "ft-c-card": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-svart-gul.svg?v=1"
+    },
+    "ft-paint": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-svart-gul.svg?v=1"
+    },
+    "ft-name": {
+     "color": "#F2C230"
+    },
+    "ft-number": {
+     "color": "#F2C230"
+    },
+    "ft-n1": {
+     "color": "#F2C230"
+    },
+    "ft-num1": {
+     "color": "#F2C230"
+    },
+    "ft-n3": {
+     "color": "#F2C230"
+    },
+    "ft-num3": {
+     "color": "#F2C230"
+    },
+    "ft-n2": {
+     "color": "#F2C230"
+    },
+    "ft-num2": {
+     "color": "#F2C230"
+    }
+   }
+  },
+  {
+   "id": "himmelsbla",
+   "name": "Himmelsblått och vitt",
+   "thumbnailUrl": "https://artful-create-studio-87.lovable.app/sport/fb-swatch-himmelsbla.svg?v=1",
+   "overrides": {
+    "ft-jersey": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-himmelsbla.svg?v=1"
+    },
+    "ft-j1": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-himmelsbla.svg?v=1"
+    },
+    "ft-j3": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-himmelsbla.svg?v=1"
+    },
+    "ft-j2": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-himmelsbla.svg?v=1"
+    },
+    "ft-sash": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-jersey-sash-himmelsbla.svg?v=1"
+    },
+    "ft-c-card": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-himmelsbla.svg?v=1"
+    },
+    "ft-paint": {
+     "imageUrl": "https://artful-create-studio-87.lovable.app/sport/fb-fill-p-himmelsbla.svg?v=1"
+    },
+    "ft-name": {
+     "color": "#FFFFFF"
+    },
+    "ft-number": {
+     "color": "#FFFFFF"
+    },
+    "ft-n1": {
+     "color": "#FFFFFF"
+    },
+    "ft-num1": {
+     "color": "#FFFFFF"
+    },
+    "ft-n3": {
+     "color": "#FFFFFF"
+    },
+    "ft-num3": {
+     "color": "#FFFFFF"
+    },
+    "ft-n2": {
+     "color": "#FFFFFF"
+    },
+    "ft-num2": {
+     "color": "#FFFFFF"
+    }
+   }
+  }
+ ],
+ "contentVariantLabel": "Lagfärger",
+ "defaultContentVariantId": "rod-vit",
+ "i18n": {
+  "en": {
+   "Lagfärger": "Team colours",
+   "Grafik": "Graphics",
+   "Färgyta": "Colour block",
+   "Linje": "Line",
+   "Rött och vitt": "Red and white",
+   "Blått och gult": "Blue and yellow",
+   "Grönt och vitt": "Green and white",
+   "Svart och vitt": "Black and white",
+   "Blått och vitt": "Blue and white",
+   "Rött och svart": "Red and black",
+   "Svart och gult": "Black and yellow",
+   "Himmelsblått och vitt": "Sky blue and white",
+   "Tröjan": "The shirt",
+   "Familjens tröjor": "The family shirts",
+   "Museiexemplaret": "The museum piece",
+   "Karriärnumret": "The career number",
+   "Familjen": "The family",
+   "Statistik": "Stats",
+   "Namn på tröjan": "Name on the shirt",
+   "Nummer": "Number",
+   "Rubrik": "Heading",
+   "Underrad": "Subline",
+   "År": "Years",
+   "Klubbar": "Clubs",
+   "Egen rad": "Your own line",
+   "Familjens namn": "Family name",
+   "Namn 1": "Name 1",
+   "Namn 2": "Name 2",
+   "Namn 3": "Name 3",
+   "Nummer 1": "Number 1",
+   "Nummer 2": "Number 2",
+   "Nummer 3": "Number 3",
+   "Etikett 1": "Label 1",
+   "Etikett 2": "Label 2",
+   "Etikett 3": "Label 3",
+   "Värde 1": "Value 1",
+   "Värde 2": "Value 2",
+   "Värde 3": "Value 3",
+   "Pappa": "Dad",
+   "Mamma": "Mum",
+   "Alva": "Alva",
+   "1": "1",
+   "9": "9",
+   "10": "10",
+   "Världens bästa pappa": "World's best dad",
+   "Sedan 2015": "Since 2015",
+   "1998–2026": "1998–2026",
+   "Björkvallens IF · IK Ekhagen": "Björkvallens IF · IK Ekhagen",
+   "Tack för alla skjutsar till träningen": "Thanks for every lift to training",
+   "Familjen Lindqvist": "The Lindqvists",
+   "Startelvan sedan 2015": "Starting line-up since 2015",
+   "Matcher": "Matches",
+   "212": "212",
+   "Mål": "Goals",
+   "87": "87",
+   "Säsonger": "Seasons",
+   "14": "14"
+  },
+  "da": {
+   "Lagfärger": "Holdfarver",
+   "Grafik": "Grafik",
+   "Färgyta": "Farvefelt",
+   "Linje": "Linje",
+   "Rött och vitt": "Rødt og hvidt",
+   "Blått och gult": "Blåt og gult",
+   "Grönt och vitt": "Grønt og hvidt",
+   "Svart och vitt": "Sort og hvidt",
+   "Blått och vitt": "Blåt og hvidt",
+   "Rött och svart": "Rødt og sort",
+   "Svart och gult": "Sort og gult",
+   "Himmelsblått och vitt": "Himmelblåt og hvidt",
+   "Tröjan": "Trøjen",
+   "Familjens tröjor": "Familiens trøjer",
+   "Museiexemplaret": "Museumseksemplaret",
+   "Karriärnumret": "Karrierenummeret",
+   "Familjen": "Familien",
+   "Statistik": "Statistik",
+   "Namn på tröjan": "Navn på trøjen",
+   "Nummer": "Nummer",
+   "Rubrik": "Overskrift",
+   "Underrad": "Underlinje",
+   "År": "År",
+   "Klubbar": "Klubber",
+   "Egen rad": "Egen linje",
+   "Familjens namn": "Familiens navn",
+   "Namn 1": "Navn 1",
+   "Namn 2": "Navn 2",
+   "Namn 3": "Navn 3",
+   "Nummer 1": "Nummer 1",
+   "Nummer 2": "Nummer 2",
+   "Nummer 3": "Nummer 3",
+   "Etikett 1": "Etiket 1",
+   "Etikett 2": "Etiket 2",
+   "Etikett 3": "Etiket 3",
+   "Värde 1": "Værdi 1",
+   "Värde 2": "Værdi 2",
+   "Värde 3": "Værdi 3",
+   "Pappa": "Far",
+   "Mamma": "Mor",
+   "Alva": "Alva",
+   "1": "1",
+   "9": "9",
+   "10": "10",
+   "Världens bästa pappa": "Verdens bedste far",
+   "Sedan 2015": "Siden 2015",
+   "1998–2026": "1998–2026",
+   "Björkvallens IF · IK Ekhagen": "Björkvallens IF · IK Ekhagen",
+   "Tack för alla skjutsar till träningen": "Tak for alle turene til træning",
+   "Familjen Lindqvist": "Familien Lindqvist",
+   "Startelvan sedan 2015": "Startopstillingen siden 2015",
+   "Matcher": "Kampe",
+   "212": "212",
+   "Mål": "Mål",
+   "87": "87",
+   "Säsonger": "Sæsoner",
+   "14": "14"
+  },
+  "fi": {
+   "Lagfärger": "Joukkueen värit",
+   "Grafik": "Grafiikka",
+   "Färgyta": "Väripinta",
+   "Linje": "Viiva",
+   "Rött och vitt": "Punainen ja valkoinen",
+   "Blått och gult": "Sininen ja keltainen",
+   "Grönt och vitt": "Vihreä ja valkoinen",
+   "Svart och vitt": "Musta ja valkoinen",
+   "Blått och vitt": "Sininen ja valkoinen",
+   "Rött och svart": "Punainen ja musta",
+   "Svart och gult": "Musta ja keltainen",
+   "Himmelsblått och vitt": "Taivaansininen ja valkoinen",
+   "Tröjan": "Pelipaita",
+   "Familjens tröjor": "Perheen pelipaidat",
+   "Museiexemplaret": "Museokappale",
+   "Karriärnumret": "Uran numero",
+   "Familjen": "Perhe",
+   "Statistik": "Tilastot",
+   "Namn på tröjan": "Nimi paidassa",
+   "Nummer": "Numero",
+   "Rubrik": "Otsikko",
+   "Underrad": "Alarivi",
+   "År": "Vuodet",
+   "Klubbar": "Seurat",
+   "Egen rad": "Oma rivi",
+   "Familjens namn": "Perheen nimi",
+   "Namn 1": "Nimi 1",
+   "Namn 2": "Nimi 2",
+   "Namn 3": "Nimi 3",
+   "Nummer 1": "Numero 1",
+   "Nummer 2": "Numero 2",
+   "Nummer 3": "Numero 3",
+   "Etikett 1": "Tunniste 1",
+   "Etikett 2": "Tunniste 2",
+   "Etikett 3": "Tunniste 3",
+   "Värde 1": "Arvo 1",
+   "Värde 2": "Arvo 2",
+   "Värde 3": "Arvo 3",
+   "Pappa": "Isä",
+   "Mamma": "Äiti",
+   "Alva": "Alva",
+   "1": "1",
+   "9": "9",
+   "10": "10",
+   "Världens bästa pappa": "Maailman paras isä",
+   "Sedan 2015": "Vuodesta 2015",
+   "1998–2026": "1998–2026",
+   "Björkvallens IF · IK Ekhagen": "Björkvallens IF · IK Ekhagen",
+   "Tack för alla skjutsar till träningen": "Kiitos jokaisesta kyydistä treeneihin",
+   "Familjen Lindqvist": "Perhe Lindqvist",
+   "Startelvan sedan 2015": "Avauskokoonpano vuodesta 2015",
+   "Matcher": "Ottelut",
+   "212": "212",
+   "Mål": "Maalit",
+   "87": "87",
+   "Säsonger": "Kaudet",
+   "14": "14"
+  }
+ }
+}

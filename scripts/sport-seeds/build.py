@@ -33,6 +33,14 @@ try:
 except ImportError:
     pass
 
+# Fotbollstavlorna (fb_*.py). Nyckeln blir seed-filens namn.
+for _key, _mod in (("fotbollskort", "fb_kort"), ("matchtavla", "fb_match"), ("fotbollstroja", "fb_troja"),
+                   ("dromelvan", "fb_elva"), ("arenatavla", "fb_arena"), ("lagtavla", "fb_lag")):
+    try:
+        PRODUCTS[_key] = __import__(_mod)
+    except ImportError:
+        pass
+
 
 def main(argv: list[str]) -> None:
     preview = None

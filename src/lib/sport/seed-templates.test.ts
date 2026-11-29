@@ -64,12 +64,30 @@ describe.each(KEYS)("startmall %s", (key) => {
     const texts = new Map(
       layouts(tpl).flatMap((x) => x.layers.filter((l): l is TextLayer => l.type === "text").map((l) => [l.id, l.defaults.text])),
     );
+    const byId = new Map(layouts(tpl).flatMap((x) => x.layers.map((l) => [l.id, l] as const)));
     for (const v of tpl.contentVariants) {
-      for (const id of Object.keys(v.overrides)) expect(fieldIds.has(id), `${v.id}: ${id}`).toBe(true);
+      for (const [id, ov] of Object.entries(v.overrides)) {
+        const where = `${v.id}: ${id}`;
+        // Text följer kundens fält; bild byts på bildlager och färg på textlager.
+        if (ov.text !== undefined) expect(fieldIds.has(id), where).toBe(true);
+        if (ov.imageUrl !== undefined) expect(byId.get(id)?.type, where).toBe("image");
+        if (ov.color !== undefined) expect(byId.get(id)?.type, where).toBe("text");
+        expect(byId.has(id), where).toBe(true);
+      }
     }
     const def = tpl.contentVariants.find((v) => v.id === tpl.defaultContentVariantId)!;
     expect(def).toBeTruthy();
-    for (const [id, ov] of Object.entries(def.overrides)) expect(ov.text).toBe(texts.get(id));
+    for (const [id, ov] of Object.entries(def.overrides)) {
+      if (ov.text !== undefined) expect(ov.text).toBe(texts.get(id));
+      if (ov.imageUrl !== undefined) {
+        const l = byId.get(id);
+        expect(l?.type === "image" ? l.defaults.url : "", id).toBe(ov.imageUrl);
+      }
+      if (ov.color !== undefined) {
+        const l = byId.get(id);
+        expect(l?.type === "text" ? l.defaults.color.toUpperCase() : "", id).toBe(ov.color.toUpperCase());
+      }
+    }
   });
 
   it("summafälten stämmer med delfältens förvalda tider", () => {
@@ -103,7 +121,8 @@ describe.each(KEYS)("startmall %s", (key) => {
     const urls = [
       ...layouts(tpl).flatMap((x) => x.layers.filter((l) => l.type === "image").map((l) => (l.type === "image" ? l.defaults.url : ""))),
       ...tpl.contentVariants.map((v) => v.thumbnailUrl ?? ""),
-    ];
+      ...tpl.contentVariants.flatMap((v) => Object.values(v.overrides).map((o) => o.imageUrl ?? "")),
+    ].filter(Boolean);
     for (const url of urls) {
       expect(url).toMatch(/^https:\/\/artful-create-studio-87\.lovable\.app\/sport\/[a-z0-9-]+\.svg\?v=\d+$/);
       const file = url.replace(/^.*\/sport\//, "").replace(/\?.*$/, "");

@@ -30,6 +30,14 @@ FONT_FILES = {
     ("Cormorant Garamond", True, False): "CormorantGaramond",
     ("Cormorant Garamond", False, True): "CormorantGaramond-Italic",
     ("Cormorant Garamond", True, True): "CormorantGaramond-Italic",
+    ("Anton", False, False): "Anton-Regular",
+    ("Anton", True, False): "Anton-Regular",
+    ("Anton", False, True): "Anton-Regular",
+    ("Anton", True, True): "Anton-Regular",
+    ("JetBrains Mono", False, False): "JetBrainsMono-Regular",
+    ("JetBrains Mono", True, False): "JetBrainsMono-Bold",
+    ("JetBrains Mono", False, True): "JetBrainsMono-Regular",
+    ("JetBrains Mono", True, True): "JetBrainsMono-Bold",
 }
 
 _font_cache: dict = {}
@@ -72,7 +80,56 @@ def draw_image(img: Image.Image, r, layer, assets: dict[str, str]):
         cx0, cy0 = round(x - dx), round(y - dy)
         tile = tile.crop((cx0, cy0, cx0 + round(w), cy0 + round(h)))
         dx, dy = x, y
+    if layer["defaults"].get("shape") == "circle":
+        tile = clip_circle(tile)
     img.alpha_composite(tile, (round(dx), round(dy)))
+
+
+def clip_circle(tile: Image.Image) -> Image.Image:
+    """Inskriven cirkel (kortaste sidan), som editorns shape-clip."""
+    tw, th = tile.size
+    d = min(tw, th)
+    mask = Image.new("L", tile.size, 0)
+    ImageDraw.Draw(mask).ellipse([(tw - d) / 2, (th - d) / 2, (tw + d) / 2, (th + d) / 2], fill=255)
+    out = Image.new("RGBA", tile.size, (0, 0, 0, 0))
+    out.paste(tile, (0, 0), Image.composite(tile.getchannel("A"), mask, mask))
+    return out
+
+
+def draw_placeholder(img: Image.Image, r, layer):
+    """Foto, karta och stjärnhimmel ritas som platshållare."""
+    x, y, w, h = (round(v) for v in r)
+    w, h = max(1, w), max(1, h)
+    t = layer["type"]
+    d = layer["defaults"]
+    if t == "photo":
+        tile = Image.new("RGBA", (w, h), "#A7A39B")
+        dr = ImageDraw.Draw(tile)
+        cx, cy, u = w / 2, h / 2, min(w, h)
+        dr.ellipse([cx - u * 0.16, cy - u * 0.30, cx + u * 0.16, cy + u * 0.02], fill="#8C887F")
+        dr.ellipse([cx - u * 0.34, cy + u * 0.08, cx + u * 0.34, cy + u * 0.70], fill="#8C887F")
+    elif t == "map":
+        tile = Image.new("RGBA", (w, h), "#E8E4DA")
+        dr = ImageDraw.Draw(tile)
+        for i in range(-h, w, 38):
+            dr.line([(i, 0), (i + h * 0.6, h)], fill="#D2CCBE", width=3)
+        for j in range(0, h, 52):
+            dr.line([(0, j), (w, j + 20)], fill="#DAD4C7", width=2)
+        dr.ellipse([w / 2 - 7, h / 2 - 7, w / 2 + 7, h / 2 + 7], fill="#B3202A")
+    elif t == "starmap":
+        tile = Image.new("RGBA", (w, h), d.get("bgColor", "#0F1A2E"))
+        dr = ImageDraw.Draw(tile)
+        import random
+
+        rnd = random.Random(7)
+        for _ in range(int(w * h / 900)):
+            px, py, s = rnd.random() * w, rnd.random() * h, rnd.choice((1, 1, 1.5, 2.2))
+            dr.ellipse([px - s, py - s, px + s, py + s], fill=d.get("starColor", "#F4EBD0"))
+    else:
+        return
+    if d.get("shape") == "circle":
+        tile = clip_circle(tile)
+    img.alpha_composite(tile, (x, y))
 
 
 def draw_shape(draw: ImageDraw.ImageDraw, r, d, short):
@@ -83,7 +140,7 @@ def draw_shape(draw: ImageDraw.ImageDraw, r, d, short):
         draw.rectangle([x, y, x + w, y + sw - 0.01], fill=c)
     elif d["kind"] == "line-vertical":
         draw.rectangle([x, y, x + sw - 0.01, y + h], fill=c)
-    elif d["kind"] in ("frame-rect", "frame-double"):
+    elif d["kind"] in ("frame-rect", "frame-double", "frame-rounded", "frame-corners"):
         draw.rectangle([x + sw / 2, y + sw / 2, x + w - sw / 2, y + h - sw / 2], outline=c, width=round(sw))
     elif d["kind"] == "frame-oval":
         draw.ellipse([x + sw / 2, y + sw / 2, x + w - sw / 2, y + h - sw / 2], outline=c, width=round(sw))
@@ -184,6 +241,8 @@ def render(block: dict, assets: dict[str, str], W: int = 600, H: int = 800,
         t = layer["type"]
         if t == "image":
             draw_image(img, r, layer, assets)
+        elif t in ("photo", "map", "starmap"):
+            draw_placeholder(img, r, layer)
         elif t == "shape":
             draw_shape(draw, r, layer["defaults"], short)
         elif t == "text":
