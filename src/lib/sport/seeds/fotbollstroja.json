@@ -1074,9 +1074,9 @@
        "name": "Nummer",
        "type": "text",
        "xPct": 11.0867,
-       "yPct": 13.182,
+       "yPct": 15.876,
        "wPct": 77.8267,
-       "hPct": 46.0225,
+       "hPct": 43.3285,
        "rotation": 0,
        "zIndex": 10,
        "locks": {
@@ -1092,7 +1092,7 @@
        "defaults": {
         "text": "1",
         "font": "Anton",
-        "fontSizePt": 374.19,
+        "fontSizePt": 302.91,
         "align": "center",
         "valign": "middle",
         "color": "#FFFFFF",

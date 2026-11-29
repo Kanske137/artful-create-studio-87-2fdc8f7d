@@ -129,7 +129,8 @@ def layout_d() -> FLayout:
     L = FLayout("ft-d", "#B3202A", ORDER)
     L.fill("ft-paint", 0, 0, 600, 800, "p", z=0)
     f(L, "ft-title", 40, 44, 520, 24, px=13, font=MONO, color=WHITE, ls=0.2, upper=True)
-    f(L, "ft-number", 40, 72, 520, 410, px=420, font=ANTON, role="acct")
+    # Siffran börjar under rubriken: Antons siffror är högre än rutan vid 420 px.
+    f(L, "ft-number", 40, 96, 520, 386, px=340, font=ANTON, role="acct")
     f(L, "ft-name", 40, 486, 520, 76, px=68, font=ANTON, role="acct", upper=True, ls=0.04)
     f(L, "ft-years", 40, 566, 520, 24, px=14, font=MONO, color=WHITE, ls=0.2, upper=True)
     f(L, "ft-clubs", 40, 592, 520, 26, px=16, color=WHITE, bold=True)
