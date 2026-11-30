@@ -4,11 +4,12 @@ import { Loader2, Tag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 /**
- * Engångsverktyg för prisplanen 19 november 2026 (se
+ * Engångsverktyg för Finlands nya priser 30 november 2026 (se
  * supabase/functions/_shared/price-plan.ts). Provkörningen läser bara;
- * "Tillämpa" skriver priser och rabatter i Shopify.
+ * "Tillämpa" skriver bara Finlands prislista. Sverige, Danmark och rabatterna
+ * från 19 november körs inte om härifrån.
  */
-const PHASES = ["se", "dk", "fi", "discounts"] as const;
+const PHASES = ["fi"] as const;
 
 export default function PricePlanPanel() {
   const [busy, setBusy] = useState<"dry" | "apply" | null>(null);
@@ -57,22 +58,22 @@ export default function PricePlanPanel() {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2">
           <Tag className="h-4 w-4 shrink-0" />
-          <span>Prisplan 19 november: ramar, canvas, Danmark/Finland och rabatter</span>
+          <span>Finland 30 november: alla varianter till samma marginal som i Sverige</span>
         </div>
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => run(true)} disabled={busy !== null}>
             {busy === "dry" ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-            Provkör prisplan
+            Provkör Finland
           </Button>
           <Button
             size="sm"
             onClick={() => {
-              if (window.confirm("Skriva de nya priserna och rabatterna till Shopify?")) run(false);
+              if (window.confirm("Skriva Finlands nya priser till Shopify?")) run(false);
             }}
             disabled={busy !== null || !dryDone}
           >
             {busy === "apply" ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-            Tillämpa prisplan
+            Tillämpa Finland
           </Button>
         </div>
       </div>

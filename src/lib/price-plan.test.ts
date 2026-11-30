@@ -7,7 +7,7 @@ import {
   targetPrice,
 } from "../../supabase/functions/_shared/price-plan";
 
-describe("prisplanen 19 november", () => {
+describe("prisplanen (19 nov, Finland 30 nov)", () => {
   it("läser varianttitlar", () => {
     expect(parseVariantTitle("Poster / 30x40 / Hängare Ek")).toEqual({
       type: "Poster",
@@ -33,12 +33,39 @@ describe("prisplanen 19 november", () => {
   it("sätter nya canvaspriser i alla marknader", () => {
     expect(targetPrice("SE", "Canvas / 30x40 / 2cm")).toBe(379);
     expect(targetPrice("DK", "Canvas / 50x70 / 2cm")).toBe(529);
-    expect(targetPrice("FI", "Canvas / 70x100 / 4cm")).toBe(169);
+    expect(targetPrice("FI", "Canvas / 70x100 / 4cm")).toBe(194.95);
   });
 
-  it("rör inte posters och hängare i Danmark och Finland", () => {
+  it("rör inte posters och hängare i Danmark", () => {
     expect(targetPrice("DK", "Poster / 50x70 / Ingen")).toBeNull();
-    expect(targetPrice("FI", "Poster / 50x70 / Hängare Ek")).toBeNull();
+    expect(targetPrice("DK", "Poster / 50x70 / Hängare Ek")).toBeNull();
+  });
+
+  it("Finland 30 november: alla varianter får pris, jämförpris rensas", () => {
+    expect(targetPrice("FI", "Poster / 21x30 / Ingen")).toBe(28.95);
+    expect(targetPrice("FI", "Poster / 13x18 / Vit")).toBe(64.95);
+    expect(targetPrice("FI", "Poster / 70x100 / Valnöt")).toBe(229.95);
+    expect(targetPrice("FI", "Poster / 30x40 / Hängare Svart")).toBe(84.95);
+    expect(targetPrice("FI", "Poster / 30x40 / Hängare Ek")).toBe(89.95);
+    expect(targetPrice("FI", "Metallposter / 40x50 / Standard")).toBe(99.95);
+    expect(targetPrice("FI", "Plexiglas / 70x100 / Standard")).toBe(249.95);
+    expect(PLAN.FI.clearCompareAt).toBe(true);
+    expect(PLAN.DK.clearCompareAt).toBeUndefined();
+  });
+
+  it("Finlands priser slutar på ,95 och stiger med storleken", () => {
+    const fi = PLAN.FI;
+    const all = [
+      ...Object.values(fi.frame).flatMap((r) => Object.values(r)),
+      ...Object.values(fi.canvas).flatMap((r) => Object.values(r)),
+      ...Object.values(fi.metal).flatMap((r) => Object.values(r)),
+      ...Object.values(fi.acrylic).flatMap((r) => Object.values(r)),
+      ...Object.values(fi.poster ?? {}),
+      ...Object.values(fi.hanger ?? {}).flatMap((r) => Object.values(r)),
+    ];
+    for (const p of all) expect(Math.round((p % 1) * 100), String(p)).toBe(95);
+    const posters = Object.values(fi.poster ?? {});
+    for (let i = 1; i < posters.length; i++) expect(posters[i]).toBeGreaterThan(posters[i - 1]);
   });
 
   it("ek och valnöt kostar aldrig mindre än vit och svart", () => {

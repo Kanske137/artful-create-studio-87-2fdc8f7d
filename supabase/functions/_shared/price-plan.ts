@@ -7,6 +7,8 @@
 // - Danmark och Finland (fasta prislistor): ramar, canvas, metall och akryl
 //   satta för samma marginal som i Sverige, beräknat på Gelatos kostnader per
 //   land. Posters (pågående kampanj) och hängare ändras inte.
+// - 30 november 2026: Finland räknat om (se FI nedan). Sverige och Danmark
+//   oförändrade.
 // - Rabatter: "Köp 2"-rabatten och ARTHENA15 gäller bara posters utan ram och
 //   posters med hängare.
 //
@@ -39,11 +41,31 @@ function single(rows: Record<string, number>): Table {
   return t;
 }
 
+function hangers(rows: Record<string, [number, number]>): Table {
+  // [vit/svart, ek/valnöt]
+  const t: Table = {};
+  for (const [size, [light, wood]] of Object.entries(rows)) {
+    t[size] = {
+      "Hängare Vit": light,
+      "Hängare Svart": light,
+      "Hängare Ek": wood,
+      "Hängare Valnöt": wood,
+    };
+  }
+  return t;
+}
+
 export interface MarketPlan {
   frame: Table;
   canvas: Table;
   metal: Table;
   acrylic: Table;
+  /** Poster utan ram ("Ingen") per storlek. Saknas = ändras inte. */
+  poster?: Record<string, number>;
+  /** Poster med hängare. Saknas = ändras inte. */
+  hanger?: Table;
+  /** Rensa jämförpriset på de varianter som skrivs. */
+  clearCompareAt?: boolean;
 }
 
 export const PLAN: Record<Market, MarketPlan> = {
@@ -72,17 +94,30 @@ export const PLAN: Record<Market, MarketPlan> = {
     metal: single({ "20x30": 289, "30x40": 319, "40x50": 469, "50x70": 609, "70x100": 859 }),
     acrylic: single({ "20x30": 319, "30x40": 499, "40x50": 639, "50x70": 789, "70x100": 1149 }),
   },
+  // Finland: nya priser 30 november 2026. Gelato+-rabatten gäller inte vid
+  // tryck i Finland, så kostnaden är högre än i Sverige; priserna är satta
+  // för samma marginal som i Sverige (lägsta ,95-pris med marginal ≥ SE − 1 pp).
+  // Gäller alla varianter inklusive poster utan ram och hängare. Jämförpris
+  // rensas (sätts aldrig som rea).
   FI: {
     frame: frames({
-      "13x18": [49.95, 54.95], "21x30": [54.95, 64.95], "30x40": [69.95, 74.95],
-      "40x50": [99, 109], "50x70": [129, 139], "70x100": [189, 199],
+      "13x18": [64.95, 69.95], "21x30": [69.95, 74.95], "30x40": [79.95, 84.95],
+      "40x50": [114.95, 119.95], "50x70": [149.95, 154.95], "70x100": [219.95, 229.95],
     }),
     canvas: canvas({
-      "20x25": [24.95, 44.95], "20x30": [29.95, 64.95], "30x40": [34.95, 49.95], "40x50": [44.95, 64.95],
-      "40x60": [69.95, 79.95], "50x70": [79.95, 94.95], "60x80": [99, 139], "70x100": [129, 169],
+      "20x25": [29.95, 54.95], "20x30": [32.95, 74.95], "30x40": [38.95, 79.95], "40x50": [54.95, 84.95],
+      "40x60": [79.95, 89.95], "50x70": [94.95, 114.95], "60x80": [114.95, 159.95], "70x100": [149.95, 194.95],
     }),
-    metal: single({ "20x30": 49.95, "30x40": 64.95, "40x50": 89.95, "50x70": 129, "70x100": 169 }),
-    acrylic: single({ "20x30": 54.95, "30x40": 89.95, "40x50": 119, "50x70": 149, "70x100": 219 }),
+    metal: single({ "20x30": 69.95, "30x40": 74.95, "40x50": 99.95, "50x70": 139.95, "70x100": 189.95 }),
+    acrylic: single({ "20x30": 74.95, "30x40": 104.95, "40x50": 134.95, "50x70": 174.95, "70x100": 249.95 }),
+    poster: {
+      "13x18": 22.95, "21x30": 28.95, "30x40": 33.95, "40x50": 36.95, "50x70": 40.95, "70x100": 64.95,
+    },
+    hanger: hangers({
+      "21x30": [69.95, 74.95], "30x40": [84.95, 89.95], "40x50": [89.95, 94.95],
+      "50x70": [104.95, 109.95], "70x100": [124.95, 129.95],
+    }),
+    clearCompareAt: true,
   },
 };
 
@@ -105,6 +140,8 @@ export function targetPrice(market: Market, title: string): number | null {
   if (!p) return null;
   const plan = PLAN[market];
   if (p.type === "Poster" && FRAMES.includes(p.variant)) return plan.frame[p.size]?.[p.variant] ?? null;
+  if (p.type === "Poster" && p.variant === "Ingen") return plan.poster?.[p.size] ?? null;
+  if (p.type === "Poster" && p.variant.startsWith("Hängare")) return plan.hanger?.[p.size]?.[p.variant] ?? null;
   if (p.type === "Canvas") return plan.canvas[p.size]?.[p.variant] ?? null;
   if (p.type === "Metallposter") return plan.metal[p.size]?.[p.variant] ?? null;
   if (p.type === "Plexiglas") return plan.acrylic[p.size]?.[p.variant] ?? null;

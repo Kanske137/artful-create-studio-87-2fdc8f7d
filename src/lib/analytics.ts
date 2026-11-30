@@ -9,6 +9,7 @@
 //  - Klienten (anon) kan bara SKRIVA händelser — aldrig läsa (RLS + revokes i
 //    migrationen 20260721090000_editor_analytics.sql).
 import { supabase } from "@/integrations/supabase/client";
+import { detectBot } from "@/lib/bot-detect";
 
 // Tabellerna är nya och finns ännu inte i den genererade Database-typen —
 // otypad vy av samma klient tills typerna regenererats av Lovable.
@@ -49,6 +50,25 @@ export function getSessionKey(): string {
   return cachedKey;
 }
 
+let botChecked = false;
+let botName: string | null = null;
+
+/** Robotens namn om editorn laddas av en robot (Googlebot m.fl.), annars null.
+ *  Robotsessioner sparas med device = "bot" och loggar bara ett "bot_visit"
+ *  per sidladdning, så att de kan döljas i admin och inte trycker undan
+ *  riktiga kunders händelser ur hämtningsfönstret. */
+export function currentBot(): string | null {
+  if (botChecked) return botName;
+  botChecked = true;
+  try {
+    const nav = typeof navigator !== "undefined" ? navigator : undefined;
+    botName = detectBot(nav?.userAgent ?? "", Boolean(nav?.webdriver));
+  } catch {
+    botName = null;
+  }
+  return botName;
+}
+
 export interface SessionContext {
   locale?: string;
   country?: string;
@@ -66,7 +86,12 @@ export function ensureSession(ctx: SessionContext): void {
       if (!sessionInserted) {
         sessionInserted = true;
         const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-        const device = /Mobi|Android|iPhone|iPad|iPod/i.test(ua) ? "mobile" : "desktop";
+        const bot = currentBot();
+        const device = bot
+          ? "bot"
+          : /Mobi|Android|iPhone|iPad|iPod/i.test(ua)
+            ? "mobile"
+            : "desktop";
         // OBS: vanlig insert, INTE upsert/ON CONFLICT — anon saknar (medvetet)
         // läsrättigheter och ON CONFLICT-konfliktkollen kräver dem. Dublett
         // (23505) betyder bara "sessionen finns redan" och ignoreras tyst.
@@ -81,6 +106,7 @@ export function ensureSession(ctx: SessionContext): void {
         if (insErr && insErr.code !== "23505") {
           console.warn("[analytics] session insert:", insErr.message);
         }
+        if (bot) insertEvent("bot_visit", { bot, handle: ctx.handle });
       }
       const { error: updErr } = await db
         .from("editor_sessions")
@@ -94,11 +120,17 @@ export function ensureSession(ctx: SessionContext): void {
 }
 
 /** Logga en händelse. designId/handle/productType i payload lyfts till egna
- *  kolumner (indexerade); resten hamnar i jsonb-payloaden. */
+ *  kolumner (indexerade); resten hamnar i jsonb-payloaden. Robotar loggar
+ *  inga vanliga händelser (se currentBot). */
 export function track(
   type: string,
   payload: Record<string, unknown> = {},
 ): void {
+  if (currentBot()) return;
+  insertEvent(type, payload);
+}
+
+function insertEvent(type: string, payload: Record<string, unknown>): void {
   const { designId, handle, productType, ...rest } = payload;
   void (async () => {
     try {

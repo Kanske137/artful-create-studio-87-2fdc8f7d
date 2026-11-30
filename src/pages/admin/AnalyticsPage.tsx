@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   BarChart3,
+  Bot,
   ChevronDown,
   ChevronRight,
   Image as ImageIcon,
@@ -24,12 +25,14 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import {
   cartPreviewUrl,
+  fetchBotVisits,
   fetchEvents,
   fetchFeedback,
   fetchGenerations,
   fetchSessions,
   fetchSummaryCounts,
   shopifyOrderAdminUrl,
+  type BotVisit,
   type EventRow,
   type FeedbackRow,
   type GenerationRow,
@@ -38,6 +41,7 @@ import {
 } from "@/lib/admin-analytics";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const SHOW_BOTS_KEY = "arthena-admin-show-bots";
 
 function timeAgo(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
@@ -101,6 +105,25 @@ export default function AnalyticsPage() {
     "alla" | "upload" | "gen" | "cart" | "order" | "feedback"
   >("alla");
   const [periodDays, setPeriodDays] = useState(7);
+  // Robotar (Googlebot m.fl. som renderar produktsidorna) är dolda som standard.
+  const [showBots, setShowBots] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(SHOW_BOTS_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [botVisits, setBotVisits] = useState<BotVisit[]>([]);
+  const toggleBots = () => {
+    setShowBots((v) => {
+      try {
+        localStorage.setItem(SHOW_BOTS_KEY, v ? "0" : "1");
+      } catch {
+        /* bara en bekvämlighet */
+      }
+      return !v;
+    });
+  };
 
   const load = useCallback(
     async (silent = false) => {
@@ -108,20 +131,23 @@ export default function AnalyticsPage() {
       setError(null);
       try {
         const since = new Date(Date.now() - periodDays * 24 * 60 * 60 * 1000).toISOString();
-        const [s, e, g, f, c] = await Promise.all([
-          fetchSessions(),
-          fetchEvents(),
+        const [s, e, g, f, c, b] = await Promise.all([
+          fetchSessions(500, showBots),
+          fetchEvents(5000, showBots),
           fetchGenerations(),
           // Feedback-tabellen kan saknas tills migrationen körts — svälj felet.
           fetchFeedback().catch(() => [] as FeedbackRow[]),
           // Riktiga räknare utan hämtningstak — faller tillbaka på listorna.
-          fetchSummaryCounts(since).catch(() => null),
+          fetchSummaryCounts(since, showBots).catch(() => null),
+          // Robotbesök för robotsammanställningen (oavsett om de visas i listan).
+          fetchBotVisits(since).catch(() => [] as BotVisit[]),
         ]);
         setSessions(s);
         setEvents(e);
         setGenerations(g);
         setFeedback(f);
         setCounts(c);
+        setBotVisits(b);
         setLastUpdated(new Date());
       } catch (err) {
         setError(err instanceof Error ? err.message : "Okänt fel");
@@ -129,7 +155,7 @@ export default function AnalyticsPage() {
         if (!silent) setLoading(false);
       }
     },
-    [periodDays],
+    [periodDays, showBots],
   );
 
   useEffect(() => {
@@ -169,6 +195,19 @@ export default function AnalyticsPage() {
     }
     return map;
   }, [events, generations]);
+
+  // Robotens namn per session och sammanställning per robot inom perioden.
+  const botNameBySession = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const v of botVisits) if (!map.has(v.session_key)) map.set(v.session_key, v.bot);
+    return map;
+  }, [botVisits]);
+
+  const botBreakdown = useMemo(() => {
+    const byName = new Map<string, number>();
+    for (const v of botVisits) byName.set(v.bot, (byName.get(v.bot) ?? 0) + 1);
+    return [...byName.entries()].sort((a, b) => b[1] - a[1]);
+  }, [botVisits]);
 
   // Senaste feedbacken per design-id (raderna kommer nyast först).
   const feedbackByDesign = useMemo(() => {
@@ -445,6 +484,16 @@ export default function AnalyticsPage() {
             </span>
           ),
         });
+      } else if (e.type === "bot_visit") {
+        items.push({
+          ts: e.ts,
+          node: (
+            <span>
+              <Bot className="inline h-3.5 w-3.5 mr-1" />
+              Robotbesök ({String(e.payload.bot ?? "okänd")}){e.handle ? ` — ${e.handle}` : ""}
+            </span>
+          ),
+        });
       } else {
         items.push({ ts: e.ts, node: <span>{e.type}</span> });
       }
@@ -540,7 +589,7 @@ export default function AnalyticsPage() {
 
       <main className="max-w-5xl mx-auto px-4 py-6 space-y-6">
         {/* Sammanfattning för vald period — riktiga räknare, ej takade av listgränser */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
           {[
             { label: `Sessioner (${periodDays} d)`, value: String(summary.sessions) },
             {
@@ -552,6 +601,10 @@ export default function AnalyticsPage() {
             {
               label: `Feedback (${periodDays} d)`,
               value: `👍 ${summary.feedbackUp} · 👎 ${summary.feedbackDown}`,
+            },
+            {
+              label: `Robotar (${periodDays} d)`,
+              value: String(counts?.botSessions ?? botNameBySession.size),
             },
           ].map((c) => (
             <div key={c.label} className="rounded-lg border bg-card p-4">
@@ -585,6 +638,32 @@ export default function AnalyticsPage() {
               Uppdaterad {lastUpdated.toLocaleTimeString("sv-SE")} · auto varje minut
             </span>
           )}
+        </div>
+
+        {/* Robotar: sökmotorer m.fl. som laddar editorn när de renderar produktsidorna */}
+        <div className="rounded-lg border bg-card p-4 text-sm flex flex-wrap items-center gap-x-3 gap-y-2">
+          <Bot className="h-4 w-4 text-muted-foreground" />
+          <span className="font-medium">Robotbesök ({periodDays} d)</span>
+          {botBreakdown.length === 0 ? (
+            <span className="text-muted-foreground">Inga märkta robotbesök ännu.</span>
+          ) : (
+            <span className="text-muted-foreground">
+              {botBreakdown
+                .slice(0, 8)
+                .map(([name, n]) => `${name} ${n}`)
+                .join(" · ")}
+            </span>
+          )}
+          <Button size="sm" variant={showBots ? "default" : "outline"} className="ml-auto" onClick={toggleBots}>
+            {showBots ? "Dölj robotar" : "Visa robotar"}
+          </Button>
+          <p className="basis-full text-xs text-muted-foreground">
+            {showBots
+              ? "Robotsessioner visas i listan, tratten och räknarna."
+              : "Robotsessioner är dolda i listan, tratten och räknarna."}{" "}
+            Märkningen gäller sessioner från och med att den publicerades; äldre robotsessioner
+            syns som vanliga mobil/dator-sessioner.
+          </p>
         </div>
 
         {/* Filter */}
@@ -679,7 +758,14 @@ export default function AnalyticsPage() {
                         <span className="font-medium truncate">
                           {s.email ?? `Anonym · ${s.session_key.slice(0, 8)}`}
                         </span>
-                        {s.device === "mobile" ? (
+                        {s.device === "bot" ? (
+                          <>
+                            <Bot className="h-3.5 w-3.5 text-muted-foreground" />
+                            <Badge variant="secondary">
+                              {botNameBySession.get(s.session_key) ?? "Robot"}
+                            </Badge>
+                          </>
+                        ) : s.device === "mobile" ? (
                           <Smartphone className="h-3.5 w-3.5 text-muted-foreground" />
                         ) : (
                           <Monitor className="h-3.5 w-3.5 text-muted-foreground" />

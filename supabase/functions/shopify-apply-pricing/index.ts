@@ -3,11 +3,12 @@
 // POST { dryRun?: boolean, phase?: "se" | "dk" | "fi" | "discounts" | "all" }
 //   dryRun är standard; skicka dryRun:false för att skriva.
 //   phase begränsar skrivningen till ett steg så att varje anrop håller sig
-//   under edge-funktionernas tidsgräns (standard "all").
+//   under edge-funktionernas tidsgräns. Skrivning kräver att phase anges.
 //
 // 1. Grundpriser (Sverige): ramar och canvas enligt planen, jämförpris tas bort.
 // 2. Fasta prislistor för Danmark (DKK) och Finland (EUR): ramar, canvas,
-//    metall och akryl enligt planen, utan jämförpris.
+//    metall och akryl enligt planen. Finland (30 nov) även poster utan ram
+//    och hängare, och jämförpriset rensas uttryckligen.
 // 3. Rabatter: automatisk "Köp 2"-rabatt (15 %, minst 2 posters/hängare,
 //    kan inte kombineras med andra rabatter) och ARTHENA15 begränsad till
 //    posters och hängare.
@@ -17,6 +18,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
 import { ensureShopifyAuth, shopifyAdmin as rawAdmin } from "../_shared/shopify-admin.ts";
 import {
   type Market,
+  PLAN,
   chunk,
   isPosterOrHanger,
   targetPrice,
@@ -170,6 +172,9 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { /* tom kropp = provkörning */ }
   const dryRun = body.dryRun !== false;
   const phase: Phase = PHASES.includes(body.phase as Phase) ? (body.phase as Phase) : "all";
+  if (!dryRun && !PHASES.includes(body.phase as Phase)) {
+    return json({ ok: false, error: "Ange phase vid skrivning" }, 400);
+  }
   const runs = (p: Phase) => phase === "all" || phase === p;
 
   try {
@@ -179,7 +184,13 @@ Deno.serve(async (req) => {
     // ---- 1. Grundpriser (Sverige) ----
     const baseUpdates: { productId: string; handle: string; variants: { id: string; price: string; compareAtPrice: null }[] }[] = [];
     // ---- 2. Fasta priser (DK, FI) ----
-    const fixed: Record<string, { variantId: string; price: { amount: string; currencyCode: string } }[]> = { DK: [], FI: [] };
+    type FixedPrice = {
+      variantId: string;
+      price: { amount: string; currencyCode: string };
+      compareAtPrice?: null;
+    };
+    const fixed: Record<string, FixedPrice[]> = { DK: [], FI: [] };
+    const fiExamples: string[] = [];
     // ---- 3. Rabattvarianter ----
     const discountVariantIds: string[] = [];
     const examples: string[] = [];
@@ -198,7 +209,16 @@ Deno.serve(async (req) => {
         for (const m of ["DK", "FI"] as const) {
           const t = targetPrice(m, v.title);
           if (t !== null) {
-            fixed[m].push({ variantId: v.id, price: { amount: money(t), currencyCode: PRICE_LISTS[m].currency } });
+            const entry: FixedPrice = {
+              variantId: v.id,
+              price: { amount: money(t), currencyCode: PRICE_LISTS[m].currency },
+            };
+            // Utelämnat jämförpris behåller det gamla; null rensar det.
+            if (PLAN[m].clearCompareAt) entry.compareAtPrice = null;
+            fixed[m].push(entry);
+            if (m === "FI" && fiExamples.length < 12 && p.handle === products[0]?.handle) {
+              fiExamples.push(`${v.title}: ${money(t)} €`);
+            }
           }
         }
         if (isPosterOrHanger(v.title)) discountVariantIds.push(v.id);
@@ -213,6 +233,7 @@ Deno.serve(async (req) => {
       fiFixedPrices: fixed.FI.length,
       discountVariants: discountVariantIds.length,
       examples,
+      fiExamples,
     };
 
     if (dryRun) return json({ ok: true, dryRun: true, summary });
@@ -227,7 +248,8 @@ Deno.serve(async (req) => {
 
     for (const m of ["DK", "FI"] as const) {
       if (!runs(m === "DK" ? "dk" : "fi")) continue;
-      for (const part of chunk(fixed[m], 100)) {
+      // Shopify tar högst 250 priser per anrop.
+      for (const part of chunk(fixed[m], 250)) {
         const r: { priceListFixedPricesAdd: { userErrors: { message: string }[] } } =
           await shopifyAdmin(FIXED_PRICES_ADD, { priceListId: PRICE_LISTS[m].id, prices: part });
         for (const e of r.priceListFixedPricesAdd.userErrors) errors.push(`${m}: ${e.message}`);

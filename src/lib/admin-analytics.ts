@@ -57,9 +57,14 @@ export interface GenerationRow {
 const anyFrom = (table: string): any =>
   (supabase as unknown as { from: (t: string) => unknown }).from(table);
 
-export async function fetchSessions(limit = 500): Promise<SessionRow[]> {
-  const { data, error } = await anyFrom("editor_sessions")
-    .select("*")
+/** Robotsessioner (device = "bot", se lib/analytics currentBot). */
+const NOT_BOT = "device.is.null,device.neq.bot";
+
+export async function fetchSessions(limit = 500, includeBots = false): Promise<SessionRow[]> {
+  let query = anyFrom("editor_sessions").select("*");
+  // Filtrera i databasen — annars fyller robotarna hela hämtningsfönstret.
+  if (!includeBots) query = query.or(NOT_BOT);
+  const { data, error } = await query
     .order("last_seen_at", { ascending: false })
     .limit(limit);
   if (error) throw new Error(error.message);
@@ -68,9 +73,10 @@ export async function fetchSessions(limit = 500): Promise<SessionRow[]> {
 
 /** Senaste händelserna (nyast först). Aggregat byggs klientsidigt — vid låg
  *  trafik täcker limiten allt; annars visas en "visar senaste N"-notis. */
-export async function fetchEvents(limit = 5000): Promise<EventRow[]> {
-  const { data, error } = await anyFrom("editor_events")
-    .select("*")
+export async function fetchEvents(limit = 5000, includeBots = false): Promise<EventRow[]> {
+  let query = anyFrom("editor_events").select("*");
+  if (!includeBots) query = query.neq("type", "bot_visit");
+  const { data, error } = await query
     .order("ts", { ascending: false })
     .limit(limit);
   if (error) throw new Error(error.message);
@@ -122,8 +128,37 @@ export async function fetchFeedback(limit = 1000): Promise<FeedbackRow[]> {
   return (data ?? []) as FeedbackRow[];
 }
 
+export interface BotVisit {
+  session_key: string;
+  ts: string;
+  handle: string | null;
+  bot: string;
+}
+
+/** Robotbesök inom perioden (ett per sidladdning), nyast först. */
+export async function fetchBotVisits(sinceIso: string, limit = 5000): Promise<BotVisit[]> {
+  const { data, error } = await anyFrom("editor_events")
+    .select("session_key,ts,handle,payload")
+    .eq("type", "bot_visit")
+    .gte("ts", sinceIso)
+    .order("ts", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as Array<Pick<EventRow, "session_key" | "ts" | "handle" | "payload">>).map(
+    (r) => ({
+      session_key: r.session_key,
+      ts: r.ts,
+      handle: r.handle,
+      bot: typeof r.payload?.bot === "string" ? (r.payload.bot as string) : "Okänd robot",
+    }),
+  );
+}
+
 export interface SummaryCounts {
+  /** Sessioner exklusive robotar om de är dolda. */
   sessions: number;
+  /** Robotsessioner inom perioden (räknas alltid). */
+  botSessions: number;
   generations: number;
   generationsOk: number;
   cartAdds: number;
@@ -135,19 +170,34 @@ export interface SummaryCounts {
 /** Riktiga räknare via count-frågor — påverkas inte av listornas hämtningstak.
  *  Sessioner räknas som aktiva ELLER skapade inom perioden (last_seen_at kan
  *  historiskt släpa — se migration 20260724130000). */
-export async function fetchSummaryCounts(sinceIso: string): Promise<SummaryCounts> {
+export async function fetchSummaryCounts(
+  sinceIso: string,
+  includeBots = false,
+): Promise<SummaryCounts> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const countOf = async (build: (q: any) => any): Promise<number> => {
     const { count, error } = await build(null);
     if (error) throw new Error(error.message);
     return count ?? 0;
   };
-  const [sessions, generations, generationsOk, cartAdds, orders, feedbackUp, feedbackDown] =
+  const inPeriod = `last_seen_at.gte.${sinceIso},created_at.gte.${sinceIso}`;
+  const [sessions, botSessions, generations, generationsOk, cartAdds, orders, feedbackUp, feedbackDown] =
     await Promise.all([
       countOf(() =>
         anyFrom("editor_sessions")
           .select("*", { count: "exact", head: true })
-          .or(`last_seen_at.gte.${sinceIso},created_at.gte.${sinceIso}`),
+          // Ett enda or-villkor (nästlat) i stället för två or-parametrar.
+          .or(
+            includeBots
+              ? inPeriod
+              : `and(last_seen_at.gte.${sinceIso},or(${NOT_BOT})),and(created_at.gte.${sinceIso},or(${NOT_BOT}))`,
+          ),
+      ),
+      countOf(() =>
+        anyFrom("editor_sessions")
+          .select("*", { count: "exact", head: true })
+          .eq("device", "bot")
+          .or(inPeriod),
       ),
       countOf(() =>
         anyFrom("generations")
@@ -187,7 +237,16 @@ export async function fetchSummaryCounts(sinceIso: string): Promise<SummaryCount
           .gte("created_at", sinceIso),
       ),
     ]);
-  return { sessions, generations, generationsOk, cartAdds, orders, feedbackUp, feedbackDown };
+  return {
+    sessions,
+    botSessions,
+    generations,
+    generationsOk,
+    cartAdds,
+    orders,
+    feedbackUp,
+    feedbackDown,
+  };
 }
 
 /** Publik URL till kundvagnsminiatyren för ett design-id. */
