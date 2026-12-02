@@ -22,7 +22,7 @@ describe("lopptavlan i kundens land", () => {
   it("faller tillbaka på det svenska exemplet", () => {
     expect(defaultRaceFor("maratontavla", "SE")?.id).toBe("stockholm-marathon");
     expect(defaultRaceFor("maratontavla", "NL")?.id).toBe("stockholm-marathon");
-    expect(defaultRaceFor("halvmaratontavla", "FI")?.id).toBe("goteborgsvarvet");
+    expect(defaultRaceFor("halvmaratontavla", "GB")?.id).toBe("goteborgsvarvet");
     expect(defaultRaceFor("maratontavla", null)?.id).toBe("stockholm-marathon");
     expect(defaultRaceFor("vasaloppstavla", "DK")).toBeNull();
   });
@@ -84,5 +84,21 @@ describe("availableRaces med flera länder", () => {
     const lastDk = list.map((r) => r.country).lastIndexOf("Danmark");
     expect(list[0]!.country).toBe("Danmark");
     expect(lastDk).toBeLessThan(firstDe);
+  });
+});
+
+describe("nya lopp i Finland, Danmark och Tyskland", () => {
+  it("finsk halvmaratontavla öppnar med Helsinki City Half", () => {
+    expect(defaultRaceFor("halvmaratontavla", "FI")?.id).toBe("helsinki-city-half");
+  });
+  it("tyska kunder ser tyska lopp först, med de största överst", () => {
+    const de = availableRaces("DE").filter((r) => r.country === "Tyskland").map((r) => r.id);
+    expect(de).toEqual(expect.arrayContaining(["hamburg-marathon", "frankfurt-marathon", "koln-marathon", "munchen-marathon"]));
+    expect(availableRaces("DE").slice(0, de.length).every((r) => r.country === "Tyskland")).toBe(true);
+  });
+  it("engelska stadsnamn för Köln och München", () => {
+    const koln = availableRaces().find((r) => r.id === "koln-marathon")!;
+    expect(localizeRace(koln, "en").city).toBe("Cologne");
+    expect(localizeRace(koln, "de").city).toBe("Köln");
   });
 });

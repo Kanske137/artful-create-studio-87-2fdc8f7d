@@ -81,6 +81,15 @@ export const RACE_CATALOG: RaceDef[] = [
   { id: "new-york-city-marathon", name: "New York City Marathon", city: "New York", country: "USA", category: "marathon", distanceKm: 42.195, aliases: ["tcs new york city marathon", "nyc marathon", "new york maraton"], size: 55000, courses: [{ year: 2026, file: "new-york-city-marathon-2026.json" }] },
   { id: "oslo-maraton", name: "Oslo Maraton", city: "Oslo", country: "Norge", category: "marathon", distanceKm: 42.195, aliases: ["dnb oslo maraton", "oslo marathon"], size: 4000, courses: [{ year: 2026, file: "oslo-maraton-2026.json" }] },
   { id: "helsinki-city-marathon", name: "Helsinki City Marathon", city: "Helsingfors", country: "Finland", category: "marathon", distanceKm: 42.195, aliases: ["helsingfors maraton", "helsinki marathon", "helsingin maraton"], size: 5000, courses: [{ year: 2026, file: "helsinki-city-marathon-2026.json" }] },
+  { id: "helsinki-city-half", name: "Helsinki City Half", city: "Helsingfors", country: "Finland", category: "half", distanceKm: 21.0975, aliases: ["helsinki city run", "op uusimaa helsinki city run", "helsingfors halvmaraton", "helsingin puolimaraton", "helsinki half marathon"], size: 9000, courses: [{ year: 2026, file: "helsinki-city-half-2026.json" }] },
+  { id: "hca-marathon", name: "H.C. Andersen Marathon", city: "Odense", country: "Danmark", category: "marathon", distanceKm: 42.195, aliases: ["hca marathon", "odense marathon", "odense maraton"], size: 2500, courses: [{ year: 2026, file: "hca-marathon-2026.json" }] },
+  { id: "hamburg-marathon", name: "Hamburg Marathon", city: "Hamburg", country: "Tyskland", category: "marathon", distanceKm: 42.195, aliases: ["haspa marathon hamburg", "marathon hamburg", "hamburg maraton"], size: 18000, courses: [{ year: 2026, file: "hamburg-marathon-2026.json" }] },
+  { id: "hamburg-halbmarathon", name: "Hamburg Halbmarathon", city: "Hamburg", country: "Tyskland", category: "half", distanceKm: 21.0975, aliases: ["haspa marathon hamburg halbmarathon", "hamburg half marathon", "hamburg halvmaraton"], size: 15000, courses: [{ year: 2026, file: "hamburg-halbmarathon-2026.json" }] },
+  { id: "frankfurt-marathon", name: "Frankfurt Marathon", city: "Frankfurt", country: "Tyskland", category: "marathon", distanceKm: 42.195, aliases: ["mainova frankfurt marathon", "frankfurt maraton"], size: 14000, courses: [{ year: 2026, file: "frankfurt-marathon-2026.json" }] },
+  { id: "koln-marathon", name: "Köln Marathon", city: "Köln", country: "Tyskland", category: "marathon", distanceKm: 42.195, aliases: ["generali köln marathon", "cologne marathon", "koeln marathon", "köln maraton"], size: 7000, courses: [{ year: 2024, file: "koln-marathon-2024.json" }] },
+  { id: "koln-halbmarathon", name: "Köln Halbmarathon", city: "Köln", country: "Tyskland", category: "half", distanceKm: 21.0975, aliases: ["generali köln halbmarathon", "cologne half marathon", "koeln halbmarathon", "köln halvmaraton"], size: 15000, courses: [{ year: 2024, file: "koln-halbmarathon-2024.json" }] },
+  { id: "munchen-marathon", name: "München Marathon", city: "München", country: "Tyskland", category: "marathon", distanceKm: 42.195, aliases: ["marathon münchen", "munich marathon", "muenchen marathon", "münchen maraton"], size: 10000, courses: [{ year: 2026, file: "munchen-marathon-2026.json" }] },
+  { id: "munchen-halbmarathon", name: "München Halbmarathon", city: "München", country: "Tyskland", category: "half", distanceKm: 21.0975, aliases: ["marathon münchen halbmarathon", "munich half marathon", "muenchen halbmarathon", "münchen halvmaraton"], size: 18000, courses: [{ year: 2026, file: "munchen-halbmarathon-2026.json" }] },
   { id: "oslo-halvmaraton", name: "Oslo Halvmaraton", city: "Oslo", country: "Norge", category: "half", distanceKm: 21.0975, aliases: ["oslo half marathon", "dnb oslo maraton"], size: 10000, courses: [{ year: 2026, file: "oslo-halvmaraton-2026.json" }] },
   { id: "valencia-marathon", name: "Valencia Marathon", city: "Valencia", country: "Spanien", category: "marathon", distanceKm: 42.195, aliases: ["maratón valencia", "valencia maraton"], size: 35000, courses: [{ year: 2025, file: "valencia-marathon-2025.json" }] },
   { id: "barcelona-marathon", name: "Barcelona Marathon", city: "Barcelona", country: "Spanien", category: "marathon", distanceKm: 42.195, aliases: ["zurich marató barcelona", "barcelona maraton"], size: 20000, courses: [{ year: 2026, file: "barcelona-marathon-2026.json" }] },
@@ -124,6 +133,8 @@ const CITY_NAMES: Record<string, Partial<Record<string, string>>> = {
   Helsingfors: { en: "Helsinki", da: "Helsinki", fi: "Helsinki", de: "Helsinki" },
   Göteborg: { en: "Gothenburg" },
   Sevilla: { en: "Seville" },
+  Köln: { en: "Cologne", fi: "Köln" },
+  München: { en: "Munich", da: "München", fi: "München" },
 };
 
 export function localCityName(city: string, locale: string | null | undefined): string {
@@ -213,7 +224,7 @@ export const RACE_DEFAULT_RACE: Record<string, string> = {
  *  finskt halvmaraton finns i katalogen. */
 export const RACE_DEFAULT_RACE_BY_COUNTRY: Record<string, Partial<Record<string, string>>> = {
   DK: { maratontavla: "copenhagen-marathon", halvmaratontavla: "copenhagen-half", lopartavla: "copenhagen-half" },
-  FI: { maratontavla: "helsinki-city-marathon", lopartavla: "helsinki-city-marathon" },
+  FI: { maratontavla: "helsinki-city-marathon", halvmaratontavla: "helsinki-city-half", lopartavla: "helsinki-city-half" },
   DE: { maratontavla: "berlin-marathon", halvmaratontavla: "berlin-halvmarathon", lopartavla: "berlin-halvmarathon" },
   NO: { maratontavla: "oslo-maraton", halvmaratontavla: "oslo-halvmaraton", lopartavla: "oslo-halvmaraton" },
   GB: { maratontavla: "london-marathon", lopartavla: "london-marathon" },
