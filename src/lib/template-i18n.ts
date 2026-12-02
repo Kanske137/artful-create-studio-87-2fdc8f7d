@@ -15,7 +15,7 @@
 import type { OrientationLayout, Template, TemplateLayer, TextSpan } from "./template-schema";
 
 export const SOURCE_LOCALE = "sv";
-export const TRANSLATION_LOCALES = ["en", "da", "fi"] as const;
+export const TRANSLATION_LOCALES = ["en", "da", "fi", "de"] as const;
 export type TranslationLocale = (typeof TRANSLATION_LOCALES)[number];
 
 /** Ordlista per språk: svensk källtext → översättning. */

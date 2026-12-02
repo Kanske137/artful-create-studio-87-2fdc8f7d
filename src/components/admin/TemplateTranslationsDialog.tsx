@@ -37,7 +37,12 @@ import {
 } from "@/lib/template-i18n";
 import { SAME_IN_ALL_LANGUAGES, TEMPLATE_STRINGS } from "@/i18n/template-strings";
 
-const LANG_LABEL: Record<TranslationLocale, string> = { en: "Engelska", da: "Danska", fi: "Finska" };
+const LANG_LABEL: Record<TranslationLocale, string> = {
+  en: "Engelska",
+  da: "Danska",
+  fi: "Finska",
+  de: "Tyska",
+};
 
 const KIND_LABEL: Record<TranslatableKind, string> = {
   layout: "Layoutnamn",

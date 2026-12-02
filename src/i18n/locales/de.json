@@ -51,7 +51,10 @@
     "style": "Stil",
     "layers": "Ebenen",
     "starmap": "Sternenhimmel",
-    "variant": "Motiv"
+    "variant": "Motiv",
+    "race": "Lauf",
+    "raceDetails": "Deine Angaben",
+    "song": "Song"
   },
   "format": {
     "backgroundColor": "Hintergrundfarbe",
@@ -111,13 +114,17 @@
     "font": "Schriftart",
     "tab": "Text {{n}}",
     "autoHint": "Leer lassen, um zum automatischen Text zurückzukehren",
-    "fontSize": "Schriftgröße"
+    "fontSize": "Schriftgröße",
+    "autoSum": "Wird automatisch berechnet. Gib deine eigene Zeit ein, um sie zu ändern."
   },
   "layer": {
     "size": "Größe",
     "tipMove": "Tipp: Ziehe den ✥-Griff am Layer in der Vorschau, um ihn zu verschieben.",
     "imageTab": "Bild {{n}}",
-    "transformationTab": "Verwandlung {{n}}"
+    "transformationTab": "Verwandlung {{n}}",
+    "moveHandle": "Ebene verschieben",
+    "moveHandleHint": "Ziehen, um die Ebene zu verschieben",
+    "resizeHandleShort": "Größe ändern"
   },
   "photo": {
     "uploadCta": "Bild hochladen",
@@ -154,7 +161,9 @@
     "overlay": {
       "title": "Bild wird erstellt",
       "subtitle": "Das dauert nur einen Moment …"
-    }
+    },
+    "stageSlow": "Dauert etwas länger als sonst …",
+    "stagePrepShort": "Wird vorbereitet …"
   },
   "aiPhoto": {
     "yourImage": "Dein Bild",
@@ -202,6 +211,11 @@
     "errorGeneric": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
     "rateLimited": "Du hast das Tageslimit für KI-Generierungen erreicht. Versuche es morgen erneut.",
     "successToast": "Fertig! Gestalte weiter."
+  },
+  "result": {
+    "done": "Fertig! So sieht dein Motiv aus.",
+    "changePhoto": "Foto ändern",
+    "changeStyle": "Stil ändern"
   },
   "feedback": {
     "question": "Zufrieden mit dem Ergebnis?",
@@ -253,7 +267,18 @@
     "variantUnavailableHint": "{{size}} · {{variant}} wurde nicht für {{handle}} gefunden.",
     "freeformEmpty": "Füge zuerst etwas zu deinem Design hinzu",
     "freeformEmptyHint": "Füge mindestens ein Bild, eine Karte oder einen Text hinzu, bevor du zur Kasse gehst.",
-    "updated": "Warenkorb aktualisiert"
+    "blockedRace": "Wähle einen Lauf oder lade deine GPX-Datei hoch, bevor du bestellst",
+    "blockedRaceExample": "Die Strecke ist nur ein Beispiel. Wähle deinen Lauf oder fülle deine Angaben aus, bevor du bestellst",
+    "updated": "Warenkorb aktualisiert",
+    "blockedSong": "Wähle einen Song, bevor du bestellst",
+    "blockedSongLyrics": "Füge den Songtext hinzu, bevor du bestellst – der Beispieltext wird nicht gedruckt",
+    "blockedSongTexts": "Schreib deine eigenen Texte – oder blende die Zeilen aus –, bevor du bestellst",
+    "blockedSongLyricsReview": "Bestätige, dass du den Songtext gelesen hast, bevor du bestellst",
+    "blockedTitle": "Bevor du bestellen kannst",
+    "listCustomize": "Ändere mindestens eines davon:",
+    "listSongTexts": "Schreib deinen eigenen Text oder blende die Zeile aus:",
+    "listPhoto": "Foto fehlt in:",
+    "listMore": "+{{count}} weitere"
   },
   "scene": {
     "livingroom": "Wohnzimmer",
@@ -290,7 +315,10 @@
     "mintgron": "Minzgrün/Salbei",
     "marinbla": "Marineblau",
     "varmbeige": "Warmes Beige/Creme",
-    "skogsgron": "Tiefes Waldgrün/Schwarz"
+    "skogsgron": "Tiefes Waldgrün/Schwarz",
+    "blatryck": "Blaupause",
+    "guldlinje": "Goldlinie",
+    "noir": "Noir"
   },
   "mapIcons": {
     "heading": "Symbole",
@@ -329,15 +357,18 @@
     "allRequired": "Lade ein Porträt für jedes Gesicht hoch, um fortzufahren."
   },
   "layers": {
-    "intro": "Fügen Sie Ebenen hinzu, um Ihr Design frei zu gestalten — Bild, Karte, Text und Dekoration.",
+    "intro": "Füge Ebenen hinzu, um dein Design frei zu gestalten — Bild, Karte, Text und Dekoration.",
     "add": "Ebene hinzufügen",
     "addTitle": "Ebenentyp wählen",
     "listTitle": "Meine Ebenen",
-    "empty": "Noch keine Ebenen. Tippen Sie auf \"Ebene hinzufügen\".",
+    "empty": "Noch keine Ebenen. Tippe auf „Ebene hinzufügen“.",
     "added": "Ebene hinzugefügt",
     "maxReached": "Maximale Anzahl Ebenen erreicht",
     "moveUp": "Nach oben",
     "moveDown": "Nach unten",
+    "dragHandle": "Zum Neuordnen ziehen",
+    "toggleVisible": "Ebene einblenden",
+    "toggleHidden": "Ebene ausblenden",
     "delete": "Ebene löschen",
     "deleteDisabledTpl": "Vorlagenebenen können nicht gelöscht werden",
     "addPhoto": "Foto",
@@ -347,9 +378,6 @@
     "addShape": "Form",
     "addLine": "Linie",
     "addMargin": "Rand",
-    "dragHandle": "Zum Neuordnen ziehen",
-    "toggleVisible": "Ebene einblenden",
-    "toggleHidden": "Ebene ausblenden",
     "onboarding": {
       "title": "So funktioniert „Selbst gestalten“",
       "body": "Füge Bilder, Karte, Text und Deko hinzu. Ziehe zum Sortieren, tippe auf das Auge zum Ausblenden und auf den Papierkorb zum Entfernen.",
@@ -399,7 +427,9 @@
     "format": "Wähle Größe und ggf. Rahmen.",
     "lager": "Bilder, Text oder Formen hinzufügen.",
     "startHere": "Hier starten",
-    "continueHere": "Hier weiter"
+    "continueHere": "Hier weiter",
+    "lopp": "Wähle deinen Lauf aus der Liste – oder lade deine GPX-Datei hoch.",
+    "loppinfo": "Füge deinen Namen und deine Zeit hinzu und wähle, was auf dem Druck stehen soll."
   },
   "starmap": {
     "date": "Datum",
@@ -408,13 +438,109 @@
     "grid": "Gradnetz",
     "tip": "Der Himmel wird astronomisch für Datum, Uhrzeit und Ort berechnet."
   },
-  "result": {
-    "done": "Fertig! So sieht dein Motiv aus.",
-    "changePhoto": "Foto ändern",
-    "changeStyle": "Stil ändern"
+  "race": {
+    "pickTitle": "Wähle deinen Lauf",
+    "pickHint": "Die Strecke wird sofort auf der Karte gezeichnet.",
+    "search": "Lauf oder Stadt suchen",
+    "noRaces": "Noch keine Läufe in der Liste – lade unten deine GPX-Datei hoch, dann wird deine Strecke sofort gezeichnet.",
+    "noMatch": "Kein Lauf passt zu deiner Suche.",
+    "prevPage": "Zurück",
+    "nextPage": "Weiter",
+    "pageRange": "{{from}}–{{to}} von {{total}}",
+    "loading": "Strecke wird geladen …",
+    "loadFailed": "Die Strecke konnte nicht geladen werden. Bitte versuch es noch einmal.",
+    "gpxTitle": "Einen anderen Lauf gelaufen?",
+    "gpxHint": "Lade die Datei deiner Aktivität hoch, dann wird deine eigene Strecke gezeichnet, mit Zeit und Kilometerzeiten. Funktioniert mit GPX, TCX und FIT, z. B. aus Strava, Garmin Connect, Polar, Suunto und Apple-Watch-Apps. Die Datei bleibt in deinem Browser.",
+    "gpxButton": "Aktivitätsdatei hochladen",
+    "gpxReplace": "Datei ändern",
+    "gpxActive": "Deine Strecke: {{distance}}",
+    "fieldsTitle": "Text auf dem Druck",
+    "title": "Name des Laufs",
+    "titlePlaceholder": "z. B. Berlin-Marathon",
+    "city": "Stadt",
+    "runnerName": "Dein Name",
+    "date": "Datum",
+    "finishTime": "Zielzeit",
+    "finishTimePlaceholder": "z. B. 3:45:12",
+    "finishTimeInvalid": "Gib die Zeit als h:mm:ss ein, z. B. 3:45:12",
+    "bib": "Startnummer",
+    "placement": "Platzierung",
+    "customLine": "Eigene Zeile",
+    "customLinePlaceholder": "z. B. Mein erster Marathon",
+    "showTitle": "Auf dem Druck anzeigen",
+    "show": {
+      "photo": "Foto",
+      "elevation": "Höhenprofil",
+      "stats": "Statistikzeile",
+      "subtitle": "Stadt und Datum",
+      "runnerName": "Name",
+      "date": "Datum",
+      "customLine": "Eigene Zeile",
+      "distance": "Distanz",
+      "time": "Zielzeit",
+      "pace": "Pace (automatisch berechnet)",
+      "bib": "Startnummer",
+      "placement": "Platzierung",
+      "startFinish": "Start und Ziel",
+      "kmMarkers": "Kilometermarken",
+      "splits": "Kilometerzeiten"
+    },
+    "look": "Aussehen",
+    "routeColor": "Streckenfarbe",
+    "background": "Hintergrund",
+    "distanceField": "Distanz (km)",
+    "paceField": "Pace (min/km)",
+    "pacePlaceholder": "Berechnet"
+  },
+  "cartProps": {
+    "orientation": "Ausrichtung",
+    "race": "Lauf",
+    "ownGpx": "Eigene GPX-Datei",
+    "song": "Song"
   },
   "editRestore": {
     "loading": "Dein Design wird geöffnet…",
     "failed": "Dein gespeichertes Design konnte nicht geöffnet werden. Dein Bild liegt weiterhin im Warenkorb."
+  },
+  "song": {
+    "heading": "Wähle einen Song",
+    "searchPlaceholder": "Nach Song oder Künstler suchen",
+    "searchHint": "Durchsuche Millionen Songs. Titel, Künstler und Länge werden automatisch ausgefüllt.",
+    "searchError": "Die Suche funktioniert gerade nicht. Versuch es noch einmal oder gib den Song selbst ein.",
+    "noResults": "Keine Treffer. Versuch eine andere Schreibweise oder gib den Song selbst ein.",
+    "change": "Song ändern",
+    "cancel": "Abbrechen",
+    "manualLink": "Song nicht gefunden? Gib ihn selbst ein",
+    "manualTitle": "Songtitel",
+    "manualArtist": "Künstler",
+    "manualLength": "Länge (optional, z. B. 3:45)",
+    "manualLengthInvalid": "Gib die Länge als Minuten:Sekunden ein, z. B. 3:45.",
+    "manualSave": "Diesen Song verwenden",
+    "modeHeading": "Song anzeigen als",
+    "modeWave": "Schallwelle",
+    "modeLyrics": "Songtext",
+    "modeHint": "Du kannst jederzeit wechseln – dein Song und deine Texte bleiben erhalten.",
+    "labelsHeading": "Text auf dem Druck",
+    "labelTitle": "Titel",
+    "labelArtist": "Künstler",
+    "labelsReset": "Auf die Angaben des Songs zurücksetzen",
+    "lyricsHeading": "Songtext",
+    "lyricsLoading": "Songtext wird geladen …",
+    "lyricsMissing": "Wir haben keinen Songtext zu diesem Song gefunden. Schreib ihn selbst oder füge ihn ein.",
+    "lyricsError": "Der Songtext konnte gerade nicht geladen werden. Versuch es noch einmal oder schreib ihn selbst.",
+    "lyricsPlaceholder": "Schreib den Text hier oder füge ihn ein",
+    "lyricsReview": "Lies ihn durch – er wird genau so gedruckt, wie er hier steht. Du kannst auch einen eigenen Text schreiben.",
+    "lyricsRefetch": "Songtext erneut laden",
+    "waveAria": "Schallwelle des gewählten Songs",
+    "lyricsAria": "Songtext auf dem Druck",
+    "sampleLyrics": "Wir tanzten in der Küche, während draußen der Regen fiel und das Radio unser Lied spielte. Jede Strophe ein neuer Tag und jeder Refrain eine Erinnerung, die wir teilen. Nimm meine Hand und lass die Musik uns wieder nach Hause tragen. Nimm meine Hand und lass die Musik uns wieder nach Hause tragen. Nimm meine Hand und lass die Musik uns wieder nach Hause tragen.",
+    "colorsHeading": "Farben",
+    "background": "Hintergrund",
+    "colorWave": "Farbe der Schallwelle",
+    "colorDisc": "Farbe der Schallplatte",
+    "colorText": "Textfarbe",
+    "colorDefault": "Farbe des Stils",
+    "colorCustom": "Eigene Farbe",
+    "lyricsConfirm": "Ich habe den Text gelesen – so drucken"
   }
 }

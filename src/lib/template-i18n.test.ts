@@ -134,7 +134,7 @@ describe("localizeTemplate", () => {
 
   it("ger tillbaka mallen för språk utan ordlista", () => {
     const tpl = makeTemplate();
-    expect(localizeTemplate(tpl, "de", TEMPLATE_STRINGS)).toBe(tpl);
+    expect(localizeTemplate(tpl, "fr", TEMPLATE_STRINGS)).toBe(tpl);
   });
 });
 
@@ -154,7 +154,7 @@ describe("översatta mallar är fortfarande giltiga", () => {
   };
   const race = templateSchema.parse(applyRaceSeed(raceBase));
 
-  for (const lang of ["en", "da", "fi"] as const) {
+  for (const lang of ["en", "da", "fi", "de"] as const) {
     it(`${lang}: testmallen och lopptavlans startmall klarar schemat`, () => {
       for (const tpl of [makeTemplate(), race]) {
         const out = localizeTemplate(tpl, lang, TEMPLATE_STRINGS);
@@ -222,12 +222,13 @@ describe("translationStatus", () => {
 });
 
 describe("gemensam ordlista", () => {
-  const langs = ["en", "da", "fi"] as const;
+  const langs = ["en", "da", "fi", "de"] as const;
   const keys = (l: (typeof langs)[number]) => Object.keys(TEMPLATE_STRINGS[l] ?? {}).sort();
 
   it("har samma svenska nycklar på alla språk", () => {
     expect(keys("da")).toEqual(keys("en"));
     expect(keys("fi")).toEqual(keys("en"));
+    expect(keys("de")).toEqual(keys("en"));
   });
 
   it("har ifyllda översättningar med samma platshållare", () => {
