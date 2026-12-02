@@ -148,3 +148,38 @@ function insertEvent(type: string, payload: Record<string, unknown>): void {
     }
   })();
 }
+
+/** Enkel klientinfo i editor_opened, för att kunna känna igen robotar som
+ *  inte säger att de är robotar. Ingen personinfo: webbläsarsträng,
+ *  skärmstorlek och antal språk. */
+export function clientInfo(): Record<string, unknown> {
+  try {
+    const nav = navigator;
+    return {
+      ua: (nav.userAgent ?? "").slice(0, 300),
+      screen: `${window.screen?.width ?? 0}x${window.screen?.height ?? 0}`,
+      langs: nav.languages?.length ?? 0,
+      wd: Boolean(nav.webdriver),
+    };
+  } catch {
+    return {};
+  }
+}
+
+let interactionWatched = false;
+
+/** Loggar "interacted" en gång per sidladdning, vid första klick, tryck
+ *  eller tangent i editorn. Skilj på besökare som gör något och de som bara
+ *  öppnar (och robotar, som aldrig klickar). Scroll räknas inte. */
+export function watchFirstInteraction(handle?: string): void {
+  if (interactionWatched || typeof window === "undefined") return;
+  if (currentBot()) return;
+  interactionWatched = true;
+  const onFirst = () => {
+    window.removeEventListener("pointerdown", onFirst, true);
+    window.removeEventListener("keydown", onFirst, true);
+    track("interacted", { handle });
+  };
+  window.addEventListener("pointerdown", onFirst, true);
+  window.addEventListener("keydown", onFirst, true);
+}

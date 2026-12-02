@@ -58,7 +58,13 @@ import {
   productHandleForMode,
   songModeOfLayout,
 } from "@/lib/song/products";
-import { ensureSession, getSessionKey, track } from "@/lib/analytics";
+import {
+  clientInfo,
+  ensureSession,
+  getSessionKey,
+  track,
+  watchFirstInteraction,
+} from "@/lib/analytics";
 import { SubscriberGateDialog } from "@/components/editor/SubscriberGateDialog";
 import { toast } from "sonner";
 import { editDesignIdFrom, loadDesignSnapshot, restoreDesignSnapshot, saveDesignSnapshot } from "@/lib/design-snapshot";
@@ -207,7 +213,9 @@ export default function EditorPage() {
       handle: config.shopify_handle,
       productType: config.product_type,
       freeform: Boolean(config.is_freeform),
+      ...clientInfo(),
     });
+    watchFirstInteraction(config.shopify_handle);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config?.shopify_handle, config?.product_type]);
 

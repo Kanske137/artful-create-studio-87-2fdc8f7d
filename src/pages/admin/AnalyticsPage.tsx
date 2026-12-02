@@ -42,6 +42,9 @@ import {
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const SHOW_BOTS_KEY = "arthena-admin-show-bots";
+const HIDE_IDLE_KEY = "arthena-admin-hide-idle";
+// Händelser som inte räknas som att besökaren gjort något i editorn.
+const PASSIVE_EVENTS = new Set(["editor_opened", "bot_visit"]);
 
 function timeAgo(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
@@ -114,6 +117,24 @@ export default function AnalyticsPage() {
     }
   });
   const [botVisits, setBotVisits] = useState<BotVisit[]>([]);
+  // Dölj sessioner där besökaren bara öppnade editorn (standard: dolda).
+  const [hideIdle, setHideIdle] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(HIDE_IDLE_KEY) !== "0";
+    } catch {
+      return true;
+    }
+  });
+  const toggleIdle = () => {
+    setHideIdle((v) => {
+      try {
+        localStorage.setItem(HIDE_IDLE_KEY, v ? "0" : "1");
+      } catch {
+        /* bara en bekvämlighet */
+      }
+      return !v;
+    });
+  };
   const toggleBots = () => {
     setShowBots((v) => {
       try {
@@ -195,6 +216,16 @@ export default function AnalyticsPage() {
     }
     return map;
   }, [events, generations]);
+
+  // Sessioner där besökaren gjort något: klickat/skrivit i editorn, laddat upp,
+  // genererat, valt lopp/låt, lagt i varukorg, köpt eller lämnat feedback.
+  const actedSessions = useMemo(() => {
+    const set = new Set<string>();
+    for (const e of events) if (!PASSIVE_EVENTS.has(e.type)) set.add(e.session_key);
+    for (const g of generations) if (g.session_key) set.add(g.session_key);
+    for (const f of feedback) if (f.session_key) set.add(f.session_key);
+    return set;
+  }, [events, generations, feedback]);
 
   // Robotens namn per session och sammanställning per robot inom perioden.
   const botNameBySession = useMemo(() => {
@@ -320,8 +351,12 @@ export default function AnalyticsPage() {
     }
     const base = active.size;
     const pct = (n: number) => (base > 0 ? Math.round((n / base) * 100) : 0);
+    let acted = 0;
+    for (const key of active) if (actedSessions.has(key)) acted++;
     return {
       base,
+      acted,
+      actedPct: pct(acted),
       upload: withUpload.size,
       uploadPct: pct(withUpload.size),
       gen: withGen.size,
@@ -331,7 +366,7 @@ export default function AnalyticsPage() {
       order: withOrder.size,
       orderPct: pct(withOrder.size),
     };
-  }, [sessionsByActivity, events, generations, periodMs]);
+  }, [sessionsByActivity, events, generations, actedSessions, periodMs]);
 
   // Mallar per session (för mallfiltret) + alla kända mallar.
   const handlesBySession = useMemo(() => {
@@ -369,6 +404,7 @@ export default function AnalyticsPage() {
     const qq = q.trim().toLowerCase();
     return sessionsByActivity.filter((s) => {
       if (new Date(s.last_seen_at).getTime() < cutoff) return false;
+      if (hideIdle && !actedSessions.has(s.session_key)) return false;
       const a = aggBySession.get(s.session_key) ?? EMPTY_AGG;
       if (activityFilter === "upload" && a.uploads === 0) return false;
       if (activityFilter === "gen" && a.gens === 0) return false;
@@ -396,6 +432,8 @@ export default function AnalyticsPage() {
     handleFilter,
     q,
     periodMs,
+    hideIdle,
+    actedSessions,
   ]);
 
   // Gruppera per person när e-post finns — samma kund har ofta flera sessioner
@@ -432,14 +470,23 @@ export default function AnalyticsPage() {
     const items: Array<{ ts: string; node: JSX.Element }> = [];
     for (const e of evts) {
       if (e.type === "editor_opened") {
+        const ua = typeof e.payload?.ua === "string" ? (e.payload.ua as string) : null;
         items.push({
           ts: e.ts,
           node: (
             <span>
               Öppnade editorn — <b>{e.handle}</b> ({e.product_type})
+              {ua && (
+                <span className="block text-xs text-muted-foreground break-all">
+                  {ua}
+                  {typeof e.payload?.screen === "string" ? ` · ${e.payload.screen as string}` : ""}
+                </span>
+              )}
             </span>
           ),
         });
+      } else if (e.type === "interacted") {
+        items.push({ ts: e.ts, node: <span>Klickade eller skrev i editorn</span> });
       } else if (e.type === "photo_uploaded") {
         items.push({
           ts: e.ts,
@@ -591,7 +638,10 @@ export default function AnalyticsPage() {
         {/* Sammanfattning för vald period — riktiga räknare, ej takade av listgränser */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
           {[
-            { label: `Sessioner (${periodDays} d)`, value: String(summary.sessions) },
+            {
+              label: `Sessioner (${periodDays} d)`,
+              value: `${summary.sessions} · aktiva ${funnel.acted}`,
+            },
             {
               label: `Genereringar (${periodDays} d)`,
               value: `${summary.gens}${summary.gensRate !== null ? ` · ${summary.gensRate}% ok` : ""}`,
@@ -617,6 +667,10 @@ export default function AnalyticsPage() {
         {/* Tratt: hur långt sessionerna når inom perioden */}
         <div className="rounded-lg border bg-card p-4 text-sm flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="font-medium">{funnel.base} sessioner</span>
+          <span className="text-muted-foreground">→</span>
+          <span>
+            {funnel.acted} gjorde något <b>({funnel.actedPct} %)</b>
+          </span>
           <span className="text-muted-foreground">→</span>
           <span>
             {funnel.upload} laddade upp <b>({funnel.uploadPct} %)</b>
@@ -662,7 +716,8 @@ export default function AnalyticsPage() {
               ? "Robotsessioner visas i listan, tratten och räknarna."
               : "Robotsessioner är dolda i listan, tratten och räknarna."}{" "}
             Märkningen gäller sessioner från och med att den publicerades; äldre robotsessioner
-            syns som vanliga mobil/dator-sessioner.
+            syns som vanliga mobil/dator-sessioner men döljs av "Visar bara aktiva", eftersom
+            robotar aldrig klickar.
           </p>
         </div>
 
@@ -689,6 +744,14 @@ export default function AnalyticsPage() {
               </Button>
             ))}
           </div>
+          <Button
+            size="sm"
+            variant={hideIdle ? "default" : "outline"}
+            onClick={toggleIdle}
+            title="Sessioner där besökaren bara öppnade editorn utan att klicka, skriva eller ladda upp något"
+          >
+            {hideIdle ? "Visar bara aktiva" : "Dölj bara öppnade"}
+          </Button>
           <select
             value={handleFilter}
             onChange={(e) => setHandleFilter(e.target.value)}
