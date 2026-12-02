@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { templateSchema, type Template } from "./template-schema";
 import {
+  LOCAL_EXAMPLES,
   collectTranslatableStrings,
+  hasTranslatableText,
+  isValidTranslation,
   localizeTemplate,
   remapSpans,
   translationStatus,
@@ -264,5 +267,53 @@ describe("gemensam ordlista", () => {
 
   it("listar inte samma text både som översatt och likadan", () => {
     for (const s of SAME_IN_ALL_LANGUAGES) expect(TEMPLATE_STRINGS.en?.[s], s).toBeUndefined();
+  });
+});
+
+describe("lokala exempel på sporttavlorna", () => {
+  const textLayer = (id: string, text: string) => ({
+    id, name: "Klubb", type: "text", xPct: 0, yPct: 0, wPct: 50, hPct: 5, zIndex: 1, locks,
+    defaults: { text, font: "Inter", align: "center", color: "#111111" },
+  });
+  const layers = [textLayer("club", "Björkvallens IF"), textLayer("coach", "Tränare: Johan Lindqvist"), textLayer("label", "Linje")];
+  // Mallen har sparat klubbnamnet oöversatt och tränarraden med svenskt namn.
+  const tpl = makeTemplate({
+    defaultLayout: { portrait: layout(layers), landscape: layout(layers) },
+    i18n: { da: { "Björkvallens IF": "Björkvallens IF", "Tränare: Johan Lindqvist": "Træner: Johan Lindqvist", Linje: "Linje" } },
+  });
+  const texts = (lang: string) =>
+    localizeTemplate(tpl, lang, TEMPLATE_STRINGS).defaultLayout.portrait.layers.map((l) => l.type === "text" && l.defaults.text);
+
+  it("byter till lokala påhittade namn på da/fi/de", () => {
+    expect(texts("da")).toEqual(["Bøgely IF", "Træner: Jens Nielsen", "Linje"]);
+    expect(texts("fi")).toEqual(["Koivumäen Pallo", "Valmentaja: Juha Virtanen", "Viiva"]);
+    expect(texts("de")).toEqual(["SV Birkenhain", "Trainer: Jan Brandt", "Linie"]);
+  });
+
+  it("behåller de svenska exemplen på engelska", () => {
+    expect(texts("en")!.slice(0, 2)).toEqual(["Björkvallens IF", "Tränare: Johan Lindqvist"]);
+  });
+
+  it("har samma exempel på alla tre språk och giltiga platshållare", () => {
+    const da = Object.keys(LOCAL_EXAMPLES.da ?? {}).sort();
+    expect(Object.keys(LOCAL_EXAMPLES.fi ?? {}).sort()).toEqual(da);
+    expect(Object.keys(LOCAL_EXAMPLES.de ?? {}).sort()).toEqual(da);
+    for (const l of ["da", "fi", "de"] as const)
+      for (const [sv, v] of Object.entries(LOCAL_EXAMPLES[l] ?? {})) expect(isValidTranslation(sv, v), `${l}: ${sv}`).toBe(true);
+  });
+});
+
+describe("sporttavlorna på tyska", () => {
+  it("har tysk text för varje svensk mallrad med bokstäver", async () => {
+    const seeds = ["fotbollskort", "matchtavla", "fotbollstroja", "dromelvan", "arenatavla", "lagtavla", "triathlon"];
+    const de = { ...(TEMPLATE_STRINGS.de ?? {}), ...(LOCAL_EXAMPLES.de ?? {}) };
+    const units = /^[\d,.\s×]+(km|m|cm)?$|^B$/;
+    for (const name of seeds) {
+      const seed = (await import(`./sport/seeds/${name}.json`)).default as { i18n: { en: Record<string, string> } };
+      for (const sv of Object.keys(seed.i18n.en)) {
+        if (!hasTranslatableText(sv) || units.test(sv)) continue;
+        expect(de[sv], `${name}: ${sv}`).toBeDefined();
+      }
+    }
   });
 });

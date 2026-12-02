@@ -2,9 +2,11 @@
 // texter, lagernamn och innehållsvarianter) till kundens språk.
 //
 // Källspråket är svenska: allt i product_configs.template skrivs på svenska i
-// admin. Översättningarna slås upp på den svenska texten i två ordlistor:
-//   1. mallens egen `template.i18n[språk]` (redigeras i admin, vinner), och
-//   2. den gemensamma ordlistan i src/i18n/template-strings (i koden).
+// admin. Översättningarna slås upp på den svenska texten i tre ordlistor:
+//   1. lokala exempel per marknad (template-strings/local-examples.json:
+//      påhittade klubbar, arenor, namn och orter), som vinner över allt,
+//   2. mallens egen `template.i18n[språk]` (redigeras i admin), och
+//   3. den gemensamma ordlistan i src/i18n/template-strings (i koden).
 // Saknas en översättning visas svenskan, så en mall går aldrig sönder av att
 // en text är oöversatt.
 //
@@ -12,6 +14,7 @@
 // (editorStore.setConfig). Allt nedströms — förhandsvisning, tryckfil,
 // kundvagnsbild — läser samma översatta mall, så kunden får det hon ser.
 // Admin läser alltid den svenska originalmallen.
+import localExamples from "@/i18n/template-strings/local-examples.json";
 import type { OrientationLayout, Template, TemplateLayer, TextSpan } from "./template-schema";
 
 export const SOURCE_LOCALE = "sv";
@@ -111,18 +114,27 @@ export function hasTranslatableText(text: string | null | undefined): text is st
   return /\p{L}/u.test(text.replace(TOKEN_RE, ""));
 }
 
-/** Slå ihop gemensam ordlista och mallens egna översättningar för ett språk. */
+/** Lokala exempel per marknad: påhittade klubbar, arenor, barnnamn, orter och
+ *  koordinater i exempeltexterna (sporttavlorna). De går före mallens egna
+ *  översättningar, så att en dansk kund ser "Bøgely IF" och inte den svenska
+ *  exempelklubben även om mallen har sparat namnet oöversatt. Engelska har
+ *  ingen hemmamarknad och behåller de svenska exemplen. */
+export const LOCAL_EXAMPLES: TemplateDictionaries = localExamples as TemplateDictionaries;
+
+/** Slå ihop gemensam ordlista, mallens egna översättningar och lokala exempel
+ *  för ett språk. */
 export function buildDictionary(
   lang: string,
   template: Pick<Template, "i18n"> | null | undefined,
   common: TemplateDictionaries = {},
+  examples: TemplateDictionaries = LOCAL_EXAMPLES,
 ): TemplateDictionary {
   const base = baseLocale(lang);
   if (!isTranslationLocale(base)) return {};
   // Mallens ogiltiga översättningar (tomma, tappade platshållare) får inte
   // skugga en giltig rad i den gemensamma ordlistan.
   const own = Object.entries(template?.i18n?.[base] ?? {}).filter(([sv, v]) => isValidTranslation(sv, v));
-  return { ...(common[base] ?? {}), ...Object.fromEntries(own) };
+  return { ...(common[base] ?? {}), ...Object.fromEntries(own), ...(examples[base] ?? {}) };
 }
 
 export function translateString(source: string, dict: TemplateDictionary): string {
