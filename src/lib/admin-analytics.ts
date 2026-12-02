@@ -86,6 +86,50 @@ export async function fetchEvents(limit = 5000, includeBots = false): Promise<Ev
 /** Adminens motortester (/admin/portratt-test) är inga kundgenereringar. */
 const NOT_PORTRAIT_TEST = `session_key.is.null,session_key.neq.${PORTRAIT_TEST_SESSION_KEY}`;
 
+/** Händelser där besökaren gjort något: allt utom editor_opened och
+ *  bot_visit. Litet flöde, så robotar och "bara öppnade" trycker inte undan
+ *  riktiga kunders händelser ur hämtningsfönstret. */
+export async function fetchActionEvents(sinceIso: string, limit = 5000): Promise<EventRow[]> {
+  const { data, error } = await anyFrom("editor_events")
+    .select("*")
+    .not("type", "in", "(editor_opened,bot_visit)")
+    .gte("ts", sinceIso)
+    .order("ts", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as EventRow[];
+}
+
+async function inChunks<T>(keys: string[], fn: (part: string[]) => Promise<T[]>): Promise<T[]> {
+  const parts: string[][] = [];
+  for (let i = 0; i < keys.length; i += 100) parts.push(keys.slice(i, i + 100));
+  const results = await Promise.all(parts.map(fn));
+  return results.flat();
+}
+
+/** Sessionerna för givna nycklar (för listan med bara aktiva sessioner). */
+export async function fetchSessionsByKeys(keys: string[]): Promise<SessionRow[]> {
+  return inChunks(keys, async (part) => {
+    const { data, error } = await anyFrom("editor_sessions").select("*").in("session_key", part);
+    if (error) throw new Error(error.message);
+    return (data ?? []) as SessionRow[];
+  });
+}
+
+/** editor_opened för givna nycklar (vilken mall, webbläsare). */
+export async function fetchOpenEventsByKeys(keys: string[]): Promise<EventRow[]> {
+  return inChunks(keys, async (part) => {
+    const { data, error } = await anyFrom("editor_events")
+      .select("*")
+      .eq("type", "editor_opened")
+      .in("session_key", part)
+      .order("ts", { ascending: false })
+      .limit(1000);
+    if (error) throw new Error(error.message);
+    return (data ?? []) as EventRow[];
+  });
+}
+
 export async function fetchGenerations(limit = 1000): Promise<GenerationRow[]> {
   const { data, error } = await anyFrom("generations")
     .select("*")

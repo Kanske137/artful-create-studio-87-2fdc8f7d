@@ -25,8 +25,11 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import {
   cartPreviewUrl,
+  fetchActionEvents,
   fetchBotVisits,
   fetchEvents,
+  fetchOpenEventsByKeys,
+  fetchSessionsByKeys,
   fetchFeedback,
   fetchGenerations,
   fetchSessions,
@@ -152,9 +155,7 @@ export default function AnalyticsPage() {
       setError(null);
       try {
         const since = new Date(Date.now() - periodDays * 24 * 60 * 60 * 1000).toISOString();
-        const [s, e, g, f, c, b] = await Promise.all([
-          fetchSessions(500, showBots),
-          fetchEvents(5000, showBots),
+        const [g, f, c, b] = await Promise.all([
           fetchGenerations(),
           // Feedback-tabellen kan saknas tills migrationen körts — svälj felet.
           fetchFeedback().catch(() => [] as FeedbackRow[]),
@@ -163,6 +164,27 @@ export default function AnalyticsPage() {
           // Robotbesök för robotsammanställningen (oavsett om de visas i listan).
           fetchBotVisits(since).catch(() => [] as BotVisit[]),
         ]);
+        let s: SessionRow[];
+        let e: EventRow[];
+        if (hideIdle) {
+          // Bara aktiva: hämta händelserna där något gjordes, sedan just de
+          // sessionerna. Hundratals "bara öppnade" per dag (mest robotar som
+          // inte säger att de är robotar) trycker då inte undan kunderna.
+          const actions = await fetchActionEvents(since);
+          const keys = new Set<string>();
+          for (const x of actions) keys.add(x.session_key);
+          for (const x of g) if (x.session_key && x.created_at >= since) keys.add(x.session_key);
+          for (const x of f) if (x.session_key && x.created_at >= since) keys.add(x.session_key);
+          const list = [...keys];
+          const [ss, opened] = await Promise.all([
+            fetchSessionsByKeys(list),
+            fetchOpenEventsByKeys(list),
+          ]);
+          s = ss;
+          e = [...actions, ...opened].sort((x, y) => (x.ts < y.ts ? 1 : -1));
+        } else {
+          [s, e] = await Promise.all([fetchSessions(500, showBots), fetchEvents(5000, showBots)]);
+        }
         setSessions(s);
         setEvents(e);
         setGenerations(g);
@@ -176,7 +198,7 @@ export default function AnalyticsPage() {
         if (!silent) setLoading(false);
       }
     },
-    [periodDays, showBots],
+    [periodDays, showBots, hideIdle],
   );
 
   useEffect(() => {
@@ -349,7 +371,8 @@ export default function AnalyticsPage() {
       if (new Date(g.created_at).getTime() < cutoff) continue;
       withGen.add(g.session_key);
     }
-    const base = active.size;
+    // Alla sessioner i perioden räknas i databasen (inget hämtningstak).
+    const base = counts?.sessions ?? active.size;
     const pct = (n: number) => (base > 0 ? Math.round((n / base) * 100) : 0);
     let acted = 0;
     for (const key of active) if (actedSessions.has(key)) acted++;
@@ -366,7 +389,7 @@ export default function AnalyticsPage() {
       order: withOrder.size,
       orderPct: pct(withOrder.size),
     };
-  }, [sessionsByActivity, events, generations, actedSessions, periodMs]);
+  }, [sessionsByActivity, events, generations, actedSessions, counts, periodMs]);
 
   // Mallar per session (för mallfiltret) + alla kända mallar.
   const handlesBySession = useMemo(() => {
