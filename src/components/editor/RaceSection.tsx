@@ -13,11 +13,14 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { useEditorStore } from "@/stores/editorStore";
 import { useRaceStore, raceLocaleFor } from "@/stores/raceStore";
+import { useShopContextStore } from "@/stores/shopContextStore";
 import {
   RACE_CATEGORY_LABELS,
   RACE_DEFAULT_FILTER,
   availableRaces,
+  countryForLocale,
   loadCourse,
+  localizeRace,
   type RaceDef,
 } from "@/lib/race/catalog";
 import { GPX_ERROR_MESSAGES, GpxError, readGpxFile } from "@/lib/race/gpx";
@@ -54,7 +57,13 @@ export function RacePickerPanel() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [gpxName, setGpxName] = useState<string | null>(null);
 
-  const races = useMemo(() => availableRaces(), []);
+  // Kundens eget land först, ortnamnen på kundens språk.
+  const shopCountry = useShopContextStore((s) => s.country);
+  const localeCountry = countryForLocale(i18n.language);
+  const races = useMemo(
+    () => availableRaces([shopCountry, localeCountry]).map((r) => localizeRace(r, i18n.language)),
+    [shopCountry, localeCountry, i18n.language],
+  );
   const categories = useMemo(() => {
     const present = new Set(races.map((r) => r.category));
     return (["marathon", "half", "10k", "5k", "trail", "ultra", "other"] as RaceCategory[]).filter((c) => present.has(c));

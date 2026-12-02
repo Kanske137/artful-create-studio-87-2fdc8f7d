@@ -115,16 +115,37 @@ describe("localizeTemplate", () => {
     expect(place.type === "text" && place.defaults.text).toBe("[[city]] · 12 June 2024");
   });
 
-  it("översätter kartans förvalda plats", () => {
+  it("flyttar kartans förvalda svenska plats till en lokal stad", () => {
     const mapLayer = {
       id: "map", name: "Karta", type: "map", xPct: 0, yPct: 0, wPct: 100, hPct: 60, zIndex: 0, locks,
       defaults: { shape: "rect", styleId: "light-v11", center: [18.07, 59.33], zoom: 12, showLabels: true, placeName: "Stockholm", city: "Stockholm", country: "Sverige" },
     };
     const tpl = makeTemplate({ defaultLayout: { portrait: layout([mapLayer]), landscape: layout([mapLayer]) } });
     const fi = localizeTemplate(tpl, "fi", TEMPLATE_STRINGS).defaultLayout.portrait.layers[0]!;
-    expect(fi.type === "map" && [fi.defaults.city, fi.defaults.country, fi.name]).toEqual(["Tukholma", "Ruotsi", "Kartta"]);
+    expect(fi.type === "map" && [fi.defaults.city, fi.defaults.country, fi.name]).toEqual(["Helsinki", "Suomi", "Kartta"]);
+    expect(fi.type === "map" && fi.defaults.center).toEqual([24.9384, 60.1699]);
+    expect(fi.type === "map" && fi.defaults.placeName).toBe("Helsinki, Suomi");
+    const da = localizeTemplate(tpl, "da", TEMPLATE_STRINGS).defaultLayout.portrait.layers[0]!;
+    expect(da.type === "map" && [da.defaults.city, da.defaults.center]).toEqual(["København", [12.5683, 55.6761]]);
+    const de = localizeTemplate(tpl, "de", TEMPLATE_STRINGS).defaultLayout.portrait.layers[0]!;
+    expect(de.type === "map" && [de.defaults.city, de.defaults.country]).toEqual(["Berlin", "Deutschland"]);
+    // Engelska har ingen hemmamarknad: platsen ligger kvar men översätts.
     const en = localizeTemplate(tpl, "en", TEMPLATE_STRINGS).defaultLayout.portrait.layers[0]!;
-    expect(en.type === "map" && en.defaults.country).toBe("Sweden");
+    expect(en.type === "map" && [en.defaults.country, en.defaults.center]).toEqual(["Sweden", [18.07, 59.33]]);
+  });
+
+  it("flyttar Göteborg och Malmö till andra lokala städer, men rör inte andra platser", () => {
+    const at = (center: number[], city: string) => ({
+      id: city, name: "Karta", type: "map", xPct: 0, yPct: 0, wPct: 100, hPct: 60, zIndex: 0, locks,
+      defaults: { shape: "rect", styleId: "light-v11", center, zoom: 12, showLabels: true, placeName: city, city, country: "Sverige" },
+    });
+    const layers = [at([11.97, 57.71], "Göteborg"), at([13.0, 55.6], "Malmö"), at([15.21, 59.27], "Örebro")];
+    const tpl = makeTemplate({ defaultLayout: { portrait: layout(layers), landscape: layout(layers) } });
+    const de = localizeTemplate(tpl, "de", TEMPLATE_STRINGS).defaultLayout.portrait.layers;
+    expect(de.map((l) => l.type === "map" && l.defaults.city)).toEqual(["Hamburg", "München", "Örebro"]);
+    expect(de[2]!.type === "map" && [de[2]!.defaults.center, de[2]!.defaults.country]).toEqual([[15.21, 59.27], "Schweden"]);
+    const fi = localizeTemplate(tpl, "fi", TEMPLATE_STRINGS).defaultLayout.portrait.layers;
+    expect(fi[2]!.type === "map" && fi[2]!.defaults.country).toBe("Ruotsi");
   });
 
   it("visar svenskan när en text saknar översättning", () => {

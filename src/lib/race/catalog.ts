@@ -98,12 +98,66 @@ export const RACE_CATEGORY_LABELS: Record<RaceCategory | "all", { sv: string; en
   other: { sv: "Övrigt", en: "Other" },
 };
 
-/** Lopp som har minst en ritad bana — bara de visas för kunden. */
-/** Lopp med bana, största först (lika stora: i katalogordning). */
-export function availableRaces(): RaceDef[] {
+// ---------- kundens land ----------
+// Katalogen skrivs på svenska. Kunden ser ortnamnen på sitt språk, loppen i
+// sitt eget land först, och exempelloppet kommer från sitt eget land.
+
+/** Katalogens landsnamn → ISO-landskod (Shopifys country). */
+const COUNTRY_CODE: Record<string, string> = {
+  Sverige: "SE",
+  Danmark: "DK",
+  Finland: "FI",
+  Tyskland: "DE",
+  Norge: "NO",
+  Storbritannien: "GB",
+  USA: "US",
+  Spanien: "ES",
+};
+
+export function raceCountryCode(race: Pick<RaceDef, "country">): string | null {
+  return COUNTRY_CODE[race.country] ?? null;
+}
+
+/** Ortnamn som skrivs olika på kundens språk. Saknas språket: svenskan. */
+const CITY_NAMES: Record<string, Partial<Record<string, string>>> = {
+  Köpenhamn: { en: "Copenhagen", da: "København", fi: "Kööpenhamina", de: "Kopenhagen" },
+  Helsingfors: { en: "Helsinki", da: "Helsinki", fi: "Helsinki", de: "Helsinki" },
+  Göteborg: { en: "Gothenburg" },
+  Sevilla: { en: "Seville" },
+};
+
+export function localCityName(city: string, locale: string | null | undefined): string {
+  const base = (locale ?? "sv").toLowerCase().split(/[-_]/)[0] ?? "sv";
+  return CITY_NAMES[city]?.[base] ?? city;
+}
+
+/** Loppet med ortnamnet på kundens språk (för väljaren och tavlans ortrad). */
+export function localizeRace(race: RaceDef, locale: string | null | undefined): RaceDef {
+  const city = localCityName(race.city, locale);
+  // Det svenska namnet finns kvar som sökord.
+  return city === race.city ? race : { ...race, city, aliases: [...(race.aliases ?? []), race.city] };
+}
+
+/** Landskod när Shopify inte skickat något land: språkets hemland. */
+export function countryForLocale(locale: string | null | undefined): string | null {
+  const base = (locale ?? "").toLowerCase().split(/[-_]/)[0];
+  return ({ sv: "SE", da: "DK", fi: "FI", de: "DE" } as Record<string, string>)[base ?? ""] ?? null;
+}
+
+/** Lopp med bana: kundens eget land först, sedan största först (lika stora:
+ *  i katalogordning). Utan land: största först. */
+export function availableRaces(country?: string | null | readonly (string | null | undefined)[]): RaceDef[] {
+  // Flera länder: det första väger tyngst (Shopify-landet, sedan språkets land).
+  const homes = (Array.isArray(country) ? country : [country])
+    .map((c) => (c ?? "").toUpperCase())
+    .filter((c) => c !== "");
+  const rank = (r: RaceDef) => {
+    const i = homes.indexOf(raceCountryCode(r) ?? "");
+    return i < 0 ? 0 : homes.length - i;
+  };
   return RACE_CATALOG.filter((r) => r.courses.length > 0)
-    .map((r, i) => ({ r, i }))
-    .sort((a, b) => (b.r.size ?? 0) - (a.r.size ?? 0) || a.i - b.i)
+    .map((r, i) => ({ r, i, own: rank(r) }))
+    .sort((a, b) => b.own - a.own || (b.r.size ?? 0) - (a.r.size ?? 0) || a.i - b.i)
     .map(({ r }) => r);
 }
 
@@ -154,6 +208,19 @@ export const RACE_DEFAULT_RACE: Record<string, string> = {
   lopartavla: "midnattsloppet-stockholm",
 };
 
+/** Exempellopp i kundens land. Saknas landet eller produkten: svenska
+ *  exemplet ovan. Halvmaratontavlan i Finland får ett finskt exempel när ett
+ *  finskt halvmaraton finns i katalogen. */
+export const RACE_DEFAULT_RACE_BY_COUNTRY: Record<string, Partial<Record<string, string>>> = {
+  DK: { maratontavla: "copenhagen-marathon", halvmaratontavla: "copenhagen-half", lopartavla: "copenhagen-half" },
+  FI: { maratontavla: "helsinki-city-marathon", lopartavla: "helsinki-city-marathon" },
+  DE: { maratontavla: "berlin-marathon", halvmaratontavla: "berlin-halvmarathon", lopartavla: "berlin-halvmarathon" },
+  NO: { maratontavla: "oslo-maraton", halvmaratontavla: "oslo-halvmaraton", lopartavla: "oslo-halvmaraton" },
+  GB: { maratontavla: "london-marathon", lopartavla: "london-marathon" },
+  ES: { maratontavla: "valencia-marathon", lopartavla: "valencia-marathon" },
+  US: { maratontavla: "new-york-city-marathon", lopartavla: "new-york-city-marathon" },
+};
+
 /** Lopp från en djuplänk (?race=<id>), bara om loppet har en ritad bana. */
 export function raceFromParam(value: string | null | undefined): RaceDef | null {
   const id = (value ?? "").trim().toLowerCase();
@@ -161,10 +228,22 @@ export function raceFromParam(value: string | null | undefined): RaceDef | null 
   return availableRaces().find((r) => r.id === id) ?? null;
 }
 
-/** Exempelloppet för en produkt, eller null. */
-export function defaultRaceFor(handle: string | null | undefined): RaceDef | null {
-  const id = RACE_DEFAULT_RACE[handle ?? ""];
-  return id ? raceFromParam(id) : null;
+/** Exempelloppet för en produkt (i kundens land om det finns), eller null. */
+export function defaultRaceFor(
+  handle: string | null | undefined,
+  country?: string | null | readonly (string | null | undefined)[],
+): RaceDef | null {
+  const key = handle ?? "";
+  if (!RACE_DEFAULT_RACE[key]) return null;
+  // Flera länder = i turordning (t.ex. Shopify-landet, sedan språkets land):
+  // en österrikisk kund på tyska får Berlin i stället för Stockholm.
+  const countries = Array.isArray(country) ? country : [country];
+  for (const c of countries) {
+    const id = c ? RACE_DEFAULT_RACE_BY_COUNTRY[c.toUpperCase()]?.[key] : undefined;
+    const race = id ? raceFromParam(id) : null;
+    if (race) return race;
+  }
+  return raceFromParam(RACE_DEFAULT_RACE[key]);
 }
 
 export function productHandleForCategory(category: RaceCategory): string {

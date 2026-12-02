@@ -126,17 +126,19 @@ describe("Lopptavlans kundpanel", () => {
     expect(hidden[RACE_LAYER_IDS.stats]).toBeUndefined();
   });
 
-  it("visar tio lopp i taget, största först, och bläddrar framåt och bakåt", () => {
-    const all = availableRaces();
+  it("visar tio lopp i taget, eget land och största först, och bläddrar framåt och bakåt", () => {
+    // Butikens land är Sverige i testet: svenska lopp först, största först.
+    const all = availableRaces("SE");
     render(<RacePickerPanel />);
     click(byText("Alla", "button"));
     const names = () =>
       Array.from(document.body.querySelectorAll('[role="option"] span.font-medium')).map((e) => e.textContent);
     expect(names()).toEqual(all.slice(0, 10).map((r) => r.name));
     expect(byText(`1–10 av ${all.length}`)).not.toBeNull();
-    // Största först
-    const sizes = all.map((r) => r.size ?? 0);
-    expect([...sizes].sort((a, b) => b - a)).toEqual(sizes);
+    // Största först inom de svenska loppen och inom övriga
+    const swedish = all.filter((r) => r.country === "Sverige").map((r) => r.size ?? 0);
+    expect([...swedish].sort((a, b) => b - a)).toEqual(swedish);
+    expect(all.slice(0, swedish.length).every((r) => r.country === "Sverige")).toBe(true);
     // Nästa sida ersätter listan i stället för att bygga på den
     click(buttonByText("Nästa"));
     expect(names()).toEqual(all.slice(10, 20).map((r) => r.name));

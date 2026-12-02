@@ -43,7 +43,9 @@ import {
   RACE_CATALOG,
   RACE_TEMPLATE_ALIASES,
   categoryForDistance,
+  countryForLocale,
   defaultRaceFor,
+  localizeRace,
   loadCourse,
   productHandleForCategory,
   raceFromParam,
@@ -427,8 +429,12 @@ export default function EditorPage() {
     if (!raceTemplate?.productOptions.raceOptions?.enabled) return;
     racePreselectDone.current = true;
     if (useRaceStore.getState().route) return;
-    const race = raceFromParam(raceParam) ?? defaultRaceFor(config.shopify_handle);
-    if (!race) return;
+    // Exempelloppet kommer från kundens land (Shopify country, annars språket).
+    const shop = useShopContextStore.getState();
+    const countries = [shop.country, countryForLocale(i18n.language)];
+    const found = raceFromParam(raceParam) ?? defaultRaceFor(config.shopify_handle, countries);
+    if (!found) return;
+    const race = localizeRace(found, i18n.language);
     loadCourse(race)
       .then((course) => {
         // Kunden hann välja själv medan banan laddades.
@@ -436,7 +442,7 @@ export default function EditorPage() {
         useRaceStore.getState().setFromCatalog(race, course, null, { auto: true });
       })
       .catch((err) => console.warn("[race] preselect failed", err));
-  }, [config, editId, raceParam, raceTemplate]);
+  }, [config, editId, raceParam, raceTemplate, i18n.language]);
 
   // Låttavla: produktsidan bestämmer startläget (Låttext-tavla → låttext,
   // Vår låt → ljudvåg). Kunden kan sedan växla fritt i editorn.

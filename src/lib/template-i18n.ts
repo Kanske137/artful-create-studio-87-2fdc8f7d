@@ -22,6 +22,64 @@ export type TranslationLocale = (typeof TRANSLATION_LOCALES)[number];
 export type TemplateDictionary = Record<string, string>;
 export type TemplateDictionaries = Partial<Record<TranslationLocale, TemplateDictionary>>;
 
+// ---------- exempelorter i kundens land ----------
+// Kart- och stjärnhimmelsmallarna öppnar på en svensk exempelort (Stockholm,
+// Göteborg, Malmö). En kund på danska, finska eller tyska möts i stället av
+// motsvarande ort i sitt land. Ortnamnen i mallarnas texter byts i de
+// gemensamma ordlistorna (template-strings), så att text och karta stämmer.
+
+type LngLat = [number, number];
+
+export interface LocalPlace {
+  center: LngLat;
+  city: string;
+  country: string;
+}
+
+/** Mallarnas svenska exempelorter, i samma ordning som LOCAL_PLACES. */
+export const EXAMPLE_PLACE_CENTERS: LngLat[] = [
+  [18.0686, 59.3293], // Stockholm
+  [11.9746, 57.7089], // Göteborg
+  [13.0038, 55.605], // Malmö
+];
+
+export const LOCAL_PLACES: Partial<Record<TranslationLocale, LocalPlace[]>> = {
+  da: [
+    { center: [12.5683, 55.6761], city: "København", country: "Danmark" },
+    { center: [10.2039, 56.1629], city: "Aarhus", country: "Danmark" },
+    { center: [10.3883, 55.4038], city: "Odense", country: "Danmark" },
+  ],
+  fi: [
+    { center: [24.9384, 60.1699], city: "Helsinki", country: "Suomi" },
+    { center: [23.761, 61.4978], city: "Tampere", country: "Suomi" },
+    { center: [22.2666, 60.4518], city: "Turku", country: "Suomi" },
+  ],
+  de: [
+    { center: [13.405, 52.52], city: "Berlin", country: "Deutschland" },
+    { center: [9.9937, 53.5511], city: "Hamburg", country: "Deutschland" },
+    { center: [11.582, 48.1351], city: "München", country: "Deutschland" },
+  ],
+};
+
+/** "Sverige" på kundens språk, för kartor vid andra svenska orter än exempelorterna. */
+export const SWEDEN_NAME: Partial<Record<TranslationLocale, string>> = {
+  da: "Sverige",
+  fi: "Ruotsi",
+  de: "Schweden",
+};
+
+interface LocalHome {
+  places: LocalPlace[];
+  sweden: string;
+}
+
+/** Index för den svenska exempelort som ligger vid `center`, annars -1. */
+export function examplePlaceIndex(center: readonly number[] | null | undefined): number {
+  if (!center || center.length < 2) return -1;
+  const [lng, lat] = center as [number, number];
+  return EXAMPLE_PLACE_CENTERS.findIndex(([x, y]) => Math.abs(x - lng) < 0.15 && Math.abs(y - lat) < 0.08);
+}
+
 /** Standardlayoutens namn när admin inte har döpt den (se getAllLayouts). */
 export const IMPLICIT_STANDARD_LAYOUT_NAME = "Standard";
 
@@ -121,7 +179,11 @@ export function remapSpans(
   return out;
 }
 
-function localizeLayer(layer: TemplateLayer, dict: TemplateDictionary): TemplateLayer {
+function localizeLayer(
+  layer: TemplateLayer,
+  dict: TemplateDictionary,
+  home?: LocalHome,
+): TemplateLayer {
   const name = translateString(layer.name, dict);
   if (layer.type === "text") {
     // Formulärgruppens rubrik (kundpanelen) översätts som lagernamnen.
@@ -158,29 +220,49 @@ function localizeLayer(layer: TemplateLayer, dict: TemplateDictionary): Template
   if (layer.type === "map" || layer.type === "starmap") {
     // Förvald plats (t.ex. "Stockholm, Sverige") visas på tavlan via [[city]]
     // och [[country]] tills kunden söker en egen plats.
-    const d = layer.defaults as { placeName?: string; city?: string; country?: string };
+    const d = layer.defaults as { center?: number[]; placeName?: string; city?: string; country?: string };
+    // Svensk exempelort → motsvarande ort i kundens land (se LOCAL_PLACES).
+    const local = home?.places[examplePlaceIndex(d.center)];
+    if (local) {
+      const moved = {
+        center: [...local.center] as LngLat,
+        city: local.city,
+        country: local.country,
+        ...(d.placeName ? { placeName: `${local.city}, ${local.country}` } : {}),
+      };
+      return { ...layer, name, defaults: { ...layer.defaults, ...moved } } as TemplateLayer;
+    }
     const place = {
       ...(d.placeName ? { placeName: translateString(d.placeName, dict) } : {}),
       ...(d.city ? { city: translateString(d.city, dict) } : {}),
-      ...(d.country ? { country: translateString(d.country, dict) } : {}),
+      // Ordlistan gör "Sverige" till kundens land (för texter bredvid en
+      // flyttad karta); en karta som står kvar i Sverige ska heta Sverige.
+      ...(d.country
+        ? { country: home && d.country === "Sverige" ? home.sweden : translateString(d.country, dict) }
+        : {}),
     };
     return { ...layer, name, defaults: { ...layer.defaults, ...place } } as TemplateLayer;
   }
   return name === layer.name ? layer : { ...layer, name };
 }
 
-function localizeOrientationLayout(layout: OrientationLayout, dict: TemplateDictionary): OrientationLayout {
-  return { ...layout, layers: layout.layers.map((l) => localizeLayer(l, dict)) };
+function localizeOrientationLayout(
+  layout: OrientationLayout,
+  dict: TemplateDictionary,
+  home?: LocalHome,
+): OrientationLayout {
+  return { ...layout, layers: layout.layers.map((l) => localizeLayer(l, dict, home)) };
 }
 
 function localizeBlock<B extends { portrait: OrientationLayout; landscape: OrientationLayout }>(
   block: B,
   dict: TemplateDictionary,
+  home?: LocalHome,
 ): B {
   return {
     ...block,
-    portrait: localizeOrientationLayout(block.portrait, dict),
-    landscape: localizeOrientationLayout(block.landscape, dict),
+    portrait: localizeOrientationLayout(block.portrait, dict, home),
+    landscape: localizeOrientationLayout(block.landscape, dict, home),
   };
 }
 
@@ -191,9 +273,13 @@ export function localizeTemplate(
   lang: string | null | undefined,
   common: TemplateDictionaries = {},
 ): Template {
-  const dict = buildDictionary(baseLocale(lang), template, common);
+  const base = baseLocale(lang);
+  const dict = buildDictionary(base, template, common);
   if (Object.keys(dict).length === 0) return template;
   const tr = (s: string) => translateString(s, dict);
+  const places = isTranslationLocale(base) ? LOCAL_PLACES[base] : undefined;
+  const sweden = isTranslationLocale(base) ? SWEDEN_NAME[base] : undefined;
+  const home: LocalHome | undefined = places && sweden ? { places, sweden } : undefined;
 
   const standardSource = template.defaultLayoutName?.trim() || IMPLICIT_STANDARD_LAYOUT_NAME;
   const standardName = tr(standardSource);
@@ -218,13 +304,13 @@ export function localizeTemplate(
         ]),
       ),
     })),
-    defaultLayout: localizeBlock(template.defaultLayout, dict),
-    canvasLayout: template.canvasLayout ? localizeBlock(template.canvasLayout, dict) : template.canvasLayout,
+    defaultLayout: localizeBlock(template.defaultLayout, dict, home),
+    canvasLayout: template.canvasLayout ? localizeBlock(template.canvasLayout, dict, home) : template.canvasLayout,
     extraLayouts: (template.extraLayouts ?? []).map((x) => ({
       ...x,
       name: tr(x.name),
-      defaultLayout: localizeBlock(x.defaultLayout, dict),
-      canvasLayout: x.canvasLayout ? localizeBlock(x.canvasLayout, dict) : x.canvasLayout,
+      defaultLayout: localizeBlock(x.defaultLayout, dict, home),
+      canvasLayout: x.canvasLayout ? localizeBlock(x.canvasLayout, dict, home) : x.canvasLayout,
     })),
   };
 }
