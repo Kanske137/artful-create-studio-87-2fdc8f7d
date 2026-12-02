@@ -1,7 +1,8 @@
 {
   "sale": {
-    "badge": "ALE -25%",
-    "campaign": "🔥 Joulukampanja — 25 % julisteista"
+    "badge": "ALE -{{pct}}%",
+    "campaign": "🔥 Kampanja – {{pct}} % alennus",
+    "campaignChristmas": "🔥 Joulukampanja – {{pct}} % alennus"
   },
   "editor": {
     "uploadFirstCta": "Lataa kuvasi",
@@ -47,7 +48,7 @@
     "map": "Kartta",
     "text": "Teksti",
     "format": "Muoto",
-    "aiStyle": "AI-tyyli",
+    "aiStyle": "Tekoälytyyli",
     "style": "Tyyli",
     "layers": "Tasot",
     "starmap": "Tähtitaivas",
@@ -140,7 +141,7 @@
     "errorReadFailed": "Kuvaa ei voitu lukea."
   },
   "ai": {
-    "uploadFirst": "Lataa ensin kuva valitaksesi AI-tyylin.",
+    "uploadFirst": "Lataa ensin kuva valitaksesi tekoälytyylin.",
     "uploadFirstShort": "Lataa ensin kuva",
     "chooseStyle": "Valitse tyyli",
     "yourTried": "Kokeilemasi tyylit",
@@ -372,7 +373,7 @@
     "delete": "Poista taso",
     "deleteDisabledTpl": "Mallin tasoja ei voi poistaa",
     "addPhoto": "Kuva",
-    "addAiPhoto": "AI-kuva",
+    "addAiPhoto": "Tekoälykuva",
     "addMap": "Kartta",
     "addText": "Teksti",
     "addShape": "Muoto",

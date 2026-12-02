@@ -1,7 +1,8 @@
 {
   "sale": {
-    "badge": "REBAJAS -25%",
-    "campaign": "🔥 Oferta de Navidad — 25 % en pósters"
+    "badge": "REBAJAS -{{pct}} %",
+    "campaign": "🔥 Oferta especial – {{pct}} % de descuento",
+    "campaignChristmas": "🔥 Oferta de Navidad – {{pct}} % de descuento"
   },
   "editor": {
     "uploadFirstCta": "Sube tu foto",

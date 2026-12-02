@@ -1,7 +1,8 @@
 {
   "sale": {
-    "badge": "WYPRZEDAŻ -25%",
-    "campaign": "🔥 Promocja świąteczna — 25% na plakaty"
+    "badge": "WYPRZEDAŻ -{{pct}}%",
+    "campaign": "🔥 Promocja – {{pct}}% taniej",
+    "campaignChristmas": "🔥 Promocja świąteczna – {{pct}}% taniej"
   },
   "editor": {
     "uploadFirstCta": "Prześlij swoje zdjęcie",

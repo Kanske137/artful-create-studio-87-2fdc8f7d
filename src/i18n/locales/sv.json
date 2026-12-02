@@ -1,7 +1,8 @@
 {
   "sale": {
-    "badge": "REA -25%",
-    "campaign": "🔥 Julkampanj — 25 % på posters"
+    "badge": "REA -{{pct}}%",
+    "campaign": "🔥 Kampanj – {{pct}} % rabatt",
+    "campaignChristmas": "🔥 Julkampanj – {{pct}} % rabatt"
   },
   "editor": {
     "uploadFirstCta": "Ladda upp ditt foto",

@@ -1,7 +1,8 @@
 {
   "sale": {
-    "badge": "UDSALG -25%",
-    "campaign": "🔥 Julekampagne — 25 % på plakater"
+    "badge": "UDSALG -{{pct}}%",
+    "campaign": "🔥 Kampagne – {{pct}} % rabat",
+    "campaignChristmas": "🔥 Julekampagne – {{pct}} % rabat"
   },
   "editor": {
     "uploadFirstCta": "Upload dit foto",

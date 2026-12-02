@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { saleCampaignKey, salePercent } from "@/lib/sale";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Check, Loader2, Palette, ShoppingCart, Upload } from "lucide-react";
@@ -159,7 +160,8 @@ export default function EditorPage() {
   // Rea-läge: Shopifys compareAtPrice (jämförpris) > pris → visa överstruket
   // ordinarie pris + REA-badge i CTA:n. Styrs helt från Shopify — ta bort
   // jämförpriserna där så försvinner rean här automatiskt.
-  const compareAtDisplay = livePrice?.compareAt
+  const salePct = salePercent(livePrice?.amount, livePrice?.compareAt);
+  const compareAtDisplay = livePrice?.compareAt && salePct
     ? formatMoney(livePrice.compareAt, livePrice.currencyCode, shopCtx.locale)
     : null;
 
@@ -829,12 +831,13 @@ export default function EditorPage() {
       />
       {compareAtDisplay && (
         <div className="mx-4 mb-1 rounded-md bg-red-50 border border-red-200 px-3 py-1.5 text-center text-xs font-semibold text-red-700">
-          {t("sale.campaign", { defaultValue: "🔥 Julkampanj — 25 % på posters" })}
+          {t(saleCampaignKey(), { pct: salePct })}
         </div>
       )}
       <StickyCta
         price={displayPrice}
         compareAtPrice={compareAtDisplay}
+        salePercent={salePct}
         summary={summary}
         loading={isAdding || isPreparing}
         disabled={!canAddToCart}

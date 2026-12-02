@@ -1,7 +1,8 @@
 {
   "sale": {
-    "badge": "SALE -25%",
-    "campaign": "🔥 Weihnachtsaktion — 25 % Rabatt auf Poster"
+    "badge": "SALE -{{pct}} %",
+    "campaign": "🔥 Aktion – {{pct}} % Rabatt",
+    "campaignChristmas": "🔥 Weihnachtsaktion – {{pct}} % Rabatt"
   },
   "editor": {
     "uploadFirstCta": "Lade dein Foto hoch",

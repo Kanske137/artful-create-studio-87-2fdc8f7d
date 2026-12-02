@@ -1,7 +1,8 @@
 {
   "sale": {
-    "badge": "PROMO -25%",
-    "campaign": "🔥 Offre de Noël — 25 % sur les affiches"
+    "badge": "PROMO -{{pct}} %",
+    "campaign": "🔥 Offre spéciale – {{pct}} % de remise",
+    "campaignChristmas": "🔥 Offre de Noël – {{pct}} % de remise"
   },
   "editor": {
     "uploadFirstCta": "Téléchargez votre photo",
