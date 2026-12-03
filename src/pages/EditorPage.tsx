@@ -320,8 +320,14 @@ export default function EditorPage() {
 
   const orientationLabel = orientation === "portrait" ? t("orientation.portrait") : t("orientation.landscape");
   const translatedVariant = translateVariantName(variant, t);
+  // "Ingen" betyder utan ram på posters men läses som ett fel i prisraden.
+  const isNoFrame = config?.product_type === "posters" && (variant ?? "").trim().toLowerCase() === "ingen";
   const variantLabel =
-    config?.product_type === "canvas" ? `${translatedVariant} ${t("format.depth").toLowerCase()}` : translatedVariant;
+    config?.product_type === "canvas"
+      ? `${translatedVariant} ${t("format.depth").toLowerCase()}`
+      : isNoFrame
+        ? t("frame.noneSummary")
+        : translatedVariant;
   const summary = [size ? `${size} cm` : null, variantLabel.trim() ? variantLabel : null, orientationLabel]
     .filter(Boolean)
     .join(" · ");
@@ -559,6 +565,11 @@ export default function EditorPage() {
     };
 
     setIsPreparing(true);
+    // Tider per steg skickas med add_to_cart så att vi ser vad som tar tid
+    // (granskningen 2 dec: cirka 12 sekunder på mobil).
+    const tStart = performance.now();
+    let printMs = 0;
+    let thumbMs = 0;
     // Spara designen för "Redigera design" i kundvagnen parallellt med
     // tryckfilen. Misslyckas den får raden bara ingen redigera-länk.
     const snapshotSaved = saveDesignSnapshot(designId);
@@ -571,6 +582,7 @@ export default function EditorPage() {
         designId,
         templateInput: baseTemplateInput,
       });
+      printMs = Math.round(performance.now() - tStart);
 
       // 2) Thumbnail for cart display — multi-layer snapshot WITH frame/wrap
       //    overlay so the cart preview matches the editor exactly. INGET
@@ -585,6 +597,7 @@ export default function EditorPage() {
         acrylicCorners: config?.product_type === "acrylic",
       });
       previewUrl = await uploadCartPreview(thumbDataUrl, designId);
+      thumbMs = Math.round(performance.now() - tStart) - printMs;
     } catch (err) {
       console.error("[print-pipeline] failed", err);
       const msg = err instanceof Error ? err.message : t("common.unknownError");
@@ -649,6 +662,8 @@ export default function EditorPage() {
       orientation,
       source: designSource,
       priceSek: currentPrice(),
+      printMs,
+      thumbMs,
     });
 
     // Resolve real variant ID (storlek + utförande + material). Fall back to a
@@ -840,6 +855,7 @@ export default function EditorPage() {
         salePercent={salePct}
         summary={summary}
         loading={isAdding || isPreparing}
+        loadingText={isPreparing ? t("cart.preparing") : undefined}
         disabled={!canAddToCart}
         disabledHint={blockHint}
         onAdd={handleAddToCart}

@@ -34,9 +34,10 @@
     "empty": "Varukorgen är tom",
     "total": "Totalt",
     "checkout": "Till kassan",
-    "readyHint": "Är du nöjd? Lägg till i kundvagnen",
+    "readyHint": "Är du nöjd? Lägg i varukorgen",
     "order": "Beställ",
-    "update": "Uppdatera"
+    "update": "Uppdatera",
+    "preparing": "Förbereder din tavla för tryck…"
   },
   "orientation": {
     "portrait": "Stående",
@@ -91,7 +92,8 @@
     "hangerBlack": "Hängare Svart",
     "hangerWhite": "Hängare Vit",
     "unavailable": "Ej tillgänglig",
-    "unavailableForSize": "Ej tillgänglig för denna storlek"
+    "unavailableForSize": "Ej tillgänglig för denna storlek",
+    "noneSummary": "utan ram"
   },
   "shape": {
     "none": "Ingen",
@@ -107,7 +109,9 @@
     "searchPlaceholder": "t.ex. Drottninggatan 1, Stockholm",
     "tipDrag": "Tips: dra och zooma direkt i kartan för att finjustera.",
     "showLabels": "Visa områdesnamn på kartan",
-    "tab": "Karta {{n}}"
+    "tab": "Karta {{n}}",
+    "ctrlZoomHint": "Håll ned Ctrl och scrolla för att zooma kartan",
+    "cmdZoomHint": "Håll ned ⌘ och scrolla för att zooma kartan"
   },
   "text": {
     "show": "Visa text",

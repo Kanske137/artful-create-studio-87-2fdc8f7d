@@ -618,7 +618,7 @@ export function MapPreview({
   return (
     <div className="w-full flex flex-col items-center justify-center p-4 gap-2">
       <style>{`
-        .mapboxgl-ctrl-logo, .mapboxgl-ctrl-attrib { display: none !important; }
+        .mapboxgl-ctrl-attrib { display: none !important; }
       `}</style>
       <div ref={frameRef} className="relative shadow-[0_30px_60px_-20px_rgba(0,0,0,0.25)]" style={frameStyle}>
         {/* Loop all template layers in zIndex order */}
@@ -1267,7 +1267,14 @@ export function MapPreview({
         </p>
       )}
       {allLayers.some((l) => l.type === "map") && (
-        <p className="text-[10px] text-muted-foreground">© Mapbox · © OpenStreetMap</p>
+        <p className="text-[10px] text-muted-foreground">
+          {/* Mapbox villkor: textattribution med länkar intill kartan (3 dec 2026). */}
+          <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener noreferrer" className="hover:underline">© Mapbox</a>
+          {" · "}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="hover:underline">© OpenStreetMap</a>
+          {" · "}
+          <a href="https://www.mapbox.com/map-feedback/" target="_blank" rel="noopener noreferrer" className="hover:underline">Improve this map</a>
+        </p>
       )}
     </div>
   );

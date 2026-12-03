@@ -25,10 +25,13 @@ interface Props {
   showCartHint?: boolean;
   /** Redigerar en rad från kundvagnen: knappen uppdaterar raden. */
   isUpdate?: boolean;
+  /** Text under priset medan tryckfilen tas fram ("Förbereder din tavla för
+   *  tryck…"), så att väntan på mobil inte bara är en snurra. */
+  loadingText?: string;
   className?: string;
 }
 
-export function StickyCta({ price, compareAtPrice, salePercent, summary, loading, disabled, disabledHint, onAdd, onBlockedClick, showCartHint, isUpdate, className }: Props) {
+export function StickyCta({ price, compareAtPrice, salePercent, summary, loading, disabled, disabledHint, onAdd, onBlockedClick, showCartHint, isUpdate, loadingText, className }: Props) {
   const { t } = useTranslation();
   const hintVisible = !!showCartHint && !loading && !disabled;
   // Kort markering av hinten efter ett tryck på den gråa knappen.
@@ -77,6 +80,11 @@ export function StickyCta({ price, compareAtPrice, salePercent, summary, loading
           </div>
         ) : (
           <div className="text-base md:text-lg font-semibold leading-tight">{price}</div>
+        )}
+        {loading && loadingText && (
+          <div className="text-[11px] leading-tight mt-0.5 opacity-85" role="status" aria-live="polite" data-testid="cta-loading-text">
+            {loadingText}
+          </div>
         )}
         {disabled && !loading && disabledHint && (
           <div

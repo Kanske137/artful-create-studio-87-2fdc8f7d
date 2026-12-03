@@ -36,7 +36,8 @@
     "checkout": "Commander",
     "readyHint": "Satisfait ? Ajouter au panier",
     "order": "Commander",
-    "update": "Mettre à jour"
+    "update": "Mettre à jour",
+    "preparing": "Préparation de votre affiche pour l'impression…"
   },
   "orientation": {
     "portrait": "Portrait",
@@ -88,7 +89,8 @@
     "hangerBlack": "Suspension Noir",
     "hangerWhite": "Suspension Blanc",
     "unavailable": "Indisponible",
-    "unavailableForSize": "Indisponible pour cette taille"
+    "unavailableForSize": "Indisponible pour cette taille",
+    "noneSummary": "sans cadre"
   },
   "shape": {
     "none": "Aucune",
@@ -104,7 +106,9 @@
     "searchPlaceholder": "ex. 1 rue de Rivoli, Paris",
     "tipDrag": "Astuce : déplacez et zoomez directement sur la carte pour ajuster.",
     "showLabels": "Afficher les noms des zones sur la carte",
-    "tab": "Carte {{n}}"
+    "tab": "Carte {{n}}",
+    "ctrlZoomHint": "Maintenez Ctrl et faites défiler pour zoomer sur la carte",
+    "cmdZoomHint": "Maintenez ⌘ et faites défiler pour zoomer sur la carte"
   },
   "text": {
     "show": "Afficher le texte",

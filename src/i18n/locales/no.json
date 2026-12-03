@@ -36,7 +36,8 @@
     "checkout": "Til kassen",
     "readyHint": "Fornøyd? Legg i handlekurven",
     "order": "Bestill",
-    "update": "Oppdater"
+    "update": "Oppdater",
+    "preparing": "Gjør bildet ditt klart for trykk…"
   },
   "orientation": {
     "portrait": "Stående",
@@ -88,7 +89,8 @@
     "hangerBlack": "Henger Svart",
     "hangerWhite": "Henger Hvit",
     "unavailable": "Ikke tilgjengelig",
-    "unavailableForSize": "Ikke tilgjengelig for denne størrelsen"
+    "unavailableForSize": "Ikke tilgjengelig for denne størrelsen",
+    "noneSummary": "uten ramme"
   },
   "shape": {
     "none": "Ingen",
@@ -104,7 +106,9 @@
     "searchPlaceholder": "f.eks. Karl Johans gate 1, Oslo",
     "tipDrag": "Tips: dra og zoom direkte i kartet for å justere.",
     "showLabels": "Vis områdenavn på kartet",
-    "tab": "Kart {{n}}"
+    "tab": "Kart {{n}}",
+    "ctrlZoomHint": "Hold Ctrl nede og rull for å zoome kartet",
+    "cmdZoomHint": "Hold ⌘ nede og rull for å zoome kartet"
   },
   "text": {
     "show": "Vis tekst",

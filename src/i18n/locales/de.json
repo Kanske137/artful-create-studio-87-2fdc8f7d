@@ -36,7 +36,8 @@
     "checkout": "Zur Kasse",
     "readyHint": "Zufrieden? In den Warenkorb",
     "order": "Bestellen",
-    "update": "Aktualisieren"
+    "update": "Aktualisieren",
+    "preparing": "Dein Bild wird für den Druck vorbereitet…"
   },
   "orientation": {
     "portrait": "Hochformat",
@@ -91,7 +92,8 @@
     "hangerBlack": "Aufhänger Schwarz",
     "hangerWhite": "Aufhänger Weiß",
     "unavailable": "Nicht verfügbar",
-    "unavailableForSize": "Für diese Größe nicht verfügbar"
+    "unavailableForSize": "Für diese Größe nicht verfügbar",
+    "noneSummary": "ohne Rahmen"
   },
   "shape": {
     "none": "Keine",
@@ -107,7 +109,9 @@
     "searchPlaceholder": "z.B. Unter den Linden 1, Berlin",
     "tipDrag": "Tipp: Karte direkt ziehen und zoomen, um sie anzupassen.",
     "showLabels": "Gebietsnamen auf der Karte anzeigen",
-    "tab": "Karte {{n}}"
+    "tab": "Karte {{n}}",
+    "ctrlZoomHint": "Halte Strg gedrückt und scrolle, um die Karte zu zoomen",
+    "cmdZoomHint": "Halte ⌘ gedrückt und scrolle, um die Karte zu zoomen"
   },
   "text": {
     "show": "Text anzeigen",

@@ -36,7 +36,8 @@
     "checkout": "Pagar",
     "readyHint": "¿Te gusta? Añadir al carrito",
     "order": "Pedir",
-    "update": "Actualizar"
+    "update": "Actualizar",
+    "preparing": "Preparando tu lámina para imprimir…"
   },
   "orientation": {
     "portrait": "Vertical",
@@ -88,7 +89,8 @@
     "hangerBlack": "Colgador Negro",
     "hangerWhite": "Colgador Blanco",
     "unavailable": "No disponible",
-    "unavailableForSize": "No disponible para este tamaño"
+    "unavailableForSize": "No disponible para este tamaño",
+    "noneSummary": "sin marco"
   },
   "shape": {
     "none": "Ninguna",
@@ -104,7 +106,9 @@
     "searchPlaceholder": "ej. Gran Vía 1, Madrid",
     "tipDrag": "Consejo: arrastra y haz zoom directamente en el mapa para ajustar.",
     "showLabels": "Mostrar nombres de zonas en el mapa",
-    "tab": "Mapa {{n}}"
+    "tab": "Mapa {{n}}",
+    "ctrlZoomHint": "Mantén pulsado Ctrl y desplázate para hacer zoom en el mapa",
+    "cmdZoomHint": "Mantén pulsado ⌘ y desplázate para hacer zoom en el mapa"
   },
   "text": {
     "show": "Mostrar texto",

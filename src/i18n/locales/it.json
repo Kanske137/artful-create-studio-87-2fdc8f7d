@@ -36,7 +36,8 @@
     "checkout": "Cassa",
     "readyHint": "Soddisfatto? Aggiungi al carrello",
     "order": "Ordina",
-    "update": "Aggiorna"
+    "update": "Aggiorna",
+    "preparing": "Stiamo preparando la tua stampa…"
   },
   "orientation": {
     "portrait": "Verticale",
@@ -88,7 +89,8 @@
     "hangerBlack": "Appendino Nero",
     "hangerWhite": "Appendino Bianco",
     "unavailable": "Non disponibile",
-    "unavailableForSize": "Non disponibile per questa dimensione"
+    "unavailableForSize": "Non disponibile per questa dimensione",
+    "noneSummary": "senza cornice"
   },
   "shape": {
     "none": "Nessuna",
@@ -104,7 +106,9 @@
     "searchPlaceholder": "es. Via Roma 1, Milano",
     "tipDrag": "Suggerimento: trascina e zooma direttamente sulla mappa per regolare.",
     "showLabels": "Mostra nomi delle aree sulla mappa",
-    "tab": "Mappa {{n}}"
+    "tab": "Mappa {{n}}",
+    "ctrlZoomHint": "Tieni premuto Ctrl e scorri per ingrandire la mappa",
+    "cmdZoomHint": "Tieni premuto ⌘ e scorri per ingrandire la mappa"
   },
   "text": {
     "show": "Mostra testo",

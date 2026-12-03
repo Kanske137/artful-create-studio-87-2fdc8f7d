@@ -36,7 +36,8 @@
     "checkout": "Afrekenen",
     "readyHint": "Tevreden? In winkelwagen",
     "order": "Bestellen",
-    "update": "Bijwerken"
+    "update": "Bijwerken",
+    "preparing": "Je poster wordt klaargemaakt voor de druk…"
   },
   "orientation": {
     "portrait": "Staand",
@@ -88,7 +89,8 @@
     "hangerBlack": "Hanger Zwart",
     "hangerWhite": "Hanger Wit",
     "unavailable": "Niet beschikbaar",
-    "unavailableForSize": "Niet beschikbaar voor deze maat"
+    "unavailableForSize": "Niet beschikbaar voor deze maat",
+    "noneSummary": "zonder lijst"
   },
   "shape": {
     "none": "Geen",
@@ -104,7 +106,9 @@
     "searchPlaceholder": "bv. Damrak 1, Amsterdam",
     "tipDrag": "Tip: sleep en zoom direct op de kaart om bij te stellen.",
     "showLabels": "Toon gebiedsnamen op de kaart",
-    "tab": "Kaart {{n}}"
+    "tab": "Kaart {{n}}",
+    "ctrlZoomHint": "Houd Ctrl ingedrukt en scroll om op de kaart te zoomen",
+    "cmdZoomHint": "Houd ⌘ ingedrukt en scroll om op de kaart te zoomen"
   },
   "text": {
     "show": "Toon tekst",

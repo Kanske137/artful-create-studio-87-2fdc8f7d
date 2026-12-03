@@ -36,7 +36,8 @@
     "checkout": "Do kasy",
     "readyHint": "Zadowolony? Dodaj do koszyka",
     "order": "Zamów",
-    "update": "Aktualizuj"
+    "update": "Aktualizuj",
+    "preparing": "Przygotowujemy Twój obraz do druku…"
   },
   "orientation": {
     "portrait": "Pionowo",
@@ -88,7 +89,8 @@
     "hangerBlack": "Wieszak Czarny",
     "hangerWhite": "Wieszak Biały",
     "unavailable": "Niedostępne",
-    "unavailableForSize": "Niedostępne dla tego rozmiaru"
+    "unavailableForSize": "Niedostępne dla tego rozmiaru",
+    "noneSummary": "bez ramy"
   },
   "shape": {
     "none": "Brak",
@@ -104,7 +106,9 @@
     "searchPlaceholder": "np. Marszałkowska 1, Warszawa",
     "tipDrag": "Wskazówka: przeciągaj i powiększaj bezpośrednio na mapie, aby dostosować.",
     "showLabels": "Pokaż nazwy obszarów na mapie",
-    "tab": "Mapa {{n}}"
+    "tab": "Mapa {{n}}",
+    "ctrlZoomHint": "Przytrzymaj Ctrl i przewiń, aby powiększyć mapę",
+    "cmdZoomHint": "Przytrzymaj ⌘ i przewiń, aby powiększyć mapę"
   },
   "text": {
     "show": "Pokaż tekst",

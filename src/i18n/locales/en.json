@@ -36,7 +36,8 @@
     "checkout": "Checkout",
     "readyHint": "Happy with it? Add to cart",
     "order": "Order",
-    "update": "Update"
+    "update": "Update",
+    "preparing": "Preparing your print…"
   },
   "orientation": {
     "portrait": "Portrait",
@@ -91,7 +92,8 @@
     "hangerBlack": "Hanger Black",
     "hangerWhite": "Hanger White",
     "unavailable": "Unavailable",
-    "unavailableForSize": "Not available for this size"
+    "unavailableForSize": "Not available for this size",
+    "noneSummary": "no frame"
   },
   "shape": {
     "none": "None",
@@ -107,7 +109,9 @@
     "searchPlaceholder": "e.g. 10 Downing Street, London",
     "tipDrag": "Tip: drag and zoom directly in the map to fine-tune.",
     "showLabels": "Show area names on the map",
-    "tab": "Map {{n}}"
+    "tab": "Map {{n}}",
+    "ctrlZoomHint": "Hold Ctrl and scroll to zoom the map",
+    "cmdZoomHint": "Hold ⌘ and scroll to zoom the map"
   },
   "text": {
     "show": "Show text",

@@ -36,7 +36,8 @@
     "checkout": "Til kassen",
     "readyHint": "Tilfreds? Læg i kurven",
     "order": "Bestil",
-    "update": "Opdater"
+    "update": "Opdater",
+    "preparing": "Gør dit billede klar til tryk…"
   },
   "orientation": {
     "portrait": "Stående",
@@ -91,7 +92,8 @@
     "hangerBlack": "Hænger Sort",
     "hangerWhite": "Hænger Hvid",
     "unavailable": "Ikke tilgængelig",
-    "unavailableForSize": "Ikke tilgængelig for denne størrelse"
+    "unavailableForSize": "Ikke tilgængelig for denne størrelse",
+    "noneSummary": "uden ramme"
   },
   "shape": {
     "none": "Ingen",
@@ -107,7 +109,9 @@
     "searchPlaceholder": "f.eks. Strøget 1, København",
     "tipDrag": "Tip: træk og zoom direkte i kortet for at finjustere.",
     "showLabels": "Vis områdenavne på kortet",
-    "tab": "Kort {{n}}"
+    "tab": "Kort {{n}}",
+    "ctrlZoomHint": "Hold Ctrl nede, og scroll for at zoome på kortet",
+    "cmdZoomHint": "Hold ⌘ nede, og scroll for at zoome på kortet"
   },
   "text": {
     "show": "Vis tekst",

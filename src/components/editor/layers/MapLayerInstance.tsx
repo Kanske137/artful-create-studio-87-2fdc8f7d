@@ -2,7 +2,8 @@
 // All pan/zoom/style updates write back into editorStore.layerValues[layerId]
 // — the concept of a single "live" map is gone; every map is independently
 // interactive (subject to its locks).
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { useEditorStore } from "@/stores/editorStore";
@@ -298,6 +299,37 @@ export function MapLayerInstance({
     }
   }, [interactive]);
 
+  // Scroll över kartan ska rulla sidan, inte zooma (granskningen 2 dec).
+  // Zoom med Ctrl/⌘ + scroll eller nyp på styrplattan (som skickar ctrlKey).
+  // Lyssnaren ligger på window i capture-fasen så att den hinner före
+  // Mapbox egen scroll-hanterare och kan stänga av den för just det eventet.
+  const { t } = useTranslation();
+  const [zoomHint, setZoomHint] = useState(false);
+  useEffect(() => {
+    if (!interactive) return;
+    let hideTimer = 0;
+    const onWheel = (e: WheelEvent) => {
+      const map = mapRef.current;
+      const el = containerRef.current;
+      if (!map || !el || !(e.target instanceof Node) || !el.contains(e.target)) return;
+      if (e.ctrlKey || e.metaKey) {
+        map.scrollZoom.enable();
+        setZoomHint(false);
+        return;
+      }
+      map.scrollZoom.disable();
+      setZoomHint(true);
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => setZoomHint(false), 1400);
+    };
+    window.addEventListener("wheel", onWheel, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener("wheel", onWheel, { capture: true });
+      window.clearTimeout(hideTimer);
+    };
+  }, [interactive]);
+  const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
   // resize observer
   useEffect(() => {
     const el = containerRef.current;
@@ -363,6 +395,15 @@ export function MapLayerInstance({
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ clipPath }}>
       <div ref={containerRef} className="absolute inset-0" />
+      {zoomHint && (
+        <div
+          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-black/35 p-4 text-center text-sm font-medium text-white"
+          role="status"
+          aria-live="polite"
+        >
+          {t(isMac ? "map.cmdZoomHint" : "map.ctrlZoomHint")}
+        </div>
+      )}
     </div>
   );
 }
