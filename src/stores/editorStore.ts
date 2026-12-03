@@ -596,8 +596,33 @@ function hydrateLayerValues(
       };
     }
   }
+  // Länkade textlager startar med kartans förvalda plats ifylld, inte mallens
+  // råtext med [[city]]-platshållare. Annars bar kundvagnens _text och den
+  // gamla live-texten klamrarna tills kunden flyttade kartan.
+  for (const l of layout.layers) {
+    if (l.type !== "text" || !l.defaults.linkedMapLayerId) continue;
+    const mv = out[l.defaults.linkedMapLayerId];
+    const tv = out[l.id];
+    if (!mv || !tv || tv.kind !== "text" || (mv.kind !== "map" && mv.kind !== "starmap")) continue;
+    out[l.id] = {
+      ...tv,
+      text: buildAutoTextForLayer(
+        {
+          placeName: mv.placeName,
+          center: mv.center,
+          city: mv.kind === "map" ? mv.city : undefined,
+          country: mv.kind === "map" ? mv.country : undefined,
+          dateISO: mv.kind === "starmap" ? mv.dateISO : undefined,
+        },
+        l.defaults,
+      ),
+    };
+  }
   return out;
 }
+
+/** Endast för tester. */
+export const __hydrateLayerValuesForTest = hydrateLayerValues;
 
 /**
  * Build a mapping from previous layer IDs to next layer IDs by pairing layers

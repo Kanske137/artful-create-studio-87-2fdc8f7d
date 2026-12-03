@@ -404,6 +404,20 @@ async function drawMapIcons(
   ctx.restore();
 }
 
+/** Kundens text för ett textlager i tryckfilen. Finns ett lagervärde gäller
+ *  BARA dess overrideText (null = automatisk text från kartan). Den gamla
+ *  live-texten används endast för mallar utan lagervärden: annars blev mallens
+ *  råtext ("[[city]] … [[coords]]") kundens text i trycket när kunden inte
+ *  rört kartan (2 dec 2026). */
+export function textOverrideFor(
+  tv: { overrideText: string | null } | null | undefined,
+  isLive: boolean,
+  liveText: string | null | undefined,
+): string | null {
+  if (tv) return tv.overrideText;
+  return isLive ? liveText ?? null : null;
+}
+
 function drawTextLayer(
   ctx: CanvasRenderingContext2D,
   rect: { x: number; y: number; w: number; h: number },
@@ -1119,7 +1133,7 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
                 dateISO: mLv.dateISO,
               }
             : null;
-      let overrideText = tv?.overrideText ?? (isLive ? input.liveText ?? null : null);
+      let overrideText = textOverrideFor(tv, isLive, input.liveText);
       if (layer.defaults.raceField) {
         // Lopptavla: samma värde som editorn visar (tomt ⇒ placeholder).
         const v = input.race ? raceFieldText(layer.defaults.raceField, input.race) : "";
