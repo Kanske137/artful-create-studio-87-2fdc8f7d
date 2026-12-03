@@ -77,6 +77,16 @@ export default function ShopifyPublishingSection({ config, onChange }: Props) {
               />
             </div>
 
+            {/* Namn i editorn (config.title): visas i admin och i den fristående editorn. */}
+            <div className="space-y-1.5">
+              <Label className="text-xs">Namn i editorn</Label>
+              <Input
+                value={config.title ?? ""}
+                onChange={(e) => onChange({ title: e.target.value })}
+                placeholder="Karttavla med egen plats"
+              />
+            </div>
+
             {/* Status */}
             <div className="space-y-1.5">
               <Label className="text-xs">Status i Shopify</Label>

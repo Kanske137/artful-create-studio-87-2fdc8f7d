@@ -832,6 +832,21 @@ function AiPhotoDefaultsSection({
           : "Kunden laddar upp ett ansikte som byts in på referensbilden via AI. Allt annat (kläder, miljö, pose) bevaras från referensbilden. Lägg till flera motiv så får kunden välja vilket de vill bli."}
       </p>
 
+      <Field label="Exempelbild / demo-resultat (URL, valfri)">
+        <Input
+          value={layer.defaults.demoResultUrl ?? ""}
+          placeholder="https://…"
+          onChange={(e) =>
+            updateDefaults({
+              demoResultUrl: e.target.value.trim() ? e.target.value.trim() : undefined,
+            })
+          }
+        />
+      </Field>
+      <p className="text-[11px] text-muted-foreground -mt-2">
+        Visas som exempel i kund-editorn innan kunden laddat upp något. Kan aldrig beställas.
+      </p>
+
       <Field label="Motiv">
         <Select
           value={layer.defaults.subjectKind}

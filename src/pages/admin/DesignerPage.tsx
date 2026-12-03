@@ -355,6 +355,7 @@ export default function DesignerPage() {
       .from("product_configs")
       .update({
         template: finalTemplate as unknown as never,
+        ...(config.title?.trim() ? { title: config.title.trim() } : {}),
         tags: config.tags ?? [],
         category_gid: config.category_gid ?? null,
         status: config.status ?? "DRAFT",

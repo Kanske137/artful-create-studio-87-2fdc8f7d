@@ -256,8 +256,8 @@
     "prepareFailed": "Kunne ikke forberede trykkfil",
     "variantUnavailable": "Denne kombinasjonen er ikke tilgjengelig i butikken ennå",
     "variantUnavailableHint": "{{size}} · {{variant}} ble ikke funnet for {{handle}}.",
-    "freeformEmpty": "Legg til noe i designet ditt først",
-    "freeformEmptyHint": "Legg til minst ett bilde, kart eller tekst før du går til kassen.",
+    "freeformEmpty": "Legg til ditt eget innhold først",
+    "freeformEmptyHint": "Legg til minst ett bilde, kart eller tekst. Bytt ut eksempelteksten og legg et bilde i bilderammen, eller skjul dem, før du går til kassen.",
     "updated": "Handlekurven er oppdatert"
   },
   "scene": {

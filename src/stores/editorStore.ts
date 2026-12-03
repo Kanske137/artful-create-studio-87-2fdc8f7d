@@ -16,6 +16,7 @@ import i18n from "@/i18n";
 import { clampLayerRect } from "@/lib/layer-utils";
 import {
   createFreeformLayer,
+  isCustomLayerId,
   mutateActiveLayoutBlock,
   nextTopZIndex,
 } from "@/lib/freeform-layers";
@@ -2196,26 +2197,40 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const state = get();
     const layers = state.templateLayers();
     if (layers.length === 0) return false;
+    // Skapa själv kan ha en startlayout i mallen (granskningen 2 dec, punkt 24).
+    // Mallens egna lager är exempel: en synlig exempeltext som kunden inte
+    // ändrat, eller en bildruta utan bild, skulle tryckas som den är. Då är
+    // designen inte klar förrän kunden ändrat eller dolt lagret. Kundens egna
+    // lager räknas som förut.
+    let content = false;
     for (const layer of layers) {
       if (state.hiddenLayerIds[layer.id]) continue;
+      const custom = isCustomLayerId(layer.id);
       const v = state.layerValues[layer.id];
       if (layer.type === "photo") {
         const src = state.photoSources[layer.id];
-        if (src?.previewUrl || src?.originalUrl) return true;
+        if (src?.previewUrl || src?.originalUrl) content = true;
+        else if (!custom) return false;
       } else if (layer.type === "aiPhoto") {
-        if (state.aiPhotoResults[layer.id]) return true;
         const src = state.aiPhotoSources[layer.id];
-        if (src?.previewUrl || src?.uploadedUrl) return true;
+        if (state.aiPhotoResults[layer.id] || src?.previewUrl || src?.uploadedUrl) content = true;
+        else if (!custom) return false;
       } else if (layer.type === "map") {
-        if (v && v.kind === "map" && v.placeName) return true;
+        if (v && v.kind === "map" && v.placeName) content = true;
       } else if (layer.type === "text") {
         if (v && v.kind === "text") {
-          const eff = v.overrideText ?? v.text;
-          if (eff && eff.trim().length > 0) return true;
+          if (custom) {
+            const eff = v.overrideText ?? v.text;
+            if (eff && eff.trim().length > 0) content = true;
+          } else if (v.overrideText !== null && v.overrideText !== undefined) {
+            if (v.overrideText.trim().length > 0) content = true;
+          } else if (v.visible !== false && (v.text ?? "").trim().length > 0) {
+            return false;
+          }
         }
       }
     }
-    return false;
+    return content;
   },
   moveLayerZ: (id, direction) => {
     const state = get();
