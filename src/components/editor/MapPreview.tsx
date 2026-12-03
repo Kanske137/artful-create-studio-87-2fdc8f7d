@@ -57,6 +57,7 @@ function parseCm(size: string | null): { w: number; h: number } | null {
 import { buildShapeClipPath, useShapeClip, type ClipShape } from "@/lib/shape-clip";
 import { textureForHex } from "@/lib/frame-textures";
 import { FRAME_LIP_CM, HANGER_SLAT_CM, HANGER_SLAT_ABOVE_CM, hangerOverhangCm } from "@/lib/gelato-geometry";
+import placeholderPersonUrl from "@/assets/placeholder-person.svg";
 
 /**
  * Realistisk träram med mitred (45°) hörn.
@@ -369,6 +370,12 @@ export function MapPreview({
   const isFreeform = !!config?.is_freeform;
 
   const allLayers = templateLayers();
+  // Mallar med ett enda fotolager utan egen exempelbild (fotbollskortet m.fl.)
+  // visar en tecknad siluett i stället för en tom grå ruta (granskningen 2 dec).
+  // Fotot krävs alltid innan beställning när det är det enda, så siluetten
+  // visas bara i editorn och trycks aldrig.
+  const fallbackPhotoPlaceholder =
+    allLayers.filter((l) => l.type === "photo").length === 1 ? placeholderPersonUrl : null;
   // Center-alignment guides shown while dragging a layer (in % of editor).
   const [guides, setGuides] = useState<{ h: boolean; v: boolean }>({ h: false, v: false });
 
@@ -756,7 +763,8 @@ export function MapPreview({
             const offsetY = pv?.offsetY ?? 0;
             const zoom = pv?.zoom ?? 1;
             const staticClip = shapeClipPath(effectiveShape);
-            const src = photoAiResults[l.id] ?? photoSources[l.id]?.previewUrl ?? l.defaults.placeholderUrl ?? null;
+            const placeholder = l.defaults.placeholderUrl ?? (isCustomLayerId(l.id) ? null : fallbackPhotoPlaceholder);
+            const src = photoAiResults[l.id] ?? photoSources[l.id]?.previewUrl ?? placeholder ?? null;
             return (
               <MapLayerSlot
                 key={l.id}
@@ -785,7 +793,7 @@ export function MapPreview({
                     {/* Exempelpill när placeholder/demo visas (Paket D2) —
                         även vanliga bildlager märker sina exempelbilder. */}
                     {!!src &&
-                      (src === (l.defaults.placeholderUrl ?? null) ||
+                      (src === (placeholder ?? null) ||
                         src ===
                           ((l.defaults as { demoResultUrl?: string }).demoResultUrl ?? null)) && (
                         <div

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" width="600" height="750">
+  <!-- Neutral exempelbild för fotolager utan egen platshållare (fotbollskortet m.fl.).
+       Tecknad siluett, ingen riktig person. Visas bara i editorn, trycks aldrig. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9edf1"/>
+      <stop offset="1" stop-color="#cfd6dd"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8d99a6"/>
+      <stop offset="1" stop-color="#6f7c8a"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="750" fill="url(#bg)"/>
+  <circle cx="300" cy="250" r="150" fill="#ffffff" opacity="0.35"/>
+  <!-- huvud och hals -->
+  <rect x="266" y="300" width="68" height="115" rx="24" fill="#7d8996"/>
+  <ellipse cx="300" cy="235" rx="88" ry="104" fill="url(#body)"/>
+  <!-- tröja med krage -->
+  <path d="M110 750 C110 560 170 420 300 400 C430 420 490 560 490 750 Z" fill="url(#body)"/>
+  <path d="M250 398 L300 452 L350 398 C335 392 318 388 300 388 C282 388 265 392 250 398 Z" fill="#e9edf1" opacity="0.9"/>
+  <path d="M175 520 L175 750 M425 520 L425 750" stroke="#e9edf1" stroke-width="10" opacity="0.5"/>
+</svg>
