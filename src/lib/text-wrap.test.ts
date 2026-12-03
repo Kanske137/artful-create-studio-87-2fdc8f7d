@@ -50,3 +50,24 @@ describe("wrapPieceLines", () => {
     expect(wrapPieceLines(lines, measure, 0)).toBe(lines);
   });
 });
+
+describe("tal hålls ihop med ordet efter (Aperol-receptet)", () => {
+  it("glueNumbers byter bara mellanslaget efter ett fristående tal", async () => {
+    const { glueNumbers } = await import("./text-typography");
+    expect(glueNumbers("3 CL SODAVATTEN  ·  1 APELSINSKIVA  ·  IS")).toBe(
+      "3 CL SODAVATTEN  ·  1 APELSINSKIVA  ·  IS",
+    );
+    expect(glueNumbers("ALICE 15.10.2024")).toBe("ALICE 15.10.2024");
+    expect(glueNumbers("59.329°N 18.069°E")).toBe("59.329°N 18.069°E");
+    expect(glueNumbers("Stockholm 2024")).toBe("Stockholm 2024");
+  });
+
+  it("siffran hamnar inte ensam sist på en rad i tryckfilen", async () => {
+    const { displayText } = await import("./text-typography");
+    const text = displayText({ uppercase: true }, "3 cl sodavatten · 1 apelsinskiva");
+    expect(text.length).toBe("3 cl sodavatten · 1 apelsinskiva".length);
+    const out = wrapPieceLines([[{ text, k: "a" }]], measure, 190);
+    expect(texts(out).some((l) => l.endsWith(" 1"))).toBe(false);
+    expect(texts(out).some((l) => l.startsWith("1 APELSINSKIVA"))).toBe(true);
+  });
+});

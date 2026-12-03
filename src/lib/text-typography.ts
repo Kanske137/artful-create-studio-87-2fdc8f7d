@@ -399,7 +399,16 @@ export function substituteTokens(
  *  versalisering (å/ä/ö). Spans behåller sina index (versalisering ändrar
  *  inte längden för de tecken mallarna använder). */
 export function displayText(d: Pick<TextDefaults, "uppercase">, text: string): string {
-  return d.uppercase ? text.toLocaleUpperCase("sv-SE") : text;
+  return glueNumbers(d.uppercase ? text.toLocaleUpperCase("sv-SE") : text);
+}
+
+/** Ett fristående tal hålls ihop med ordet efter ("1 APELSINSKIVA", "6 CL"),
+ *  så att siffran aldrig blir ensam sist på en rad (granskningen 2 dec).
+ *  Mellanslaget byts mot ett hårt mellanslag: samma längd, så spans behåller
+ *  sina index, och både editorns pre-wrap och tryckfilens radbrytning (som
+ *  bara bryter vid vanliga mellanslag) håller ihop paret. */
+export function glueNumbers(text: string): string {
+  return text.replace(/(^|[\s·(])(\d+(?:[.,]\d+)?) (?=[^\s\d·])/gu, "$1$2 ");
 }
 
 /** Andel av lagrets bredd som en krympt rad får uppta (samma i editorn och
