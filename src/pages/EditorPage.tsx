@@ -415,11 +415,14 @@ export default function EditorPage() {
       }
     }
     editAttempted.current = true;
+    // Sonner lägger till nya toasts först i nästa tick men tar bort direkt.
+    // Går återställningen fort (designer utan foton) hinner dismiss före
+    // tillägget, och "Öppnar din design…" snurrar kvar för evigt. Därför
+    // ersätts toasten via sitt id, eller tas bort först i nästa tick.
     const toastId = toast.loading(t("editRestore.loading"));
     restoreDesignSnapshot(snap)
       .then(() => {
         setEditRestored(true);
-        toast.dismiss(toastId);
         const st = useEditorStore.getState();
         const frame = st.config
           ? pickRequestedFrame({
@@ -433,13 +436,14 @@ export default function EditorPage() {
         if (frame) {
           st.setVariant(frame);
           useResultActionsStore.getState().openSection("format");
-          toast.success(t("editRestore.frameAdded"));
+          toast.success(t("editRestore.frameAdded"), { id: toastId });
+        } else {
+          setTimeout(() => toast.dismiss(toastId), 0);
         }
       })
       .catch((err) => {
         console.error("[edit-design] restore failed", err);
-        toast.dismiss(toastId);
-        toast.error(t("editRestore.failed"));
+        toast.error(t("editRestore.failed"), { id: toastId });
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editId, config, configs]);
