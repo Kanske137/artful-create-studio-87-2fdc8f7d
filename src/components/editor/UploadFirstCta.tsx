@@ -11,6 +11,10 @@
 //  - Multiface (par/grupp): öppnar Förvandling-fliken där varje slot har sin
 //    egen uppladdningsruta (flera filer behövs — ingen enskild direktväljare).
 //  - Döljs permanent så fort NÅGOT foto/porträtt/resultat finns i sessionen.
+//  - Ligger i ÖVERKANTEN av tavlan (4 dec 2026). I botten hamnade knappen
+//    nedanför skärmkanten: editorn börjar ~585 px ned på produktsidan och
+//    tavlan är ~820 px hög på dator, så kunden såg den först efter att ha
+//    scrollat förbi hela tavlan. Nu syns den så fort tavlans topp syns.
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Upload } from "lucide-react";
@@ -76,7 +80,7 @@ export function UploadFirstCta() {
   };
 
   return (
-    <div className="absolute inset-x-0 bottom-0 z-20 flex justify-center pointer-events-none pb-4 md:pb-6">
+    <div className="absolute inset-x-0 top-0 z-20 flex justify-center pointer-events-none pt-6 md:pt-8">
       <input
         ref={inputRef}
         type="file"
