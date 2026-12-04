@@ -504,6 +504,7 @@
     "song": "Kappale"
   },
   "editRestore": {
+    "frameAdded": "Kehys on valittu. Vaihda kehys halutessasi ja paina Päivitä.",
     "loading": "Avataan suunnitelmaasi…",
     "failed": "Tallennettua suunnitelmaa ei voitu avata. Taulusi on yhä ostoskorissa."
   },

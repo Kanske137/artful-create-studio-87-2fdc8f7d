@@ -419,6 +419,7 @@
     "changeStyle": "Stijl wijzigen"
   },
   "editRestore": {
+    "frameAdded": "De lijst is gekozen. Kies desgewenst een andere en druk op Bijwerken.",
     "loading": "Je ontwerp wordt geopend…",
     "failed": "Je opgeslagen ontwerp kon niet worden geopend. Je print staat nog in je winkelwagen."
   }

@@ -504,6 +504,7 @@
     "song": "Song"
   },
   "editRestore": {
+    "frameAdded": "The frame is selected. Pick another frame if you like and press Update.",
     "loading": "Opening your design…",
     "failed": "Your saved design couldn't be opened. Your print is still in the cart."
   },

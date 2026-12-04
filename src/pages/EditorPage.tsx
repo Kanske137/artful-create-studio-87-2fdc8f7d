@@ -16,6 +16,7 @@ import {
   loadAllConfigs,
   resolveConfigForHandle,
   deriveTemplateSlug,
+  getEffectiveSizes,
   type ProductConfig,
   type ProductType,
 } from "@/lib/product-config";
@@ -71,6 +72,7 @@ import {
 import { SubscriberGateDialog } from "@/components/editor/SubscriberGateDialog";
 import { toast } from "sonner";
 import { editDesignIdFrom, loadDesignSnapshot, restoreDesignSnapshot, saveDesignSnapshot } from "@/lib/design-snapshot";
+import { pickRequestedFrame } from "@/lib/frame-request";
 
 // OBS: värdena är identitetsnycklar för textureForHex (lib/frame-textures) —
 // samma hex som frameColorFromVariant i mockup-scenes. Ändras de tappar
@@ -101,6 +103,8 @@ export default function EditorPage() {
   const typeParam = normalizeType(params.get("type"));
   // "Redigera design" från kundvagnen: temat skickar radens _design_id som ?edit=.
   const editId = editDesignIdFrom(params.get("edit"));
+  // Ram som tillägg från varukorgen (?frame=Svart): väljs när designen öppnats.
+  const frameParam = params.get("frame");
   const editAttempted = useRef(false);
   const [editRestored, setEditRestored] = useState(false);
   const [configs, setConfigs] = useState<ProductConfig[]>([]);
@@ -416,6 +420,21 @@ export default function EditorPage() {
       .then(() => {
         setEditRestored(true);
         toast.dismiss(toastId);
+        const st = useEditorStore.getState();
+        const frame = st.config
+          ? pickRequestedFrame({
+              frame: frameParam,
+              productType: st.config.product_type,
+              size: st.size,
+              currentVariant: st.variant,
+              sizes: getEffectiveSizes(st.config, st.productOptions),
+            })
+          : null;
+        if (frame) {
+          st.setVariant(frame);
+          useResultActionsStore.getState().openSection("format");
+          toast.success(t("editRestore.frameAdded"));
+        }
       })
       .catch((err) => {
         console.error("[edit-design] restore failed", err);

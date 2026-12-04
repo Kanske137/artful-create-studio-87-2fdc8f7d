@@ -504,6 +504,7 @@
     "song": "Låt"
   },
   "editRestore": {
+    "frameAdded": "Ramen är vald. Byt ram om du vill och tryck Uppdatera.",
     "loading": "Öppnar din design…",
     "failed": "Den sparade designen kunde inte öppnas. Din tavla ligger kvar i varukorgen."
   },

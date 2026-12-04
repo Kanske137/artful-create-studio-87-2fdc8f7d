@@ -504,6 +504,7 @@
     "song": "Song"
   },
   "editRestore": {
+    "frameAdded": "Der Rahmen ist ausgewählt. Wähle bei Bedarf einen anderen und tippe auf Aktualisieren.",
     "loading": "Dein Design wird geöffnet…",
     "failed": "Dein gespeichertes Design konnte nicht geöffnet werden. Dein Bild liegt weiterhin im Warenkorb."
   },

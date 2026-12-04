@@ -419,6 +419,7 @@
     "changeStyle": "Bytt stil"
   },
   "editRestore": {
+    "frameAdded": "Rammen er valgt. Bytt ramme om du vil, og trykk Oppdater.",
     "loading": "Åpner designet ditt…",
     "failed": "Det lagrede designet kunne ikke åpnes. Bildet ditt ligger fortsatt i handlekurven."
   }

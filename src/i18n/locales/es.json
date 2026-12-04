@@ -419,6 +419,7 @@
     "changeStyle": "Cambiar estilo"
   },
   "editRestore": {
+    "frameAdded": "El marco está seleccionado. Elige otro si quieres y pulsa Actualizar.",
     "loading": "Abriendo tu diseño…",
     "failed": "No se pudo abrir tu diseño guardado. Tu cuadro sigue en el carrito."
   }

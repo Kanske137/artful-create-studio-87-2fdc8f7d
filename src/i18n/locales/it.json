@@ -419,6 +419,7 @@
     "changeStyle": "Cambia stile"
   },
   "editRestore": {
+    "frameAdded": "La cornice è selezionata. Scegline un'altra se vuoi e premi Aggiorna.",
     "loading": "Apertura del tuo design…",
     "failed": "Non è stato possibile aprire il tuo design salvato. Il tuo quadro è ancora nel carrello."
   }

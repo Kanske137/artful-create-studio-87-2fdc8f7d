@@ -419,6 +419,7 @@
     "changeStyle": "Changer de style"
   },
   "editRestore": {
+    "frameAdded": "Le cadre est sélectionné. Choisissez-en un autre si vous le souhaitez, puis appuyez sur Mettre à jour.",
     "loading": "Ouverture de ton design…",
     "failed": "Impossible d'ouvrir ton design enregistré. Ton tableau est toujours dans le panier."
   }

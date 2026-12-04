@@ -419,6 +419,7 @@
     "changeStyle": "Zmień styl"
   },
   "editRestore": {
+    "frameAdded": "Rama jest wybrana. Wybierz inną, jeśli chcesz, i naciśnij Aktualizuj.",
     "loading": "Otwieranie projektu…",
     "failed": "Nie udało się otworzyć zapisanego projektu. Twój obraz nadal jest w koszyku."
   }
