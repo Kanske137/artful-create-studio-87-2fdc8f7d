@@ -24,7 +24,7 @@ import {
   type RaceDef,
 } from "@/lib/race/catalog";
 import { GPX_ERROR_MESSAGES, GpxError, readGpxFile } from "@/lib/race/gpx";
-import { formatDistance, parseDuration } from "@/lib/race/format";
+import { formatDistance, normalizeTimeInput, parseDuration } from "@/lib/race/format";
 import type { RaceCategory, RaceShow } from "@/lib/race/types";
 import { DEFAULT_LAYOUT_ID, getAllLayouts, type RaceStatKey, type TemplateLayer } from "@/lib/template-schema";
 import { PhotoUploadSection } from "./PhotoUploadSection";
@@ -419,9 +419,10 @@ export function RaceDetailsPanel() {
               <Label className="text-xs">{t("race.finishTime")}</Label>
               <Input
                 value={fields.finishTime}
-                onChange={(e) => setField("finishTime", e.target.value)}
+                onChange={(e) => setField("finishTime", normalizeTimeInput(e.target.value))}
                 placeholder={t("race.finishTimePlaceholder")}
-                inputMode="numeric"
+                // decimal = siffror plus en skiljetangent (iOS har inget ":" i numeric).
+                inputMode="decimal"
                 aria-invalid={timeInvalid}
               />
             </div>
@@ -442,9 +443,9 @@ export function RaceDetailsPanel() {
               <Label className="text-xs">{t("race.paceField")}</Label>
               <Input
                 value={fields.pace}
-                onChange={(e) => setField("pace", e.target.value)}
+                onChange={(e) => setField("pace", normalizeTimeInput(e.target.value))}
                 placeholder={t("race.pacePlaceholder")}
-                inputMode="numeric"
+                inputMode="decimal"
                 maxLength={8}
               />
             </div>

@@ -108,7 +108,9 @@
     "showLabels": "Mostrar nombres de zonas en el mapa",
     "tab": "Mapa {{n}}",
     "ctrlZoomHint": "Mantén pulsado Ctrl y desplázate para hacer zoom en el mapa",
-    "cmdZoomHint": "Mantén pulsado ⌘ y desplázate para hacer zoom en el mapa"
+    "cmdZoomHint": "Mantén pulsado ⌘ y desplázate para hacer zoom en el mapa",
+    "improve": "Mejorar este mapa",
+    "attributionNote": "El logotipo de Mapbox en el mapa solo aparece aquí en el editor y no se imprime."
   },
   "text": {
     "show": "Mostrar texto",

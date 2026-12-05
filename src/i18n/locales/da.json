@@ -111,7 +111,9 @@
     "showLabels": "Vis områdenavne på kortet",
     "tab": "Kort {{n}}",
     "ctrlZoomHint": "Hold Ctrl nede, og scroll for at zoome på kortet",
-    "cmdZoomHint": "Hold ⌘ nede, og scroll for at zoome på kortet"
+    "cmdZoomHint": "Hold ⌘ nede, og scroll for at zoome på kortet",
+    "improve": "Forbedr kortet",
+    "attributionNote": "Mapbox-logoet på kortet vises kun her i editoren og trykkes ikke på plakaten."
   },
   "text": {
     "show": "Vis tekst",

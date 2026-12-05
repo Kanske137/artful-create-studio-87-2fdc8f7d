@@ -10,7 +10,7 @@ import {
   simplifyToMax,
 } from "./geo";
 import { GpxError, parseGpx, routeFromGpx } from "./gpx";
-import { formatDistance, formatDuration, formatPace, formatRaceDate, parseDuration } from "./format";
+import { formatDistance, formatDuration, formatPace, formatRaceDate, normalizeTimeInput, parseDuration } from "./format";
 import { categoryForDistance, productHandleForCategory, routeFromGeoJson } from "./catalog";
 import { raceFieldText, raceStatItems } from "./derive";
 import { DEFAULT_RACE_SHOW, EMPTY_RACE_FIELDS, type LngLat, type RaceRenderInput } from "./types";
@@ -103,6 +103,15 @@ describe("gpx", () => {
 });
 
 describe("format", () => {
+  it("gör om decimaltangentens skiljetecken till kolon (mobilens siffertangentbord saknar ':')", () => {
+    expect(normalizeTimeInput("3,45,12")).toBe("3:45:12");
+    expect(normalizeTimeInput("3.45.12")).toBe("3:45:12");
+    expect(normalizeTimeInput("3,")).toBe("3:"); // kunden skriver vidare efter skiljetecknet
+    expect(normalizeTimeInput("5:20 /km")).toBe("5:20");
+    expect(normalizeTimeInput("3,,45")).toBe("3:45");
+    expect(parseDuration("3,45,12")).toBe(3 * 3600 + 45 * 60 + 12);
+  });
+
   it("tolkar tider", () => {
     expect(parseDuration("3:45:12")).toBe(3 * 3600 + 45 * 60 + 12);
     expect(parseDuration("45:12")).toBe(45 * 60 + 12);

@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
+import { normalizeTimeInput } from "@/lib/race/format";
 import { useEditorStore } from "@/stores/editorStore";
 import { useShopContextStore } from "@/stores/shopContextStore";
 import { songDisplayTitle, useSongStore } from "@/stores/songStore";
@@ -161,9 +162,9 @@ function ManualSongForm({ onDone }: { onDone: () => void }) {
         <Input
           id="song-manual-length"
           value={length}
-          onChange={(e) => setLength(e.target.value)}
+          onChange={(e) => setLength(normalizeTimeInput(e.target.value))}
           placeholder="3:45"
-          inputMode="numeric"
+          inputMode="decimal"
           aria-invalid={lengthInvalid}
         />
         {lengthInvalid && <p className="text-[11px] text-destructive">{t("song.manualLengthInvalid")}</p>}

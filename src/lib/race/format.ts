@@ -3,11 +3,22 @@ import type { RaceStatKey } from "@/lib/template-schema";
 
 export type RaceLocale = "sv" | "en" | "da" | "fi";
 
-/** "3:45:12", "45:12", "3.45.12", "03:45" (mm:ss) → sekunder. Null om ogiltigt. */
+/** Mobilens siffertangentbord har inget ":" (iOS). Kunden skriver tiden med
+ *  decimaltangenten ("3,45,12" eller "3.45.12") och vi gör om det till
+ *  "3:45:12" medan hen skriver. Bokstäver och annat tas bort. */
+export function normalizeTimeInput(raw: string): string {
+  return raw
+    .replace(/[.,;]/g, ":")
+    .replace(/[^\d:]/g, "")
+    .replace(/:{2,}/g, ":")
+    .slice(0, 9);
+}
+
+/** "3:45:12", "45:12", "3.45.12", "3,45,12", "03:45" (mm:ss) → sekunder. Null om ogiltigt. */
 export function parseDuration(input: string): number | null {
   const s = input.trim();
   if (!s) return null;
-  const parts = s.split(/[:.]/).map((p) => p.trim());
+  const parts = s.split(/[:.,]/).map((p) => p.trim());
   if (parts.some((p) => !/^\d{1,3}$/.test(p))) return null;
   const nums = parts.map((p) => parseInt(p, 10));
   let h = 0, m = 0, sec = 0;

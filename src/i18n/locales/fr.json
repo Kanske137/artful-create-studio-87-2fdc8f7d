@@ -108,7 +108,9 @@
     "showLabels": "Afficher les noms des zones sur la carte",
     "tab": "Carte {{n}}",
     "ctrlZoomHint": "Maintenez Ctrl et faites défiler pour zoomer sur la carte",
-    "cmdZoomHint": "Maintenez ⌘ et faites défiler pour zoomer sur la carte"
+    "cmdZoomHint": "Maintenez ⌘ et faites défiler pour zoomer sur la carte",
+    "improve": "Améliorer cette carte",
+    "attributionNote": "Le logo Mapbox sur la carte n'apparaît qu'ici dans l'éditeur et n'est pas imprimé."
   },
   "text": {
     "show": "Afficher le texte",

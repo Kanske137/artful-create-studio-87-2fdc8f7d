@@ -1275,13 +1275,16 @@ export function MapPreview({
         </p>
       )}
       {allLayers.some((l) => l.type === "map") && (
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-[10px] text-muted-foreground text-center">
           {/* Mapbox villkor: textattribution med länkar intill kartan (3 dec 2026). */}
           <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener noreferrer" className="hover:underline">© Mapbox</a>
           {" · "}
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="hover:underline">© OpenStreetMap</a>
           {" · "}
-          <a href="https://www.mapbox.com/map-feedback/" target="_blank" rel="noopener noreferrer" className="hover:underline">Improve this map</a>
+          <a href="https://www.mapbox.com/map-feedback/" target="_blank" rel="noopener noreferrer" className="hover:underline">{t("map.improve", { defaultValue: "Improve this map" })}</a>
+          {/* Mapbox-loggan måste enligt villkoren ligga på själva kartan, men den
+              och krediterna ligger utanför kartbilden som trycks (getCanvas). */}
+          <span className="block text-center">{t("map.attributionNote", { defaultValue: "The Mapbox logo on the map only appears here in the editor and is not printed." })}</span>
         </p>
       )}
     </div>

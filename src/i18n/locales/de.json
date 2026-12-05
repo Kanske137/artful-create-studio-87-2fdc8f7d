@@ -111,7 +111,9 @@
     "showLabels": "Gebietsnamen auf der Karte anzeigen",
     "tab": "Karte {{n}}",
     "ctrlZoomHint": "Halte Strg gedrückt und scrolle, um die Karte zu zoomen",
-    "cmdZoomHint": "Halte ⌘ gedrückt und scrolle, um die Karte zu zoomen"
+    "cmdZoomHint": "Halte ⌘ gedrückt und scrolle, um die Karte zu zoomen",
+    "improve": "Karte verbessern",
+    "attributionNote": "Das Mapbox-Logo auf der Karte erscheint nur hier im Editor und wird nicht gedruckt."
   },
   "text": {
     "show": "Text anzeigen",

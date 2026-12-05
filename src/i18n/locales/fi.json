@@ -111,7 +111,9 @@
     "showLabels": "Näytä alueiden nimet kartalla",
     "tab": "Kartta {{n}}",
     "ctrlZoomHint": "Pidä Ctrl-näppäintä painettuna ja vieritä zoomataksesi karttaa",
-    "cmdZoomHint": "Pidä ⌘-näppäintä painettuna ja vieritä zoomataksesi karttaa"
+    "cmdZoomHint": "Pidä ⌘-näppäintä painettuna ja vieritä zoomataksesi karttaa",
+    "improve": "Paranna karttaa",
+    "attributionNote": "Kartan Mapbox-logo näkyy vain täällä editorissa, eikä sitä painata tauluun."
   },
   "text": {
     "show": "Näytä teksti",

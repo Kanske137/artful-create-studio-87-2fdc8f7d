@@ -111,7 +111,9 @@
     "showLabels": "Visa områdesnamn på kartan",
     "tab": "Karta {{n}}",
     "ctrlZoomHint": "Håll ned Ctrl och scrolla för att zooma kartan",
-    "cmdZoomHint": "Håll ned ⌘ och scrolla för att zooma kartan"
+    "cmdZoomHint": "Håll ned ⌘ och scrolla för att zooma kartan",
+    "improve": "Förbättra kartan",
+    "attributionNote": "Mapbox-loggan på kartan syns bara här i editorn och trycks inte på tavlan."
   },
   "text": {
     "show": "Visa text",

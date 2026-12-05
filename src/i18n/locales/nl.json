@@ -108,7 +108,9 @@
     "showLabels": "Toon gebiedsnamen op de kaart",
     "tab": "Kaart {{n}}",
     "ctrlZoomHint": "Houd Ctrl ingedrukt en scroll om op de kaart te zoomen",
-    "cmdZoomHint": "Houd ⌘ ingedrukt en scroll om op de kaart te zoomen"
+    "cmdZoomHint": "Houd ⌘ ingedrukt en scroll om op de kaart te zoomen",
+    "improve": "Verbeter deze kaart",
+    "attributionNote": "Het Mapbox-logo op de kaart verschijnt alleen hier in de editor en wordt niet afgedrukt."
   },
   "text": {
     "show": "Toon tekst",

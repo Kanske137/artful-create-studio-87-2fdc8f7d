@@ -108,7 +108,9 @@
     "showLabels": "Pokaż nazwy obszarów na mapie",
     "tab": "Mapa {{n}}",
     "ctrlZoomHint": "Przytrzymaj Ctrl i przewiń, aby powiększyć mapę",
-    "cmdZoomHint": "Przytrzymaj ⌘ i przewiń, aby powiększyć mapę"
+    "cmdZoomHint": "Przytrzymaj ⌘ i przewiń, aby powiększyć mapę",
+    "improve": "Popraw tę mapę",
+    "attributionNote": "Logo Mapbox na mapie widać tylko tutaj w edytorze i nie jest drukowane."
   },
   "text": {
     "show": "Pokaż tekst",

@@ -111,7 +111,9 @@
     "showLabels": "Show area names on the map",
     "tab": "Map {{n}}",
     "ctrlZoomHint": "Hold Ctrl and scroll to zoom the map",
-    "cmdZoomHint": "Hold ⌘ and scroll to zoom the map"
+    "cmdZoomHint": "Hold ⌘ and scroll to zoom the map",
+    "improve": "Improve this map",
+    "attributionNote": "The Mapbox logo on the map only appears here in the editor and is not printed."
   },
   "text": {
     "show": "Show text",
