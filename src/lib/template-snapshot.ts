@@ -49,6 +49,8 @@ import { drawWaveform } from "./song/render-waveform";
 import { drawLyrics, ensureLyricsFont } from "./song/render-lyrics";
 import { generateWaveSamples } from "./song/waveform";
 import type { SongRenderInput } from "./song/types";
+import { drawBirthFront, layoutBirth, sampleBirthInput } from "./birth/layout";
+import type { BirthRenderInput } from "./birth/types";
 
 /** Samma luft runt banan som editorns första anpassning (MapLayerInstance). */
 const ROUTE_FIT_FRAC = 0.06;
@@ -74,6 +76,9 @@ export interface TemplateSnapshotInput {
   song?: SongRenderInput | null;
   /** Text i låttextlagret när kunden inte har någon (förhandsbilder). */
   songPlaceholderLyrics?: string;
+
+  /** Födelsetavla: barnen (utseende och längd). Utelämnad ⇒ exempelbarnet. */
+  birth?: BirthRenderInput | null;
 
   // Per-layer values keyed by layer id. When provided, these override the
   // legacy live* fields. Falls back to layer.defaults when missing.
@@ -1285,6 +1290,19 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
         }
         drawSplits(ctx, rect, sp, layer.defaults, input.race?.routeColor ?? baseColor, Math.min(frontPxW, frontPxH));
       }
+    } else if (layer.type === "baby") {
+      // Födelsetavla: samma ritning som editorns BabyLayerView, över hela
+      // framsidan i dess riktiga mått — figurens höjd = barnets längd i cm.
+      const birthLayout = layoutBirth(
+        input.birth ?? sampleBirthInput(),
+        eff,
+        frontWcm,
+        frontHcm,
+        layer.defaults.style,
+        input.livePosterBgColor || layout.background.color,
+        layer.defaults.solidColor,
+      );
+      drawBirthFront(ctx, birthLayout, frontWcm, frontHcm, { x: frontPxX, y: frontPxY, w: frontPxW, h: frontPxH });
     } else if (layer.type === "waveform") {
       // Låttavla: samma renderare som editorns WaveformView.
       const song = input.song;

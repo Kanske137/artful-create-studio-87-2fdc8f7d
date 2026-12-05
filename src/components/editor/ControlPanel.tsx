@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Image as ImageIcon, Images, Sparkles, MapPin, Palette, Type, Ruler, Layers, Star, Route, PenLine, Music, type LucideIcon } from "lucide-react";
+import { Image as ImageIcon, Images, Sparkles, MapPin, Palette, Type, Ruler, Layers, Star, Route, PenLine, Music, Baby, Smile, Shirt, PersonStanding, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,6 +24,7 @@ import { MultiFaceUploadSection } from "./MultiFaceUploadSection";
 import { LayersSection } from "./LayersSection";
 import { RaceDetailsPanel, RacePickerPanel } from "./RaceSection";
 import { SongSection } from "./SongSection";
+import { BirthDetailsSection, BirthLookSection, BirthOutfitSection, BirthPoseSection } from "./BirthSection";
 import { useSongStore } from "@/stores/songStore";
 import { songModeOfLayout } from "@/lib/song/products";
 import { Loader2, Search } from "lucide-react";
@@ -130,7 +131,11 @@ export type SectionId =
   | "format"
   | "lopp"
   | "loppinfo"
-  | "lat";
+  | "lat"
+  | "barn"
+  | "utseende"
+  | "klader"
+  | "pose";
 
 export interface SectionMeta {
   id: SectionId;
@@ -138,7 +143,7 @@ export interface SectionMeta {
   icon: LucideIcon;
 }
 
-const SECTION_ORDER: SectionId[] = ["lat", "lopp", "loppinfo", "motiv", "lager", "bild", "forvandling", "karta", "stjarnhimmel", "stil", "text", "format"];
+const SECTION_ORDER: SectionId[] = ["lat", "barn", "utseende", "klader", "pose", "lopp", "loppinfo", "motiv", "lager", "bild", "forvandling", "karta", "stjarnhimmel", "stil", "text", "format"];
 
 const SECTION_META: Record<SectionId, { labelKey: string; icon: LucideIcon }> = {
   motiv: { labelKey: "section.variant", icon: Images },
@@ -153,6 +158,10 @@ const SECTION_META: Record<SectionId, { labelKey: string; icon: LucideIcon }> = 
   lopp: { labelKey: "section.race", icon: Route },
   loppinfo: { labelKey: "section.raceDetails", icon: PenLine },
   lat: { labelKey: "section.song", icon: Music },
+  barn: { labelKey: "section.birthChildren", icon: Baby },
+  utseende: { labelKey: "section.birthLook", icon: Smile },
+  klader: { labelKey: "section.birthOutfit", icon: Shirt },
+  pose: { labelKey: "section.birthPose", icon: PersonStanding },
 };
 
 /** Computes which sections are available for the currently loaded template. */
@@ -183,9 +192,15 @@ export function useAvailableSections(): SectionMeta[] {
     const isRace = !!template?.productOptions.raceOptions?.enabled;
     // Låttavla: låtpanelen äger titel/artist/längd-lagren.
     const isSong = !!template?.productOptions.songOptions?.enabled;
+    // Födelsetavla: barnpanelerna äger figurlagret och namn/uppgifter-lagren.
+    const isBirth = !!template?.productOptions.birthOptions?.enabled;
 
     const flags: Record<SectionId, boolean> = {
       lat: isSong,
+      barn: isBirth,
+      utseende: isBirth,
+      klader: isBirth,
+      pose: isBirth,
       lopp: isRace,
       loppinfo: isRace,
       motiv: (template?.contentVariants?.length ?? 0) > 0,
@@ -204,7 +219,7 @@ export function useAvailableSections(): SectionMeta[] {
                 (songModeOfLayout(template, config?.product_type, layoutId) ?? "wave"),
             ).length > 1
           : allLayouts.length > 1),
-      text: editableTexts.filter((l: any) => !l.defaults.raceField && !l.defaults.songField).length > 0,
+      text: editableTexts.filter((l: any) => !l.defaults.raceField && !l.defaults.songField && !l.defaults.birthField).length > 0,
       format: true,
     };
     return SECTION_ORDER.filter((id) => flags[id]).map((id) => ({
@@ -251,6 +266,7 @@ export function ControlPanel({ configs, activeHandle, activeProductType, onProdu
     (l) =>
       !l.defaults.raceField &&
       !l.defaults.songField &&
+      !l.defaults.birthField &&
       (!l.locks.content || !l.locks.font || !l.locks.visibility || !l.locks.size || !l.locks.move),
   );
   const aiStyles = productOptions?.aiStyles ?? [];
@@ -268,6 +284,14 @@ export function ControlPanel({ configs, activeHandle, activeProductType, onProdu
     switch (sectionId) {
     case "lat":
       return <SongSection />;
+    case "barn":
+      return <BirthDetailsSection />;
+    case "utseende":
+      return <BirthLookSection />;
+    case "klader":
+      return <BirthOutfitSection />;
+    case "pose":
+      return <BirthPoseSection />;
     case "lopp":
       return <RacePickerPanel />;
     case "loppinfo":

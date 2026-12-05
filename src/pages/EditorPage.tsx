@@ -55,6 +55,8 @@ import {
 import { raceLocaleFor, raceRenderInput, useRaceStore } from "@/stores/raceStore";
 import { songDisplayTitle, songRenderInput, useSongStore } from "@/stores/songStore";
 import { useSongColorSync, useSongTextSync } from "@/lib/song/editor-actions";
+import { useBirthTextSync } from "@/lib/birth/editor-actions";
+import { birthRenderInput, useBirthStore } from "@/stores/birthStore";
 import {
   SONG_TEMPLATE_ALIASES,
   defaultModeForHandle,
@@ -348,9 +350,12 @@ export default function EditorPage() {
   useSongStore((s) => s.song);
   useSongStore((s) => s.lyrics);
   useSongStore((s) => s.lyricsConfirmed);
+  // Födelsetavla: spärren beror på barnens namn och längd.
+  useBirthStore((s) => s.children);
   // Låttavla: titel/artist/längd-lagren följer vald låt, färgerna kundens val.
   useSongTextSync();
   useSongColorSync();
+  useBirthTextSync();
   const blockReason = isFreeform ? null : orderBlockReason();
   const canAddToCart = (!isFreeform || hasDesignContent()) && blockReason === null;
   const blockHint = blockReason
@@ -585,6 +590,7 @@ export default function EditorPage() {
       aiPhotoSelectedRefUrl: useEditorStore.getState().aiPhotoSelectedRefUrl,
       race: isRaceTemplate ? raceRenderInput(raceLocaleFor(i18n.language)) : null,
       song: isSongTemplate ? songRenderInput() : null,
+      birth: template.productOptions.birthOptions?.enabled ? birthRenderInput() : null,
     };
 
     setIsPreparing(true);

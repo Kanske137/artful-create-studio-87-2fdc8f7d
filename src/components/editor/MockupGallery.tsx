@@ -12,6 +12,7 @@ import { CANVAS_BLEED_CM, canvasWrapExtCm } from "@/lib/gelato-geometry";
 import { getProductDetailsFor, type ProductDetail } from "./product-details";
 import { buildPrintableTemplate } from "@/lib/printable-template";
 import { useRaceStore, raceLocaleFor } from "@/stores/raceStore";
+import { birthRenderInput, useBirthStore } from "@/stores/birthStore";
 
 interface MockupSlot {
   scene: MockupScene;
@@ -53,6 +54,8 @@ export function MockupGallery() {
   const raceShow = useRaceStore((s) => s.show);
   const raceRouteColor = useRaceStore((s) => s.routeColor);
   const raceSplits = useRaceStore((s) => s.splits);
+  // Födelsetavla: mockuperna visar kundens barn.
+  const birthChildren = useBirthStore((s) => s.children);
   const [slots, setSlots] = useState<MockupSlot[]>([]);
   const [snapshotUrl, setSnapshotUrl] = useState<string | null>(null);
   const [snapshotLoading, setSnapshotLoading] = useState(false);
@@ -90,6 +93,7 @@ export function MockupGallery() {
       const myReq = ++reqIdRef.current;
       try {
         const isRace = !!template.productOptions.raceOptions?.enabled;
+        const isBirth = !!template.productOptions.birthOptions?.enabled;
         const newSnapshot = await renderTemplateSnapshot({
           // Dolda lager med i mockuperna var en bugg — samma underlag som trycket.
           template: buildPrintableTemplate(template, config.product_type, layoutId, orientation, hiddenLayerIds, {
@@ -106,6 +110,7 @@ export function MockupGallery() {
                 splits: raceSplits,
               }
             : null,
+          birth: isBirth ? birthRenderInput({ children: birthChildren }) : null,
           orientation,
           size,
           productType: config.product_type,
@@ -193,6 +198,7 @@ export function MockupGallery() {
     aiPhotoResults,
     hiddenLayerIds,
     raceRoute, raceFields, raceShow, raceRouteColor, raceSplits, i18n.language,
+    birthChildren,
   ]);
 
   // Bygg en enhetlig lista av "slots" i den ordning vi vill visa dem.

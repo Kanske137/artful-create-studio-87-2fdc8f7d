@@ -38,6 +38,8 @@ export const FONT_CATALOG: FontDef[] = [
   { family: "Questrial", category: "sans", googleSpec: `Questrial` },
   // Barlow: sporttavlornas brödtext (med äkta kursiv).
   { family: "Barlow", category: "sans", googleSpec: `Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700` },
+  // Jost: födelsetavlans uppgiftsrader.
+  { family: "Jost", category: "sans", googleSpec: `Jost:${W}` },
 
   // Serif
   { family: "Playfair Display", category: "serif", googleSpec: `Playfair+Display:${W}` },
@@ -48,6 +50,8 @@ export const FONT_CATALOG: FontDef[] = [
   { family: "Crimson Text", category: "serif", googleSpec: `Crimson+Text:wght@400;600;700` },
   { family: "Libre Baskerville", category: "serif", googleSpec: `Libre+Baskerville:wght@400;700` },
   { family: "PT Serif", category: "serif", googleSpec: `PT+Serif:wght@400;700` },
+  // Fraunces: födelsetavlans namn.
+  { family: "Fraunces", category: "serif", googleSpec: `Fraunces:${W}` },
 
   // Display
   { family: "Bebas Neue", category: "display", googleSpec: `Bebas+Neue` },

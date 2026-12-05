@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { useEditorStore } from "@/stores/editorStore";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 import { useRaceStore } from "@/stores/raceStore";
+import { isValidBirthLength, useBirthStore } from "@/stores/birthStore";
 import { useAvailableSections, type SectionId } from "@/components/editor/ControlPanel";
 
 /**
@@ -35,6 +36,13 @@ export function useOnboarding() {
     if (completed.lopp) return;
     if (raceRoute) markCompleted("lopp");
   }, [raceRoute, completed.lopp, markCompleted]);
+
+  // Auto-mark BARN när varje barn har namn och längd (födelsetavlan).
+  const birthChildren = useBirthStore((s) => s.children);
+  useEffect(() => {
+    if (completed.barn) return;
+    if (birthChildren.every((c) => c.name.trim() && isValidBirthLength(c.lengthCm))) markCompleted("barn");
+  }, [birthChildren, completed.barn, markCompleted]);
 
   // Auto-mark BILD när minst ett photo-lager har upload.
   useEffect(() => {
@@ -105,6 +113,7 @@ export function useOnboarding() {
     if (section === "lager") return "onboarding.lager";
     if (section === "lopp") return "onboarding.lopp";
     if (section === "loppinfo") return "onboarding.loppinfo";
+    if (section === "barn") return "onboarding.barn";
     return "";
   };
 

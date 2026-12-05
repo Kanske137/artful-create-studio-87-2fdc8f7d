@@ -1,0 +1,168 @@
+// Födelsetavlans kundpanel: namn och längd hamnar på tavlan, raden "Ritad i
+// skala 1:1" är avstängd tills kunden slår på den, tvillingar fungerar och
+// beställningsspärren följer namn, längd och om barnen ryms i 1:1.
+import { describe, expect, it, beforeEach } from "vitest";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import "@/i18n";
+import i18n from "@/i18n";
+import { BirthDetailsSection, BirthPoseSection } from "./BirthSection";
+import { useBirthTextSync } from "@/lib/birth/editor-actions";
+import { useEditorStore } from "@/stores/editorStore";
+import { useBirthStore } from "@/stores/birthStore";
+import { applyBirthSeed, BIRTH_EXAMPLE_DETAILS, BIRTH_LAYER_IDS } from "@/lib/birth/seed-template";
+import type { Template } from "@/lib/template-schema";
+import type { ProductConfig } from "@/lib/product-config";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let root: Root | null = null;
+let host: HTMLDivElement | null = null;
+function render(ui: React.ReactElement) {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  act(() => root!.render(ui));
+}
+function cleanup() {
+  if (root) act(() => root!.unmount());
+  host?.remove();
+  root = null;
+  host = null;
+}
+function typeInto(el: HTMLInputElement, value: string) {
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+  act(() => {
+    setter.call(el, value);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+const input = (id: string) => document.getElementById(id) as HTMLInputElement;
+function button(text: string): HTMLElement {
+  const b = Array.from(document.body.querySelectorAll<HTMLElement>("button")).find((x) => x.textContent?.trim() === text);
+  if (!b) throw new Error(`knapp saknas: ${text}`);
+  return b;
+}
+
+const baseTemplate: Template = {
+  version: 1,
+  publishedAt: null,
+  productOptions: { poster: { enabled: true, allowedSizes: ["50x70"], allowedFrames: ["Ingen"] } },
+  orientations: ["portrait", "landscape"],
+  defaultLayout: {
+    portrait: { aspect: "3:4", background: { color: "#FFFFFF" }, layers: [] },
+    landscape: { aspect: "4:3", background: { color: "#FFFFFF" }, layers: [] },
+  },
+  sizeOverrides: {},
+  extraLayouts: [],
+  contentVariants: [],
+};
+
+function loadBirthTemplate() {
+  const config = {
+    id: "test",
+    shopify_handle: "fodelsetavla",
+    template_slug: "fodelsetavla",
+    title: "Födelsetavla",
+    product_type: "posters",
+    layouts: {},
+    map_styles: [],
+    text_config: { fonts: ["Inter"], maxChars: 40, defaultFont: "Inter" },
+    sizes: [],
+    gelato_sku_map: {},
+    template: applyBirthSeed(baseTemplate),
+  } as unknown as ProductConfig;
+  useEditorStore.setState({ config: null, template: null, layoutId: null });
+  act(() => useEditorStore.getState().setConfig(config));
+  act(() => useEditorStore.setState({ size: "50x70" }));
+}
+
+/** Panelen + synk-hooken (som EditorPage kör). */
+function Harness() {
+  useBirthTextSync();
+  return (
+    <>
+      <BirthDetailsSection />
+      <BirthPoseSection />
+    </>
+  );
+}
+
+const st = () => useEditorStore.getState();
+const textOf = (id: string) => {
+  const v = st().layerValues[id];
+  return v?.kind === "text" ? v.overrideText : undefined;
+};
+
+describe("Födelsetavlans kundpanel", () => {
+  beforeEach(async () => {
+    cleanup();
+    await i18n.changeLanguage("sv");
+    useBirthStore.getState().reset();
+    loadBirthTemplate();
+  });
+
+  it("spärrar beställning tills barnet har namn och längd", () => {
+    render(<Harness />);
+    expect(st().orderBlockReason()).toBe("birth");
+    expect(st().orderBlockDetails()?.section).toBe("barn");
+    typeInto(input("birth-name"), "Saga");
+    expect(st().orderBlockReason()).toBe("birth");
+    typeInto(input("birth-length"), "51");
+    expect(st().orderBlockReason()).toBeNull();
+  });
+
+  it("skriver namn och uppgifter på tavlan, exempeltexten tills något är ifyllt", () => {
+    render(<Harness />);
+    expect(textOf(BIRTH_LAYER_IDS.details) ?? BIRTH_EXAMPLE_DETAILS).toBe(BIRTH_EXAMPLE_DETAILS);
+    typeInto(input("birth-name"), "Saga");
+    typeInto(input("birth-length"), "50,5");
+    typeInto(input("birth-weight"), "3480");
+    typeInto(input("birth-date"), "2026-12-18");
+    typeInto(input("birth-time"), "07:45");
+    typeInto(input("birth-place"), "Örebro");
+    expect(textOf(BIRTH_LAYER_IDS.names)).toBe("Saga");
+    expect(textOf(BIRTH_LAYER_IDS.details)?.replace(/\u00a0/g, " ")).toBe(
+      "18 december 2026 · kl. 07.45\n3 480 g · 50,5 cm\nÖrebro",
+    );
+    expect(useBirthStore.getState().children[0]!.lengthCm).toBe(50.5);
+  });
+
+  it("raden Ritad i skala 1:1 är avstängd som standard och kan slås på och av", () => {
+    render(<Harness />);
+    const toggle = document.getElementById("birth-scale-line")!;
+    expect(st().hiddenLayerIds[BIRTH_LAYER_IDS.scale]).toBe(true);
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    act(() => toggle.click());
+    expect(st().hiddenLayerIds[BIRTH_LAYER_IDS.scale]).toBeUndefined();
+    expect(document.getElementById("birth-scale-line")!.getAttribute("aria-checked")).toBe("true");
+    act(() => document.getElementById("birth-scale-line")!.click());
+    expect(st().hiddenLayerIds[BIRTH_LAYER_IDS.scale]).toBe(true);
+  });
+
+  it("tvillingar: två barn, inlindade och vända mot varandra, båda namnen på tavlan", () => {
+    render(<Harness />);
+    typeInto(input("birth-name"), "Saga");
+    typeInto(input("birth-length"), "48");
+    act(() => button("Tvillingar").click());
+    const kids = useBirthStore.getState().children;
+    expect(kids).toHaveLength(2);
+    expect(kids.map((c) => c.pose)).toEqual(["inlindad", "inlindad"]);
+    expect(kids.map((c) => c.gaze)).toEqual(["right", "left"]);
+    expect(st().orderBlockReason()).toBe("birth");
+    typeInto(input("birth-name"), "Elis");
+    typeInto(input("birth-length"), "49");
+    expect(textOf(BIRTH_LAYER_IDS.names)).toBe("Saga & Elis");
+    expect(st().orderBlockReason()).toBeNull();
+  });
+
+  it("spärrar när barnen inte ryms i 1:1", () => {
+    render(<Harness />);
+    typeInto(input("birth-name"), "Saga");
+    typeInto(input("birth-length"), "60");
+    expect(st().orderBlockReason()).toBe("birthFit");
+    expect(document.body.textContent).toContain("Högst 57 cm ryms");
+    typeInto(input("birth-length"), "52");
+    expect(st().orderBlockReason()).toBeNull();
+  });
+});

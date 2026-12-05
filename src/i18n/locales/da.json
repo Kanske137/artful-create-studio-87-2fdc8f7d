@@ -56,7 +56,11 @@
     "variant": "Motiv",
     "race": "Løb",
     "raceDetails": "Dine oplysninger",
-    "song": "Sang"
+    "song": "Sang",
+    "birthChildren": "Barn",
+    "birthLook": "Udseende",
+    "birthOutfit": "Tøj",
+    "birthPose": "Stilling"
   },
   "format": {
     "backgroundColor": "Baggrundsfarve",
@@ -285,7 +289,9 @@
     "listCustomize": "Ændr mindst ét af felterne:",
     "listSongTexts": "Skriv din egen tekst, eller skjul linjen:",
     "listPhoto": "Billede mangler i:",
-    "listMore": "+{{count}} mere"
+    "listMore": "+{{count}} mere",
+    "blockedBirth": "Udfyld navn og længde, før du bestiller",
+    "blockedBirthFit": "Er ikke plads i skala 1:1 på dette format – se fanen Barn"
   },
   "scene": {
     "livingroom": "Stue",
@@ -436,7 +442,8 @@
     "startHere": "Start her",
     "continueHere": "Fortsæt her",
     "lopp": "Vælg dit løb på listen – eller upload din GPX-fil.",
-    "loppinfo": "Skriv dit navn og din tid, og vælg, hvad der skal vises på plakaten."
+    "loppinfo": "Skriv dit navn og din tid, og vælg, hvad der skal vises på plakaten.",
+    "barn": "Start med navn og længde. Figuren tegnes i barnets rigtige længde."
   },
   "starmap": {
     "date": "Dato",
@@ -550,5 +557,109 @@
     "colorDefault": "Stilens farve",
     "colorCustom": "Egen farve",
     "lyricsConfirm": "Jeg har læst teksten igennem – den skal trykkes sådan"
+  },
+  "birth": {
+    "countHeading": "Antal børn",
+    "countOne": "Ét barn",
+    "countTwins": "Tvillinger",
+    "childTabs": "Vælg barn",
+    "childN": "Barn {{n}}",
+    "detailsHeading": "Oplysninger",
+    "name": "Navn",
+    "namePlaceholder": "fx Alma",
+    "length": "Længde",
+    "weight": "Vægt",
+    "date": "Fødselsdato",
+    "time": "Klokkeslæt",
+    "place": "Fødested (valgfrit)",
+    "placePlaceholder": "fx Aarhus",
+    "lengthHint": "Figuren tegnes i barnets rigtige længde, fra isse til hæl.",
+    "lengthRange": "Angiv længden i centimeter, mellem {{min}} og {{max}} cm.",
+    "tooLong": "{{name}} kan ikke være i skala 1:1 på dette format. Der er plads til højst {{max}} cm – vælg et større format eller en detalje uden hue.",
+    "tooWide": "Børnene kan ikke være ved siden af hinanden i skala 1:1. Vælg Putter sig eller Svøbt for et af børnene, eller et større format.",
+    "scaleToggle": "Vis linjen ”Tegnet i skala 1:1”",
+    "scaleHint": "Barnet tegnes altid i sin rigtige længde. Linjen fortæller det på plakaten.",
+    "skinHeading": "Hudfarve",
+    "skin": {
+      "s1": "Lys",
+      "s2": "Lys beige",
+      "s3": "Gylden",
+      "s4": "Mellembrun",
+      "s5": "Brun",
+      "s6": "Mørkebrun"
+    },
+    "hairHeading": "Hår",
+    "hair": {
+      "ingen": "Intet",
+      "dun": "Dun",
+      "lock": "Krølle",
+      "tofs": "Top",
+      "kalufs": "Pandehår",
+      "lockigt": "Krøllet"
+    },
+    "hairColorHeading": "Hårfarve",
+    "hairColor": {
+      "ljusblond": "Lyseblond",
+      "blond": "Blond",
+      "rod": "Rød",
+      "ljusbrun": "Lysebrun",
+      "brun": "Brun",
+      "svart": "Sort"
+    },
+    "eyesHeading": "Øjne",
+    "eyes": {
+      "closed": "Lukkede",
+      "open": "Åbne"
+    },
+    "detailHeading": "Detalje",
+    "detail": {
+      "ingen": "Ingen",
+      "napp": "Sut",
+      "mossa": "Hue",
+      "bjornmossa": "Bjørnehue",
+      "rosett": "Sløjfe"
+    },
+    "detailColorHeading": "Detaljens farve",
+    "outfitHeading": "Tøj",
+    "outfit": {
+      "body": "Body",
+      "pyjamas": "Pyjamas",
+      "bloja": "Ble"
+    },
+    "swaddleNote": "Svøbt: tæppet får farven og mønsteret nedenfor.",
+    "diaperNote": "Bleen er hvid. Vælg Body eller Pyjamas for farve og mønster.",
+    "colorHeading": "Farve",
+    "color": {
+      "vit": "Hvid",
+      "salvia": "Salvie",
+      "dimbla": "Disblå",
+      "rosa": "Rosa",
+      "senap": "Sennep",
+      "lera": "Ler",
+      "marin": "Marineblå",
+      "gra": "Grå"
+    },
+    "patternHeading": "Mønster",
+    "pattern": {
+      "ingen": "Intet",
+      "rand": "Striber",
+      "prick": "Prikker",
+      "stjarna": "Stjerner",
+      "sjukhus": "Hospitalstæppe"
+    },
+    "patternColorHeading": "Mønsterets farve",
+    "patternColorAuto": "Lysere nuance",
+    "poseHeading": "Stilling",
+    "pose": {
+      "sover": "Sover",
+      "gosar": "Putter sig",
+      "inlindad": "Svøbt"
+    },
+    "gazeHeading": "Kigger mod",
+    "gaze": {
+      "left": "Venstre",
+      "center": "Lige frem",
+      "right": "Højre"
+    }
   }
 }

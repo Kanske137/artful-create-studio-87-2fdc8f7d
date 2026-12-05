@@ -56,7 +56,11 @@
     "variant": "Motiv",
     "race": "Lopp",
     "raceDetails": "Dina uppgifter",
-    "song": "Låt"
+    "song": "Låt",
+    "birthChildren": "Barn",
+    "birthLook": "Utseende",
+    "birthOutfit": "Kläder",
+    "birthPose": "Pose"
   },
   "format": {
     "backgroundColor": "Bakgrundsfärg",
@@ -285,7 +289,9 @@
     "listCustomize": "Ändra minst ett av fälten:",
     "listSongTexts": "Skriv egen text eller dölj raden:",
     "listPhoto": "Bild saknas i:",
-    "listMore": "+{{count}} till"
+    "listMore": "+{{count}} till",
+    "blockedBirth": "Fyll i namn och längd innan du beställer",
+    "blockedBirthFit": "Får inte plats i skala 1:1 på det här formatet – se fliken Barn"
   },
   "scene": {
     "livingroom": "Vardagsrum",
@@ -436,7 +442,8 @@
     "startHere": "Börja här",
     "continueHere": "Fortsätt här",
     "lopp": "Välj ditt lopp i listan – eller ladda upp din GPX-fil.",
-    "loppinfo": "Skriv ditt namn och din tid och välj vad som ska synas på tavlan."
+    "loppinfo": "Skriv ditt namn och din tid och välj vad som ska synas på tavlan.",
+    "barn": "Börja med namn och längd. Figuren ritas i barnets riktiga längd."
   },
   "starmap": {
     "date": "Datum",
@@ -550,5 +557,109 @@
     "colorDefault": "Stilens färg",
     "colorCustom": "Egen färg",
     "lyricsConfirm": "Jag har läst igenom texten – den ska tryckas så här"
+  },
+  "birth": {
+    "countHeading": "Antal barn",
+    "countOne": "Ett barn",
+    "countTwins": "Tvillingar",
+    "childTabs": "Välj barn",
+    "childN": "Barn {{n}}",
+    "detailsHeading": "Uppgifter",
+    "name": "Namn",
+    "namePlaceholder": "t.ex. Alva",
+    "length": "Längd",
+    "weight": "Vikt",
+    "date": "Födelsedatum",
+    "time": "Klockslag",
+    "place": "Födelseort (valfritt)",
+    "placePlaceholder": "t.ex. Örebro",
+    "lengthHint": "Figuren ritas i barnets riktiga längd, från hjässa till häl.",
+    "lengthRange": "Ange längden i centimeter, mellan {{min}} och {{max}} cm.",
+    "tooLong": "{{name}} får inte plats i skala 1:1 på det här formatet. Högst {{max}} cm ryms – välj ett större format, eller en detalj utan mössa.",
+    "tooWide": "Barnen ryms inte bredvid varandra i skala 1:1. Välj Gosar eller Inlindad för ett av barnen, eller ett större format.",
+    "scaleToggle": "Visa raden ”Ritad i skala 1:1”",
+    "scaleHint": "Barnet ritas alltid i sin riktiga längd. Raden berättar det på tavlan.",
+    "skinHeading": "Hudton",
+    "skin": {
+      "s1": "Ljus",
+      "s2": "Ljus beige",
+      "s3": "Gyllene",
+      "s4": "Mellanbrun",
+      "s5": "Brun",
+      "s6": "Mörkbrun"
+    },
+    "hairHeading": "Hår",
+    "hair": {
+      "ingen": "Inget",
+      "dun": "Dun",
+      "lock": "Lock",
+      "tofs": "Tofs",
+      "kalufs": "Kalufs",
+      "lockigt": "Lockigt"
+    },
+    "hairColorHeading": "Hårfärg",
+    "hairColor": {
+      "ljusblond": "Ljusblond",
+      "blond": "Blond",
+      "rod": "Röd",
+      "ljusbrun": "Ljusbrun",
+      "brun": "Brun",
+      "svart": "Svart"
+    },
+    "eyesHeading": "Ögon",
+    "eyes": {
+      "closed": "Stängda",
+      "open": "Öppna"
+    },
+    "detailHeading": "Detalj",
+    "detail": {
+      "ingen": "Ingen",
+      "napp": "Napp",
+      "mossa": "Mössa",
+      "bjornmossa": "Björnmössa",
+      "rosett": "Rosett"
+    },
+    "detailColorHeading": "Detaljens färg",
+    "outfitHeading": "Plagg",
+    "outfit": {
+      "body": "Body",
+      "pyjamas": "Pyjamas",
+      "bloja": "Blöja"
+    },
+    "swaddleNote": "Inlindad: filten får färgen och mönstret nedan.",
+    "diaperNote": "Blöjan är vit. Välj Body eller Pyjamas för färg och mönster.",
+    "colorHeading": "Färg",
+    "color": {
+      "vit": "Vit",
+      "salvia": "Salvia",
+      "dimbla": "Dimblå",
+      "rosa": "Rosa",
+      "senap": "Senap",
+      "lera": "Lera",
+      "marin": "Marinblå",
+      "gra": "Grå"
+    },
+    "patternHeading": "Mönster",
+    "pattern": {
+      "ingen": "Inget",
+      "rand": "Ränder",
+      "prick": "Prickar",
+      "stjarna": "Stjärnor",
+      "sjukhus": "Sjukhusfilt"
+    },
+    "patternColorHeading": "Mönstrets färg",
+    "patternColorAuto": "Ljusare ton",
+    "poseHeading": "Pose",
+    "pose": {
+      "sover": "Sover",
+      "gosar": "Gosar",
+      "inlindad": "Inlindad"
+    },
+    "gazeHeading": "Tittar åt",
+    "gaze": {
+      "left": "Vänster",
+      "center": "Rakt fram",
+      "right": "Höger"
+    }
   }
 }

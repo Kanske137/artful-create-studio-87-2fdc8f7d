@@ -29,6 +29,8 @@ import type {
 import { useEditorStore } from "@/stores/editorStore";
 import { useRaceStore } from "@/stores/raceStore";
 import { useSongStore } from "@/stores/songStore";
+import { useBirthStore } from "@/stores/birthStore";
+import type { BirthChild } from "@/lib/birth/types";
 import { uploadPrintFileBlob } from "@/lib/upload-preview";
 
 const KEY_PREFIX = "arthena.design.";
@@ -91,6 +93,8 @@ export interface DesignSnapshot {
   race: RaceSnapshot | null;
   /** Låttavla: vald låt, läge och text. Saknas i designer sparade före låttavlorna. */
   song?: SongSnapshot | null;
+  /** Födelsetavla: barnen (uppgifter och utseende) och födelseorten. */
+  birth?: { children: BirthChild[]; place: string } | null;
 }
 
 type SongSnapshot = Pick<
@@ -232,6 +236,7 @@ export async function saveDesignSnapshot(designId: string): Promise<boolean> {
 
     const r = useRaceStore.getState();
     const song = useSongStore.getState();
+    const birth = useBirthStore.getState();
     const snap: DesignSnapshot = {
       v: 1,
       savedAt: Date.now(),
@@ -283,6 +288,9 @@ export async function saveDesignSnapshot(designId: string): Promise<boolean> {
             background: song.background,
             lyricsConfirmed: song.lyricsConfirmed,
           }
+        : null,
+      birth: s.template?.productOptions.birthOptions?.enabled
+        ? { children: birth.children, place: birth.place }
         : null,
     };
     return writeLocal(designId, JSON.stringify(snap));
@@ -375,5 +383,9 @@ export async function restoreDesignSnapshot(snap: DesignSnapshot): Promise<void>
 
   if (snap.song) {
     useSongStore.getState().restore(snap.song);
+  }
+
+  if (snap.birth) {
+    useBirthStore.getState().restore(snap.birth);
   }
 }

@@ -56,7 +56,11 @@
     "variant": "Motiv",
     "race": "Lauf",
     "raceDetails": "Deine Angaben",
-    "song": "Song"
+    "song": "Song",
+    "birthChildren": "Baby",
+    "birthLook": "Aussehen",
+    "birthOutfit": "Kleidung",
+    "birthPose": "Pose"
   },
   "format": {
     "backgroundColor": "Hintergrundfarbe",
@@ -285,7 +289,9 @@
     "listCustomize": "Ändere mindestens eines davon:",
     "listSongTexts": "Schreib deinen eigenen Text oder blende die Zeile aus:",
     "listPhoto": "Foto fehlt in:",
-    "listMore": "+{{count}} weitere"
+    "listMore": "+{{count}} weitere",
+    "blockedBirth": "Gib Name und Größe ein, bevor du bestellst",
+    "blockedBirthFit": "Passt in diesem Format nicht im Maßstab 1:1 – siehe Reiter Baby"
   },
   "scene": {
     "livingroom": "Wohnzimmer",
@@ -436,7 +442,8 @@
     "startHere": "Hier starten",
     "continueHere": "Hier weiter",
     "lopp": "Wähle deinen Lauf aus der Liste – oder lade deine GPX-Datei hoch.",
-    "loppinfo": "Füge deinen Namen und deine Zeit hinzu und wähle, was auf dem Druck stehen soll."
+    "loppinfo": "Füge deinen Namen und deine Zeit hinzu und wähle, was auf dem Druck stehen soll.",
+    "barn": "Beginne mit Name und Größe. Die Figur wird in der echten Größe deines Babys gezeichnet."
   },
   "starmap": {
     "date": "Datum",
@@ -550,5 +557,109 @@
     "colorDefault": "Farbe des Stils",
     "colorCustom": "Eigene Farbe",
     "lyricsConfirm": "Ich habe den Text gelesen – so drucken"
+  },
+  "birth": {
+    "countHeading": "Anzahl Babys",
+    "countOne": "Ein Baby",
+    "countTwins": "Zwillinge",
+    "childTabs": "Baby wählen",
+    "childN": "Baby {{n}}",
+    "detailsHeading": "Angaben",
+    "name": "Name",
+    "namePlaceholder": "z. B. Emma",
+    "length": "Größe",
+    "weight": "Gewicht",
+    "date": "Geburtsdatum",
+    "time": "Uhrzeit",
+    "place": "Geburtsort (optional)",
+    "placePlaceholder": "z. B. Hamburg",
+    "lengthHint": "Die Figur wird in der echten Größe deines Babys gezeichnet, vom Scheitel bis zur Ferse.",
+    "lengthRange": "Gib die Größe in Zentimetern an, zwischen {{min}} und {{max}} cm.",
+    "tooLong": "{{name}} passt in diesem Format nicht im Maßstab 1:1. Höchstens {{max}} cm haben Platz – wähle ein größeres Format oder ein Detail ohne Mütze.",
+    "tooWide": "Die Babys passen im Maßstab 1:1 nicht nebeneinander. Wähle für eines Kuschelt oder Gepuckt, oder ein größeres Format.",
+    "scaleToggle": "Zeile „Gezeichnet im Maßstab 1:1“ anzeigen",
+    "scaleHint": "Dein Baby wird immer in echter Größe gezeichnet. Die Zeile sagt es auf dem Poster.",
+    "skinHeading": "Hautton",
+    "skin": {
+      "s1": "Hell",
+      "s2": "Hellbeige",
+      "s3": "Golden",
+      "s4": "Mittelbraun",
+      "s5": "Braun",
+      "s6": "Dunkelbraun"
+    },
+    "hairHeading": "Haare",
+    "hair": {
+      "ingen": "Keine",
+      "dun": "Flaum",
+      "lock": "Locke",
+      "tofs": "Büschel",
+      "kalufs": "Pony",
+      "lockigt": "Lockig"
+    },
+    "hairColorHeading": "Haarfarbe",
+    "hairColor": {
+      "ljusblond": "Hellblond",
+      "blond": "Blond",
+      "rod": "Rot",
+      "ljusbrun": "Hellbraun",
+      "brun": "Braun",
+      "svart": "Schwarz"
+    },
+    "eyesHeading": "Augen",
+    "eyes": {
+      "closed": "Geschlossen",
+      "open": "Offen"
+    },
+    "detailHeading": "Detail",
+    "detail": {
+      "ingen": "Keins",
+      "napp": "Schnuller",
+      "mossa": "Mütze",
+      "bjornmossa": "Bärenmütze",
+      "rosett": "Schleife"
+    },
+    "detailColorHeading": "Farbe des Details",
+    "outfitHeading": "Outfit",
+    "outfit": {
+      "body": "Body",
+      "pyjamas": "Schlafanzug",
+      "bloja": "Windel"
+    },
+    "swaddleNote": "Gepuckt: Die Decke bekommt die Farbe und das Muster unten.",
+    "diaperNote": "Die Windel ist weiß. Wähle Body oder Schlafanzug für Farbe und Muster.",
+    "colorHeading": "Farbe",
+    "color": {
+      "vit": "Weiß",
+      "salvia": "Salbei",
+      "dimbla": "Nebelblau",
+      "rosa": "Rosa",
+      "senap": "Senf",
+      "lera": "Lehm",
+      "marin": "Marineblau",
+      "gra": "Grau"
+    },
+    "patternHeading": "Muster",
+    "pattern": {
+      "ingen": "Keins",
+      "rand": "Streifen",
+      "prick": "Punkte",
+      "stjarna": "Sterne",
+      "sjukhus": "Krankenhausdecke"
+    },
+    "patternColorHeading": "Farbe des Musters",
+    "patternColorAuto": "Hellerer Ton",
+    "poseHeading": "Pose",
+    "pose": {
+      "sover": "Schläft",
+      "gosar": "Kuschelt",
+      "inlindad": "Gepuckt"
+    },
+    "gazeHeading": "Schaut nach",
+    "gaze": {
+      "left": "Links",
+      "center": "Geradeaus",
+      "right": "Rechts"
+    }
   }
 }

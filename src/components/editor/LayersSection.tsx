@@ -22,6 +22,7 @@ import {
   Mountain,
   Timer,
   AudioWaveform,
+  Baby,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -100,6 +101,7 @@ const LAYER_TYPE_ICON: Record<TemplateLayer["type"], LucideIcon> = {
   splits: Timer,
   waveform: AudioWaveform,
   lyrics: Type,
+  baby: Baby,
 };
 
 const MAX_LAYERS = 12;

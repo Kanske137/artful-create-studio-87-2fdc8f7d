@@ -1,0 +1,562 @@
+// Födelsetavlans kundpaneler: Barn (antal, uppgifter, raden "Ritad i skala
+// 1:1"), Utseende, Kläder och Pose. Barnen bor i birthStore; figurlagret ritar
+// dem i 1:1 och namn/uppgifter-lagren hålls i synk av useBirthTextSync
+// (lib/birth/editor-actions, körs från EditorPage).
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { AlertCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils";
+import { useEditorStore } from "@/stores/editorStore";
+import { birthRenderInput, isValidBirthLength, useBirthStore } from "@/stores/birthStore";
+import { CLOTH, HAIR, SKIN, figureDrawing, figureSvg, type ClothKey, type FigureStyle, type HairColorKey, type HairKind, type SkinKey } from "@/lib/birth/figure";
+import { birthLayoutForLayers, lookToFigure } from "@/lib/birth/layout";
+import { parseLengthInput, parseWeightInput } from "@/lib/birth/text";
+import { scaleLineLayer } from "@/lib/birth/editor-actions";
+import {
+  BIRTH_LENGTH_RANGE,
+  BIRTH_MAX_CHILDREN,
+  type BirthChild,
+  type BirthDetail,
+  type BirthGaze,
+  type BirthOutfit,
+  type BirthPattern,
+  type BirthPose,
+} from "@/lib/birth/types";
+
+const SKINS = Object.keys(SKIN) as SkinKey[];
+const HAIR_KINDS: HairKind[] = ["ingen", "dun", "lock", "tofs", "kalufs", "lockigt"];
+const HAIR_COLORS = Object.keys(HAIR) as HairColorKey[];
+const CLOTHS = Object.keys(CLOTH) as ClothKey[];
+const DETAILS: BirthDetail[] = ["ingen", "napp", "mossa", "bjornmossa", "rosett"];
+const OUTFITS: BirthOutfit[] = ["body", "pyjamas", "bloja"];
+const PATTERNS: BirthPattern[] = ["ingen", "rand", "prick", "stjarna", "sjukhus"];
+const POSES: BirthPose[] = ["sover", "gosar", "inlindad"];
+const GAZES: BirthGaze[] = ["left", "center", "right"];
+
+function SectionHeading({ children }: { children: React.ReactNode }) {
+  return <h3 className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">{children}</h3>;
+}
+
+function Swatch({ color, selected, label, onClick }: { color: string; selected: boolean; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      aria-pressed={selected}
+      className={cn(
+        "h-8 w-8 rounded-full transition border",
+        selected ? "ring-2 ring-primary ring-offset-2 ring-offset-card border-transparent" : "border-border",
+      )}
+      style={{ background: color }}
+    />
+  );
+}
+
+function Choices<T extends string | number>({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  label: string;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+      {options.map((o) => (
+        <button
+          key={String(o.value)}
+          type="button"
+          onClick={() => onChange(o.value)}
+          aria-pressed={o.value === value}
+          className={cn(
+            "h-9 px-3.5 rounded-full border text-[12px] transition",
+            o.value === value
+              ? "bg-primary text-primary-foreground border-transparent"
+              : "border-border hover:border-foreground/30 bg-background",
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Notice({ children }: { children: React.ReactNode }) {
+  return (
+    <div role="alert" className="flex gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2.5 text-[12px] leading-snug text-amber-950">
+      <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+      <p>{children}</p>
+    </div>
+  );
+}
+
+function useActiveChild() {
+  const children = useBirthStore((s) => s.children);
+  const active = useBirthStore((s) => s.active);
+  const updateChild = useBirthStore((s) => s.updateChild);
+  const index = Math.min(active, children.length - 1);
+  const child = children[index]!;
+  return { child, index, update: (patch: Partial<Omit<BirthChild, "id">>) => updateChild(index, patch) };
+}
+
+/** Flikar per barn när det finns fler än ett. */
+function ChildTabs() {
+  const { t } = useTranslation();
+  const children = useBirthStore((s) => s.children);
+  const active = useBirthStore((s) => s.active);
+  const setActive = useBirthStore((s) => s.setActive);
+  if (children.length < 2) return null;
+  return (
+    <div role="tablist" aria-label={t("birth.childTabs")} className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+      {children.map((c, i) => (
+        <button
+          key={c.id}
+          type="button"
+          role="tab"
+          aria-selected={i === active}
+          onClick={() => setActive(i)}
+          className={cn(
+            "h-9 rounded-lg text-[12px] font-medium transition truncate px-2",
+            i === active ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {c.name.trim() || t("birth.childN", { n: i + 1 })}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Figurlagrets stil och barnens placering i aktiv stil och format. */
+function useBirthLayout() {
+  const children = useBirthStore((s) => s.children);
+  const template = useEditorStore((s) => s.template);
+  const layoutId = useEditorStore((s) => s.layoutId);
+  const orientation = useEditorStore((s) => s.orientation);
+  const size = useEditorStore((s) => s.size);
+  const bg = useEditorStore((s) => s.posterBgColor);
+  const templateLayers = useEditorStore((s) => s.templateLayers);
+  return useMemo(() => {
+    const layers = templateLayers();
+    const baby = layers.find((l) => l.type === "baby");
+    const style: FigureStyle = baby && baby.type === "baby" ? baby.defaults.style : "mjuk";
+    return {
+      layers,
+      style,
+      bg,
+      layout: birthLayoutForLayers(layers, birthRenderInput({ children }), size, orientation, bg),
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [children, template, layoutId, orientation, size, bg, templateLayers]);
+}
+
+function FitNotices() {
+  const { t, i18n } = useTranslation();
+  const children = useBirthStore((s) => s.children);
+  const { layout } = useBirthLayout();
+  if (!layout) return null;
+  return (
+    <>
+      {layout.tooLong.map((i) => (
+        <Notice key={`long-${i}`}>
+          {t("birth.tooLong", {
+            name: children[i]?.name.trim() || t("birth.childN", { n: i + 1 }),
+            max: new Intl.NumberFormat(i18n.language).format(layout.maxLengthCm),
+          })}
+        </Notice>
+      ))}
+      {layout.tooWide && <Notice>{t("birth.tooWide")}</Notice>}
+    </>
+  );
+}
+
+/** Talfält som får skrivas fritt ("50,5") men lagrar det tolkade värdet. */
+function NumberField({
+  id,
+  label,
+  unit,
+  value,
+  parse,
+  onChange,
+  inputMode,
+}: {
+  id: string;
+  label: string;
+  unit: string;
+  value: number | null;
+  parse: (raw: string) => number | null;
+  onChange: (v: number | null) => void;
+  inputMode: "decimal" | "numeric";
+}) {
+  const { i18n } = useTranslation();
+  const show = (v: number | null) => (v === null ? "" : i18n.language.startsWith("en") ? String(v) : String(v).replace(".", ","));
+  const [text, setText] = useState(() => show(value));
+  useEffect(() => {
+    if (parse(text) !== value) setText(show(value));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id} className="text-[12px]">
+        {label}
+      </Label>
+      <div className="relative">
+        <Input
+          id={id}
+          value={text}
+          inputMode={inputMode}
+          autoComplete="off"
+          className="pr-10"
+          onChange={(e) => {
+            setText(e.target.value);
+            onChange(parse(e.target.value));
+          }}
+        />
+        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">{unit}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Raden "Ritad i skala 1:1" på tavlan: avstängd som standard. */
+function ScaleLineToggle() {
+  const { t } = useTranslation();
+  const templateLayers = useEditorStore((s) => s.templateLayers);
+  useEditorStore((s) => s.layoutId);
+  const hiddenLayerIds = useEditorStore((s) => s.hiddenLayerIds);
+  const layerValues = useEditorStore((s) => s.layerValues);
+  const setLayerVisible = useEditorStore((s) => s.setLayerVisible);
+  const setLayerTextVisible = useEditorStore((s) => s.setLayerTextVisible);
+  const layer = scaleLineLayer(templateLayers());
+  if (!layer) return null;
+  const v = layerValues[layer.id];
+  const visible = !hiddenLayerIds[layer.id] && (v?.kind !== "text" || v.visible);
+  return (
+    <div className="flex items-start justify-between gap-3 rounded-lg border border-border px-3 py-2.5">
+      <div className="space-y-0.5">
+        <Label htmlFor="birth-scale-line" className="text-[12px]">
+          {t("birth.scaleToggle")}
+        </Label>
+        <p className="text-[11px] text-muted-foreground leading-snug">{t("birth.scaleHint")}</p>
+      </div>
+      <Switch
+        id="birth-scale-line"
+        checked={visible}
+        onCheckedChange={(on) => (on ? setLayerTextVisible(layer.id, true) : setLayerVisible(layer.id, false))}
+      />
+    </div>
+  );
+}
+
+export function BirthDetailsSection() {
+  const { t } = useTranslation();
+  const children = useBirthStore((s) => s.children);
+  const setCount = useBirthStore((s) => s.setCount);
+  const place = useBirthStore((s) => s.place);
+  const setPlace = useBirthStore((s) => s.setPlace);
+  const { child, update } = useActiveChild();
+  const lengthOutOfRange = child.lengthCm !== null && !isValidBirthLength(child.lengthCm);
+
+  return (
+    <div className="space-y-5">
+      {BIRTH_MAX_CHILDREN > 1 && (
+        <div className="space-y-2">
+          <SectionHeading>{t("birth.countHeading")}</SectionHeading>
+          <Choices
+            label={t("birth.countHeading")}
+            value={children.length}
+            onChange={setCount}
+            options={[
+              { value: 1, label: t("birth.countOne") },
+              { value: 2, label: t("birth.countTwins") },
+            ]}
+          />
+        </div>
+      )}
+
+      <div className="space-y-3">
+        <SectionHeading>{t("birth.detailsHeading")}</SectionHeading>
+        <ChildTabs />
+        <div className="space-y-1.5" key={`name-${child.id}`}>
+          <Label htmlFor="birth-name" className="text-[12px]">
+            {t("birth.name")}
+          </Label>
+          <Input
+            id="birth-name"
+            value={child.name}
+            maxLength={40}
+            autoComplete="off"
+            placeholder={t("birth.namePlaceholder")}
+            onChange={(e) => update({ name: e.target.value })}
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-3" key={`nums-${child.id}`}>
+          <NumberField
+            id="birth-length"
+            label={t("birth.length")}
+            unit="cm"
+            value={child.lengthCm}
+            parse={parseLengthInput}
+            onChange={(lengthCm) => update({ lengthCm })}
+            inputMode="decimal"
+          />
+          <NumberField
+            id="birth-weight"
+            label={t("birth.weight")}
+            unit="g"
+            value={child.weightG}
+            parse={parseWeightInput}
+            onChange={(weightG) => update({ weightG })}
+            inputMode="numeric"
+          />
+        </div>
+        {lengthOutOfRange ? (
+          <Notice>{t("birth.lengthRange", { min: BIRTH_LENGTH_RANGE.min, max: BIRTH_LENGTH_RANGE.max })}</Notice>
+        ) : (
+          <p className="text-[11px] text-muted-foreground leading-snug">{t("birth.lengthHint")}</p>
+        )}
+        <div className="grid grid-cols-2 gap-3" key={`when-${child.id}`}>
+          <div className="space-y-1.5">
+            <Label htmlFor="birth-date" className="text-[12px]">
+              {t("birth.date")}
+            </Label>
+            <Input id="birth-date" type="date" value={child.dateISO} onChange={(e) => update({ dateISO: e.target.value })} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="birth-time" className="text-[12px]">
+              {t("birth.time")}
+            </Label>
+            <Input id="birth-time" type="time" value={child.time} onChange={(e) => update({ time: e.target.value })} />
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="birth-place" className="text-[12px]">
+            {t("birth.place")}
+          </Label>
+          <Input
+            id="birth-place"
+            value={place}
+            maxLength={40}
+            autoComplete="off"
+            placeholder={t("birth.placePlaceholder")}
+            onChange={(e) => setPlace(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <FitNotices />
+      <ScaleLineToggle />
+    </div>
+  );
+}
+
+export function BirthLookSection() {
+  const { t } = useTranslation();
+  const { child, update } = useActiveChild();
+  return (
+    <div className="space-y-5">
+      <ChildTabs />
+      <div className="space-y-2">
+        <SectionHeading>{t("birth.skinHeading")}</SectionHeading>
+        <div className="flex flex-wrap gap-2">
+          {SKINS.map((k) => (
+            <Swatch key={k} color={SKIN[k][0]} label={t(`birth.skin.${k}`)} selected={child.skin === k} onClick={() => update({ skin: k })} />
+          ))}
+        </div>
+      </div>
+      <div className="space-y-2">
+        <SectionHeading>{t("birth.hairHeading")}</SectionHeading>
+        <Choices
+          label={t("birth.hairHeading")}
+          value={child.hair}
+          onChange={(hair) => update({ hair })}
+          options={HAIR_KINDS.map((k) => ({ value: k, label: t(`birth.hair.${k}`) }))}
+        />
+      </div>
+      {child.hair !== "ingen" && (
+        <div className="space-y-2">
+          <SectionHeading>{t("birth.hairColorHeading")}</SectionHeading>
+          <div className="flex flex-wrap gap-2">
+            {HAIR_COLORS.map((k) => (
+              <Swatch key={k} color={HAIR[k]} label={t(`birth.hairColor.${k}`)} selected={child.hairColor === k} onClick={() => update({ hairColor: k })} />
+            ))}
+          </div>
+        </div>
+      )}
+      <div className="space-y-2">
+        <SectionHeading>{t("birth.eyesHeading")}</SectionHeading>
+        <Choices
+          label={t("birth.eyesHeading")}
+          value={child.eyes}
+          onChange={(eyes) => update({ eyes })}
+          options={[
+            { value: "closed", label: t("birth.eyes.closed") },
+            { value: "open", label: t("birth.eyes.open") },
+          ]}
+        />
+      </div>
+      <div className="space-y-2">
+        <SectionHeading>{t("birth.detailHeading")}</SectionHeading>
+        <Choices
+          label={t("birth.detailHeading")}
+          value={child.detail}
+          onChange={(detail) => update({ detail })}
+          options={DETAILS.map((k) => ({ value: k, label: t(`birth.detail.${k}`) }))}
+        />
+      </div>
+      {child.detail !== "ingen" && (
+        <div className="space-y-2">
+          <SectionHeading>{t("birth.detailColorHeading")}</SectionHeading>
+          <div className="flex flex-wrap gap-2">
+            {CLOTHS.map((k) => (
+              <Swatch key={k} color={CLOTH[k]} label={t(`birth.color.${k}`)} selected={child.detailColor === k} onClick={() => update({ detailColor: k })} />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function BirthOutfitSection() {
+  const { t } = useTranslation();
+  const { child, update } = useActiveChild();
+  const swaddled = child.pose === "inlindad";
+  const diaper = !swaddled && child.outfit === "bloja";
+  const motif = child.pattern === "rand" || child.pattern === "prick" || child.pattern === "stjarna";
+  return (
+    <div className="space-y-5">
+      <ChildTabs />
+      {swaddled ? (
+        <p className="text-[12px] text-muted-foreground leading-snug">{t("birth.swaddleNote")}</p>
+      ) : (
+        <div className="space-y-2">
+          <SectionHeading>{t("birth.outfitHeading")}</SectionHeading>
+          <Choices
+            label={t("birth.outfitHeading")}
+            value={child.outfit}
+            onChange={(outfit) => update({ outfit })}
+            options={OUTFITS.map((k) => ({ value: k, label: t(`birth.outfit.${k}`) }))}
+          />
+        </div>
+      )}
+      {diaper ? (
+        <p className="text-[12px] text-muted-foreground leading-snug">{t("birth.diaperNote")}</p>
+      ) : (
+        <>
+          <div className="space-y-2">
+            <SectionHeading>{t("birth.colorHeading")}</SectionHeading>
+            <div className="flex flex-wrap gap-2">
+              {CLOTHS.map((k) => (
+                <Swatch key={k} color={CLOTH[k]} label={t(`birth.color.${k}`)} selected={child.cloth === k} onClick={() => update({ cloth: k })} />
+              ))}
+            </div>
+          </div>
+          <div className="space-y-2">
+            <SectionHeading>{t("birth.patternHeading")}</SectionHeading>
+            <Choices
+              label={t("birth.patternHeading")}
+              value={child.pattern}
+              onChange={(pattern) => update({ pattern })}
+              options={PATTERNS.map((k) => ({ value: k, label: t(`birth.pattern.${k}`) }))}
+            />
+          </div>
+          {motif && (
+            <div className="space-y-2">
+              <SectionHeading>{t("birth.patternColorHeading")}</SectionHeading>
+              <div className="flex flex-wrap gap-2 items-center">
+                <button
+                  type="button"
+                  onClick={() => update({ patternColor: "auto" })}
+                  aria-pressed={child.patternColor === "auto"}
+                  className={cn(
+                    "h-8 px-3 rounded-full border text-[11px] transition",
+                    child.patternColor === "auto" ? "ring-2 ring-primary ring-offset-2 ring-offset-card border-transparent" : "border-border",
+                  )}
+                >
+                  {t("birth.patternColorAuto")}
+                </button>
+                {CLOTHS.filter((k) => k !== child.cloth).map((k) => (
+                  <Swatch
+                    key={k}
+                    color={CLOTH[k]}
+                    label={t(`birth.color.${k}`)}
+                    selected={child.patternColor === k}
+                    onClick={() => update({ patternColor: k })}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Liten bild av barnet i en pose, ritad av samma verktyg som tavlan. */
+function PoseThumb({ child, pose, style, bg, uid }: { child: BirthChild; pose: BirthPose; style: FigureStyle; bg: string; uid: string }) {
+  const svg = useMemo(() => {
+    const fig = figureDrawing(lookToFigure({ ...child, pose }), style, bg);
+    const { defs, group } = figureSvg(fig, uid);
+    const pad = 40;
+    const top = -fig.headroom - pad;
+    return (
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${fig.minx - pad} ${top} ${fig.maxx - fig.minx + 2 * pad} ${1000 - top + pad}" ` +
+      `width="100%" height="100%">${defs ? `<defs>${defs}</defs>` : ""}${group}</svg>`
+    );
+  }, [child, pose, style, bg, uid]);
+  return <div className="h-full w-full" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />;
+}
+
+export function BirthPoseSection() {
+  const { t } = useTranslation();
+  const { child, index, update } = useActiveChild();
+  const { style, bg } = useBirthLayout();
+  return (
+    <div className="space-y-5">
+      <ChildTabs />
+      <div className="space-y-2">
+        <SectionHeading>{t("birth.poseHeading")}</SectionHeading>
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label={t("birth.poseHeading")}>
+          {POSES.map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => update({ pose: p })}
+              aria-pressed={child.pose === p}
+              className={cn(
+                "rounded-xl border overflow-hidden text-center transition",
+                child.pose === p ? "ring-2 ring-primary border-transparent" : "border-border hover:border-foreground/30",
+              )}
+            >
+              <div className="aspect-[3/4] p-2" style={{ background: bg }}>
+                <PoseThumb child={child} pose={p} style={style} bg={bg} uid={`pose${index}${p}`} />
+              </div>
+              <div className="py-1.5 text-[12px]">{t(`birth.pose.${p}`)}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="space-y-2">
+        <SectionHeading>{t("birth.gazeHeading")}</SectionHeading>
+        <Choices
+          label={t("birth.gazeHeading")}
+          value={child.gaze}
+          onChange={(gaze) => update({ gaze })}
+          options={GAZES.map((k) => ({ value: k, label: t(`birth.gaze.${k}`) }))}
+        />
+      </div>
+      <FitNotices />
+    </div>
+  );
+}

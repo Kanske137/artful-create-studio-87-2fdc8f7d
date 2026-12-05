@@ -260,6 +260,41 @@ export default function LayerInspector({ config, layer, allLayers, onChange, onL
       {layer.type === "splits" && (
         <SplitsInspector layer={layer} update={(p) => updateDefaults(p as never)} />
       )}
+      {layer.type === "baby" && (
+        <div className="space-y-3 border-t pt-4">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Barnen (1:1) — defaults
+          </p>
+          <p className="text-[11px] text-muted-foreground">
+            Hälarna står på rutans underkant och barnen centreras i bredden. Figurens höjd är barnets
+            längd i cm på den riktiga tavlan, så rutans överkant avgör hur långt barn som ryms
+            (kunden får en spärr om barnet inte ryms).
+          </p>
+          <Field label="Ritstil">
+            <Select
+              value={layer.defaults.style}
+              onValueChange={(v) => updateDefaults({ style: v as typeof layer.defaults.style })}
+            >
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="mjuk">Mjuk (tonade konturer)</SelectItem>
+                <SelectItem value="linje">Linje (bläckkontur)</SelectItem>
+                <SelectItem value="tecknad">Tecknad</SelectItem>
+                <SelectItem value="siluett">Siluett</SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+          {layer.defaults.style === "siluett" && (
+            <Field label="Siluettens färg">
+              <Input
+                type="color"
+                value={layer.defaults.solidColor ?? "#2F2A26"}
+                onChange={(e) => updateDefaults({ solidColor: e.target.value })}
+              />
+            </Field>
+          )}
+        </div>
+      )}
       <HiddenByDefaultToggle layer={layer} onChange={onChange} />
 
       {layer.type === "starmap" && (

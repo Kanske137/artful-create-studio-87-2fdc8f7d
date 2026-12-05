@@ -35,6 +35,7 @@ const typeLabel: Record<TemplateLayer["type"], string> = {
   splits: "Kilometertider",
   waveform: "Ljudvåg",
   lyrics: "Låttext",
+  baby: "Barnen (1:1)",
 };
 
 export default function LayerList({

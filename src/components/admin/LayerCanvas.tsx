@@ -29,10 +29,14 @@ import { RaceElevationView, RaceSplitsView, RaceStatsView } from "@/components/e
 import { LyricsView, WaveformView } from "@/components/editor/layers/SongLayerViews";
 import { SAMPLE_LYRICS, SAMPLE_SONG } from "@/lib/song/sample";
 import { SAMPLE_ELEVATION, SAMPLE_SPLITS, SAMPLE_STATS } from "@/lib/race/sample";
+import { BabyLayerInBox } from "@/components/editor/layers/BabyLayerView";
+import { sampleBirthInput } from "@/lib/birth/layout";
 import { AcrylicCornerOverlay } from "@/components/editor/AcrylicCornerOverlay";
 
 const SNAP_PCT = 1.25;
 const GUIDE_TOLERANCE_PCT = 1.5;
+
+const SAMPLE_BIRTH = sampleBirthInput();
 
 interface Props {
   aspect: Aspect;
@@ -182,6 +186,17 @@ export default function LayerCanvas({
         return <WaveformView layer={layer} song={SAMPLE_SONG} canvasShortPx={Math.min(size.w, size.h)} />;
       case "lyrics":
         return <LyricsView layer={layer} text={SAMPLE_LYRICS} canvasShortPx={Math.min(size.w, size.h)} />;
+      case "baby":
+        // Exempelbarnet på 50 cm, på en 50 cm bred tavla i dukens proportioner.
+        return (
+          <BabyLayerInBox
+            layer={layer}
+            birth={SAMPLE_BIRTH}
+            frontWcm={50}
+            frontHcm={size.w > 0 ? (50 * size.h) / size.w : 70}
+            bg={background}
+          />
+        );
       case "splits":
         return <RaceSplitsView layer={layer} splits={SAMPLE_SPLITS} routeColor="#FC4C02" canvasShortPx={Math.min(size.w, size.h)} />;
       case "raceStats":

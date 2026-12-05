@@ -10,6 +10,7 @@ import { useOrderBlockStore } from "@/stores/orderBlockStore";
 import { useResultActionsStore } from "@/stores/resultActionsStore";
 import { useRaceStore } from "@/stores/raceStore";
 import { useSongStore } from "@/stores/songStore";
+import { useBirthStore } from "@/stores/birthStore";
 import {
   highlightOrderBlockTargets,
   orderBlockHintKey,
@@ -37,6 +38,8 @@ export function OrderBlockNotice() {
   useSongStore((s) => s.song);
   useSongStore((s) => s.lyrics);
   useSongStore((s) => s.lyricsConfirmed);
+  useBirthStore((s) => s.children);
+  useEditorStore((s) => s.size);
   const current = useEditorStore((s) => s.orderBlockDetails)();
   const stillBlocked = !!notice && !!current;
 

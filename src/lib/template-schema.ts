@@ -319,6 +319,10 @@ export const textDefaultsSchema = z.object({
   /** Låttavla: lagret fylls i med vald låts titel/artist/längd. Kunden
    *  ändrar formuleringen i låtpanelen (lagret visas inte i textpanelen). */
   songField: z.enum(["title", "artist", "duration"]).optional(),
+  /** Födelsetavla: lagret fylls från barnpanelen — barnens namn, uppgifts-
+   *  raderna (datum, klockslag, vikt, längd, ort) eller raden "Ritad i skala
+   *  1:1" (mallens text; kunden slår på den i panelen). Visas inte i textpanelen. */
+  birthField: z.enum(["names", "details", "scale"]).optional(),
   /** Lodrät placering i lagret. Utelämnad ⇒ mitten (tidigare beteende).
    *  "top" behövs för rubriker vars radantal varierar (ett eller två rader). */
   valign: z.enum(["top", "middle", "bottom"]).optional(),
@@ -535,6 +539,17 @@ export const lyricsDefaultsSchema = z.object({
 });
 export type LyricsDefaults = z.infer<typeof lyricsDefaultsSchema>;
 
+/** Födelsetavla: barnen i skala 1:1. Rutan är ytan barnen får ta: hälarna
+ *  står på underkanten, barnen centreras i bredden och hjässan får inte gå
+ *  över överkanten. Figurens höjd = barnets längd i cm på riktiga tavlan. */
+export const babyDefaultsSchema = z.object({
+  /** Ritstil: mjuk (tonade konturer), linje (bläckkontur), tecknad, siluett. */
+  style: z.enum(["mjuk", "linje", "tecknad", "siluett"]).default("mjuk"),
+  /** Siluett: figurens färg. */
+  solidColor: hexColorSchema.optional(),
+});
+export type BabyDefaults = z.infer<typeof babyDefaultsSchema>;
+
 // ---------- flödesgrupper (valfria fält utan hål) ----------
 // En lodrät stapel av lager inom ett område. Dolda (eller borttagna) lager
 // hoppas över och lagren under flyttar upp; `grow`-lager (t.ex. kartan) tar
@@ -632,6 +647,10 @@ export const lyricsLayerSchema = layerBase.extend({
   type: z.literal("lyrics"),
   defaults: lyricsDefaultsSchema,
 });
+export const babyLayerSchema = layerBase.extend({
+  type: z.literal("baby"),
+  defaults: babyDefaultsSchema,
+});
 
 export const layerSchema = z.discriminatedUnion("type", [
   mapLayerSchema,
@@ -648,6 +667,7 @@ export const layerSchema = z.discriminatedUnion("type", [
   splitsLayerSchema,
   waveformLayerSchema,
   lyricsLayerSchema,
+  babyLayerSchema,
 ]);
 export type TemplateLayer = z.infer<typeof layerSchema>;
 export type LayerType = TemplateLayer["type"];
@@ -755,6 +775,13 @@ export const productOptionsSchema = z.object({
       enabled: z.boolean(),
       /** Färger kunden kan välja för vågen/texten. Första = standard. */
       colors: z.array(hexColorSchema).default([]),
+    })
+    .optional(),
+  /** Födelsetavla: när enabled visas barnpanelerna (barnen, utseende,
+   *  kläder, pose) och figurlagret ritar kundens barn i skala 1:1. */
+  birthOptions: z
+    .object({
+      enabled: z.boolean(),
     })
     .optional(),
 });

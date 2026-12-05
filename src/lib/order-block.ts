@@ -13,10 +13,12 @@ export type OrderBlockReason =
   | "song"
   | "songLyrics"
   | "songTexts"
-  | "songLyricsReview";
+  | "songLyricsReview"
+  | "birth"
+  | "birthFit";
 
 /** Panelflikar som en spärr kan peka på (delmängd av ControlPanel.SectionId). */
-export type OrderBlockSection = "bild" | "forvandling" | "karta" | "stjarnhimmel" | "text" | "lopp" | "lat" | "lager";
+export type OrderBlockSection = "bild" | "forvandling" | "karta" | "stjarnhimmel" | "text" | "lopp" | "lat" | "lager" | "barn";
 
 export interface OrderBlockTarget {
   /** Lagrets id. Fälten i panelen bär samma id i data-layer-id. */
@@ -56,6 +58,10 @@ export function orderBlockHintKey(reason: OrderBlockDetails["reason"]): string {
       return "cartAdd.blockedSongTexts";
     case "songLyricsReview":
       return "cartAdd.blockedSongLyricsReview";
+    case "birth":
+      return "cartAdd.blockedBirth";
+    case "birthFit":
+      return "cartAdd.blockedBirthFit";
     case "freeformEmpty":
       return "cartAdd.freeformEmptyHint";
     default:

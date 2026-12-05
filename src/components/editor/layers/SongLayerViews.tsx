@@ -1,48 +1,13 @@
 // Kundeditorns vyer för låttavlans canvas-lager (ljudvåg, låttext).
 // Ritas av SAMMA funktioner som tryckfilen (src/lib/song/render-*.ts).
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { TemplateLayer } from "@/lib/template-schema";
 import { drawWaveform } from "@/lib/song/render-waveform";
 import { drawLyrics, ensureLyricsFont } from "@/lib/song/render-lyrics";
 import { generateWaveSamples } from "@/lib/song/waveform";
 import type { SongRenderInput } from "@/lib/song/types";
-
-function useLayerCanvas(
-  draw: (ctx: CanvasRenderingContext2D, w: number, h: number, scale: number) => void | Promise<void>,
-  deps: unknown[],
-) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const el = canvasRef.current;
-    if (!el) return;
-    let cancelled = false;
-    const run = () => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width < 2 || rect.height < 2) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(1, Math.round(rect.width * dpr));
-      const h = Math.max(1, Math.round(rect.height * dpr));
-      if (el.width !== w || el.height !== h) {
-        el.width = w;
-        el.height = h;
-      }
-      const ctx = el.getContext("2d");
-      if (!ctx || cancelled) return;
-      ctx.clearRect(0, 0, w, h);
-      void draw(ctx, w, h, w / rect.width);
-    };
-    run();
-    const ro = new ResizeObserver(run);
-    ro.observe(el);
-    return () => {
-      cancelled = true;
-      ro.disconnect();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
-  return canvasRef;
-}
+import { useLayerCanvas } from "./useLayerCanvas";
 
 interface WaveProps {
   layer: Extract<TemplateLayer, { type: "waveform" }>;

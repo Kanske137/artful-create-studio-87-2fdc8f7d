@@ -19,6 +19,8 @@ import { RaceElevationView, RaceSplitsView, RaceStatsView } from "@/components/e
 import { SAMPLE_ELEVATION, SAMPLE_SPLITS, SAMPLE_STATS } from "@/lib/race/sample";
 import { LyricsView, WaveformView } from "@/components/editor/layers/SongLayerViews";
 import { SAMPLE_LYRICS, SAMPLE_SONG } from "@/lib/song/sample";
+import { BabyLayerView } from "@/components/editor/layers/BabyLayerView";
+import { birthRenderInput, useBirthStore } from "@/stores/birthStore";
 
 type LayoutOverride = {
   defaultLayout: Template["defaultLayout"];
@@ -89,6 +91,8 @@ export default function TemplateThumbnail({
     () => (layout ? [...layout.layers].sort((a, b) => a.zIndex - b.zIndex) : []),
     [layout],
   );
+  const birthChildren = useBirthStore((s) => s.children);
+  const birth = useMemo(() => birthRenderInput({ children: birthChildren }), [birthChildren]);
 
   const containerStyle: React.CSSProperties = fill
     ? { background: layout?.background.color }
@@ -149,6 +153,21 @@ export default function TemplateThumbnail({
           return (
             <div key={layer.id} style={style}>
               <WaveformView layer={layer} song={SAMPLE_SONG} canvasShortPx={Math.min(width, height)} />
+            </div>
+          );
+        }
+        if (layer.type === "baby") {
+          // Födelsetavla: kundens barn (eller exempelbarnet) över hela framsidan,
+          // på en 50 cm bred tavla i miniatyrens proportioner.
+          return (
+            <div key={layer.id} style={{ position: "absolute", inset: 0, zIndex: layer.zIndex }}>
+              <BabyLayerView
+                layer={layer}
+                birth={birth}
+                frontWcm={50}
+                frontHcm={width > 0 ? (50 * height) / width : 70}
+                bg={layout.background.color}
+              />
             </div>
           );
         }

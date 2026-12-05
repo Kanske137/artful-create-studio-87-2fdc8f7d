@@ -56,7 +56,11 @@
     "variant": "Design",
     "race": "Race",
     "raceDetails": "Your details",
-    "song": "Song"
+    "song": "Song",
+    "birthChildren": "Baby",
+    "birthLook": "Look",
+    "birthOutfit": "Clothes",
+    "birthPose": "Pose"
   },
   "format": {
     "backgroundColor": "Background colour",
@@ -280,7 +284,9 @@
     "listCustomize": "Change at least one of these:",
     "listSongTexts": "Write your own text or hide the line:",
     "listPhoto": "Photo missing in:",
-    "listMore": "+{{count}} more"
+    "listMore": "+{{count}} more",
+    "blockedBirth": "Fill in name and length before you order",
+    "blockedBirthFit": "Doesn't fit at 1:1 scale on this format – see the Baby tab"
   },
   "scene": {
     "livingroom": "Living room",
@@ -431,7 +437,8 @@
     "startHere": "Start here",
     "continueHere": "Continue here",
     "lopp": "Choose your race from the list – or upload your GPX file.",
-    "loppinfo": "Add your name and time and choose what to show on the print."
+    "loppinfo": "Add your name and time and choose what to show on the print.",
+    "barn": "Start with name and length. The figure is drawn at your baby's real length."
   },
   "starmap": {
     "date": "Date",
@@ -550,5 +557,109 @@
     "colorDefault": "Style colour",
     "colorCustom": "Custom colour",
     "lyricsConfirm": "I have read the text – print it like this"
+  },
+  "birth": {
+    "countHeading": "Number of babies",
+    "countOne": "One baby",
+    "countTwins": "Twins",
+    "childTabs": "Choose baby",
+    "childN": "Baby {{n}}",
+    "detailsHeading": "Details",
+    "name": "Name",
+    "namePlaceholder": "e.g. Alva",
+    "length": "Length",
+    "weight": "Weight",
+    "date": "Date of birth",
+    "time": "Time",
+    "place": "Place of birth (optional)",
+    "placePlaceholder": "e.g. Stockholm",
+    "lengthHint": "The figure is drawn at your baby's real length, from crown to heel.",
+    "lengthRange": "Enter the length in centimetres, between {{min}} and {{max}} cm.",
+    "tooLong": "{{name}} doesn't fit at 1:1 scale on this format. Up to {{max}} cm fits – choose a larger format, or a detail without a hat.",
+    "tooWide": "The babies don't fit side by side at 1:1 scale. Choose Snuggling or Swaddled for one of them, or a larger format.",
+    "scaleToggle": "Show the line “Drawn to scale 1:1”",
+    "scaleHint": "Your baby is always drawn at real length. The line says so on the poster.",
+    "skinHeading": "Skin tone",
+    "skin": {
+      "s1": "Light",
+      "s2": "Light beige",
+      "s3": "Golden",
+      "s4": "Medium brown",
+      "s5": "Brown",
+      "s6": "Dark brown"
+    },
+    "hairHeading": "Hair",
+    "hair": {
+      "ingen": "None",
+      "dun": "Fuzz",
+      "lock": "Curl",
+      "tofs": "Tuft",
+      "kalufs": "Fringe",
+      "lockigt": "Curly"
+    },
+    "hairColorHeading": "Hair colour",
+    "hairColor": {
+      "ljusblond": "Light blonde",
+      "blond": "Blonde",
+      "rod": "Red",
+      "ljusbrun": "Light brown",
+      "brun": "Brown",
+      "svart": "Black"
+    },
+    "eyesHeading": "Eyes",
+    "eyes": {
+      "closed": "Closed",
+      "open": "Open"
+    },
+    "detailHeading": "Detail",
+    "detail": {
+      "ingen": "None",
+      "napp": "Dummy",
+      "mossa": "Hat",
+      "bjornmossa": "Bear hat",
+      "rosett": "Bow"
+    },
+    "detailColorHeading": "Detail colour",
+    "outfitHeading": "Outfit",
+    "outfit": {
+      "body": "Bodysuit",
+      "pyjamas": "Pyjamas",
+      "bloja": "Nappy"
+    },
+    "swaddleNote": "Swaddled: the blanket gets the colour and pattern below.",
+    "diaperNote": "The nappy is white. Choose Bodysuit or Pyjamas for colour and pattern.",
+    "colorHeading": "Colour",
+    "color": {
+      "vit": "White",
+      "salvia": "Sage",
+      "dimbla": "Mist blue",
+      "rosa": "Pink",
+      "senap": "Mustard",
+      "lera": "Clay",
+      "marin": "Navy",
+      "gra": "Grey"
+    },
+    "patternHeading": "Pattern",
+    "pattern": {
+      "ingen": "None",
+      "rand": "Stripes",
+      "prick": "Dots",
+      "stjarna": "Stars",
+      "sjukhus": "Hospital blanket"
+    },
+    "patternColorHeading": "Pattern colour",
+    "patternColorAuto": "Lighter shade",
+    "poseHeading": "Pose",
+    "pose": {
+      "sover": "Sleeping",
+      "gosar": "Snuggling",
+      "inlindad": "Swaddled"
+    },
+    "gazeHeading": "Looking",
+    "gaze": {
+      "left": "Left",
+      "center": "Straight ahead",
+      "right": "Right"
+    }
   }
 }

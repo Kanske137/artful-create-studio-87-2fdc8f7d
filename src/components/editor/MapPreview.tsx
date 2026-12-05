@@ -15,6 +15,8 @@ import { RaceElevationView, RaceSplitsView, RaceStatsView } from "./layers/RaceL
 import { useRaceStore, raceLocaleFor } from "@/stores/raceStore";
 import { LyricsView, WaveformView } from "./layers/SongLayerViews";
 import { songRenderInput, useSongStore } from "@/stores/songStore";
+import { BabyLayerView } from "./layers/BabyLayerView";
+import { birthRenderInput, useBirthStore } from "@/stores/birthStore";
 import { elevationSeries } from "@/lib/race/geo";
 import { raceFieldText, raceInactiveLayerIds, raceStatItems } from "@/lib/race/derive";
 import type { RaceRenderInput } from "@/lib/race/types";
@@ -343,6 +345,9 @@ export function MapPreview({
     () => songRenderInput({ song: songSel, lyrics: songLyrics, synced: songSynced }),
     [songSel, songLyrics, songSynced],
   );
+  // Födelsetavla: kundens barn (utan längd visas exempellängden).
+  const birthChildren = useBirthStore((s) => s.children);
+  const birth = useMemo(() => birthRenderInput({ children: birthChildren }), [birthChildren]);
   /** Per-layer Mapbox instance refs, populated by `MapLayerInstance` via
    *  `onMapReady`. Used by `MapIconsOverlay` to project geo-anchored icons. */
   const mapInstances = useRef<Record<string, mapboxgl.Map | null>>({});
@@ -1144,6 +1149,26 @@ export function MapPreview({
             return (
               <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
                 <WaveformView layer={l} song={song} canvasShortPx={frontShortPx} />
+              </div>
+            );
+          }
+
+          if (l.type === "baby") {
+            // Ritas över hela framsidan: hälarna på rutans underkant, 1:1 mot formatet.
+            return (
+              <div
+                key={l.id}
+                style={{
+                  position: "absolute",
+                  left: `${frontInsetX * 100}%`,
+                  top: `${frontInsetY * 100}%`,
+                  width: `${(1 - 2 * frontInsetX) * 100}%`,
+                  height: `${(1 - 2 * frontInsetY) * 100}%`,
+                  zIndex: l.zIndex,
+                  pointerEvents: "none",
+                }}
+              >
+                <BabyLayerView layer={l} birth={birth} frontWcm={frontW} frontHcm={frontH} bg={posterBgColor} />
               </div>
             );
           }

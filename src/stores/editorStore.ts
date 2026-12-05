@@ -8,6 +8,8 @@ import { applyFlowLayout } from "@/lib/flow-layout";
 import type { Bounds } from "@/lib/race/types";
 import { useRaceStore } from "@/stores/raceStore";
 import { useSongStore } from "@/stores/songStore";
+import { birthRenderInput, isValidBirthLength, useBirthStore } from "@/stores/birthStore";
+import { birthLayoutForLayers } from "@/lib/birth/layout";
 import { raceInactiveLayerIds } from "@/lib/race/derive";
 import { resolveTemplate } from "@/lib/template-migrate";
 import { localizeTemplate } from "@/lib/template-i18n";
@@ -437,6 +439,8 @@ export interface EditorState {
     | "songLyrics"
     | "songTexts"
     | "songLyricsReview"
+    | "birth"
+    | "birthFit"
     | null;
   /** Samma spärr som orderBlockReason, plus vilken panelflik och exakt vilka
    *  fält kunden behöver ändra. null = OK att beställa. */
@@ -2038,6 +2042,16 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       if (untouchedExample) return "songTexts";
     }
 
+    // Födelsetavla: varje barn behöver namn och en rimlig längd (figuren
+    // ritas i 1:1 efter längden), och barnen måste rymmas på formatet.
+    const birthEnabled = !!state.template.productOptions.birthOptions?.enabled;
+    if (birthEnabled) {
+      const birth = useBirthStore.getState();
+      if (birth.children.some((c) => !c.name.trim() || !isValidBirthLength(c.lengthCm))) return "birth";
+      const fit = birthLayoutForLayers(layers, birthRenderInput(birth), state.size, state.orientation, state.posterBgColor);
+      if (fit && (fit.tooLong.length > 0 || fit.tooWide)) return "birthFit";
+    }
+
     // 0) Demo-resultat ("Prova med exempelbild") får aldrig beställas.
     const demoActive = layers.some((l) => {
       const demoUrl = (l.defaults as { demoResultUrl?: string }).demoResultUrl;
@@ -2071,8 +2085,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     // 3) Mallar utan bildlager (karttavlor m.fl.): kräv att kunden ändrat
     //    NÅGON parameter från default innan beställning.
     const hasImageLayers = layers.some((l) => l.type === "photo" || l.type === "aiPhoto");
-    // Låttavla: vald låt räknas redan som personalisering.
-    if (!songEnabled && !hasImageLayers && layers.some((l) => l.type === "map" || l.type === "text")) {
+    // Låttavla och födelsetavla: vald låt eller ifyllda barn räknas redan som personalisering.
+    if (!songEnabled && !birthEnabled && !hasImageLayers && layers.some((l) => l.type === "map" || l.type === "text")) {
       const block = getActiveLayoutBlock(state.template, state.config?.product_type, state.layoutId)[state.orientation];
       const defaultBg = block?.background?.color;
       const customized =
@@ -2125,7 +2139,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       section,
     });
     const editableText = (l: TemplateLayer) =>
-      l.type === "text" && !l.locks.content && !l.defaults.raceField && !l.defaults.songField;
+      l.type === "text" && !l.locks.content && !l.defaults.raceField && !l.defaults.songField && !l.defaults.birthField;
 
     switch (reason) {
       case "race":
@@ -2135,6 +2149,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       case "songLyrics":
       case "songLyricsReview":
         return { reason, section: "lat", targets: [] };
+      case "birth":
+      case "birthFit":
+        return { reason, section: "barn", targets: [] };
       case "songTexts": {
         const targets = layers
           .filter((l) => {

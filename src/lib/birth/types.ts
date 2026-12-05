@@ -1,0 +1,68 @@
+// Födelsetavlan: kundens val per barn. Delas av birthStore, editorpanelen,
+// förhandsvisningen och tryckfilen.
+import type { ClothKey, HairColorKey, HairKind, PatternKey, SkinKey } from "./figure";
+
+export type BirthPose = "sover" | "gosar" | "inlindad";
+export type BirthOutfit = "body" | "pyjamas" | "bloja";
+export type BirthDetail = "ingen" | "napp" | "mossa" | "bjornmossa" | "rosett";
+export type BirthGaze = "left" | "center" | "right";
+export type BirthPattern = "ingen" | PatternKey;
+export type BirthEyes = "closed" | "open";
+
+/** Hur barnet ser ut på tavlan. */
+export interface BirthLook {
+  skin: SkinKey;
+  hair: HairKind;
+  hairColor: HairColorKey;
+  eyes: BirthEyes;
+  detail: BirthDetail;
+  detailColor: ClothKey;
+  /** Gäller Sover och Gosar; Inlindad är alltid en filt i vald färg. */
+  outfit: BirthOutfit;
+  cloth: ClothKey;
+  pattern: BirthPattern;
+  /** "auto" = en ljusare ton av plaggets färg. */
+  patternColor: ClothKey | "auto";
+  pose: BirthPose;
+  gaze: BirthGaze;
+}
+
+export interface BirthChild extends BirthLook {
+  id: string;
+  name: string;
+  /** ÅÅÅÅ-MM-DD, tomt = inte angivet. */
+  dateISO: string;
+  /** TT:MM, tomt = inte angivet. */
+  time: string;
+  weightG: number | null;
+  lengthCm: number | null;
+}
+
+/** Det förhandsvisningen och tryckfilen behöver för figurlagret. */
+export interface BirthRenderInput {
+  children: Array<{ look: BirthLook; lengthCm: number }>;
+}
+
+export const BIRTH_MAX_CHILDREN = 2;
+
+/** Rimliga födelselängder. Utanför spannet spärras beställningen. */
+export const BIRTH_LENGTH_RANGE = { min: 25, max: 65 } as const;
+export const BIRTH_WEIGHT_RANGE = { min: 300, max: 7000 } as const;
+
+/** Längden som visas tills kunden fyllt i barnets längd. */
+export const PLACEHOLDER_LENGTH_CM = 50;
+
+export const DEFAULT_LOOK: BirthLook = {
+  skin: "s2",
+  hair: "dun",
+  hairColor: "brun",
+  eyes: "closed",
+  detail: "ingen",
+  detailColor: "dimbla",
+  outfit: "body",
+  cloth: "salvia",
+  pattern: "ingen",
+  patternColor: "auto",
+  pose: "sover",
+  gaze: "center",
+};

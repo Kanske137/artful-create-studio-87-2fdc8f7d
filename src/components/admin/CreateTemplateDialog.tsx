@@ -25,9 +25,10 @@ import type { Template } from "@/lib/template-schema";
 import type { ProductType } from "@/lib/product-config";
 import { applyRaceSeed } from "@/lib/race/seed-template";
 import { applySongSeed } from "@/lib/song/seed-template";
+import { applyBirthSeed } from "@/lib/birth/seed-template";
 import { applySportSeed, sportMaxChars, SPORT_PRESET_META, type SportSeedKey } from "@/lib/sport/seed-templates";
 
-type Preset = "empty" | "race" | "song" | SportSeedKey;
+type Preset = "empty" | "race" | "song" | "birth" | SportSeedKey;
 
 const isSportPreset = (p: Preset): p is SportSeedKey => p in SPORT_PRESET_META;
 
@@ -161,6 +162,8 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
         ? applyRaceSeed(buildSeedTemplate(kinds))
         : preset === "song"
           ? applySongSeed(buildSeedTemplate(kinds))
+          : preset === "birth"
+          ? applyBirthSeed(buildSeedTemplate(kinds))
           : isSportPreset(preset)
           ? applySportSeed(buildSeedTemplate(kinds), preset)
           : buildSeedTemplate(kinds);
@@ -257,6 +260,7 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
                 { id: "empty", label: "Tom mall", hint: "Bygg från grunden" },
                 { id: "race", label: "Löpartavla", hint: "Rutt, höjdprofil, statistik" },
                 { id: "song", label: "Låttavla (Vår låt)", hint: "Låtsök, ljudvåg och låttext" },
+                { id: "birth", label: "Födelsetavla (1:1)", hint: "Barnet i verklig storlek, 50×70" },
                 ...(Object.keys(SPORT_PRESET_META) as SportSeedKey[]).map((k) => ({
                   id: k,
                   label: SPORT_PRESET_META[k].label,
@@ -270,6 +274,11 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
                     setPreset(p.id);
                     if (isSportPreset(p.id) && !title.trim()) setTitle(SPORT_PRESET_META[p.id].title);
                     if (p.id === "song" && !title.trim()) setTitle("Vår låt");
+                    if (p.id === "birth") {
+                      if (!title.trim()) setTitle("Födelsetavla");
+                      // Version 1 är poster 50×70; övriga material kan kryssas i igen.
+                      setSelected({ poster: true, canvas: false, aluminum: false, acrylic: false });
+                    }
                   }}
                   className={`rounded-md border p-3 text-left transition ${
                     preset === p.id ? "ring-2 ring-primary border-transparent" : "hover:bg-muted/40"

@@ -56,7 +56,11 @@
     "variant": "Aihe",
     "race": "Juoksutapahtuma",
     "raceDetails": "Tietosi",
-    "song": "Kappale"
+    "song": "Kappale",
+    "birthChildren": "Vauva",
+    "birthLook": "Ulkonäkö",
+    "birthOutfit": "Vaatteet",
+    "birthPose": "Asento"
   },
   "format": {
     "backgroundColor": "Taustaväri",
@@ -285,7 +289,9 @@
     "listCustomize": "Muuta vähintään yhtä näistä kentistä:",
     "listSongTexts": "Kirjoita oma teksti tai piilota rivi:",
     "listPhoto": "Kuva puuttuu:",
-    "listMore": "+{{count}} lisää"
+    "listMore": "+{{count}} lisää",
+    "blockedBirth": "Täytä nimi ja pituus ennen tilaamista",
+    "blockedBirthFit": "Ei mahdu tähän kokoon mittakaavassa 1:1 – katso Vauva-välilehti"
   },
   "scene": {
     "livingroom": "Olohuone",
@@ -436,7 +442,8 @@
     "startHere": "Aloita tästä",
     "continueHere": "Jatka tästä",
     "lopp": "Valitse juoksutapahtumasi listalta – tai lataa GPX-tiedostosi.",
-    "loppinfo": "Kirjoita nimesi ja aikasi ja valitse, mitä tauluun tulee näkyviin."
+    "loppinfo": "Kirjoita nimesi ja aikasi ja valitse, mitä tauluun tulee näkyviin.",
+    "barn": "Aloita nimestä ja pituudesta. Hahmo piirretään vauvan todelliseen pituuteen."
   },
   "starmap": {
     "date": "Päivämäärä",
@@ -550,5 +557,109 @@
     "colorDefault": "Tyylin väri",
     "colorCustom": "Oma väri",
     "lyricsConfirm": "Olen lukenut tekstin – se painetaan näin"
+  },
+  "birth": {
+    "countHeading": "Vauvojen määrä",
+    "countOne": "Yksi vauva",
+    "countTwins": "Kaksoset",
+    "childTabs": "Valitse vauva",
+    "childN": "Vauva {{n}}",
+    "detailsHeading": "Tiedot",
+    "name": "Nimi",
+    "namePlaceholder": "esim. Aino",
+    "length": "Pituus",
+    "weight": "Paino",
+    "date": "Syntymäpäivä",
+    "time": "Kellonaika",
+    "place": "Syntymäpaikka (valinnainen)",
+    "placePlaceholder": "esim. Tampere",
+    "lengthHint": "Hahmo piirretään vauvan todelliseen pituuteen, päälaesta kantapäähän.",
+    "lengthRange": "Anna pituus senttimetreinä, väliltä {{min}}–{{max}} cm.",
+    "tooLong": "{{name}} ei mahdu tähän kokoon mittakaavassa 1:1. Enintään {{max}} cm mahtuu – valitse suurempi koko tai yksityiskohta ilman pipoa.",
+    "tooWide": "Vauvat eivät mahdu vierekkäin mittakaavassa 1:1. Valitse toiselle Halailee tai Kapaloitu, tai suurempi koko.",
+    "scaleToggle": "Näytä rivi ”Piirretty mittakaavassa 1:1”",
+    "scaleHint": "Vauva piirretään aina todelliseen pituuteensa. Rivi kertoo sen julisteessa.",
+    "skinHeading": "Ihonsävy",
+    "skin": {
+      "s1": "Vaalea",
+      "s2": "Vaalea beige",
+      "s3": "Kullanruskea",
+      "s4": "Keskiruskea",
+      "s5": "Ruskea",
+      "s6": "Tummanruskea"
+    },
+    "hairHeading": "Hiukset",
+    "hair": {
+      "ingen": "Ei hiuksia",
+      "dun": "Untuva",
+      "lock": "Kihara",
+      "tofs": "Tupsu",
+      "kalufs": "Otsatukka",
+      "lockigt": "Kiharat"
+    },
+    "hairColorHeading": "Hiusten väri",
+    "hairColor": {
+      "ljusblond": "Vaaleanblondi",
+      "blond": "Blondi",
+      "rod": "Punainen",
+      "ljusbrun": "Vaaleanruskea",
+      "brun": "Ruskea",
+      "svart": "Musta"
+    },
+    "eyesHeading": "Silmät",
+    "eyes": {
+      "closed": "Kiinni",
+      "open": "Auki"
+    },
+    "detailHeading": "Yksityiskohta",
+    "detail": {
+      "ingen": "Ei mitään",
+      "napp": "Tutti",
+      "mossa": "Pipo",
+      "bjornmossa": "Nallepipo",
+      "rosett": "Rusetti"
+    },
+    "detailColorHeading": "Yksityiskohdan väri",
+    "outfitHeading": "Asu",
+    "outfit": {
+      "body": "Body",
+      "pyjamas": "Pyjama",
+      "bloja": "Vaippa"
+    },
+    "swaddleNote": "Kapaloitu: peitto saa alla valitun värin ja kuosin.",
+    "diaperNote": "Vaippa on valkoinen. Valitse Body tai Pyjama, jos haluat värin ja kuosin.",
+    "colorHeading": "Väri",
+    "color": {
+      "vit": "Valkoinen",
+      "salvia": "Salvia",
+      "dimbla": "Usvansininen",
+      "rosa": "Roosa",
+      "senap": "Sinappi",
+      "lera": "Savi",
+      "marin": "Laivastonsininen",
+      "gra": "Harmaa"
+    },
+    "patternHeading": "Kuosi",
+    "pattern": {
+      "ingen": "Ei kuosia",
+      "rand": "Raidat",
+      "prick": "Pilkut",
+      "stjarna": "Tähdet",
+      "sjukhus": "Sairaalan peitto"
+    },
+    "patternColorHeading": "Kuosin väri",
+    "patternColorAuto": "Vaaleampi sävy",
+    "poseHeading": "Asento",
+    "pose": {
+      "sover": "Nukkuu",
+      "gosar": "Halailee",
+      "inlindad": "Kapaloitu"
+    },
+    "gazeHeading": "Katsoo",
+    "gaze": {
+      "left": "Vasemmalle",
+      "center": "Suoraan",
+      "right": "Oikealle"
+    }
   }
 }
