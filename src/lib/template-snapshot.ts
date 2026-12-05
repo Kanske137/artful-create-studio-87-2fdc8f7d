@@ -1305,7 +1305,7 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
         frontHcm,
         layer.defaults.style,
         input.livePosterBgColor || layout.background.color,
-        layer.defaults.solidColor,
+        { solid: layer.defaults.solidColor, footGapPct: layer.defaults.footGapPct },
       );
       drawBirthFront(ctx, birthLayout, frontWcm, frontHcm, { x: frontPxX, y: frontPxY, w: frontPxW, h: frontPxH });
     } else if (layer.type === "waveform") {

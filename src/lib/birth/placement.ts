@@ -2,12 +2,14 @@
 // mitten eller höger). Fasta val i stället för fri dragning, så att texten
 // aldrig hamnar på barnet oavsett längd.
 //
-// Ren funktion på stilens lager och flödesgrupper: "över" speglar figurlagret
-// och textblocket lodrätt kring tavlans mittlinje, så rutan för barnen blir
-// lika stor (samma maxlängd) och textblocket får samma marginal som i
-// "under". Justeringen sätts på namn/uppgifter/skalraden. Används överallt
-// där tavlan ritas: editorn (editorStore.templateLayers), tryckfilen
-// (template-snapshot) och stilbilderna (TemplateThumbnail).
+// Ren funktion på stilens lager och flödesgrupper:
+// - Ligger figuren och texten i samma flödesgrupp (startmallen) byter "över"
+//   bara ordning: textraderna först, sedan figurrutan som växer. Marginalerna
+//   och barnens plats blir desamma.
+// - Annars speglas figuren och textblocket lodrätt kring tavlans mittlinje.
+// Justeringen sätts på alla textrader. Används överallt där tavlan ritas:
+// editorn (editorStore.templateLayers), tryckfilen (template-snapshot) och
+// stilbilderna (TemplateThumbnail).
 import type { FlowGroup, TemplateLayer } from "@/lib/template-schema";
 import type { BirthPlacement } from "./types";
 
@@ -26,8 +28,23 @@ export function placeBirthLayout(
   const textIds = new Set(layers.filter(isBirthText).map((l) => l.id));
   if (!baby || textIds.size === 0) return { layers, flow };
 
+  const aligned = layers.map((l) =>
+    isBirthText(l) && l.defaults.align !== p.h ? ({ ...l, defaults: { ...l.defaults, align: p.h } } as TemplateLayer) : l,
+  );
+
+  // Figuren och texten i samma flöde: byt ordning på raderna.
+  const shared = (flow ?? []).find(
+    (g) => g.items.some((it) => it.layerId === baby.id) && g.items.some((it) => textIds.has(it.layerId)),
+  );
+  if (shared) {
+    const babyItem = shared.items.find((it) => it.layerId === baby.id)!;
+    const rest = shared.items.filter((it) => it.layerId !== baby.id);
+    const items = p.v === "over" ? [...rest, babyItem] : [babyItem, ...rest];
+    return { layers: aligned, flow: flow!.map((g) => (g === shared ? { ...g, items } : g)) };
+  }
+
+  // Annars: spegla figuren och textblocket när texten står på fel sida.
   const groups = (flow ?? []).filter((g) => g.items.some((it) => textIds.has(it.layerId)));
-  // Var står texten i mallen? Flödesgruppen om den finns, annars textlagren.
   const textCenter = groups.length
     ? groups[0]!.yPct + groups[0]!.hPct / 2
     : (() => {
@@ -35,16 +52,9 @@ export function placeBirthLayout(
         return ts.reduce((s, l) => s + l.yPct + l.hPct / 2, 0) / ts.length;
       })();
   const textAbove = textCenter < baby.yPct + baby.hPct / 2;
-  const mirror = textAbove !== (p.v === "over");
-
-  const nextLayers = layers.map((l) => {
-    let out = l;
-    if (mirror && (l.id === baby.id || textIds.has(l.id))) out = mirrorY(out);
-    if (isBirthText(out) && out.defaults.align !== p.h) {
-      out = { ...out, defaults: { ...out.defaults, align: p.h } } as TemplateLayer;
-    }
-    return out;
-  });
-  const nextFlow = mirror && flow ? flow.map((g) => (groups.includes(g) ? mirrorY(g) : g)) : flow;
-  return { layers: nextLayers, flow: nextFlow };
+  if (textAbove === (p.v === "over")) return { layers: aligned, flow };
+  return {
+    layers: aligned.map((l) => (l.id === baby.id || textIds.has(l.id) ? mirrorY(l) : l)),
+    flow: flow?.map((g) => (groups.includes(g) ? mirrorY(g) : g)),
+  };
 }

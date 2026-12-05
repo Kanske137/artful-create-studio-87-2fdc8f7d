@@ -320,9 +320,10 @@ export const textDefaultsSchema = z.object({
    *  ändrar formuleringen i låtpanelen (lagret visas inte i textpanelen). */
   songField: z.enum(["title", "artist", "duration"]).optional(),
   /** Födelsetavla: lagret fylls från barnpanelen — barnens namn, uppgifts-
-   *  raderna (datum, klockslag, vikt, längd, ort) eller raden "Ritad i skala
-   *  1:1" (mallens text; kunden slår på den i panelen). Visas inte i textpanelen. */
-  birthField: z.enum(["names", "details", "scale"]).optional(),
+   *  raderna (datum, klockslag, vikt, längd, ort), kundens egen rad (dold när
+   *  den är tom) eller raden "Ritad i skala 1:1" (mallens text; kunden slår på
+   *  den i panelen). Visas inte i textpanelen. */
+  birthField: z.enum(["names", "details", "custom", "scale"]).optional(),
   /** Lodrät placering i lagret. Utelämnad ⇒ mitten (tidigare beteende).
    *  "top" behövs för rubriker vars radantal varierar (ett eller två rader). */
   valign: z.enum(["top", "middle", "bottom"]).optional(),
@@ -547,6 +548,9 @@ export const babyDefaultsSchema = z.object({
   style: z.enum(["mjuk", "linje", "tecknad", "siluett"]).default("mjuk"),
   /** Siluett: figurens färg. */
   solidColor: hexColorSchema.optional(),
+  /** Luft under hälarna inne i rutan (% av framsidans höjd), så att texten
+   *  under barnen inte ligger an mot fötterna när rutan växer i ett flöde. */
+  footGapPct: z.number().min(0).max(20).optional(),
 });
 export type BabyDefaults = z.infer<typeof babyDefaultsSchema>;
 

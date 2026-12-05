@@ -44,8 +44,24 @@ const GAP_CM = 1;
 /** Tvillingar får nudda och överlappa lite (som på skissen med två inlindade). */
 const MIN_GAP_CM = -1;
 const TOLERANCE_CM = 0.05;
-/** Mössor och tofsar får inte nå närmare framsidans kant än så här. */
-const EDGE_CM = 0.3;
+/** Mössor och tofsar får inte nå närmare framsidans kant än så här: en ram
+ *  täcker 3,5 mm av papperet, och lite luft till det. */
+const EDGE_CM = 0.8;
+/** Står texten över barnen: luft mellan sista textraden och hjässan… */
+const TEXT_TO_CROWN_CM = 1;
+/** …och mellan textraden och en mössa eller tofs. */
+const TEXT_TO_HAT_CM = 0.3;
+
+export interface BirthLayoutOptions {
+  /** Siluett: figurens färg. */
+  solid?: string;
+  /** Luft under hälarna inne i rutan (% av framsidans höjd). */
+  footGapPct?: number;
+  /** Hjässan får inte gå högre än så här (cm från överkanten). Standard: rutans överkant. */
+  crownTopCm?: number;
+  /** Mössor och hår får inte nå högre än så här (cm). Standard: 8 mm från kanten. */
+  headroomTopCm?: number;
+}
 
 /** Kundens val omsatt till ritverktygets parametrar. */
 export function lookToFigure(look: BirthLook): FigureOptions {
@@ -102,7 +118,7 @@ export function birthLayoutForLayers(
   const layer = layers.find((l) => l.type === "baby");
   if (!layer) return null;
   const { wCm, hCm } = frontSizeCm(size, orientation);
-  const d = layer.defaults as { style?: FigureStyle; solidColor?: string };
+  const d = layer.defaults as { style?: FigureStyle; solidColor?: string; footGapPct?: number };
   const above = layers.filter(
     (l) =>
       l.type === "text" &&
@@ -110,8 +126,16 @@ export function birthLayoutForLayers(
       l.yPct + l.hPct / 2 < layer.yPct + layer.hPct / 2,
   );
   const textBottomCm = Math.max(0, ...above.map((l) => ((l.yPct + l.hPct) / 100) * hCm));
-  const headroomTop = above.length ? textBottomCm + EDGE_CM : EDGE_CM;
-  return layoutBirth(input, layer, wCm, hCm, d.style ?? "mjuk", bg, d.solidColor, headroomTop);
+  return layoutBirth(input, layer, wCm, hCm, d.style ?? "mjuk", bg, {
+    solid: d.solidColor,
+    footGapPct: d.footGapPct,
+    ...(above.length
+      ? {
+          crownTopCm: Math.max((layer.yPct / 100) * hCm, textBottomCm + TEXT_TO_CROWN_CM),
+          headroomTopCm: textBottomCm + TEXT_TO_HAT_CM,
+        }
+      : {}),
+  });
 }
 
 export function layoutBirth(
@@ -121,15 +145,16 @@ export function layoutBirth(
   frontHcm: number,
   style: FigureStyle,
   bg: string,
-  solid?: string,
-  /** Hur högt mössor och hår får nå (cm från framsidans överkant). */
-  headroomTopCm: number = EDGE_CM,
+  opts: BirthLayoutOptions = {},
 ): BirthLayout {
+  const { solid, footGapPct = 0, headroomTopCm = EDGE_CM } = opts;
   const bx = (box.xPct / 100) * frontWcm;
   const by = (box.yPct / 100) * frontHcm;
   const bw = (box.wPct / 100) * frontWcm;
   const bh = (box.hPct / 100) * frontHcm;
-  const heel = by + bh;
+  // Hälarna står på rutans underkant, eller lite ovanför när rutan har luft under fötterna.
+  const heel = by + bh - (footGapPct / 100) * frontHcm;
+  const crownTop = Math.max(by, opts.crownTopCm ?? by);
 
   const items = input.children.map((c) => {
     const fig = figureDrawing({ ...lookToFigure(c.look), ...(solid ? { solid } : {}) }, style, bg);
@@ -146,7 +171,7 @@ export function layoutBirth(
   const tooLong: number[] = [];
   items.forEach((it, i) => {
     const crown = heel - it.L;
-    if (crown < by - TOLERANCE_CM || crown - it.headroom < headroomTopCm - TOLERANCE_CM) tooLong.push(i);
+    if (crown < crownTop - TOLERANCE_CM || crown - it.headroom < headroomTopCm - TOLERANCE_CM) tooLong.push(i);
   });
 
   let tooWide = false;
@@ -174,7 +199,7 @@ export function layoutBirth(
     placements: items.map((it, i) => ({ cxCm: centers[i]!, crownCm: heel - it.L, lengthCm: it.L, fig: it.fig })),
     tooLong,
     tooWide,
-    maxLengthCm: Math.floor(bh * 2) / 2,
+    maxLengthCm: Math.floor((heel - crownTop) * 2) / 2,
     heelCm: heel,
   };
 }

@@ -172,6 +172,16 @@ describe("Födelsetavlans kundpanel", () => {
     expect(document.body.textContent).toContain("Ryms i 1:1 på 40×50 · 50×70 · 70×100.");
   });
 
+  it("egen rad syns bara när kunden skrivit något", () => {
+    render(<Harness />);
+    expect(st().hiddenLayerIds[BIRTH_LAYER_IDS.custom]).toBe(true);
+    typeInto(input("birth-custom"), "Välkommen hem");
+    expect(st().hiddenLayerIds[BIRTH_LAYER_IDS.custom]).toBeUndefined();
+    expect(textOf(BIRTH_LAYER_IDS.custom)).toBe("Välkommen hem");
+    typeInto(input("birth-custom"), "");
+    expect(st().hiddenLayerIds[BIRTH_LAYER_IDS.custom]).toBe(true);
+  });
+
   it("textplaceringen väljs med fasta knappar och flyttar raderna", () => {
     render(<Harness />);
     act(() => button("Över, mitten").click());

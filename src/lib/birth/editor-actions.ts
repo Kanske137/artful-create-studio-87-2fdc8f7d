@@ -20,6 +20,7 @@ export function useBirthTextSync(): void {
   const template = useEditorStore((s) => s.template);
   const children = useBirthStore((s) => s.children);
   const place = useBirthStore((s) => s.place);
+  const customLine = useBirthStore((s) => s.customLine);
   const { i18n } = useTranslation();
 
   useEffect(() => {
@@ -29,6 +30,20 @@ export function useBirthTextSync(): void {
     for (const l of state.templateLayers()) {
       if (l.type !== "text") continue;
       const field = l.defaults.birthField;
+      if (field === "custom") {
+        // Egen rad: synlig med kundens text, dold (utan lucka) när den är tom.
+        const text = customLine.trim();
+        const hidden = !!useEditorStore.getState().hiddenLayerIds[l.id];
+        if (!text) {
+          if (!hidden) state.setLayerVisible(l.id, false);
+          continue;
+        }
+        const v = useEditorStore.getState().layerValues[l.id];
+        const stored = text === l.defaults.text ? null : text;
+        if (!(v?.kind === "text" && v.overrideText === stored)) state.setLayerText(l.id, text);
+        if (hidden || (v?.kind === "text" && !v.visible)) state.setLayerTextVisible(l.id, true);
+        continue;
+      }
       if (field !== "names" && field !== "details") continue;
       const value = field === "names" ? birthNamesText(children) : birthDetailsText(children, place, loc);
       // Samma text som mallens ⇒ setLayerText lagrar null (följ mallen).
@@ -38,7 +53,7 @@ export function useBirthTextSync(): void {
       if (v?.kind === "text" && v.overrideText === stored) continue;
       state.setLayerText(l.id, want);
     }
-  }, [enabled, children, place, i18n.language, layoutId, orientation, template]);
+  }, [enabled, children, place, customLine, i18n.language, layoutId, orientation, template]);
 }
 
 /** Lagret med raden "Ritad i skala 1:1" i aktiv stil (om stilen har ett). */

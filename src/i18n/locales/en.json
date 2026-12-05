@@ -673,6 +673,8 @@
       "overLeft": "Above, left",
       "overCenter": "Above, centre",
       "overRight": "Above, right"
-    }
+    },
+    "customLine": "Your own line (optional)",
+    "customLinePlaceholder": "e.g. Welcome to the world"
   }
 }

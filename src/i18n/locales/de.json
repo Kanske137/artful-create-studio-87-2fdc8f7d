@@ -673,6 +673,8 @@
       "overLeft": "Oben, links",
       "overCenter": "Oben, Mitte",
       "overRight": "Oben, rechts"
-    }
+    },
+    "customLine": "Eigene Zeile (optional)",
+    "customLinePlaceholder": "z. B. Willkommen auf der Welt"
   }
 }

@@ -673,6 +673,8 @@
       "overLeft": "Yllä, vasen",
       "overCenter": "Yllä, keskellä",
       "overRight": "Yllä, oikea"
-    }
+    },
+    "customLine": "Oma rivi (valinnainen)",
+    "customLinePlaceholder": "esim. Tervetuloa maailmaan"
   }
 }

@@ -673,6 +673,8 @@
       "overLeft": "Över, vänster",
       "overCenter": "Över, mitten",
       "overRight": "Över, höger"
-    }
+    },
+    "customLine": "Egen rad (valfritt)",
+    "customLinePlaceholder": "t.ex. Välkommen till världen"
   }
 }

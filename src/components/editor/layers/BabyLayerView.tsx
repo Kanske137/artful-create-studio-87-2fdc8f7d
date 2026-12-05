@@ -17,7 +17,11 @@ interface Props {
 
 export function BabyLayerView({ layer, birth, frontWcm, frontHcm, bg }: Props) {
   const layout = useMemo(
-    () => layoutBirth(birth, layer, frontWcm, frontHcm, layer.defaults.style, bg, layer.defaults.solidColor),
+    () =>
+      layoutBirth(birth, layer, frontWcm, frontHcm, layer.defaults.style, bg, {
+        solid: layer.defaults.solidColor,
+        footGapPct: layer.defaults.footGapPct,
+      }),
     [birth, layer, frontWcm, frontHcm, bg],
   );
   const ref = useLayerCanvas(

@@ -359,6 +359,8 @@ export function BirthDetailsSection() {
   const setCount = useBirthStore((s) => s.setCount);
   const place = useBirthStore((s) => s.place);
   const setPlace = useBirthStore((s) => s.setPlace);
+  const customLine = useBirthStore((s) => s.customLine);
+  const setCustomLine = useBirthStore((s) => s.setCustomLine);
   const { child, update } = useActiveChild();
   const lengthOutOfRange = child.lengthCm !== null && !isValidBirthLength(child.lengthCm);
 
@@ -452,6 +454,19 @@ export function BirthDetailsSection() {
             autoComplete="off"
             placeholder={t("birth.placePlaceholder")}
             onChange={(e) => setPlace(e.target.value)}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="birth-custom" className="text-[12px]">
+            {t("birth.customLine")}
+          </Label>
+          <Input
+            id="birth-custom"
+            value={customLine}
+            maxLength={60}
+            autoComplete="off"
+            placeholder={t("birth.customLinePlaceholder")}
+            onChange={(e) => setCustomLine(e.target.value)}
           />
         </div>
       </div>

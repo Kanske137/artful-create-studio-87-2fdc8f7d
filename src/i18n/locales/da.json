@@ -673,6 +673,8 @@
       "overLeft": "Over, venstre",
       "overCenter": "Over, midt",
       "overRight": "Over, højre"
-    }
+    },
+    "customLine": "Egen linje (valgfrit)",
+    "customLinePlaceholder": "fx Velkommen til verden"
   }
 }

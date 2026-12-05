@@ -23,31 +23,35 @@ const base: Template = {
   contentVariants: [],
 };
 const block = applyBirthSeed(base).defaultLayout.portrait;
-const hidden = (id: string) => id === BIRTH_LAYER_IDS.scale;
+// Standardläget: egen rad och skalraden är dolda.
+const hidden = (id: string) => id === BIRTH_LAYER_IDS.scale || id === BIRTH_LAYER_IDS.custom;
 
 function placed(v: "under" | "over", h: "left" | "center" | "right") {
   const p = placeBirthLayout(block.layers, block.flow, { v, h });
-  return applyFlowLayout(p.layers, p.flow, hidden);
+  return applyFlowLayout(p.layers, p.flow, hidden).filter((l) => !hidden(l.id));
 }
 const byId = (ls: TemplateLayer[], id: string) => ls.find((l) => l.id === id)!;
 
 describe("textplacering", () => {
-  it("under till vänster är startmallens egen layout", () => {
+  it("under: figurrutan överst och växer ner till namnet", () => {
     const ls = placed("under", "left");
-    expect(byId(ls, BIRTH_LAYER_IDS.figure)).toMatchObject({ yPct: 2, hPct: 82 });
-    expect(byId(ls, BIRTH_LAYER_IDS.names).yPct).toBeCloseTo(85.4, 6);
+    const fig = byId(ls, BIRTH_LAYER_IDS.figure);
+    const names = byId(ls, BIRTH_LAYER_IDS.names);
+    expect(fig.yPct).toBeCloseTo(2.5, 6);
+    expect(names.yPct).toBeGreaterThan(fig.yPct + fig.hPct);
+    const details = byId(ls, BIRTH_LAYER_IDS.details);
+    expect(details.yPct + details.hPct).toBeCloseTo(96.5, 6);
   });
 
-  it("över: barnen nedtill, namn överst och uppgifterna under namnet", () => {
+  it("över: namn överst, uppgifterna under namnet och barnen nedtill med samma marginaler", () => {
     const ls = placed("over", "center");
     const fig = byId(ls, BIRTH_LAYER_IDS.figure);
     const names = byId(ls, BIRTH_LAYER_IDS.names);
     const details = byId(ls, BIRTH_LAYER_IDS.details);
-    expect(fig.yPct).toBeCloseTo(16, 6);
-    expect(fig.hPct).toBeCloseTo(82, 6);
-    expect(names.yPct).toBeCloseTo(2, 6);
+    expect(names.yPct).toBeCloseTo(2.5, 6);
     expect(details.yPct).toBeGreaterThan(names.yPct);
     expect(details.yPct + details.hPct).toBeLessThan(fig.yPct);
+    expect(fig.yPct + fig.hPct).toBeCloseTo(96.5, 6);
   });
 
   it("justeringen gäller alla textrader", () => {
@@ -62,12 +66,14 @@ describe("textplacering", () => {
     });
     const fit = (v: "under" | "over", input: ReturnType<typeof kid>) =>
       birthLayoutForLayers(placed(v, "left"), input, "50x70", "portrait", "#FFFFFF")!;
-    expect(fit("over", kid(51)).maxLengthCm).toBe(fit("under", kid(51)).maxLengthCm);
-    expect(fit("over", kid(57)).tooLong).toEqual([]);
-    expect(fit("over", kid(58)).tooLong).toEqual([0]);
-    // Pompommössan har mer luft mellan texten och barnen än mot tavlans kant.
+    expect(fit("under", kid(51)).maxLengthCm).toBe(57);
+    expect(fit("over", kid(51)).maxLengthCm).toBeGreaterThanOrEqual(56.5);
+    expect(fit("under", kid(57)).tooLong).toEqual([]);
+    expect(fit("under", kid(58)).tooLong).toEqual([0]);
+    // Mössan håller 8 mm till kanten under, och luft till texten när den står över.
+    expect(fit("under", kid(54, "mossa")).tooLong).toEqual([]);
     expect(fit("under", kid(55, "mossa")).tooLong).toEqual([0]);
-    expect(fit("over", kid(55, "mossa")).tooLong).toEqual([]);
-    expect(fit("over", kid(57, "mossa")).tooLong).toEqual([0]);
+    expect(fit("over", kid(53, "mossa")).tooLong).toEqual([]);
+    expect(fit("over", kid(54, "mossa")).tooLong).toEqual([0]);
   });
 });

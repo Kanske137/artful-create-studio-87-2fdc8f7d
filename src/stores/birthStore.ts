@@ -24,14 +24,17 @@ interface BirthStoreState {
   place: string;
   /** Textens placering: under eller över barnen, och justering. */
   placement: BirthPlacement;
+  /** Kundens egen rad (t.ex. "Välkommen till världen"). Tom ⇒ raden döljs. */
+  customLine: string;
 
   setCount: (n: number) => void;
   setActive: (i: number) => void;
   updateChild: (i: number, patch: Partial<Omit<BirthChild, "id">>) => void;
   setPlace: (place: string) => void;
   setPlacement: (placement: BirthPlacement) => void;
+  setCustomLine: (text: string) => void;
   /** Återställ från en sparad design ("Redigera design"). */
-  restore: (s: Partial<Pick<BirthStoreState, "children" | "place" | "placement">>) => void;
+  restore: (s: Partial<Pick<BirthStoreState, "children" | "place" | "placement" | "customLine">>) => void;
   reset: () => void;
 }
 
@@ -63,7 +66,7 @@ function twinLooks(first: BirthChild): [Partial<BirthLook>, Partial<BirthLook>] 
   ];
 }
 
-const initial = () => ({ children: [newBirthChild()], active: 0, place: "", placement: DEFAULT_PLACEMENT });
+const initial = () => ({ children: [newBirthChild()], active: 0, place: "", placement: DEFAULT_PLACEMENT, customLine: "" });
 
 export const useBirthStore = create<BirthStoreState>((set, get) => ({
   ...initial(),
@@ -89,6 +92,7 @@ export const useBirthStore = create<BirthStoreState>((set, get) => ({
     set((s) => ({ children: s.children.map((c, j) => (j === i ? { ...c, ...patch } : c)) })),
   setPlace: (place) => set({ place }),
   setPlacement: (placement) => set({ placement }),
+  setCustomLine: (customLine) => set({ customLine }),
   restore: (s) => {
     const children = (s.children ?? []).slice(0, BIRTH_MAX_CHILDREN).map((c) => ({ ...newBirthChild(), ...c }));
     set({
@@ -96,6 +100,7 @@ export const useBirthStore = create<BirthStoreState>((set, get) => ({
       active: 0,
       place: s.place ?? "",
       placement: s.placement ?? DEFAULT_PLACEMENT,
+      customLine: s.customLine ?? "",
     });
   },
   reset: () => set(initial()),

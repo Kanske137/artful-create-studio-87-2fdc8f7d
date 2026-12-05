@@ -6,7 +6,8 @@ import { templateSchema, type Template } from "@/lib/template-schema";
 import { collectTranslatableStrings, localizeTemplate } from "@/lib/template-i18n";
 import { SAME_IN_ALL_LANGUAGES, TEMPLATE_STRINGS } from "@/i18n/template-strings";
 import { applyBirthSeed, BIRTH_LAYER_IDS, BIRTH_SIZES, BIRTH_STYLE_KEYS } from "./seed-template";
-import { layoutBirth, sampleBirthInput } from "./layout";
+import { birthLayoutForLayers, sampleBirthInput } from "./layout";
+import { applyFlowLayout } from "@/lib/flow-layout";
 
 const base: Template = {
   version: 1,
@@ -49,7 +50,7 @@ describe("födelsetavlans startmall", () => {
     expect([...styles].sort()).toEqual(["linje", "mjuk"]);
   });
 
-  it("texterna styrs från barnpanelen; skalraden är dold men går att slå på", () => {
+  it("texterna styrs från barnpanelen; egen rad och skalraden är dolda tills kunden vill ha dem", () => {
     for (const b of blocks(tpl)) {
       for (const l of b.block.portrait.layers) {
         if (l.type !== "text") continue;
@@ -59,6 +60,9 @@ describe("födelsetavlans startmall", () => {
           expect(l.hiddenByDefault).toBe(true);
           expect(l.locks.visibility).toBe(false);
           expect(l.defaults.birthField).toBe("scale");
+        } else if (l.id === BIRTH_LAYER_IDS.custom) {
+          expect(l.hiddenByDefault).toBe(true);
+          expect(l.defaults.birthField).toBe("custom");
         } else {
           expect(l.hiddenByDefault).toBeFalsy();
         }
@@ -66,17 +70,23 @@ describe("födelsetavlans startmall", () => {
     }
   });
 
-  it("figurrutan rymmer barn upp till 57 cm och texterna ligger under hälarna", () => {
+  it("barn upp till 57 cm ryms på 50×70, texten ligger under hälarna och marginalerna räcker för en ram", () => {
     for (const b of blocks(tpl)) {
-      const layers = b.block.portrait.layers;
-      const fig = layers.find((l) => l.type === "baby")!;
-      const layout = layoutBirth(sampleBirthInput(), fig, 50, 70, "mjuk", "#FFFFFF");
+      const { layers, flow } = b.block.portrait;
+      const hidden = new Set<string>([BIRTH_LAYER_IDS.custom, BIRTH_LAYER_IDS.scale]);
+      // Standard: egen rad och skalraden dolda ⇒ figurrutan växer.
+      const flowed = applyFlowLayout(layers, flow, (id) => hidden.has(id)).filter((l) => !hidden.has(l.id));
+      const layout = birthLayoutForLayers(flowed, sampleBirthInput(), "50x70", "portrait", "#FFFFFF")!;
       expect(layout.maxLengthCm, b.name).toBeGreaterThanOrEqual(57);
-      const heelPct = fig.yPct + fig.hPct;
-      for (const id of [BIRTH_LAYER_IDS.names, BIRTH_LAYER_IDS.details, BIRTH_LAYER_IDS.scale]) {
-        const t = layers.find((l) => l.id === id)!;
-        expect(t.yPct, `${b.name} ${id}`).toBeGreaterThan(heelPct);
-        expect(t.yPct + t.hPct, `${b.name} ${id}`).toBeLessThanOrEqual(98);
+      // Alla rader synliga: fortfarande minst 54 cm.
+      const all = applyFlowLayout(layers, flow);
+      expect(birthLayoutForLayers(all, sampleBirthInput(), "50x70", "portrait", "#FFFFFF")!.maxLengthCm).toBeGreaterThanOrEqual(54);
+      const fig = all.find((l) => l.type === "baby")!;
+      expect(fig.yPct, b.name).toBeGreaterThanOrEqual(2.5);
+      expect(fig.xPct, b.name).toBeGreaterThanOrEqual(3);
+      for (const l of all.filter((x) => x.type === "text")) {
+        expect(l.yPct, `${b.name} ${l.id}`).toBeGreaterThan(fig.yPct + fig.hPct - 1e-6);
+        expect(l.yPct + l.hPct, `${b.name} ${l.id}`).toBeLessThanOrEqual(96.5 + 1e-6);
       }
     }
   });

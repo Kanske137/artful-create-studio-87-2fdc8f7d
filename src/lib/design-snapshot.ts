@@ -94,7 +94,7 @@ export interface DesignSnapshot {
   /** Låttavla: vald låt, läge och text. Saknas i designer sparade före låttavlorna. */
   song?: SongSnapshot | null;
   /** Födelsetavla: barnen (uppgifter och utseende) och födelseorten. */
-  birth?: { children: BirthChild[]; place: string; placement?: BirthPlacement } | null;
+  birth?: { children: BirthChild[]; place: string; placement?: BirthPlacement; customLine?: string } | null;
 }
 
 type SongSnapshot = Pick<
@@ -290,7 +290,7 @@ export async function saveDesignSnapshot(designId: string): Promise<boolean> {
           }
         : null,
       birth: s.template?.productOptions.birthOptions?.enabled
-        ? { children: birth.children, place: birth.place, placement: birth.placement }
+        ? { children: birth.children, place: birth.place, placement: birth.placement, customLine: birth.customLine }
         : null,
     };
     return writeLocal(designId, JSON.stringify(snap));
