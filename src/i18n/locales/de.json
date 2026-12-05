@@ -660,6 +660,19 @@
       "left": "Links",
       "center": "Geradeaus",
       "right": "Rechts"
+    },
+    "switchSize": "Wechsle zu {{size}}, dann passt alles im Maßstab 1:1",
+    "fitsOn": "Passt im Maßstab 1:1 auf {{sizes}}.",
+    "lengthHintValue": "Die Figur wird auf dem Poster {{length}} lang, vom Scheitel bis zur Ferse.",
+    "sizeNoFit": "Passt nicht im Maßstab 1:1",
+    "placementHeading": "Textposition",
+    "placement": {
+      "underLeft": "Unten, links",
+      "underCenter": "Unten, Mitte",
+      "underRight": "Unten, rechts",
+      "overLeft": "Oben, links",
+      "overCenter": "Oben, Mitte",
+      "overRight": "Oben, rechts"
     }
   }
 }

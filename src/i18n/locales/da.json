@@ -660,6 +660,19 @@
       "left": "Venstre",
       "center": "Lige frem",
       "right": "Højre"
+    },
+    "switchSize": "Skift til {{size}}, så er der plads til det hele i 1:1",
+    "fitsOn": "Plads i 1:1 på {{sizes}}.",
+    "lengthHintValue": "Figuren bliver {{length}} lang på plakaten, fra isse til hæl.",
+    "sizeNoFit": "Ikke plads i 1:1",
+    "placementHeading": "Tekstens placering",
+    "placement": {
+      "underLeft": "Under, venstre",
+      "underCenter": "Under, midt",
+      "underRight": "Under, højre",
+      "overLeft": "Over, venstre",
+      "overCenter": "Over, midt",
+      "overRight": "Over, højre"
     }
   }
 }

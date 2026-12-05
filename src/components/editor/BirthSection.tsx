@@ -13,8 +13,8 @@ import { useEditorStore } from "@/stores/editorStore";
 import { birthRenderInput, isValidBirthLength, useBirthStore } from "@/stores/birthStore";
 import { CLOTH, HAIR, SKIN, figureDrawing, figureSvg, type ClothKey, type FigureStyle, type HairColorKey, type HairKind, type SkinKey } from "@/lib/birth/figure";
 import { birthLayoutForLayers, lookToFigure } from "@/lib/birth/layout";
-import { parseLengthInput, parseWeightInput } from "@/lib/birth/text";
-import { scaleLineLayer } from "@/lib/birth/editor-actions";
+import { birthLocale, formatLength, parseLengthInput, parseWeightInput } from "@/lib/birth/text";
+import { scaleLineLayer, useBirthSizeFits } from "@/lib/birth/editor-actions";
 import {
   BIRTH_LENGTH_RANGE,
   BIRTH_MAX_CHILDREN,
@@ -23,6 +23,7 @@ import {
   type BirthGaze,
   type BirthOutfit,
   type BirthPattern,
+  type BirthPlacement,
   type BirthPose,
 } from "@/lib/birth/types";
 
@@ -139,6 +140,8 @@ function ChildTabs() {
 /** Figurlagrets stil och barnens placering i aktiv stil och format. */
 function useBirthLayout() {
   const children = useBirthStore((s) => s.children);
+  const placement = useBirthStore((s) => s.placement);
+  const hiddenLayerIds = useEditorStore((s) => s.hiddenLayerIds);
   const template = useEditorStore((s) => s.template);
   const layoutId = useEditorStore((s) => s.layoutId);
   const orientation = useEditorStore((s) => s.orientation);
@@ -146,26 +149,41 @@ function useBirthLayout() {
   const bg = useEditorStore((s) => s.posterBgColor);
   const templateLayers = useEditorStore((s) => s.templateLayers);
   return useMemo(() => {
-    const layers = templateLayers();
+    const layers = templateLayers().filter((l) => !hiddenLayerIds[l.id]);
     const baby = layers.find((l) => l.type === "baby");
     const style: FigureStyle = baby && baby.type === "baby" ? baby.defaults.style : "mjuk";
     return {
       layers,
       style,
       bg,
-      layout: birthLayoutForLayers(layers, birthRenderInput({ children }), size, orientation, bg),
+      layout: birthLayoutForLayers(layers, birthRenderInput({ children, placement }), size, orientation, bg),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [children, template, layoutId, orientation, size, bg, templateLayers]);
+  }, [children, placement, hiddenLayerIds, template, layoutId, orientation, size, bg, templateLayers]);
 }
 
 function FitNotices() {
   const { t, i18n } = useTranslation();
   const children = useBirthStore((s) => s.children);
   const { layout } = useBirthLayout();
+  const fits = useBirthSizeFits();
+  const size = useEditorStore((s) => s.size);
+  const setSize = useEditorStore((s) => s.setSize);
   if (!layout) return null;
+  const blocked = layout.tooLong.length > 0 || layout.tooWide;
+  // Minsta format där alla barn ryms (listan är sorterad från minst).
+  const better = blocked ? fits?.find((f) => f.fits && f.size !== size) : undefined;
   return (
     <>
+      {better && (
+        <button
+          type="button"
+          onClick={() => setSize(better.size)}
+          className="w-full h-10 rounded-full bg-primary text-primary-foreground text-[13px] font-medium"
+        >
+          {t("birth.switchSize", { size: better.size.replace("x", "×") })}
+        </button>
+      )}
       {layout.tooLong.map((i) => (
         <Notice key={`long-${i}`}>
           {t("birth.tooLong", {
@@ -227,6 +245,84 @@ function NumberField({
   );
 }
 
+const PLACEMENTS: BirthPlacement[] = [
+  { v: "under", h: "left" },
+  { v: "under", h: "center" },
+  { v: "under", h: "right" },
+  { v: "over", h: "left" },
+  { v: "over", h: "center" },
+  { v: "over", h: "right" },
+];
+
+/** Liten skiss av tavlan: barnet i mitten och textraderna där de hamnar. */
+function PlacementSketch({ p }: { p: BirthPlacement }) {
+  const top = p.v === "over";
+  const lineX = (w: number) => (p.h === "left" ? 5 : p.h === "center" ? 15 - w / 2 : 25 - w);
+  const nameY = top ? 4 : 33;
+  const babyY = top ? 14 : 4;
+  return (
+    <svg viewBox="0 0 30 42" className="h-12 w-auto" aria-hidden="true">
+      <rect x="0.5" y="0.5" width="29" height="41" rx="1.5" className="fill-background stroke-border" />
+      <g className="fill-muted-foreground/45">
+        <circle cx="15" cy={babyY + 4} r="3.4" />
+        <ellipse cx="15" cy={babyY + 13} rx="4.2" ry="6" />
+        <ellipse cx="11.6" cy={babyY + 20.5} rx="1.8" ry="3" />
+        <ellipse cx="18.4" cy={babyY + 20.5} rx="1.8" ry="3" />
+      </g>
+      <g className="fill-foreground/70">
+        <rect x={lineX(11)} y={nameY} width="11" height="2.6" rx="0.6" />
+        <rect x={lineX(16)} y={nameY + 4} width="16" height="1.1" rx="0.5" />
+        <rect x={lineX(13)} y={nameY + 6.2} width="13" height="1.1" rx="0.5" />
+      </g>
+    </svg>
+  );
+}
+
+/** Fasta textplaceringar: under eller över barnen, vänster, mitten eller höger. */
+function PlacementPicker() {
+  const { t } = useTranslation();
+  const placement = useBirthStore((s) => s.placement);
+  const setPlacement = useBirthStore((s) => s.setPlacement);
+  return (
+    <div className="space-y-2">
+      <SectionHeading>{t("birth.placementHeading")}</SectionHeading>
+      <div className="grid grid-cols-3 gap-2" role="group" aria-label={t("birth.placementHeading")}>
+        {PLACEMENTS.map((p) => {
+          const active = placement.v === p.v && placement.h === p.h;
+          const label = t(`birth.placement.${p.v}${p.h[0]!.toUpperCase()}${p.h.slice(1)}`);
+          return (
+            <button
+              key={`${p.v}-${p.h}`}
+              type="button"
+              onClick={() => setPlacement(p)}
+              aria-pressed={active}
+              aria-label={label}
+              title={label}
+              className={cn(
+                "flex flex-col items-center gap-1 rounded-xl border py-2 transition",
+                active ? "ring-2 ring-primary border-transparent" : "border-border hover:border-foreground/30",
+              )}
+            >
+              <PlacementSketch p={p} />
+              <span className="text-[10px] text-muted-foreground leading-none">{label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Vilka format barnen ryms på i 1:1 (bara när mallen har flera format). */
+function SizeFitLine() {
+  const { t } = useTranslation();
+  const fits = useBirthSizeFits();
+  if (!fits || fits.length < 2) return null;
+  const ok = fits.filter((f) => f.fits).map((f) => f.size.replace("x", "×"));
+  if (ok.length === 0) return null;
+  return <p className="text-[11px] text-muted-foreground leading-snug">{t("birth.fitsOn", { sizes: ok.join(" · ") })}</p>;
+}
+
 /** Raden "Ritad i skala 1:1" på tavlan: avstängd som standard. */
 function ScaleLineToggle() {
   const { t } = useTranslation();
@@ -258,7 +354,7 @@ function ScaleLineToggle() {
 }
 
 export function BirthDetailsSection() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const children = useBirthStore((s) => s.children);
   const setCount = useBirthStore((s) => s.setCount);
   const place = useBirthStore((s) => s.place);
@@ -322,7 +418,14 @@ export function BirthDetailsSection() {
         {lengthOutOfRange ? (
           <Notice>{t("birth.lengthRange", { min: BIRTH_LENGTH_RANGE.min, max: BIRTH_LENGTH_RANGE.max })}</Notice>
         ) : (
-          <p className="text-[11px] text-muted-foreground leading-snug">{t("birth.lengthHint")}</p>
+          <div className="space-y-1">
+            <p className="text-[11px] text-muted-foreground leading-snug">
+              {isValidBirthLength(child.lengthCm)
+                ? t("birth.lengthHintValue", { length: formatLength(child.lengthCm, birthLocale(i18n.language)) })
+                : t("birth.lengthHint")}
+            </p>
+            <SizeFitLine />
+          </div>
         )}
         <div className="grid grid-cols-2 gap-3" key={`when-${child.id}`}>
           <div className="space-y-1.5">
@@ -354,6 +457,7 @@ export function BirthDetailsSection() {
       </div>
 
       <FitNotices />
+      <PlacementPicker />
       <ScaleLineToggle />
     </div>
   );

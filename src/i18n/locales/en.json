@@ -660,6 +660,19 @@
       "left": "Left",
       "center": "Straight ahead",
       "right": "Right"
+    },
+    "switchSize": "Switch to {{size}} so everything fits at 1:1",
+    "fitsOn": "Fits at 1:1 on {{sizes}}.",
+    "lengthHintValue": "The figure will be {{length}} long on the poster, from crown to heel.",
+    "sizeNoFit": "Doesn't fit at 1:1",
+    "placementHeading": "Text position",
+    "placement": {
+      "underLeft": "Below, left",
+      "underCenter": "Below, centre",
+      "underRight": "Below, right",
+      "overLeft": "Above, left",
+      "overCenter": "Above, centre",
+      "overRight": "Above, right"
     }
   }
 }

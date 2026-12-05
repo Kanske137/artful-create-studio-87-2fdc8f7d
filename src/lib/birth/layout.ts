@@ -90,7 +90,8 @@ export function frontSizeCm(size: string | null | undefined, orientation: "portr
 
 type BabyLayerLike = RectPct & { type: string; defaults: unknown };
 
-/** Barnens placering för mallens första figurlager (null om mallen saknar ett). */
+/** Barnens placering för mallens första figurlager (null om mallen saknar ett).
+ *  Står texten ovanför barnen får mössor och hår inte gå upp i texten. */
 export function birthLayoutForLayers(
   layers: readonly BabyLayerLike[],
   input: BirthRenderInput,
@@ -102,7 +103,15 @@ export function birthLayoutForLayers(
   if (!layer) return null;
   const { wCm, hCm } = frontSizeCm(size, orientation);
   const d = layer.defaults as { style?: FigureStyle; solidColor?: string };
-  return layoutBirth(input, layer, wCm, hCm, d.style ?? "mjuk", bg, d.solidColor);
+  const above = layers.filter(
+    (l) =>
+      l.type === "text" &&
+      !!(l.defaults as { birthField?: string }).birthField &&
+      l.yPct + l.hPct / 2 < layer.yPct + layer.hPct / 2,
+  );
+  const textBottomCm = Math.max(0, ...above.map((l) => ((l.yPct + l.hPct) / 100) * hCm));
+  const headroomTop = above.length ? textBottomCm + EDGE_CM : EDGE_CM;
+  return layoutBirth(input, layer, wCm, hCm, d.style ?? "mjuk", bg, d.solidColor, headroomTop);
 }
 
 export function layoutBirth(
@@ -113,6 +122,8 @@ export function layoutBirth(
   style: FigureStyle,
   bg: string,
   solid?: string,
+  /** Hur högt mössor och hår får nå (cm från framsidans överkant). */
+  headroomTopCm: number = EDGE_CM,
 ): BirthLayout {
   const bx = (box.xPct / 100) * frontWcm;
   const by = (box.yPct / 100) * frontHcm;
@@ -135,7 +146,7 @@ export function layoutBirth(
   const tooLong: number[] = [];
   items.forEach((it, i) => {
     const crown = heel - it.L;
-    if (crown < by - TOLERANCE_CM || crown - it.headroom < EDGE_CM - TOLERANCE_CM) tooLong.push(i);
+    if (crown < by - TOLERANCE_CM || crown - it.headroom < headroomTopCm - TOLERANCE_CM) tooLong.push(i);
   });
 
   let tooWide = false;

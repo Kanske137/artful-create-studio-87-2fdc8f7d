@@ -39,7 +39,9 @@ function typeInto(el: HTMLInputElement, value: string) {
 }
 const input = (id: string) => document.getElementById(id) as HTMLInputElement;
 function button(text: string): HTMLElement {
-  const b = Array.from(document.body.querySelectorAll<HTMLElement>("button")).find((x) => x.textContent?.trim() === text);
+  const b = Array.from(document.body.querySelectorAll<HTMLElement>("button")).find(
+    (x) => x.textContent?.trim() === text || x.getAttribute("aria-label") === text,
+  );
   if (!b) throw new Error(`knapp saknas: ${text}`);
   return b;
 }
@@ -47,7 +49,7 @@ function button(text: string): HTMLElement {
 const baseTemplate: Template = {
   version: 1,
   publishedAt: null,
-  productOptions: { poster: { enabled: true, allowedSizes: ["50x70"], allowedFrames: ["Ingen"] } },
+  productOptions: { poster: { enabled: true, allowedSizes: ["30x40", "40x50", "50x70", "70x100"], allowedFrames: ["Ingen"] } },
   orientations: ["portrait", "landscape"],
   defaultLayout: {
     portrait: { aspect: "3:4", background: { color: "#FFFFFF" }, layers: [] },
@@ -156,13 +158,28 @@ describe("Födelsetavlans kundpanel", () => {
     expect(st().orderBlockReason()).toBeNull();
   });
 
-  it("spärrar när barnen inte ryms i 1:1", () => {
+  it("spärrar när barnen inte ryms i 1:1 och föreslår ett format där de ryms", () => {
     render(<Harness />);
     typeInto(input("birth-name"), "Saga");
     typeInto(input("birth-length"), "60");
     expect(st().orderBlockReason()).toBe("birthFit");
     expect(document.body.textContent).toContain("Högst 57 cm ryms");
-    typeInto(input("birth-length"), "52");
+    expect(document.body.textContent).toContain("Ryms i 1:1 på 70×100.");
+    act(() => button("Byt till 70×100 så ryms allt i 1:1").click());
+    expect(st().size).toBe("70x100");
     expect(st().orderBlockReason()).toBeNull();
+    typeInto(input("birth-length"), "35");
+    expect(document.body.textContent).toContain("Ryms i 1:1 på 40×50 · 50×70 · 70×100.");
+  });
+
+  it("textplaceringen väljs med fasta knappar och flyttar raderna", () => {
+    render(<Harness />);
+    act(() => button("Över, mitten").click());
+    expect(useBirthStore.getState().placement).toEqual({ v: "over", h: "center" });
+    const layers = st().templateLayers();
+    const fig = layers.find((l) => l.id === BIRTH_LAYER_IDS.figure)!;
+    const names = layers.find((l) => l.id === BIRTH_LAYER_IDS.names)!;
+    expect(names.yPct).toBeLessThan(fig.yPct);
+    expect(names.type === "text" && names.defaults.align).toBe("center");
   });
 });

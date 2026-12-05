@@ -10,6 +10,7 @@ import { useRaceStore } from "@/stores/raceStore";
 import { useSongStore } from "@/stores/songStore";
 import { birthRenderInput, isValidBirthLength, useBirthStore } from "@/stores/birthStore";
 import { birthLayoutForLayers } from "@/lib/birth/layout";
+import { placeBirthLayout } from "@/lib/birth/placement";
 import { raceInactiveLayerIds } from "@/lib/race/derive";
 import { resolveTemplate } from "@/lib/template-migrate";
 import { localizeTemplate } from "@/lib/template-i18n";
@@ -200,6 +201,7 @@ export interface PhotoLayerSource {
 
 /** Storlek som förväljs när en mall laddas, om mallen har den. */
 const PREFERRED_DEFAULT_SIZE = "30x40";
+const BIRTH_DEFAULT_SIZE = "50x70";
 
 export interface EditorState {
   config: ProductConfig | null;
@@ -844,8 +846,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const sizeStillValid = prevSize && allowedFiltered.find((s) => s.size === prevSize);
     // Förvald storlek: 30x40 när mallen erbjuder den (beslut 19 nov 2026 för
     // att höja ordervärdet; tidigare blev minsta storleken 13x18 förvald).
+    // Födelsetavla: 50x70 (där barn i normal längd ryms i 1:1).
+    const preferredSize = productOptions.birthOptions?.enabled ? BIRTH_DEFAULT_SIZE : PREFERRED_DEFAULT_SIZE;
     const preferredDefault = allowedFiltered.find(
-      (s) => s.size.toLowerCase().replace(/\s|cm/g, "") === PREFERRED_DEFAULT_SIZE,
+      (s) => s.size.toLowerCase().replace(/\s|cm/g, "") === preferredSize,
     );
     const nextSize = sizeStillValid
       ? prevSize
@@ -1846,8 +1850,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const inactive = template.productOptions.raceOptions?.enabled
       ? raceInactiveLayerIds(block.layers, useRaceStore.getState())
       : new Set<string>();
+    // Födelsetavla: kundens textplacering (under/över, justering) före flödet.
+    const placed = template.productOptions.birthOptions?.enabled
+      ? placeBirthLayout(block.layers, block.flow, useBirthStore.getState().placement)
+      : { layers: block.layers, flow: block.flow };
     // Flödesgrupper: dolda lager lämnar inget hål (no-op utan block.flow).
-    const flowed = applyFlowLayout(block.layers, block.flow, (id) => !!hiddenLayerIds[id] || inactive.has(id));
+    const flowed = applyFlowLayout(placed.layers, placed.flow, (id) => !!hiddenLayerIds[id] || inactive.has(id));
     return [...flowed].sort((a, b) => a.zIndex - b.zIndex);
   },
   firstMapLayerId: () => {

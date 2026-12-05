@@ -17,6 +17,7 @@ import { deriveTemplateSlug, getEffectiveSizes, type ProductConfig, type Product
 import { getActiveLayoutBlock } from "@/lib/template-schema";
 import { FrameOption } from "./FrameOption";
 import { CanvasUpsell } from "./CanvasUpsell";
+import { useBirthSizeFits } from "@/lib/birth/editor-actions";
 import frameWhite from "@/assets/frames/frame-white.jpg";
 import frameOak from "@/assets/frames/frame-oak.jpg";
 import frameWalnut from "@/assets/frames/frame-walnut.jpg";
@@ -150,6 +151,9 @@ export function FormatSection({ configs, activeHandle, activeProductType, onProd
     (s) => !allowedSizes || allowedSizes.length === 0 || allowedSizes.includes(s.size),
   );
   const sizeDef = visibleSizes.find((s) => s.size === size) ?? effectiveSizes.find((s) => s.size === size);
+  // Födelsetavla: format där barnen inte ryms i 1:1 går inte att välja.
+  const birthFits = useBirthSizeFits();
+  const birthNoFit = (sz: string) => !!birthFits && birthFits.some((f) => f.size === sz && !f.fits);
   const visibleVariants = (sizeDef?.variants ?? []).filter(
     (v) => !allowedVariants || allowedVariants.length === 0 || allowedVariants.includes(v.name),
   );
@@ -376,8 +380,9 @@ export function FormatSection({ configs, activeHandle, activeProductType, onProd
               const diff = (matchVariant?.price ?? 0) - currentSizeBasePrice;
               const live = liveDelta(size, variantNameForCompare ?? null, s.size, matchVariant?.name ?? "");
               const isCurrent = s.size === size;
+              const noFit = birthNoFit(s.size);
               return (
-                <SelectItem key={s.size} value={s.size}>
+                <SelectItem key={s.size} value={s.size} disabled={noFit && !isCurrent}>
                   <div className="flex items-center justify-between w-full gap-4">
                     <span className="flex items-center gap-2">
                       {s.size} cm
@@ -387,7 +392,9 @@ export function FormatSection({ configs, activeHandle, activeProductType, onProd
                         </span>
                       )}
                     </span>
-                    {!isCurrent && (
+                    {noFit ? (
+                      <span className="text-xs text-muted-foreground">{t("birth.sizeNoFit")}</span>
+                    ) : !isCurrent && (
                       <span className="text-xs text-muted-foreground">{live ?? formatDiff(diff)}</span>
                     )}
                   </div>

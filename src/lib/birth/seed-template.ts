@@ -1,8 +1,8 @@
 // Färdig startmall för födelsetavlan ("Skapa mall" → Startmall: Födelsetavla).
 //
-// Version 1: stående 50×70, stilarna Mjuk och Linje i några bakgrundsfärger.
-// Barnen ritas i skala 1:1 i figurlagret: hälarna står 58,8 cm ned på
-// tavlan och barn upp till 57 cm ryms. Namn, uppgifter och raden "Ritad i
+// Version 1: stående, stilarna Mjuk och Linje i några bakgrundsfärger.
+// Barnen ritas i skala 1:1 i figurlagret: på 50×70 står hälarna 58,8 cm ned
+// och barn upp till 57 cm ryms; formaten där barnen inte ryms går inte att välja. Namn, uppgifter och raden "Ritad i
 // skala 1:1" ligger i en flödesgrupp under hälarna; raden är dold som
 // standard och slås på i barnpanelen.
 //
@@ -18,8 +18,10 @@ export const BIRTH_LAYER_IDS = {
   scale: "birth-scale",
 } as const;
 
-/** Formaten där barn i normal längd ryms i 1:1 (version 1: bara 50×70). */
-export const BIRTH_SIZES = ["50x70"] as const;
+/** Formaten som erbjuds. Editorn låter bara kunden välja dem där barnen ryms
+ *  i 1:1: 30×40 för de minsta (upp till cirka 32 cm), 40×50 upp till 41 cm,
+ *  50×70 (standard) upp till 57 cm och 70×100 för långa barn och tvillingar. */
+export const BIRTH_SIZES = ["30x40", "40x50", "50x70", "70x100"] as const;
 
 /** Mallens exempeltext för uppgifterna (visas tills kunden fyllt i något). */
 export const BIRTH_EXAMPLE_DETAILS = "12 mars 2026 · kl. 04.12\n3 480 g · 51 cm";
@@ -106,14 +108,14 @@ function text(
 
 function layout(s: Style): OrientationLayout {
   const names = { yPct: 85.4, hPct: 5.2 };
-  const details = { yPct: 91.1, hPct: 4.4 };
-  const scale = { yPct: 96, hPct: 1.2 };
+  const details = { yPct: 91.1, hPct: 4.8 };
+  const scale = { yPct: 96.4, hPct: 1.2 };
   return {
     aspect: "3:4",
     background: { color: s.bg },
     layers: [
       figureLayer(s),
-      text(BIRTH_LAYER_IDS.names, "Namn", "Alva", names.yPct, names.hPct, 10, { font: "Fraunces", sizePt: 36, color: s.ink, lineHeight: 1.1 }, {}, "names"),
+      text(BIRTH_LAYER_IDS.names, "Namn", "Alva", names.yPct, names.hPct, 10, { font: "Fraunces", sizePt: 36, color: s.ink, lineHeight: 1.1, spacing: -0.01 }, {}, "names"),
       text(
         BIRTH_LAYER_IDS.details,
         "Uppgifter",
@@ -121,7 +123,7 @@ function layout(s: Style): OrientationLayout {
         details.yPct,
         details.hPct,
         11,
-        { font: "Jost", sizePt: 9, color: s.muted, spacing: 0.14, uppercase: true, lineHeight: 1.4 },
+        { font: "Jost", sizePt: 9, color: s.muted, spacing: 0.16, uppercase: true, lineHeight: 1.5 },
         {},
         "details",
       ),

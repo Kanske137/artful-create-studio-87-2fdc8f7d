@@ -347,6 +347,8 @@ export function MapPreview({
   );
   // Födelsetavla: kundens barn (utan längd visas exempellängden).
   const birthChildren = useBirthStore((s) => s.children);
+  // Textplaceringen flyttar lagren (templateLayers) — rita om när den ändras.
+  useBirthStore((s) => s.placement);
   const birth = useMemo(() => birthRenderInput({ children: birthChildren }), [birthChildren]);
   /** Per-layer Mapbox instance refs, populated by `MapLayerInstance` via
    *  `onMapReady`. Used by `MapIconsOverlay` to project geo-anchored icons. */

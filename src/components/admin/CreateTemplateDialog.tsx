@@ -260,7 +260,7 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
                 { id: "empty", label: "Tom mall", hint: "Bygg från grunden" },
                 { id: "race", label: "Löpartavla", hint: "Rutt, höjdprofil, statistik" },
                 { id: "song", label: "Låttavla (Vår låt)", hint: "Låtsök, ljudvåg och låttext" },
-                { id: "birth", label: "Födelsetavla (1:1)", hint: "Barnet i verklig storlek, 50×70" },
+                { id: "birth", label: "Födelsetavla (1:1)", hint: "Barnet i verklig storlek, 30×40–70×100" },
                 ...(Object.keys(SPORT_PRESET_META) as SportSeedKey[]).map((k) => ({
                   id: k,
                   label: SPORT_PRESET_META[k].label,
@@ -276,7 +276,7 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
                     if (p.id === "song" && !title.trim()) setTitle("Vår låt");
                     if (p.id === "birth") {
                       if (!title.trim()) setTitle("Födelsetavla");
-                      // Version 1 är poster 50×70; övriga material kan kryssas i igen.
+                      // Version 1 är poster; övriga material kan kryssas i igen.
                       setSelected({ poster: true, canvas: false, aluminum: false, acrylic: false });
                     }
                   }}

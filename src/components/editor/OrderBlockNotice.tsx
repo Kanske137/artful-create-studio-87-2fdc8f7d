@@ -39,6 +39,7 @@ export function OrderBlockNotice() {
   useSongStore((s) => s.lyrics);
   useSongStore((s) => s.lyricsConfirmed);
   useBirthStore((s) => s.children);
+  useBirthStore((s) => s.placement);
   useEditorStore((s) => s.size);
   const current = useEditorStore((s) => s.orderBlockDetails)();
   const stillBlocked = !!notice && !!current;

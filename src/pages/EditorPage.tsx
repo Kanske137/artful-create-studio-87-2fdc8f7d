@@ -352,6 +352,7 @@ export default function EditorPage() {
   useSongStore((s) => s.lyricsConfirmed);
   // Födelsetavla: spärren beror på barnens namn och längd.
   useBirthStore((s) => s.children);
+  useBirthStore((s) => s.placement);
   // Låttavla: titel/artist/längd-lagren följer vald låt, färgerna kundens val.
   useSongTextSync();
   useSongColorSync();

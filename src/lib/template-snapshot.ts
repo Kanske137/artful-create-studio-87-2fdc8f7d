@@ -51,6 +51,7 @@ import { generateWaveSamples } from "./song/waveform";
 import type { SongRenderInput } from "./song/types";
 import { drawBirthFront, layoutBirth, sampleBirthInput } from "./birth/layout";
 import type { BirthRenderInput } from "./birth/types";
+import { placeBirthLayout } from "./birth/placement";
 
 /** Samma luft runt banan som editorns första anpassning (MapLayerInstance). */
 const ROUTE_FIT_FRAC = 0.06;
@@ -984,7 +985,11 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
   const layout = getActiveLayoutBlock(input.template, input.productType, input.layoutId)[input.orientation];
   // Flödesgrupper: lager som filtrerats bort (dolda) lämnar inget hål —
   // samma uträkning som editorns förhandsvisning.
-  const flowedLayers = applyFlowLayout(layout.layers, layout.flow);
+  // Födelsetavla: kundens textplacering, samma som editorns templateLayers.
+  const placed = input.template.productOptions.birthOptions?.enabled
+    ? placeBirthLayout(layout.layers, layout.flow, input.birth?.placement)
+    : { layers: layout.layers, flow: layout.flow };
+  const flowedLayers = applyFlowLayout(placed.layers, placed.flow);
   const sortedByZ = [...flowedLayers].sort((a, b) => a.zIndex - b.zIndex);
   // Margin must always render visually on top of all other layers, regardless
   // of its zIndex. Reorder so margin layers are drawn last.

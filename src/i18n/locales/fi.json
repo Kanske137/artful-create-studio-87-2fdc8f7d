@@ -660,6 +660,19 @@
       "left": "Vasemmalle",
       "center": "Suoraan",
       "right": "Oikealle"
+    },
+    "switchSize": "Vaihda kokoon {{size}}, niin kaikki mahtuu mittakaavassa 1:1",
+    "fitsOn": "Mahtuu mittakaavassa 1:1 kokoihin {{sizes}}.",
+    "lengthHintValue": "Hahmosta tulee julisteessa {{length}} pitkä, päälaesta kantapäähän.",
+    "sizeNoFit": "Ei mahdu mittakaavassa 1:1",
+    "placementHeading": "Tekstin paikka",
+    "placement": {
+      "underLeft": "Alla, vasen",
+      "underCenter": "Alla, keskellä",
+      "underRight": "Alla, oikea",
+      "overLeft": "Yllä, vasen",
+      "overCenter": "Yllä, keskellä",
+      "overRight": "Yllä, oikea"
     }
   }
 }

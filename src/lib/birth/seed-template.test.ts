@@ -12,7 +12,7 @@ const base: Template = {
   version: 1,
   publishedAt: null,
   productOptions: {
-    poster: { enabled: true, allowedSizes: ["30x40", "50x70", "70x100"], allowedFrames: ["Ingen"] },
+    poster: { enabled: true, allowedSizes: ["13x18", "21x30", "30x40", "40x50", "50x70", "70x100"], allowedFrames: ["Ingen"] },
   },
   orientations: ["portrait", "landscape"],
   defaultLayout: {
@@ -31,7 +31,7 @@ const blocks = (t: Template) => [
 ];
 
 describe("födelsetavlans startmall", () => {
-  it("är en giltig, stående mall med barnpanelerna påslagna och bara 50×70", () => {
+  it("är en giltig, stående mall med barnpanelerna påslagna och formaten där barn ryms", () => {
     expect(tpl.productOptions.birthOptions?.enabled).toBe(true);
     expect(tpl.orientations).toEqual(["portrait"]);
     expect(tpl.productOptions.poster?.allowedSizes).toEqual([...BIRTH_SIZES]);

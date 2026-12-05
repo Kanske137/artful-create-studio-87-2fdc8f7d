@@ -21,6 +21,9 @@ import { LyricsView, WaveformView } from "@/components/editor/layers/SongLayerVi
 import { SAMPLE_LYRICS, SAMPLE_SONG } from "@/lib/song/sample";
 import { BabyLayerView } from "@/components/editor/layers/BabyLayerView";
 import { birthRenderInput, useBirthStore } from "@/stores/birthStore";
+import { placeBirthLayout } from "@/lib/birth/placement";
+import { applyFlowLayout } from "@/lib/flow-layout";
+import { useEditorStore } from "@/stores/editorStore";
 
 type LayoutOverride = {
   defaultLayout: Template["defaultLayout"];
@@ -87,10 +90,21 @@ export default function TemplateThumbnail({
   const useCanvasLayout = isCanvas && !!source?.canvasLayout;
   const layoutBlock = useCanvasLayout ? source?.canvasLayout : source?.defaultLayout;
   const layout = layoutBlock ? layoutBlock[orientation] : null;
-  const layers = useMemo(
-    () => (layout ? [...layout.layers].sort((a, b) => a.zIndex - b.zIndex) : []),
-    [layout],
-  );
+  // Födelsetavla: stilbilderna visar kundens textplacering.
+  // Dolda rader (t.ex. "Ritad i skala 1:1") visas inte och flödet stänger luckan.
+  const placement = useBirthStore((s) => s.placement);
+  const hiddenLayerIds = useEditorStore((s) => s.hiddenLayerIds);
+  const isBirth = !!template?.productOptions.birthOptions?.enabled;
+  const layers = useMemo(() => {
+    if (!layout) return [];
+    let base = layout.layers;
+    if (isBirth) {
+      const placed = placeBirthLayout(layout.layers, layout.flow, placement);
+      const hidden = (id: string) => !!hiddenLayerIds[id];
+      base = applyFlowLayout(placed.layers, placed.flow, hidden).filter((l) => !hidden(l.id));
+    }
+    return [...base].sort((a, b) => a.zIndex - b.zIndex);
+  }, [layout, isBirth, placement, hiddenLayerIds]);
   const birthChildren = useBirthStore((s) => s.children);
   const birth = useMemo(() => birthRenderInput({ children: birthChildren }), [birthChildren]);
 

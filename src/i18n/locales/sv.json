@@ -660,6 +660,19 @@
       "left": "Vänster",
       "center": "Rakt fram",
       "right": "Höger"
+    },
+    "switchSize": "Byt till {{size}} så ryms allt i 1:1",
+    "fitsOn": "Ryms i 1:1 på {{sizes}}.",
+    "lengthHintValue": "Figuren blir {{length}} lång på tavlan, från hjässa till häl.",
+    "sizeNoFit": "Ryms inte i 1:1",
+    "placementHeading": "Textens placering",
+    "placement": {
+      "underLeft": "Under, vänster",
+      "underCenter": "Under, mitten",
+      "underRight": "Under, höger",
+      "overLeft": "Över, vänster",
+      "overCenter": "Över, mitten",
+      "overRight": "Över, höger"
     }
   }
 }

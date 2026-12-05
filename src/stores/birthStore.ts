@@ -7,9 +7,11 @@ import {
   BIRTH_LENGTH_RANGE,
   BIRTH_MAX_CHILDREN,
   DEFAULT_LOOK,
+  DEFAULT_PLACEMENT,
   PLACEHOLDER_LENGTH_CM,
   type BirthChild,
   type BirthLook,
+  type BirthPlacement,
   type BirthRenderInput,
 } from "@/lib/birth/types";
 import type { ClothKey } from "@/lib/birth/figure";
@@ -20,13 +22,16 @@ interface BirthStoreState {
   active: number;
   /** Födelseort (valfri, en rad under uppgifterna). */
   place: string;
+  /** Textens placering: under eller över barnen, och justering. */
+  placement: BirthPlacement;
 
   setCount: (n: number) => void;
   setActive: (i: number) => void;
   updateChild: (i: number, patch: Partial<Omit<BirthChild, "id">>) => void;
   setPlace: (place: string) => void;
+  setPlacement: (placement: BirthPlacement) => void;
   /** Återställ från en sparad design ("Redigera design"). */
-  restore: (s: Partial<Pick<BirthStoreState, "children" | "place">>) => void;
+  restore: (s: Partial<Pick<BirthStoreState, "children" | "place" | "placement">>) => void;
   reset: () => void;
 }
 
@@ -58,7 +63,7 @@ function twinLooks(first: BirthChild): [Partial<BirthLook>, Partial<BirthLook>] 
   ];
 }
 
-const initial = () => ({ children: [newBirthChild()], active: 0, place: "" });
+const initial = () => ({ children: [newBirthChild()], active: 0, place: "", placement: DEFAULT_PLACEMENT });
 
 export const useBirthStore = create<BirthStoreState>((set, get) => ({
   ...initial(),
@@ -83,12 +88,14 @@ export const useBirthStore = create<BirthStoreState>((set, get) => ({
   updateChild: (i, patch) =>
     set((s) => ({ children: s.children.map((c, j) => (j === i ? { ...c, ...patch } : c)) })),
   setPlace: (place) => set({ place }),
+  setPlacement: (placement) => set({ placement }),
   restore: (s) => {
     const children = (s.children ?? []).slice(0, BIRTH_MAX_CHILDREN).map((c) => ({ ...newBirthChild(), ...c }));
     set({
       children: children.length > 0 ? children : [newBirthChild()],
       active: 0,
       place: s.place ?? "",
+      placement: s.placement ?? DEFAULT_PLACEMENT,
     });
   },
   reset: () => set(initial()),
@@ -100,9 +107,10 @@ export const isValidBirthLength = (cm: number | null): cm is number =>
 /** Det förhandsvisningen och tryckfilen behöver för figurlagret. Utan
  *  angiven längd visas exempellängden (beställning spärras tills den finns). */
 export function birthRenderInput(
-  s: Pick<BirthStoreState, "children"> = useBirthStore.getState(),
+  s: Pick<BirthStoreState, "children"> & Partial<Pick<BirthStoreState, "placement">> = useBirthStore.getState(),
 ): BirthRenderInput {
   return {
+    ...(s.placement ? { placement: s.placement } : {}),
     children: s.children.map((c) => {
       const { id: _id, name: _n, dateISO: _d, time: _t, weightG: _w, lengthCm, ...look } = c;
       return { look, lengthCm: isValidBirthLength(lengthCm) ? lengthCm : PLACEHOLDER_LENGTH_CM };

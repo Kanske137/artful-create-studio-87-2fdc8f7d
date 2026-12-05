@@ -38,9 +38,19 @@ export interface BirthChild extends BirthLook {
   lengthCm: number | null;
 }
 
+/** Textens placering på tavlan: under eller över barnen, och justering. */
+export interface BirthPlacement {
+  v: "under" | "over";
+  h: "left" | "center" | "right";
+}
+
+export const DEFAULT_PLACEMENT: BirthPlacement = { v: "under", h: "left" };
+
 /** Det förhandsvisningen och tryckfilen behöver för figurlagret. */
 export interface BirthRenderInput {
   children: Array<{ look: BirthLook; lengthCm: number }>;
+  /** Kundens textplacering. Utelämnad ⇒ stilens egen. */
+  placement?: BirthPlacement;
 }
 
 export const BIRTH_MAX_CHILDREN = 2;

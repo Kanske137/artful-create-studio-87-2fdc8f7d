@@ -1,11 +1,12 @@
 // Födelsetavlans editoråtgärder som delas mellan barnpanelen och EditorPage.
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useEditorStore } from "@/stores/editorStore";
 import { birthRenderInput, useBirthStore } from "@/stores/birthStore";
 import { birthDetailsText, birthLocale, birthNamesText } from "./text";
 import { birthLayoutForLayers, type BirthLayout } from "./layout";
-import type { TemplateLayer } from "@/lib/template-schema";
+import type { ProductOptions, TemplateLayer } from "@/lib/template-schema";
+import { getEffectiveSizes, type ProductConfig } from "@/lib/product-config";
 
 type TextLayer = Extract<TemplateLayer, { type: "text" }>;
 
@@ -57,4 +58,54 @@ export function currentBirthLayout(): BirthLayout | null {
     state.orientation,
     state.posterBgColor,
   );
+}
+
+/** Formaten kunden kan välja för produkttypen (samma urval som Format-fliken). */
+export function birthAllowedSizes(config: ProductConfig | null, productOptions: ProductOptions | null): string[] {
+  if (!config) return [];
+  const t = config.product_type;
+  const allowed =
+    t === "canvas"
+      ? productOptions?.canvas?.allowedSizes
+      : t === "aluminum"
+        ? productOptions?.aluminum?.allowedSizes
+        : t === "acrylic"
+          ? productOptions?.acrylic?.allowedSizes
+          : productOptions?.poster?.allowedSizes;
+  return getEffectiveSizes(config, productOptions ?? undefined)
+    .map((s) => s.size)
+    .filter((s) => !allowed || allowed.length === 0 || allowed.includes(s));
+}
+
+const area = (size: string) => {
+  const m = size.match(/(\d+(?:[.,]\d+)?)\s*x\s*(\d+(?:[.,]\d+)?)/i);
+  return m ? parseFloat(m[1]!.replace(",", ".")) * parseFloat(m[2]!.replace(",", ".")) : 0;
+};
+
+/** Om barnen ryms i 1:1 på varje format (null när mallen inte är en födelsetavla).
+ *  Formaten sorteras från minst till störst. */
+export function useBirthSizeFits(): Array<{ size: string; fits: boolean }> | null {
+  const enabled = useEditorStore((s) => !!s.template?.productOptions.birthOptions?.enabled);
+  const config = useEditorStore((s) => s.config);
+  const productOptions = useEditorStore((s) => s.productOptions);
+  const templateLayers = useEditorStore((s) => s.templateLayers);
+  const template = useEditorStore((s) => s.template);
+  const layoutId = useEditorStore((s) => s.layoutId);
+  const orientation = useEditorStore((s) => s.orientation);
+  const bg = useEditorStore((s) => s.posterBgColor);
+  const hiddenLayerIds = useEditorStore((s) => s.hiddenLayerIds);
+  const children = useBirthStore((s) => s.children);
+  const placement = useBirthStore((s) => s.placement);
+  return useMemo(() => {
+    if (!enabled) return null;
+    const layers = templateLayers().filter((l) => !hiddenLayerIds[l.id]);
+    const input = birthRenderInput({ children, placement });
+    return birthAllowedSizes(config, productOptions)
+      .sort((a, b) => area(a) - area(b))
+      .map((size) => {
+        const fit = birthLayoutForLayers(layers, input, size, orientation, bg);
+        return { size, fits: !fit || (fit.tooLong.length === 0 && !fit.tooWide) };
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, config, productOptions, template, layoutId, orientation, bg, hiddenLayerIds, children, placement, templateLayers]);
 }

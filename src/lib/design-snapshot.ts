@@ -30,7 +30,7 @@ import { useEditorStore } from "@/stores/editorStore";
 import { useRaceStore } from "@/stores/raceStore";
 import { useSongStore } from "@/stores/songStore";
 import { useBirthStore } from "@/stores/birthStore";
-import type { BirthChild } from "@/lib/birth/types";
+import type { BirthChild, BirthPlacement } from "@/lib/birth/types";
 import { uploadPrintFileBlob } from "@/lib/upload-preview";
 
 const KEY_PREFIX = "arthena.design.";
@@ -94,7 +94,7 @@ export interface DesignSnapshot {
   /** Låttavla: vald låt, läge och text. Saknas i designer sparade före låttavlorna. */
   song?: SongSnapshot | null;
   /** Födelsetavla: barnen (uppgifter och utseende) och födelseorten. */
-  birth?: { children: BirthChild[]; place: string } | null;
+  birth?: { children: BirthChild[]; place: string; placement?: BirthPlacement } | null;
 }
 
 type SongSnapshot = Pick<
@@ -290,7 +290,7 @@ export async function saveDesignSnapshot(designId: string): Promise<boolean> {
           }
         : null,
       birth: s.template?.productOptions.birthOptions?.enabled
-        ? { children: birth.children, place: birth.place }
+        ? { children: birth.children, place: birth.place, placement: birth.placement }
         : null,
     };
     return writeLocal(designId, JSON.stringify(snap));

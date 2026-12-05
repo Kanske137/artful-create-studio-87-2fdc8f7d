@@ -56,6 +56,7 @@ export function MockupGallery() {
   const raceSplits = useRaceStore((s) => s.splits);
   // Födelsetavla: mockuperna visar kundens barn.
   const birthChildren = useBirthStore((s) => s.children);
+  const birthPlacement = useBirthStore((s) => s.placement);
   const [slots, setSlots] = useState<MockupSlot[]>([]);
   const [snapshotUrl, setSnapshotUrl] = useState<string | null>(null);
   const [snapshotLoading, setSnapshotLoading] = useState(false);
@@ -110,7 +111,7 @@ export function MockupGallery() {
                 splits: raceSplits,
               }
             : null,
-          birth: isBirth ? birthRenderInput({ children: birthChildren }) : null,
+          birth: isBirth ? birthRenderInput({ children: birthChildren, placement: birthPlacement }) : null,
           orientation,
           size,
           productType: config.product_type,
@@ -198,7 +199,7 @@ export function MockupGallery() {
     aiPhotoResults,
     hiddenLayerIds,
     raceRoute, raceFields, raceShow, raceRouteColor, raceSplits, i18n.language,
-    birthChildren,
+    birthChildren, birthPlacement,
   ]);
 
   // Bygg en enhetlig lista av "slots" i den ordning vi vill visa dem.
