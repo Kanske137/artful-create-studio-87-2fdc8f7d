@@ -49,7 +49,7 @@ import { drawWaveform } from "./song/render-waveform";
 import { drawLyrics, ensureLyricsFont } from "./song/render-lyrics";
 import { generateWaveSamples } from "./song/waveform";
 import type { SongRenderInput } from "./song/types";
-import { drawBirthFront, layoutBirth, sampleBirthInput } from "./birth/layout";
+import { composeBirthLayers, drawBirthFront, layoutBirth, sampleBirthInput } from "./birth/layout";
 import type { BirthRenderInput } from "./birth/types";
 import { placeBirthLayout } from "./birth/placement";
 
@@ -989,7 +989,18 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
   const placed = input.template.productOptions.birthOptions?.enabled
     ? placeBirthLayout(layout.layers, layout.flow, input.birth?.placement)
     : { layers: layout.layers, flow: layout.flow };
-  const flowedLayers = applyFlowLayout(placed.layers, placed.flow);
+  const flowed = applyFlowLayout(placed.layers, placed.flow);
+  // Födelsetavla: barnen och texten centreras som en grupp när formatet har
+  // mer plats än barnen behöver — samma uträkning som editorns templateLayers.
+  const flowedLayers = input.template.productOptions.birthOptions?.enabled
+    ? composeBirthLayers(
+        flowed,
+        input.birth ?? sampleBirthInput(),
+        frontWcm,
+        frontHcm,
+        input.livePosterBgColor || layout.background.color,
+      )
+    : flowed;
   const sortedByZ = [...flowedLayers].sort((a, b) => a.zIndex - b.zIndex);
   // Margin must always render visually on top of all other layers, regardless
   // of its zIndex. Reorder so margin layers are drawn last.

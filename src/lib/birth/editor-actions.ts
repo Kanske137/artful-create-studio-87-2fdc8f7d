@@ -67,7 +67,7 @@ export function currentBirthLayout(): BirthLayout | null {
   const state = useEditorStore.getState();
   if (!state.template?.productOptions.birthOptions?.enabled) return null;
   return birthLayoutForLayers(
-    state.templateLayers(),
+    state.birthFitLayers().filter((l) => !state.hiddenLayerIds[l.id]),
     birthRenderInput(useBirthStore.getState()),
     state.size,
     state.orientation,
@@ -103,7 +103,7 @@ export function useBirthSizeFits(): Array<{ size: string; fits: boolean }> | nul
   const enabled = useEditorStore((s) => !!s.template?.productOptions.birthOptions?.enabled);
   const config = useEditorStore((s) => s.config);
   const productOptions = useEditorStore((s) => s.productOptions);
-  const templateLayers = useEditorStore((s) => s.templateLayers);
+  const birthFitLayers = useEditorStore((s) => s.birthFitLayers);
   const template = useEditorStore((s) => s.template);
   const layoutId = useEditorStore((s) => s.layoutId);
   const orientation = useEditorStore((s) => s.orientation);
@@ -113,7 +113,8 @@ export function useBirthSizeFits(): Array<{ size: string; fits: boolean }> | nul
   const placement = useBirthStore((s) => s.placement);
   return useMemo(() => {
     if (!enabled) return null;
-    const layers = templateLayers().filter((l) => !hiddenLayerIds[l.id]);
+    // Passformen räknas på mallens ocentrerade rutor (samma för alla format).
+    const layers = birthFitLayers().filter((l) => !hiddenLayerIds[l.id]);
     const input = birthRenderInput({ children, placement });
     return birthAllowedSizes(config, productOptions)
       .sort((a, b) => area(a) - area(b))
@@ -122,5 +123,5 @@ export function useBirthSizeFits(): Array<{ size: string; fits: boolean }> | nul
         return { size, fits: !fit || (fit.tooLong.length === 0 && !fit.tooWide) };
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, config, productOptions, template, layoutId, orientation, bg, hiddenLayerIds, children, placement, templateLayers]);
+  }, [enabled, config, productOptions, template, layoutId, orientation, bg, hiddenLayerIds, children, placement, birthFitLayers]);
 }

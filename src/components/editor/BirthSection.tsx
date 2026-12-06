@@ -147,9 +147,10 @@ function useBirthLayout() {
   const orientation = useEditorStore((s) => s.orientation);
   const size = useEditorStore((s) => s.size);
   const bg = useEditorStore((s) => s.posterBgColor);
-  const templateLayers = useEditorStore((s) => s.templateLayers);
+  const birthFitLayers = useEditorStore((s) => s.birthFitLayers);
   return useMemo(() => {
-    const layers = templateLayers().filter((l) => !hiddenLayerIds[l.id]);
+    // Passformen räknas på mallens ocentrerade rutor.
+    const layers = birthFitLayers().filter((l) => !hiddenLayerIds[l.id]);
     const baby = layers.find((l) => l.type === "baby");
     const style: FigureStyle = baby && baby.type === "baby" ? baby.defaults.style : "mjuk";
     return {
@@ -159,7 +160,7 @@ function useBirthLayout() {
       layout: birthLayoutForLayers(layers, birthRenderInput({ children, placement }), size, orientation, bg),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [children, placement, hiddenLayerIds, template, layoutId, orientation, size, bg, templateLayers]);
+  }, [children, placement, hiddenLayerIds, template, layoutId, orientation, size, bg, birthFitLayers]);
 }
 
 function FitNotices() {

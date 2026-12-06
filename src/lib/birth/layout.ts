@@ -8,6 +8,11 @@
 // Figurerna ritas över hela framsidan (inte bara rutan) så att mössor och
 // hår får sticka upp i marginalen ovanför rutan. Editorn och tryckfilen
 // använder samma canvasritning (drawBirthFront).
+//
+// Har formatet mer plats än barnen behöver (litet barn på stort format)
+// flyttar composeBirthLayers ihop barnen och texten och centrerar dem som en
+// grupp. Passformen (ryms barnen, största längd) räknas alltid på mallens
+// ocentrerade rutor.
 import { fmt } from "./geometry";
 import { drawFigureCanvas, figureDrawing, figureSvg, type FigureDrawing, type FigureOptions, type FigureStyle } from "./figure";
 import { DEFAULT_LOOK, PLACEHOLDER_LENGTH_CM, type BirthLook, type BirthRenderInput } from "./types";
@@ -51,6 +56,11 @@ const EDGE_CM = 0.8;
 const TEXT_TO_CROWN_CM = 1;
 /** …och mellan textraden och en mössa eller tofs. */
 const TEXT_TO_HAT_CM = 0.3;
+/** Centrerad grupp: andel av den lediga höjden som hamnar ovanför. Lite
+ *  mindre än hälften (optisk mitt), så att gruppen inte ser ut att sjunka. */
+const OPTICAL_TOP = 0.45;
+/** Mindre ledig höjd än så här (cm) lämnas som den är. */
+const MIN_SLACK_CM = 0.1;
 
 export interface BirthLayoutOptions {
   /** Siluett: figurens färg. */
@@ -106,6 +116,24 @@ export function frontSizeCm(size: string | null | undefined, orientation: "portr
 
 type BabyLayerLike = RectPct & { type: string; defaults: unknown };
 
+const isBirthTextLike = (l: BabyLayerLike): boolean =>
+  l.type === "text" && !!(l.defaults as { birthField?: string }).birthField;
+
+/** Var hjässan och mössorna får vara när texten står ovanför barnen. */
+function textAboveLimits(
+  layers: readonly BabyLayerLike[],
+  layer: BabyLayerLike,
+  frontHcm: number,
+): { crownTopCm: number; headroomTopCm: number } | null {
+  const above = layers.filter((l) => isBirthTextLike(l) && l.yPct + l.hPct / 2 < layer.yPct + layer.hPct / 2);
+  if (above.length === 0) return null;
+  const textBottomCm = Math.max(0, ...above.map((l) => ((l.yPct + l.hPct) / 100) * frontHcm));
+  return {
+    crownTopCm: Math.max((layer.yPct / 100) * frontHcm, textBottomCm + TEXT_TO_CROWN_CM),
+    headroomTopCm: textBottomCm + TEXT_TO_HAT_CM,
+  };
+}
+
 /** Barnens placering för mallens första figurlager (null om mallen saknar ett).
  *  Står texten ovanför barnen får mössor och hår inte gå upp i texten. */
 export function birthLayoutForLayers(
@@ -115,26 +143,82 @@ export function birthLayoutForLayers(
   orientation: "portrait" | "landscape",
   bg: string,
 ): BirthLayout | null {
+  const { wCm, hCm } = frontSizeCm(size, orientation);
+  return birthLayoutForFront(layers, input, wCm, hCm, bg);
+}
+
+/** Som birthLayoutForLayers, men med framsidans mått i cm. */
+export function birthLayoutForFront(
+  layers: readonly BabyLayerLike[],
+  input: BirthRenderInput,
+  frontWcm: number,
+  frontHcm: number,
+  bg: string,
+): BirthLayout | null {
   const layer = layers.find((l) => l.type === "baby");
   if (!layer) return null;
-  const { wCm, hCm } = frontSizeCm(size, orientation);
   const d = layer.defaults as { style?: FigureStyle; solidColor?: string; footGapPct?: number };
-  const above = layers.filter(
-    (l) =>
-      l.type === "text" &&
-      !!(l.defaults as { birthField?: string }).birthField &&
-      l.yPct + l.hPct / 2 < layer.yPct + layer.hPct / 2,
-  );
-  const textBottomCm = Math.max(0, ...above.map((l) => ((l.yPct + l.hPct) / 100) * hCm));
-  return layoutBirth(input, layer, wCm, hCm, d.style ?? "mjuk", bg, {
+  return layoutBirth(input, layer, frontWcm, frontHcm, d.style ?? "mjuk", bg, {
     solid: d.solidColor,
     footGapPct: d.footGapPct,
-    ...(above.length
-      ? {
-          crownTopCm: Math.max((layer.yPct / 100) * hCm, textBottomCm + TEXT_TO_CROWN_CM),
-          headroomTopCm: textBottomCm + TEXT_TO_HAT_CM,
-        }
-      : {}),
+    ...(textAboveLimits(layers, layer, frontHcm) ?? {}),
+  });
+}
+
+/** Centrerar barnen och texten som en grupp när formatet har mer plats än
+ *  barnen behöver, till exempel ett 56 cm långt barn på 70×100 eller ett
+ *  litet barn på 50×70. Figurrutan krymper till det barnen behöver (med
+ *  mössor och hår inräknade), textraderna följer med och den lediga höjden
+ *  fördelas ovanför och under gruppen. Avstånden mellan text och barn blir
+ *  desamma som när barnen fyller formatet, och 1:1 påverkas inte.
+ *
+ *  Görs bara när barnen ryms och all text står ovanför eller under
+ *  figurrutan; annars returneras lagren som de är. Dolda lager rörs inte. */
+export function composeBirthLayers<L extends BabyLayerLike & { id: string }>(
+  layers: readonly L[],
+  input: BirthRenderInput,
+  frontWcm: number,
+  frontHcm: number,
+  bg: string,
+  isHidden: (id: string) => boolean = () => false,
+): L[] {
+  const visible = layers.filter((l) => !isHidden(l.id));
+  const fig = visible.find((l) => l.type === "baby");
+  if (!fig) return [...layers];
+  const top = fig.yPct;
+  const bottom = fig.yPct + fig.hPct;
+  const texts = visible.filter(isBirthTextLike);
+  const above = texts.filter((t) => t.yPct + t.hPct <= top + 0.01);
+  const below = texts.filter((t) => t.yPct >= bottom - 0.01);
+  if (above.length + below.length !== texts.length) return [...layers];
+
+  const layout = birthLayoutForFront(visible, input, frontWcm, frontHcm, bg);
+  if (!layout || layout.placements.length === 0 || layout.tooLong.length > 0 || layout.tooWide) return [...layers];
+
+  // Hur mycket högre barnen kunde stå innan de når sin gräns: rutans
+  // överkant (mössan inräknad), eller texten när den står ovanför.
+  const boxTopCm = (top / 100) * frontHcm;
+  const limits = textAboveLimits(visible, fig, frontHcm);
+  const crownLimit = limits?.crownTopCm ?? boxTopCm;
+  const hatLimit = limits?.headroomTopCm ?? boxTopCm;
+  const slackCm = Math.min(
+    ...layout.placements.map((p) => {
+      const headroom = (p.fig.headroom / 1000) * p.lengthCm;
+      return Math.min(p.crownCm - crownLimit, p.crownCm - headroom - hatLimit);
+    }),
+  );
+  if (!(slackCm > MIN_SLACK_CM)) return [...layers];
+
+  const surplus = (slackCm / frontHcm) * 100;
+  const down = surplus * OPTICAL_TOP;
+  const up = surplus - down;
+  const aboveIds = new Set(above.map((t) => t.id));
+  const belowIds = new Set(below.map((t) => t.id));
+  return layers.map((l) => {
+    if (l.id === fig.id) return { ...l, yPct: l.yPct + down, hPct: l.hPct - surplus };
+    if (aboveIds.has(l.id)) return { ...l, yPct: l.yPct + down };
+    if (belowIds.has(l.id)) return { ...l, yPct: l.yPct - up };
+    return l;
   });
 }
 

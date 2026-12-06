@@ -129,30 +129,43 @@ const group = (parts: Part[], transform: string | null = null): GroupPart => ({ 
 
 // ---------------------------------------------------------------- händer och fötter
 
-/** Löst knuten bebisnäve. d = handled→fingrar, inner = ±1 tummens sida (i perp(d)). */
+/** Löst knuten bebisnäve sedd från handflatans sida. Bebisen ligger på rygg
+ *  med handryggen mot underlaget, så man ser in i handen: fingrarna är böjda
+ *  in mot handflatan med topparna mot handleden, tummen ligger över
+ *  pekfingret och ett veck markerar handflatan. d = handled→fingrar,
+ *  inner = ±1 tummens sida (i perp(d)). */
 function fist(wrist: Pt, dIn: Pt, inner: number, track: Pt[], r = 34): [string[], Part[]] {
   const d = norm(dIn);
   const n = perp(d);
   const ang = angleOf(d);
   const C = add(wrist, mul(d, r * 0.55));
+  // u längs d (mot fingrarna), v mot tummens sida, båda i r
+  const P = (u: number, v: number): Pt => add(C, add(mul(d, u * r), mul(n, v * r * inner)));
   track.push(...ellipsePts(C, r + 10, r + 10, 0, 12));
+  // handflatan och de böjda fingrarnas rundade ytterkant
   const base = [ellipse(C, r * 0.95, r * 1.0, ang, 36)];
-  // fyra krökta fingrar ger en mjukt bågad kant
-  for (const o of [-0.66, -0.22, 0.22, 0.66]) {
-    const q = add(add(C, mul(d, r * (Math.abs(o) < 0.5 ? 0.62 : 0.5))), mul(n, r * o * inner));
-    base.push(circle(q, r * 0.36, 20));
+  for (const [u, v] of [
+    [0.48, -0.62],
+    [0.6, -0.2],
+    [0.56, 0.24],
+  ] as const) {
+    base.push(circle(P(u, v), r * 0.38, 20));
   }
+  // tummen: en rund valk på tumsidan med toppen in mot pekfingret
+  base.push(tube([P(-0.5, 0.74), P(0.16, 0.66)], [[0, r * 0.38], [1, r * 0.3]]));
   const parts: Part[] = [];
-  for (const o of [-0.44, 0, 0.44]) {
-    const a = add(add(C, mul(d, r * 0.5)), mul(n, r * o * inner));
-    const b = add(add(C, mul(d, r * 0.92 - Math.abs(o) * r * 0.12)), mul(n, r * o * inner));
-    parts.push(stroke(line(a, b), "crease", 2.8, 0.75));
+  // fingertopparna vilar i handflatan: små bågar mot handleden, med naglarna…
+  const U0 = 0.34;
+  for (const v of [-0.62, -0.2, 0.22]) {
+    parts.push(stroke(qline(P(U0, v - 0.21), P(U0 - 0.36, v), P(U0, v + 0.21)), "crease", 2.6, 0.7));
+    parts.push(stroke(qline(P(U0 - 0.06, v - 0.08), P(U0 - 0.17, v), P(U0 - 0.06, v + 0.08)), "crease", 1.8, 0.35));
   }
-  // tummen ligger över pekfingret
-  const side = mul(n, inner);
-  const t0 = add(add(C, mul(side, r * 0.92)), mul(d, -r * 0.18));
-  const t1 = add(add(C, mul(side, r * 0.3)), mul(d, r * 0.42));
-  parts.push(shape([tube([t0, t1], [[0, r * 0.3], [1, r * 0.25]])], "skin"));
+  // …och fingrarna skiljs åt upp mot ytterkanten
+  for (const v of [-0.41, 0.01]) parts.push(stroke(line(P(U0, v), P(0.74, v)), "crease", 2.4, 0.55));
+  // tummen ligger längs pekfingret med toppen mot fingertopparna
+  parts.push(stroke(smooth([P(-0.7, 0.5), P(-0.25, 0.4), P(0.12, 0.42), P(0.3, 0.6), P(0.2, 0.84)], false), "crease", 2.6, 0.65));
+  // veck i handflatan under fingertopparna
+  parts.push(stroke(qline(P(-0.1, -0.66), P(-0.4, -0.32), P(-0.36, 0.1)), "crease", 2.2, 0.4));
   return [base, parts];
 }
 

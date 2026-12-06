@@ -172,6 +172,23 @@ describe("Födelsetavlans kundpanel", () => {
     expect(document.body.textContent).toContain("Ryms i 1:1 på 40×50 · 50×70 · 70×100.");
   });
 
+  it("på ett större format centreras barnen och texten, men passformen räknas som förut", () => {
+    render(<Harness />);
+    typeInto(input("birth-name"), "Alva");
+    typeInto(input("birth-length"), "56");
+    act(() => button("Över, höger").click());
+    act(() => useEditorStore.setState({ size: "70x100" }));
+    const shown = st().templateLayers();
+    const fit = st().birthFitLayers();
+    const y = (ls: typeof shown, id: string) => ls.find((l) => l.id === id)!.yPct;
+    // Visningen och trycket: texten flyttar ner mot barnet…
+    expect(y(shown, BIRTH_LAYER_IDS.names)).toBeGreaterThan(y(fit, BIRTH_LAYER_IDS.names) + 5);
+    // …medan formatlistan och spärren räknar på mallens rutor.
+    expect(y(fit, BIRTH_LAYER_IDS.names)).toBeCloseTo(2.5, 6);
+    expect(st().orderBlockReason()).toBeNull();
+    expect(document.body.textContent).toContain("Ryms i 1:1 på 50×70 · 70×100.");
+  });
+
   it("egen rad syns bara när kunden skrivit något", () => {
     render(<Harness />);
     expect(st().hiddenLayerIds[BIRTH_LAYER_IDS.custom]).toBe(true);

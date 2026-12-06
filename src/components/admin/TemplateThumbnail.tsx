@@ -22,6 +22,7 @@ import { SAMPLE_LYRICS, SAMPLE_SONG } from "@/lib/song/sample";
 import { BabyLayerView } from "@/components/editor/layers/BabyLayerView";
 import { birthRenderInput, useBirthStore } from "@/stores/birthStore";
 import { placeBirthLayout } from "@/lib/birth/placement";
+import { composeBirthLayers } from "@/lib/birth/layout";
 import { applyFlowLayout } from "@/lib/flow-layout";
 import { useEditorStore } from "@/stores/editorStore";
 
@@ -95,18 +96,22 @@ export default function TemplateThumbnail({
   const placement = useBirthStore((s) => s.placement);
   const hiddenLayerIds = useEditorStore((s) => s.hiddenLayerIds);
   const isBirth = !!template?.productOptions.birthOptions?.enabled;
+  const birthChildren = useBirthStore((s) => s.children);
+  const birth = useMemo(() => birthRenderInput({ children: birthChildren }), [birthChildren]);
+  // Miniatyren är en 50 cm bred tavla i sina egna proportioner.
+  const birthFrontHcm = width > 0 ? (50 * height) / width : 70;
   const layers = useMemo(() => {
     if (!layout) return [];
     let base = layout.layers;
     if (isBirth) {
       const placed = placeBirthLayout(layout.layers, layout.flow, placement);
       const hidden = (id: string) => !!hiddenLayerIds[id];
-      base = applyFlowLayout(placed.layers, placed.flow, hidden).filter((l) => !hidden(l.id));
+      const flowed = applyFlowLayout(placed.layers, placed.flow, hidden).filter((l) => !hidden(l.id));
+      // Samma centrering av barn och text som i editorn och trycket.
+      base = composeBirthLayers(flowed, birth, 50, birthFrontHcm, layout.background.color);
     }
     return [...base].sort((a, b) => a.zIndex - b.zIndex);
-  }, [layout, isBirth, placement, hiddenLayerIds]);
-  const birthChildren = useBirthStore((s) => s.children);
-  const birth = useMemo(() => birthRenderInput({ children: birthChildren }), [birthChildren]);
+  }, [layout, isBirth, placement, hiddenLayerIds, birth, birthFrontHcm]);
 
   const containerStyle: React.CSSProperties = fill
     ? { background: layout?.background.color }
@@ -179,7 +184,7 @@ export default function TemplateThumbnail({
                 layer={layer}
                 birth={birth}
                 frontWcm={50}
-                frontHcm={width > 0 ? (50 * height) / width : 70}
+                frontHcm={birthFrontHcm}
                 bg={layout.background.color}
               />
             </div>

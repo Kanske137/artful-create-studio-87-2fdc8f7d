@@ -9,7 +9,7 @@ import type { Bounds } from "@/lib/race/types";
 import { useRaceStore } from "@/stores/raceStore";
 import { useSongStore } from "@/stores/songStore";
 import { birthRenderInput, isValidBirthLength, useBirthStore } from "@/stores/birthStore";
-import { birthLayoutForLayers } from "@/lib/birth/layout";
+import { birthLayoutForLayers, composeBirthLayers, frontSizeCm } from "@/lib/birth/layout";
 import { placeBirthLayout } from "@/lib/birth/placement";
 import { raceInactiveLayerIds } from "@/lib/race/derive";
 import { resolveTemplate } from "@/lib/template-migrate";
@@ -466,6 +466,9 @@ export interface EditorState {
   currentPrice: () => number;
   currentLayout: () => ProductConfig["layouts"]["portrait"] | null;
   templateLayers: () => TemplateLayer[];
+  /** Födelsetavla: lagren utan centrering av barn och text (för passformen:
+   *  ryms barnen, största längd per format). Annars samma som templateLayers. */
+  birthFitLayers: () => TemplateLayer[];
   firstMapLayerId: () => string | null;
   firstTextLayerId: () => string | null;
   getMapValue: (id: string) => MapLayerValue | null;
@@ -1843,6 +1846,22 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return config?.layouts[orientation] ?? null;
   },
   templateLayers: () => {
+    const flowed = get().birthFitLayers();
+    const { template, size, orientation, posterBgColor, hiddenLayerIds } = get();
+    if (!template?.productOptions.birthOptions?.enabled) return flowed;
+    // Födelsetavla: har formatet mer plats än barnen behöver centreras barnen
+    // och texten som en grupp (samma uträkning som tryckfilen).
+    const { wCm, hCm } = frontSizeCm(size, orientation);
+    return composeBirthLayers(
+      flowed,
+      birthRenderInput(useBirthStore.getState()),
+      wCm,
+      hCm,
+      posterBgColor,
+      (id) => !!hiddenLayerIds[id],
+    );
+  },
+  birthFitLayers: () => {
     const { template, orientation, config, hiddenLayerIds } = get();
     if (!template) return [];
     const block = getActiveLayoutBlock(template, config?.product_type, get().layoutId)[orientation];
@@ -2056,7 +2075,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (birthEnabled) {
       const birth = useBirthStore.getState();
       if (birth.children.some((c) => !c.name.trim() || !isValidBirthLength(c.lengthCm))) return "birth";
-      const fit = birthLayoutForLayers(layers, birthRenderInput(birth), state.size, state.orientation, state.posterBgColor);
+      // Passformen räknas på mallens ocentrerade rutor.
+      const fitLayers = state.birthFitLayers().filter((l) => !state.hiddenLayerIds[l.id]);
+      const fit = birthLayoutForLayers(fitLayers, birthRenderInput(birth), state.size, state.orientation, state.posterBgColor);
       if (fit && (fit.tooLong.length > 0 || fit.tooWide)) return "birthFit";
     }
 
