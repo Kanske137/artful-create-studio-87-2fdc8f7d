@@ -268,7 +268,8 @@ describe("barnens tillstånd", () => {
     let kids = useBirthStore.getState().children;
     expect(kids).toHaveLength(3);
     expect(kids.map((c) => c.gaze)).toEqual(["right", "center", "left"]);
-    expect(kids.map((c) => c.pose)).toEqual(["inlindad", "inlindad", "inlindad"]);
+    // Syskonen får det första barnets pose (Sover som standard).
+    expect(kids.map((c) => c.pose)).toEqual(["sover", "sover", "sover"]);
     expect(new Set(kids.map((c) => c.cloth)).size).toBe(3);
     expect(kids[2]!.dateISO).toBe("2026-03-12");
     expect(kids[0]!.name).toBe("Alva");
@@ -280,6 +281,19 @@ describe("barnens tillstånd", () => {
     expect(kids).toHaveLength(2);
     expect(kids[0]!.name).toBe("Alva");
     expect(birthGazeFor(0, 1)).toBe("center");
+  });
+
+  it("fler barn följer det första barnets pose och ändrar inte poser som kunden redan valt", () => {
+    const s = useBirthStore.getState();
+    s.updateChild(0, { pose: "gosar" });
+    s.setCount(2);
+    expect(useBirthStore.getState().children.map((c) => c.pose)).toEqual(["gosar", "gosar"]);
+    useBirthStore.getState().updateChild(1, { pose: "stracker" });
+    useBirthStore.getState().setCount(3);
+    expect(useBirthStore.getState().children.map((c) => c.pose)).toEqual(["gosar", "stracker", "gosar"]);
+    useBirthStore.getState().reset();
+    useBirthStore.getState().setCount(2);
+    expect(useBirthStore.getState().children.map((c) => c.pose)).toEqual(["sover", "sover"]);
   });
 
   it("Hand i hand slås på för två barn och ger tillbaka poserna när det stängs av", () => {

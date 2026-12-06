@@ -142,19 +142,31 @@ describe("Födelsetavlans kundpanel", () => {
     expect(st().hiddenLayerIds[BIRTH_LAYER_IDS.scale]).toBe(true);
   });
 
-  it("tvillingar: två barn, inlindade och vända mot varandra, båda namnen på tavlan", () => {
+  it("tvillingar: två barn i det första barnets pose, vända mot varandra, båda namnen på tavlan", () => {
     render(<Harness />);
     typeInto(input("birth-name"), "Saga");
     typeInto(input("birth-length"), "48");
     act(() => button("2 barn").click());
     const kids = useBirthStore.getState().children;
     expect(kids).toHaveLength(2);
-    expect(kids.map((c) => c.pose)).toEqual(["inlindad", "inlindad"]);
+    expect(kids.map((c) => c.pose)).toEqual(["sover", "sover"]);
     expect(kids.map((c) => c.gaze)).toEqual(["right", "left"]);
     expect(st().orderBlockReason()).toBe("birth");
     typeInto(input("birth-name"), "Elis");
     typeInto(input("birth-length"), "49");
     expect(textOf(BIRTH_LAYER_IDS.names)).toBe("Saga & Elis");
+    // Två sovande barn ryms inte bredvid varandra på 50×70: panelen föreslår
+    // ett större format i stället för att byta pose åt kunden.
+    expect(st().orderBlockReason()).toBe("birthFit");
+    act(() => button("Byt till 70×100 så ryms allt i 1:1").click());
+    expect(st().size).toBe("70x100");
+    expect(st().orderBlockReason()).toBeNull();
+    // Inlindade tvillingar ryms på 50×70.
+    act(() => useEditorStore.setState({ size: "50x70" }));
+    act(() => {
+      useBirthStore.getState().updateChild(0, { pose: "inlindad" });
+      useBirthStore.getState().updateChild(1, { pose: "inlindad" });
+    });
     expect(st().orderBlockReason()).toBeNull();
   });
 

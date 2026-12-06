@@ -68,10 +68,6 @@ export function birthGazeFor(i: number, count: number): BirthGaze {
 /** Plaggfärger för syskonen, i tur och ordning (första som inte redan används). */
 const SIBLING_CLOTHS: ClothKey[] = ["dimbla", "rosa", "senap", "salvia", "lera"];
 
-/** Poser där armarna går ut åt sidorna. Flera barn i dem ryms sällan
- *  bredvid varandra i 1:1, så de blir inlindade när kunden väljer fler barn. */
-const WIDE_POSES = new Set(["sover", "stracker"]);
-
 /** Stänger av Hand i hand: barnen får tillbaka posen de hade innan. */
 function withoutHandInHand(children: BirthChild[]): BirthChild[] {
   return children.map((c) => {
@@ -98,11 +94,13 @@ export const useBirthStore = create<BirthStoreState>((set, get) => ({
       set({ children: kept, active: Math.min(get().active, count - 1) });
       return;
     }
-    // Fler barn: samma utseende som det första barnet, i en annan färg.
+    // Fler barn: samma utseende och pose som det första barnet, i en annan
+    // färg. Barn som redan finns behåller posen kunden valt. Ryms barnen inte
+    // bredvid varandra i 1:1 föreslår panelen ett större format eller en
+    // smalare pose (Gosar, Inlindad) i stället för att byta pose åt kunden.
     // Tvillingar och trillingar föds oftast samma dag: datumet följer med.
     const first = cur[0]!;
     const { id: _id, name: _n, dateISO: _d, time: _t, weightG: _w, lengthCm: _l, poseBefore: _p, ...look } = first;
-    const swaddle = WIDE_POSES.has(first.pose);
     const next = [...cur];
     while (next.length < count) {
       const used = new Set(next.map((c) => c.cloth));
@@ -111,11 +109,7 @@ export const useBirthStore = create<BirthStoreState>((set, get) => ({
       child.dateISO = first.dateISO;
       next.push(child);
     }
-    const children = next.map((c, i) => ({
-      ...c,
-      gaze: birthGazeFor(i, count),
-      ...(swaddle && WIDE_POSES.has(c.pose) ? { pose: "inlindad" as const } : {}),
-    }));
+    const children = next.map((c, i) => ({ ...c, gaze: birthGazeFor(i, count) }));
     set({ children, active: cur.length });
   },
   setHandInHand: (on) => {
