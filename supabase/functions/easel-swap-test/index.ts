@@ -34,6 +34,10 @@ const ALLOWED_MODELS: Record<string, { official: boolean; version?: string }> = 
   "easel/ai-avatars": { official: true },
   "fofr/face-swap-with-ideogram": { official: true },
   "google/nano-banana-2": { official: true },
+  // Fordonstestet (/admin/fordonstest, 2026-12-06): scener runt kundens bil/MC.
+  "google/nano-banana-pro": { official: true },
+  "bytedance/seedream-4.5": { official: true },
+  "black-forest-labs/flux-kontext-pro": { official: true },
   "cdingram/face-swap": {
     official: false,
     version: "d1d6ea8c8be89d664a07a457526f7128109dee7030fdac424788d762c71ed111",

@@ -438,6 +438,9 @@ export default function PortraitTestPage() {
               <ArrowLeft className="h-4 w-4" /> Analytics
             </Link>
             <h1 className="mt-1 text-2xl font-semibold">Porträttest: jämför motorer</h1>
+            <Link to="/admin/fordonstest" className="text-sm text-muted-foreground hover:underline">
+              Fordonstest för bil och MC →
+            </Link>
             <p className="text-sm text-muted-foreground">
               Samma foto genom alla motorer. Bara för admin; kunderna påverkas inte och testerna räknas inte i analysen.
             </p>
