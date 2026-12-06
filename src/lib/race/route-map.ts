@@ -28,6 +28,48 @@ export function isRouteLayerId(id: string): boolean {
   return id.startsWith("arthena-route");
 }
 
+/** Det av kartan som kontrollen behöver (gör den testbar utan WebGL). */
+export type RouteRenderProbe = Pick<mapboxgl.Map, "getLayer" | "isSourceLoaded" | "queryRenderedFeatures"> & {
+  triggerRepaint?: () => void;
+};
+
+/** Syns ruttlinjen i kartans senast ritade bildruta? */
+export function isRouteRendered(map: RouteRenderProbe): boolean {
+  try {
+    if (!map.getLayer(L_LINE)) return false;
+    if (!map.isSourceLoaded(SRC_LINE)) return false;
+    return map.queryRenderedFeatures({ layers: [L_LINE] }).length > 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Vänta tills rutten faktiskt ritats innan kartans canvas läses av för
+ * tryckfilen. Mapbox ritar geojson-lagret först när arbetaren bearbetat det;
+ * lästes canvasen före dess blev tryckfilen utan rutt (hände i test 6 dec 2026
+ * när kartan inte hann bli klar inom väntetiden). Kastar efter timeoutMs så
+ * att tryckflödet avbryts och försöker igen, i stället för att skapa en
+ * tryckfil utan rutt.
+ */
+export async function waitForRouteRendered(
+  map: RouteRenderProbe,
+  timeoutMs = 15000,
+  pollMs = 100,
+): Promise<void> {
+  const start = Date.now();
+  for (;;) {
+    if (isRouteRendered(map)) return;
+    if (Date.now() - start >= timeoutMs) throw new Error("Route not rendered");
+    try {
+      map.triggerRepaint?.();
+    } catch {
+      /* noop */
+    }
+    await new Promise((r) => setTimeout(r, pollMs));
+  }
+}
+
 /** Start- och målmarkeringarnas storlek, i px, utifrån linjens tjocklek. */
 function markerRadiusPx(w: number): number {
   return w * 1.35;

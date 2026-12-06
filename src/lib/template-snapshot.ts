@@ -38,7 +38,7 @@ import { renderStarmap } from "./starmap-render";
 import { applyFlowLayout } from "./flow-layout";
 import { wrapPieceLines } from "./text-wrap";
 import { mapPrintView, mapReferencePxPerCm, withDevicePixelRatio, type MapPrintView, type PxRect } from "./map-print-view";
-import { applyRouteToMap, isRouteLayerId, overlayAvoidPct, paddedBounds, routeFitPaddingPx, type RouteRenderOptions, routeMapStyleId, usableBounds } from "./race/route-map";
+import { applyRouteToMap, isRouteLayerId, overlayAvoidPct, paddedBounds, routeFitPaddingPx, type RouteRenderOptions, routeMapStyleId, usableBounds, waitForRouteRendered } from "./race/route-map";
 import { elevationSeries } from "./race/geo";
 import { raceFieldText, raceStatItems } from "./race/derive";
 import { drawElevationProfile } from "./race/render-elevation";
@@ -327,6 +327,13 @@ async function drawMapLayerInner(
       });
     } catch (e) {
       console.warn("[template-snapshot] label toggle failed", e);
+    }
+
+    if (opts.route) {
+      // Rutten måste synas i canvasen innan den läses av: väntetiden ovan
+      // kan gå ut innan geojson-lagret ritats, och då blev tryckfilen utan
+      // rutt. Kastar efter en stund så att flödet försöker igen eller avbryts.
+      await waitForRouteRendered(map);
     }
 
     const mapCanvas = map.getCanvas();
