@@ -9,6 +9,7 @@
 // All template state lives here. Saving writes the whole `template` jsonb to
 // product_configs. Publish stamps `publishedAt` and runs zod validation.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { upgradeBirthTemplate } from "@/lib/birth/seed-template";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ChevronDown, Eye, Image as ImageIcon, Loader2, MapPin, Minus, Mountain, Save, Send, Shapes, Sparkle, Square, Timer, Type, Undo2, Zap } from "lucide-react";
 import { toast } from "sonner";
@@ -1030,6 +1031,22 @@ function StylesSection({
           </p>
         </div>
         <div className="flex items-center gap-2">
+          {template.productOptions.birthOptions?.enabled && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                onChange(upgradeBirthTemplate(template));
+                onSelect(DEFAULT_LAYOUT_ID);
+                toast.success("Stilarna och liggande format är uppdaterade från startmallen", {
+                  description: "Kontrollera och tryck Spara draft eller Publicera.",
+                });
+              }}
+              title="Byter födelsetavlans stilar mot startmallens (version 2) och slår på liggande format. Produktval och översättningar behålls."
+            >
+              Uppdatera från startmallen
+            </Button>
+          )}
           <Button size="sm" variant="outline" onClick={duplicateCurrent}>Duplicera vald</Button>
           <Button size="sm" variant="outline" onClick={addEmpty}>+ Tom stil</Button>
         </div>

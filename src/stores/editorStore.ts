@@ -1871,7 +1871,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       : new Set<string>();
     // Födelsetavla: kundens textplacering (under/över, justering) före flödet.
     const placed = template.productOptions.birthOptions?.enabled
-      ? placeBirthLayout(block.layers, block.flow, useBirthStore.getState().placement)
+      ? placeBirthLayout(block.layers, block.flow, useBirthStore.getState().placement, useBirthStore.getState().children.length)
       : { layers: block.layers, flow: block.flow };
     // Flödesgrupper: dolda lager lämnar inget hål (no-op utan block.flow).
     const flowed = applyFlowLayout(placed.layers, placed.flow, (id) => !!hiddenLayerIds[id] || inactive.has(id));

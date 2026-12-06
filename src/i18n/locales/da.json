@@ -560,8 +560,11 @@
   },
   "birth": {
     "countHeading": "Antal børn",
-    "countOne": "Ét barn",
-    "countTwins": "Tvillinger",
+    "count1": "1 barn",
+    "count2": "2 børn",
+    "count3": "3 børn",
+    "count4": "4 børn",
+    "countHint": "Tvillinger, trillinger eller søskende – hvert barn tegnes i sin egen længde.",
     "childTabs": "Vælg barn",
     "childN": "Barn {{n}}",
     "detailsHeading": "Oplysninger",
@@ -577,6 +580,7 @@
     "lengthRange": "Angiv længden i centimeter, mellem {{min}} og {{max}} cm.",
     "tooLong": "{{name}} kan ikke være i skala 1:1 på dette format. Der er plads til højst {{max}} cm – vælg et større format eller en detalje uden hue.",
     "tooWide": "Børnene kan ikke være ved siden af hinanden i skala 1:1. Vælg Putter sig eller Svøbt for et af børnene, eller et større format.",
+    "tooWideLying": "Børnene kan ikke være over hinanden i skala 1:1. Vælg Putter sig eller Svøbt, et større format eller stående format.",
     "scaleToggle": "Vis linjen ”Tegnet i skala 1:1”",
     "scaleHint": "Barnet tegnes altid i sin rigtige længde. Linjen fortæller det på plakaten.",
     "skinHeading": "Hudfarve",
@@ -653,8 +657,12 @@
     "pose": {
       "sover": "Sover",
       "gosar": "Putter sig",
-      "inlindad": "Svøbt"
+      "inlindad": "Svøbt",
+      "stracker": "Strækker sig"
     },
+    "handInHand": "Hånd i hånd",
+    "handInHandHint": "Børnene holder hinanden i hånden.",
+    "handInHandOn": "Børnene holder hinanden i hånden. Slå det fra for at vælge stilling til hvert barn.",
     "gazeHeading": "Kigger mod",
     "gaze": {
       "left": "Venstre",
@@ -675,6 +683,9 @@
       "overRight": "Over, højre"
     },
     "customLine": "Egen linje (valgfrit)",
-    "customLinePlaceholder": "fx Velkommen til verden"
+    "customLinePlaceholder": "fx Velkommen til verden",
+    "lyingNote1": "Liggende format: barnet ligger med hovedet til venstre.",
+    "lyingNote2": "Liggende format: børnene ligger over hinanden med hovedet til venstre.",
+    "standingNote": "Med tre eller fire børn står børnene ved siden af hinanden, også i liggende format."
   }
 }

@@ -560,8 +560,11 @@
   },
   "birth": {
     "countHeading": "Vauvojen määrä",
-    "countOne": "Yksi vauva",
-    "countTwins": "Kaksoset",
+    "count1": "1 lapsi",
+    "count2": "2 lasta",
+    "count3": "3 lasta",
+    "count4": "4 lasta",
+    "countHint": "Kaksoset, kolmoset tai sisarukset – jokainen lapsi piirretään omaan pituuteensa.",
     "childTabs": "Valitse vauva",
     "childN": "Vauva {{n}}",
     "detailsHeading": "Tiedot",
@@ -577,6 +580,7 @@
     "lengthRange": "Anna pituus senttimetreinä, väliltä {{min}}–{{max}} cm.",
     "tooLong": "{{name}} ei mahdu tähän kokoon mittakaavassa 1:1. Enintään {{max}} cm mahtuu – valitse suurempi koko tai yksityiskohta ilman pipoa.",
     "tooWide": "Vauvat eivät mahdu vierekkäin mittakaavassa 1:1. Valitse toiselle Halailee tai Kapaloitu, tai suurempi koko.",
+    "tooWideLying": "Vauvat eivät mahdu päällekkäin mittakaavassa 1:1. Valitse Halailee tai Kapaloitu, suurempi koko tai pystytaulu.",
     "scaleToggle": "Näytä rivi ”Piirretty mittakaavassa 1:1”",
     "scaleHint": "Vauva piirretään aina todelliseen pituuteensa. Rivi kertoo sen julisteessa.",
     "skinHeading": "Ihonsävy",
@@ -653,8 +657,12 @@
     "pose": {
       "sover": "Nukkuu",
       "gosar": "Halailee",
-      "inlindad": "Kapaloitu"
+      "inlindad": "Kapaloitu",
+      "stracker": "Venyttelee"
     },
+    "handInHand": "Käsi kädessä",
+    "handInHandHint": "Vauvat pitävät toisiaan kädestä.",
+    "handInHandOn": "Vauvat pitävät toisiaan kädestä. Poista valinta, niin voit valita asennon kummallekin.",
     "gazeHeading": "Katsoo",
     "gaze": {
       "left": "Vasemmalle",
@@ -675,6 +683,9 @@
       "overRight": "Yllä, oikea"
     },
     "customLine": "Oma rivi (valinnainen)",
-    "customLinePlaceholder": "esim. Tervetuloa maailmaan"
+    "customLinePlaceholder": "esim. Tervetuloa maailmaan",
+    "lyingNote1": "Vaakataulu: vauva makaa pää vasemmalla.",
+    "lyingNote2": "Vaakataulu: vauvat makaavat päällekkäin pää vasemmalla.",
+    "standingNote": "Kolme tai neljä lasta ovat vierekkäin myös vaakataulussa."
   }
 }

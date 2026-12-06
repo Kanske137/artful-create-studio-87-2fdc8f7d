@@ -3,7 +3,7 @@
 // (drawBirthFront), så mössor och hår får sticka upp ovanför lagrets ruta.
 import { useMemo } from "react";
 import type { TemplateLayer } from "@/lib/template-schema";
-import { drawBirthFront, layoutBirth } from "@/lib/birth/layout";
+import { drawBirthFront, layoutBirth, type BirthSkyInput } from "@/lib/birth/layout";
 import type { BirthRenderInput } from "@/lib/birth/types";
 import { useLayerCanvas } from "./useLayerCanvas";
 
@@ -13,22 +13,27 @@ interface Props {
   frontWcm: number;
   frontHcm: number;
   bg: string;
+  /** Natthimmel: stjärnornas färg och textraderna de ska hålla sig borta från. */
+  sky?: BirthSkyInput | null;
 }
 
-export function BabyLayerView({ layer, birth, frontWcm, frontHcm, bg }: Props) {
+export function BabyLayerView({ layer, birth, frontWcm, frontHcm, bg, sky = null }: Props) {
   const layout = useMemo(
     () =>
       layoutBirth(birth, layer, frontWcm, frontHcm, layer.defaults.style, bg, {
         solid: layer.defaults.solidColor,
         footGapPct: layer.defaults.footGapPct,
+        lying: layer.defaults.lying,
       }),
     [birth, layer, frontWcm, frontHcm, bg],
   );
+  // Himlen jämförs på innehåll: anroparen bygger ett nytt objekt varje rendering.
+  const skyKey = sky ? JSON.stringify(sky) : "";
   const ref = useLayerCanvas(
     (ctx, w, h) => {
-      drawBirthFront(ctx, layout, frontWcm, frontHcm, { x: 0, y: 0, w, h });
+      drawBirthFront(ctx, layout, frontWcm, frontHcm, { x: 0, y: 0, w, h }, sky);
     },
-    [layout, frontWcm, frontHcm],
+    [layout, frontWcm, frontHcm, skyKey],
   );
   return <canvas ref={ref} className="absolute inset-0 w-full h-full" data-testid="baby-layer" aria-hidden="true" />;
 }

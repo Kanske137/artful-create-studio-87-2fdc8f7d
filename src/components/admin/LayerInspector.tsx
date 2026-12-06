@@ -293,6 +293,31 @@ export default function LayerInspector({ config, layer, allLayers, onChange, onL
               />
             </Field>
           )}
+          <label className="flex items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              checked={!!layer.defaults.lying}
+              onChange={(e) => updateDefaults({ lying: e.target.checked ? true : undefined })}
+            />
+            Liggande: ett eller två barn ligger med huvudet åt vänster (tre–fyra står)
+          </label>
+          <label className="flex items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              checked={!!layer.defaults.stars}
+              onChange={(e) => updateDefaults({ stars: e.target.checked ? { color: "#F2E2B3" } : undefined })}
+            />
+            Natthimmel: stjärnor och måne bakom barnen
+          </label>
+          {layer.defaults.stars && (
+            <Field label="Stjärnornas färg">
+              <Input
+                type="color"
+                value={layer.defaults.stars.color}
+                onChange={(e) => updateDefaults({ stars: { color: e.target.value } })}
+              />
+            </Field>
+          )}
         </div>
       )}
       <HiddenByDefaultToggle layer={layer} onChange={onChange} />

@@ -560,8 +560,11 @@
   },
   "birth": {
     "countHeading": "Number of babies",
-    "countOne": "One baby",
-    "countTwins": "Twins",
+    "count1": "1 child",
+    "count2": "2 children",
+    "count3": "3 children",
+    "count4": "4 children",
+    "countHint": "Twins, triplets or siblings – each child is drawn at their own length.",
     "childTabs": "Choose baby",
     "childN": "Baby {{n}}",
     "detailsHeading": "Details",
@@ -577,6 +580,7 @@
     "lengthRange": "Enter the length in centimetres, between {{min}} and {{max}} cm.",
     "tooLong": "{{name}} doesn't fit at 1:1 scale on this format. Up to {{max}} cm fits – choose a larger format, or a detail without a hat.",
     "tooWide": "The babies don't fit side by side at 1:1 scale. Choose Snuggling or Swaddled for one of them, or a larger format.",
+    "tooWideLying": "The babies don’t fit above each other at 1:1 scale. Choose Snuggling or Swaddled, a larger format or portrait.",
     "scaleToggle": "Show the line “Drawn to scale 1:1”",
     "scaleHint": "Your baby is always drawn at real length. The line says so on the poster.",
     "skinHeading": "Skin tone",
@@ -653,8 +657,12 @@
     "pose": {
       "sover": "Sleeping",
       "gosar": "Snuggling",
-      "inlindad": "Swaddled"
+      "inlindad": "Swaddled",
+      "stracker": "Stretching"
     },
+    "handInHand": "Holding hands",
+    "handInHandHint": "The babies hold each other’s hand.",
+    "handInHandOn": "The babies hold each other’s hand. Turn this off to choose a pose for each baby.",
     "gazeHeading": "Looking",
     "gaze": {
       "left": "Left",
@@ -675,6 +683,9 @@
       "overRight": "Above, right"
     },
     "customLine": "Your own line (optional)",
-    "customLinePlaceholder": "e.g. Welcome to the world"
+    "customLinePlaceholder": "e.g. Welcome to the world",
+    "lyingNote1": "Landscape: the baby lies with the head to the left.",
+    "lyingNote2": "Landscape: the babies lie one above the other, heads to the left.",
+    "standingNote": "With three or four children, they stand side by side, also in landscape."
   }
 }

@@ -146,7 +146,7 @@ describe("Födelsetavlans kundpanel", () => {
     render(<Harness />);
     typeInto(input("birth-name"), "Saga");
     typeInto(input("birth-length"), "48");
-    act(() => button("Tvillingar").click());
+    act(() => button("2 barn").click());
     const kids = useBirthStore.getState().children;
     expect(kids).toHaveLength(2);
     expect(kids.map((c) => c.pose)).toEqual(["inlindad", "inlindad"]);

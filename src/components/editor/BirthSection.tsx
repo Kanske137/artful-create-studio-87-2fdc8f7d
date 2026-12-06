@@ -1,5 +1,6 @@
-// Födelsetavlans kundpaneler: Barn (antal, uppgifter, raden "Ritad i skala
-// 1:1"), Utseende, Kläder och Pose. Barnen bor i birthStore; figurlagret ritar
+// Födelsetavlans kundpaneler: Barn (antal 1–4, uppgifter, raden "Ritad i skala
+// 1:1"), Utseende, Kläder och Pose (med Hand i hand för två barn). Barnen bor
+// i birthStore; figurlagret ritar
 // dem i 1:1 och namn/uppgifter-lagren hålls i synk av useBirthTextSync
 // (lib/birth/editor-actions, körs från EditorPage).
 import { useEffect, useMemo, useState } from "react";
@@ -10,13 +11,14 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { useEditorStore } from "@/stores/editorStore";
-import { birthRenderInput, isValidBirthLength, useBirthStore } from "@/stores/birthStore";
+import { birthRenderInput, isBirthHandInHand, isValidBirthLength, useBirthStore } from "@/stores/birthStore";
 import { CLOTH, HAIR, SKIN, figureDrawing, figureSvg, type ClothKey, type FigureStyle, type HairColorKey, type HairKind, type SkinKey } from "@/lib/birth/figure";
-import { birthLayoutForLayers, lookToFigure } from "@/lib/birth/layout";
+import { birthLayoutForLayers, isLying, lookToFigure } from "@/lib/birth/layout";
 import { birthLocale, formatLength, parseLengthInput, parseWeightInput } from "@/lib/birth/text";
 import { scaleLineLayer, useBirthSizeFits } from "@/lib/birth/editor-actions";
 import {
   BIRTH_LENGTH_RANGE,
+  BIRTH_LYING_MAX_CHILDREN,
   BIRTH_MAX_CHILDREN,
   type BirthChild,
   type BirthDetail,
@@ -34,7 +36,7 @@ const CLOTHS = Object.keys(CLOTH) as ClothKey[];
 const DETAILS: BirthDetail[] = ["ingen", "napp", "mossa", "bjornmossa", "rosett"];
 const OUTFITS: BirthOutfit[] = ["body", "pyjamas", "bloja"];
 const PATTERNS: BirthPattern[] = ["ingen", "rand", "prick", "stjarna", "sjukhus"];
-const POSES: BirthPose[] = ["sover", "gosar", "inlindad"];
+const POSES: BirthPose[] = ["sover", "gosar", "inlindad", "stracker"];
 const GAZES: BirthGaze[] = ["left", "center", "right"];
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
@@ -117,7 +119,11 @@ function ChildTabs() {
   const setActive = useBirthStore((s) => s.setActive);
   if (children.length < 2) return null;
   return (
-    <div role="tablist" aria-label={t("birth.childTabs")} className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+    <div
+      role="tablist"
+      aria-label={t("birth.childTabs")}
+      className={cn("grid gap-1 rounded-xl bg-muted p-1", children.length === 2 ? "grid-cols-2" : children.length === 3 ? "grid-cols-3" : "grid-cols-4")}
+    >
       {children.map((c, i) => (
         <button
           key={c.id}
@@ -153,11 +159,15 @@ function useBirthLayout() {
     const layers = birthFitLayers().filter((l) => !hiddenLayerIds[l.id]);
     const baby = layers.find((l) => l.type === "baby");
     const style: FigureStyle = baby && baby.type === "baby" ? baby.defaults.style : "mjuk";
+    const lyingLayer = !!(baby && baby.type === "baby" && baby.defaults.lying);
+    const input = birthRenderInput({ children, placement });
     return {
       layers,
       style,
       bg,
-      layout: birthLayoutForLayers(layers, birthRenderInput({ children, placement }), size, orientation, bg),
+      lyingLayer,
+      lying: isLying(input, lyingLayer),
+      layout: birthLayoutForLayers(layers, input, size, orientation, bg),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [children, placement, hiddenLayerIds, template, layoutId, orientation, size, bg, birthFitLayers]);
@@ -193,7 +203,7 @@ function FitNotices() {
           })}
         </Notice>
       ))}
-      {layout.tooWide && <Notice>{t("birth.tooWide")}</Notice>}
+      {layout.tooWide && <Notice>{t(layout.lying ? "birth.tooWideLying" : "birth.tooWide")}</Notice>}
     </>
   );
 }
@@ -255,9 +265,31 @@ const PLACEMENTS: BirthPlacement[] = [
   { v: "over", h: "right" },
 ];
 
-/** Liten skiss av tavlan: barnet i mitten och textraderna där de hamnar. */
-function PlacementSketch({ p }: { p: BirthPlacement }) {
+/** Liten skiss av tavlan: barnet i mitten och textraderna där de hamnar.
+ *  Liggande format: barnet ligger med huvudet åt vänster. */
+function PlacementSketch({ p, lying }: { p: BirthPlacement; lying: boolean }) {
   const top = p.v === "over";
+  if (lying) {
+    const lineX = (w: number) => (p.h === "left" ? 5 : p.h === "center" ? 21 - w / 2 : 37 - w);
+    const nameY = top ? 3.5 : 20.5;
+    const babyY = top ? 15 : 9;
+    return (
+      <svg viewBox="0 0 42 30" className="h-12 w-auto" aria-hidden="true">
+        <rect x="0.5" y="0.5" width="41" height="29" rx="1.5" className="fill-background stroke-border" />
+        <g className="fill-muted-foreground/45">
+          <circle cx="12" cy={babyY} r="3.4" />
+          <ellipse cx="21" cy={babyY} rx="6" ry="4.2" />
+          <ellipse cx="28.5" cy={babyY - 3.4} rx="3" ry="1.8" />
+          <ellipse cx="28.5" cy={babyY + 3.4} rx="3" ry="1.8" />
+        </g>
+        <g className="fill-foreground/70">
+          <rect x={lineX(11)} y={nameY} width="11" height="2.6" rx="0.6" />
+          <rect x={lineX(16)} y={nameY + 4} width="16" height="1.1" rx="0.5" />
+          <rect x={lineX(13)} y={nameY + 6.2} width="13" height="1.1" rx="0.5" />
+        </g>
+      </svg>
+    );
+  }
   const lineX = (w: number) => (p.h === "left" ? 5 : p.h === "center" ? 15 - w / 2 : 25 - w);
   const nameY = top ? 4 : 33;
   const babyY = top ? 14 : 4;
@@ -284,6 +316,7 @@ function PlacementPicker() {
   const { t } = useTranslation();
   const placement = useBirthStore((s) => s.placement);
   const setPlacement = useBirthStore((s) => s.setPlacement);
+  const { lying } = useBirthLayout();
   return (
     <div className="space-y-2">
       <SectionHeading>{t("birth.placementHeading")}</SectionHeading>
@@ -304,7 +337,7 @@ function PlacementPicker() {
                 active ? "ring-2 ring-primary border-transparent" : "border-border hover:border-foreground/30",
               )}
             >
-              <PlacementSketch p={p} />
+              <PlacementSketch p={p} lying={lying} />
               <span className="text-[10px] text-muted-foreground leading-none">{label}</span>
             </button>
           );
@@ -354,6 +387,39 @@ function ScaleLineToggle() {
   );
 }
 
+/** Liggande format: berättar hur barnen ritas (liggande eller stående). */
+function OrientationNote() {
+  const { t } = useTranslation();
+  const children = useBirthStore((s) => s.children);
+  const { lyingLayer } = useBirthLayout();
+  if (!lyingLayer) return null;
+  return (
+    <p className="text-[11px] text-muted-foreground leading-snug">
+      {t(children.length > BIRTH_LYING_MAX_CHILDREN ? "birth.standingNote" : children.length === 1 ? "birth.lyingNote1" : "birth.lyingNote2")}
+    </p>
+  );
+}
+
+/** Två barn: håller de varandra i handen? (Båda får posen Hand i hand.) */
+function HandInHandToggle() {
+  const { t } = useTranslation();
+  const children = useBirthStore((s) => s.children);
+  const setHandInHand = useBirthStore((s) => s.setHandInHand);
+  if (children.length !== 2) return null;
+  const on = isBirthHandInHand(children);
+  return (
+    <div className="flex items-start justify-between gap-3 rounded-lg border border-border px-3 py-2.5">
+      <div className="space-y-0.5">
+        <Label htmlFor="birth-hand-in-hand" className="text-[12px]">
+          {t("birth.handInHand")}
+        </Label>
+        <p className="text-[11px] text-muted-foreground leading-snug">{t(on ? "birth.handInHandOn" : "birth.handInHandHint")}</p>
+      </div>
+      <Switch id="birth-hand-in-hand" checked={on} onCheckedChange={setHandInHand} />
+    </div>
+  );
+}
+
 export function BirthDetailsSection() {
   const { t, i18n } = useTranslation();
   const children = useBirthStore((s) => s.children);
@@ -374,11 +440,10 @@ export function BirthDetailsSection() {
             label={t("birth.countHeading")}
             value={children.length}
             onChange={setCount}
-            options={[
-              { value: 1, label: t("birth.countOne") },
-              { value: 2, label: t("birth.countTwins") },
-            ]}
+            options={Array.from({ length: BIRTH_MAX_CHILDREN }, (_, i) => ({ value: i + 1, label: t(`birth.count${i + 1}`) }))}
           />
+          <p className="text-[11px] text-muted-foreground leading-snug">{t("birth.countHint")}</p>
+          <OrientationNote />
         </div>
       )}
 
@@ -641,41 +706,48 @@ function PoseThumb({ child, pose, style, bg, uid }: { child: BirthChild; pose: B
 export function BirthPoseSection() {
   const { t } = useTranslation();
   const { child, index, update } = useActiveChild();
+  const children = useBirthStore((s) => s.children);
   const { style, bg } = useBirthLayout();
+  const handInHand = isBirthHandInHand(children);
   return (
     <div className="space-y-5">
-      <ChildTabs />
-      <div className="space-y-2">
-        <SectionHeading>{t("birth.poseHeading")}</SectionHeading>
-        <div className="grid grid-cols-3 gap-2" role="group" aria-label={t("birth.poseHeading")}>
-          {POSES.map((p) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => update({ pose: p })}
-              aria-pressed={child.pose === p}
-              className={cn(
-                "rounded-xl border overflow-hidden text-center transition",
-                child.pose === p ? "ring-2 ring-primary border-transparent" : "border-border hover:border-foreground/30",
-              )}
-            >
-              <div className="aspect-[3/4] p-2" style={{ background: bg }}>
-                <PoseThumb child={child} pose={p} style={style} bg={bg} uid={`pose${index}${p}`} />
-              </div>
-              <div className="py-1.5 text-[12px]">{t(`birth.pose.${p}`)}</div>
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="space-y-2">
-        <SectionHeading>{t("birth.gazeHeading")}</SectionHeading>
-        <Choices
-          label={t("birth.gazeHeading")}
-          value={child.gaze}
-          onChange={(gaze) => update({ gaze })}
-          options={GAZES.map((k) => ({ value: k, label: t(`birth.gaze.${k}`) }))}
-        />
-      </div>
+      <HandInHandToggle />
+      {!handInHand && (
+        <>
+          <ChildTabs />
+          <div className="space-y-2">
+            <SectionHeading>{t("birth.poseHeading")}</SectionHeading>
+            <div className="grid grid-cols-4 gap-2" role="group" aria-label={t("birth.poseHeading")}>
+              {POSES.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => update({ pose: p })}
+                  aria-pressed={child.pose === p}
+                  className={cn(
+                    "rounded-xl border overflow-hidden text-center transition",
+                    child.pose === p ? "ring-2 ring-primary border-transparent" : "border-border hover:border-foreground/30",
+                  )}
+                >
+                  <div className="aspect-[3/4] p-1.5" style={{ background: bg }}>
+                    <PoseThumb child={child} pose={p} style={style} bg={bg} uid={`pose${index}${p}`} />
+                  </div>
+                  <div className="py-1.5 text-[11px] leading-tight">{t(`birth.pose.${p}`)}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-2">
+            <SectionHeading>{t("birth.gazeHeading")}</SectionHeading>
+            <Choices
+              label={t("birth.gazeHeading")}
+              value={child.gaze}
+              onChange={(gaze) => update({ gaze })}
+              options={GAZES.map((k) => ({ value: k, label: t(`birth.gaze.${k}`) }))}
+            />
+          </div>
+        </>
+      )}
       <FitNotices />
     </div>
   );

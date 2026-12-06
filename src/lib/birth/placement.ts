@@ -7,7 +7,8 @@
 //   bara ordning: textraderna först, sedan figurrutan som växer. Marginalerna
 //   och barnens plats blir desamma.
 // - Annars speglas figuren och textblocket lodrätt kring tavlans mittlinje.
-// Justeringen sätts på alla textrader. Används överallt där tavlan ritas:
+// Justeringen sätts på alla textrader, och med tre eller fyra barn krymps
+// uppgiftsraderna så att de ryms (fitBirthDetails). Används överallt där tavlan ritas:
 // editorn (editorStore.templateLayers), tryckfilen (template-snapshot) och
 // stilbilderna (TemplateThumbnail).
 import type { FlowGroup, TemplateLayer } from "@/lib/template-schema";
@@ -18,11 +19,34 @@ type TextLayer = Extract<TemplateLayer, { type: "text" }>;
 const isBirthText = (l: TemplateLayer): l is TextLayer => l.type === "text" && !!l.defaults.birthField;
 const mirrorY = <T extends { yPct: number; hPct: number }>(x: T): T => ({ ...x, yPct: 100 - x.yPct - x.hPct });
 
+/** Antal uppgiftsrader: ett barn och tvillingar har tre, fler barn en rad
+ *  per barn plus raden med datum och ort. */
+export function birthDetailLines(childCount: number): number {
+  return childCount <= 2 ? 3 : childCount + 1;
+}
+
+/** Uppgiftsrutan är gjord för tre rader. Med tre eller fyra barn krymps
+ *  radavståndet och storleken så att alla rader ryms i samma höjd (och
+ *  barnen behåller sin plats). */
+export function fitBirthDetails(layers: TemplateLayer[], childCount: number): TemplateLayer[] {
+  const lines = birthDetailLines(childCount);
+  if (lines <= 3) return layers;
+  return layers.map((l) => {
+    if (!isBirthText(l) || l.defaults.birthField !== "details" || !l.defaults.fontSizePt) return l;
+    const lh0 = l.defaults.lineHeight ?? 1.2;
+    const lh = Math.min(lh0, 1.3);
+    const k = Math.min(1, (3 * lh0) / (lines * lh)) * 0.99;
+    return { ...l, defaults: { ...l.defaults, lineHeight: lh, fontSizePt: l.defaults.fontSizePt * k } } as TemplateLayer;
+  });
+}
+
 export function placeBirthLayout(
-  layers: TemplateLayer[],
+  rawLayers: TemplateLayer[],
   flow: FlowGroup[] | undefined,
   p: BirthPlacement | null | undefined,
+  childCount = 1,
 ): { layers: TemplateLayer[]; flow: FlowGroup[] | undefined } {
+  const layers = fitBirthDetails(rawLayers, childCount);
   if (!p) return { layers, flow };
   const baby = layers.find((l) => l.type === "baby");
   const textIds = new Set(layers.filter(isBirthText).map((l) => l.id));

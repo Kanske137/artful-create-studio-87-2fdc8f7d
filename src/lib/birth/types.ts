@@ -2,7 +2,8 @@
 // förhandsvisningen och tryckfilen.
 import type { ClothKey, HairColorKey, HairKind, PatternKey, SkinKey } from "./figure";
 
-export type BirthPose = "sover" | "gosar" | "inlindad";
+/** "handihand" sätts bara av "Hand i hand" (två barn, se birthStore). */
+export type BirthPose = "sover" | "gosar" | "inlindad" | "stracker" | "handihand";
 export type BirthOutfit = "body" | "pyjamas" | "bloja";
 export type BirthDetail = "ingen" | "napp" | "mossa" | "bjornmossa" | "rosett";
 export type BirthGaze = "left" | "center" | "right";
@@ -29,6 +30,8 @@ export interface BirthLook {
 
 export interface BirthChild extends BirthLook {
   id: string;
+  /** Posen före "Hand i hand", så att den kommer tillbaka när kunden stänger av. */
+  poseBefore?: BirthPose;
   name: string;
   /** ÅÅÅÅ-MM-DD, tomt = inte angivet. */
   dateISO: string;
@@ -53,7 +56,11 @@ export interface BirthRenderInput {
   placement?: BirthPlacement;
 }
 
-export const BIRTH_MAX_CHILDREN = 2;
+export const BIRTH_MAX_CHILDREN = 4;
+
+/** Liggande format: så här många barn ritas liggande (ovanför varandra).
+ *  Fler barn står bredvid varandra, som på stående tavlor. */
+export const BIRTH_LYING_MAX_CHILDREN = 2;
 
 /** Rimliga födelselängder. Utanför spannet spärras beställningen. */
 export const BIRTH_LENGTH_RANGE = { min: 25, max: 65 } as const;

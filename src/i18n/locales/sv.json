@@ -560,8 +560,11 @@
   },
   "birth": {
     "countHeading": "Antal barn",
-    "countOne": "Ett barn",
-    "countTwins": "Tvillingar",
+    "count1": "1 barn",
+    "count2": "2 barn",
+    "count3": "3 barn",
+    "count4": "4 barn",
+    "countHint": "Tvillingar, trillingar eller syskon – varje barn ritas i sin egen längd.",
     "childTabs": "Välj barn",
     "childN": "Barn {{n}}",
     "detailsHeading": "Uppgifter",
@@ -577,6 +580,7 @@
     "lengthRange": "Ange längden i centimeter, mellan {{min}} och {{max}} cm.",
     "tooLong": "{{name}} får inte plats i skala 1:1 på det här formatet. Högst {{max}} cm ryms – välj ett större format, eller en detalj utan mössa.",
     "tooWide": "Barnen ryms inte bredvid varandra i skala 1:1. Välj Gosar eller Inlindad för ett av barnen, eller ett större format.",
+    "tooWideLying": "Barnen ryms inte ovanför varandra i skala 1:1. Välj Gosar eller Inlindad, ett större format eller stående format.",
     "scaleToggle": "Visa raden ”Ritad i skala 1:1”",
     "scaleHint": "Barnet ritas alltid i sin riktiga längd. Raden berättar det på tavlan.",
     "skinHeading": "Hudton",
@@ -653,8 +657,12 @@
     "pose": {
       "sover": "Sover",
       "gosar": "Gosar",
-      "inlindad": "Inlindad"
+      "inlindad": "Inlindad",
+      "stracker": "Sträcker"
     },
+    "handInHand": "Hand i hand",
+    "handInHandHint": "Barnen håller varandra i handen.",
+    "handInHandOn": "Barnen håller varandra i handen. Stäng av för att välja pose för varje barn.",
     "gazeHeading": "Tittar åt",
     "gaze": {
       "left": "Vänster",
@@ -675,6 +683,9 @@
       "overRight": "Över, höger"
     },
     "customLine": "Egen rad (valfritt)",
-    "customLinePlaceholder": "t.ex. Välkommen till världen"
+    "customLinePlaceholder": "t.ex. Välkommen till världen",
+    "lyingNote1": "Liggande format: barnet ligger med huvudet åt vänster.",
+    "lyingNote2": "Liggande format: barnen ligger ovanför varandra med huvudet åt vänster.",
+    "standingNote": "Med tre eller fyra barn står barnen bredvid varandra, även i liggande format."
   }
 }

@@ -56,17 +56,17 @@ export function formatBirthTime(hhmm: string, loc: BirthLocale): string {
 const SEP = " · ";
 const join = (parts: Array<string | null | undefined>) => parts.filter((p): p is string => !!p && !!p.trim()).join(SEP);
 
-/** Namnraden: "Alva" eller "Alva & Elis". */
+/** Namnraden: "Alva", "Alva & Elis" eller "Alva, Elis & Maja". */
 export function birthNamesText(children: Pick<BirthChild, "name">[]): string {
-  return children
-    .map((c) => c.name.trim())
-    .filter(Boolean)
-    .join(" & ");
+  const names = children.map((c) => c.name.trim()).filter(Boolean);
+  if (names.length <= 2) return names.join(" & ");
+  return `${names.slice(0, -1).join(", ")} & ${names[names.length - 1]}`;
 }
 
 /** Uppgiftsraderna under namnet. Ett barn: datum och klockslag, vikt och
- *  längd, plats. Tvillingar: gemensamt datum (och plats), sedan en rad per
- *  barn med namn, klockslag, vikt och längd. */
+ *  längd, plats. Flera barn med samma datum (tvillingar, trillingar):
+ *  gemensamt datum (och plats), sedan en rad per barn med namn, klockslag,
+ *  vikt och längd. Syskon med olika datum får datumet på sin egen rad. */
 export function birthDetailsText(
   children: Pick<BirthChild, "name" | "dateISO" | "time" | "weightG" | "lengthCm">[],
   place: string,

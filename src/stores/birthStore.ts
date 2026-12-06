@@ -1,4 +1,4 @@
-// Födelsetavlans kundtillstånd: ett eller två barn med uppgifter (namn,
+// Födelsetavlans kundtillstånd: ett till fyra barn med uppgifter (namn,
 // datum, klockslag, vikt, längd) och utseende, plus födelseort. Hålls
 // separat från editorStore: barnen är inte knutna till ett enskilt lager och
 // ska överleva byte av stil och material.
@@ -10,6 +10,7 @@ import {
   DEFAULT_PLACEMENT,
   PLACEHOLDER_LENGTH_CM,
   type BirthChild,
+  type BirthGaze,
   type BirthLook,
   type BirthPlacement,
   type BirthRenderInput,
@@ -28,6 +29,8 @@ interface BirthStoreState {
   customLine: string;
 
   setCount: (n: number) => void;
+  /** Två barn håller varandra i handen (båda får posen Hand i hand). */
+  setHandInHand: (on: boolean) => void;
   setActive: (i: number) => void;
   updateChild: (i: number, patch: Partial<Omit<BirthChild, "id">>) => void;
   setPlace: (place: string) => void;
@@ -54,16 +57,28 @@ export function newBirthChild(look: Partial<BirthLook> = {}): BirthChild {
   };
 }
 
-/** Tvilling två: samma utseende med annan färg, och båda inlindade och
- *  vända mot varandra (två bebisar med armarna uppåt ryms inte bredvid
- *  varandra i 1:1 på en 50 cm bred tavla). */
-function twinLooks(first: BirthChild): [Partial<BirthLook>, Partial<BirthLook>] {
-  const cloth: ClothKey = first.cloth === "dimbla" ? "rosa" : "dimbla";
-  const swaddle = first.pose === "sover";
-  return [
-    { gaze: "right", ...(swaddle ? { pose: "inlindad" } : {}) },
-    { cloth, gaze: "left", ...(swaddle ? { pose: "inlindad" } : {}) },
-  ];
+/** Var barnen tittar när kunden väljer antal: mot varandra. Två barn mot
+ *  varandra, tre med det mittersta rakt fram, fyra som två par. */
+export function birthGazeFor(i: number, count: number): BirthGaze {
+  if (count <= 1) return "center";
+  if (count === 3) return (["right", "center", "left"] as const)[i] ?? "center";
+  return i % 2 === 0 ? "right" : "left";
+}
+
+/** Plaggfärger för syskonen, i tur och ordning (första som inte redan används). */
+const SIBLING_CLOTHS: ClothKey[] = ["dimbla", "rosa", "senap", "salvia", "lera"];
+
+/** Poser där armarna går ut åt sidorna. Flera barn i dem ryms sällan
+ *  bredvid varandra i 1:1, så de blir inlindade när kunden väljer fler barn. */
+const WIDE_POSES = new Set(["sover", "stracker"]);
+
+/** Stänger av Hand i hand: barnen får tillbaka posen de hade innan. */
+function withoutHandInHand(children: BirthChild[]): BirthChild[] {
+  return children.map((c) => {
+    if (c.pose !== "handihand") return c;
+    const { poseBefore, ...rest } = c;
+    return { ...rest, pose: poseBefore && poseBefore !== "handihand" ? poseBefore : "gosar" };
+  });
 }
 
 const initial = () => ({ children: [newBirthChild()], active: 0, place: "", placement: DEFAULT_PLACEMENT, customLine: "" });
@@ -73,19 +88,50 @@ export const useBirthStore = create<BirthStoreState>((set, get) => ({
 
   setCount: (n) => {
     const count = Math.max(1, Math.min(BIRTH_MAX_CHILDREN, Math.round(n)));
-    const cur = get().children;
-    if (count === cur.length) return;
-    if (count < cur.length) {
-      const first = { ...cur[0]!, gaze: "center" as const };
-      set({ children: [first], active: 0 });
+    const cur = withoutHandInHand(get().children);
+    if (count === cur.length) {
+      if (cur !== get().children) set({ children: cur });
       return;
     }
-    const [a, b] = twinLooks(cur[0]!);
-    const { id: _id, name: _n, dateISO: _d, time: _t, weightG: _w, lengthCm: _l, ...look } = cur[0]!;
-    const second = newBirthChild({ ...look, ...b });
-    // Tvillingar föds oftast samma dag: datumet följer med.
-    second.dateISO = cur[0]!.dateISO;
-    set({ children: [{ ...cur[0]!, ...a }, second], active: 1 });
+    if (count < cur.length) {
+      const kept = cur.slice(0, count).map((c, i) => ({ ...c, gaze: birthGazeFor(i, count) }));
+      set({ children: kept, active: Math.min(get().active, count - 1) });
+      return;
+    }
+    // Fler barn: samma utseende som det första barnet, i en annan färg.
+    // Tvillingar och trillingar föds oftast samma dag: datumet följer med.
+    const first = cur[0]!;
+    const { id: _id, name: _n, dateISO: _d, time: _t, weightG: _w, lengthCm: _l, poseBefore: _p, ...look } = first;
+    const swaddle = WIDE_POSES.has(first.pose);
+    const next = [...cur];
+    while (next.length < count) {
+      const used = new Set(next.map((c) => c.cloth));
+      const cloth = SIBLING_CLOTHS.find((k) => !used.has(k)) ?? look.cloth;
+      const child = newBirthChild({ ...look, cloth });
+      child.dateISO = first.dateISO;
+      next.push(child);
+    }
+    const children = next.map((c, i) => ({
+      ...c,
+      gaze: birthGazeFor(i, count),
+      ...(swaddle && WIDE_POSES.has(c.pose) ? { pose: "inlindad" as const } : {}),
+    }));
+    set({ children, active: cur.length });
+  },
+  setHandInHand: (on) => {
+    const cur = get().children;
+    if (!on) {
+      set({ children: withoutHandInHand(cur) });
+      return;
+    }
+    if (cur.length !== 2) return;
+    set({
+      children: cur.map((c, i) =>
+        c.pose === "handihand"
+          ? { ...c, gaze: birthGazeFor(i, 2) }
+          : { ...c, poseBefore: c.pose, pose: "handihand" as const, gaze: birthGazeFor(i, 2) },
+      ),
+    });
   },
   setActive: (i) => set({ active: Math.max(0, Math.min(get().children.length - 1, i)) }),
   updateChild: (i, patch) =>
@@ -109,6 +155,10 @@ export const useBirthStore = create<BirthStoreState>((set, get) => ({
 export const isValidBirthLength = (cm: number | null): cm is number =>
   cm !== null && cm >= BIRTH_LENGTH_RANGE.min && cm <= BIRTH_LENGTH_RANGE.max;
 
+/** Barnen håller varandra i handen (två barn, båda i posen Hand i hand). */
+export const isBirthHandInHand = (children: BirthChild[]): boolean =>
+  children.length === 2 && children.every((c) => c.pose === "handihand");
+
 /** Det förhandsvisningen och tryckfilen behöver för figurlagret. Utan
  *  angiven längd visas exempellängden (beställning spärras tills den finns). */
 export function birthRenderInput(
@@ -117,7 +167,7 @@ export function birthRenderInput(
   return {
     ...(s.placement ? { placement: s.placement } : {}),
     children: s.children.map((c) => {
-      const { id: _id, name: _n, dateISO: _d, time: _t, weightG: _w, lengthCm, ...look } = c;
+      const { id: _id, name: _n, dateISO: _d, time: _t, weightG: _w, lengthCm, poseBefore: _p, ...look } = c;
       return { look, lengthCm: isValidBirthLength(lengthCm) ? lengthCm : PLACEHOLDER_LENGTH_CM };
     }),
   };

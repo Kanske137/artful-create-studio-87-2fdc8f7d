@@ -30,6 +30,7 @@ import { LyricsView, WaveformView } from "@/components/editor/layers/SongLayerVi
 import { SAMPLE_LYRICS, SAMPLE_SONG } from "@/lib/song/sample";
 import { SAMPLE_ELEVATION, SAMPLE_SPLITS, SAMPLE_STATS } from "@/lib/race/sample";
 import { BabyLayerInBox } from "@/components/editor/layers/BabyLayerView";
+import { birthSkyFor } from "@/lib/birth/layout";
 import { sampleBirthInput } from "@/lib/birth/layout";
 import { AcrylicCornerOverlay } from "@/components/editor/AcrylicCornerOverlay";
 
@@ -192,9 +193,10 @@ export default function LayerCanvas({
           <BabyLayerInBox
             layer={layer}
             birth={SAMPLE_BIRTH}
-            frontWcm={50}
-            frontHcm={size.w > 0 ? (50 * size.h) / size.w : 70}
+            frontWcm={size.w > size.h ? 70 : 50}
+            frontHcm={size.w > 0 ? ((size.w > size.h ? 70 : 50) * size.h) / size.w : 70}
             bg={background}
+            sky={birthSkyFor(layer, [])}
           />
         );
       case "splits":

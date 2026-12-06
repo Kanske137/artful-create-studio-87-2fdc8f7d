@@ -551,6 +551,13 @@ export const babyDefaultsSchema = z.object({
   /** Luft under hälarna inne i rutan (% av framsidans höjd), så att texten
    *  under barnen inte ligger an mot fötterna när rutan växer i ett flöde. */
   footGapPct: z.number().min(0).max(20).optional(),
+  /** Liggande: ett eller två barn ritas liggande med huvudet åt vänster
+   *  (längden centreras i rutans bredd). Tre eller fyra barn står bredvid
+   *  varandra. Används i födelsetavlans liggande format. */
+  lying: z.boolean().optional(),
+  /** Natthimmel: dekorativa stjärnor och en måne i den här färgen bakom
+   *  barnen (inte himlen en viss natt). */
+  stars: z.object({ color: hexColorSchema }).optional(),
 });
 export type BabyDefaults = z.infer<typeof babyDefaultsSchema>;
 

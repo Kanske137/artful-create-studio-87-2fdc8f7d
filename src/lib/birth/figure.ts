@@ -169,8 +169,10 @@ function fist(wrist: Pt, dIn: Pt, inner: number, track: Pt[], r = 34): [string[]
   return [base, parts];
 }
 
+const OPEN_HAND_R = 29;
+
 /** Avslappnad öppen bebishand med handflatan upp. */
-function openHand(wrist: Pt, dIn: Pt, inner: number, track: Pt[], r = 29): [string[], Part[]] {
+function openHand(wrist: Pt, dIn: Pt, inner: number, track: Pt[], r = OPEN_HAND_R): [string[], Part[]] {
   const d = norm(dIn);
   const n = perp(d);
   const side = mul(n, inner);
@@ -564,6 +566,8 @@ interface Built {
   parts: Part[];
   track: Pt[];
   headC: Pt;
+  /** Den öppna handens mitt (handflatan) när en arm sträcks ut, annars null. */
+  reach: Pt | null;
 }
 
 function build(o: FigureOptions): Built {
@@ -578,6 +582,7 @@ function build(o: FigureOptions): Built {
   if (outfit === "lindad") return buildSwaddle(o, head, track);
 
   const armLayers: Record<"L" | "R", Part[]> = { L: [], R: [] };
+  let reach: Pt | null = null;
   for (const side of ["L", "R"] as const) {
     const a = pose.arms[side];
     const ctrl = a.ctrl;
@@ -592,6 +597,9 @@ function build(o: FigureOptions): Built {
       hand = fist(wrist, dirv, a.front ? -inner : inner, track);
     } else {
       hand = openHand(wrist, dirv, side === "R" ? -1 : 1, track);
+      // handflatans mitt, samma punkt som openHand ritar handflatan kring
+      const pc = add(wrist, mul(norm(dirv), OPEN_HAND_R * 0.95));
+      if (!reach || Math.abs(pc[0]) > Math.abs(reach[0])) reach = pc;
     }
     p.push(shape([tube(ctrl, ARM_K, { track, smoothIter: 3 }), ...hand[0]], "skin"));
     if (outfit === "bloja") p.push(stroke(arcAcross(ctrl, ARM_K, 1.88, 0.62, -0.3), "crease", 3.2, 0.75));
@@ -672,7 +680,7 @@ function build(o: FigureOptions): Built {
   for (const side of ["L", "R"] as const) if (pose.arms[side].front) parts.push(...armLayers[side]);
   parts.push(chinShadow);
   parts.push(...headGroup(o, head, track));
-  return { parts, track, headC: head.c };
+  return { parts, track, headC: head.c, reach };
 }
 
 function buildSwaddle(o: FigureOptions, head: HeadOpts, track: Pt[]): Built {
@@ -705,7 +713,7 @@ function buildSwaddle(o: FigureOptions, head: HeadOpts, track: Pt[]): Built {
   parts.push(shape([smooth([[-124, 250], [-46, 300], [46, 300], [124, 250], [104, 318], [0, 348], [-104, 318]])], "fold"));
   parts.push(decor(ellipse([hx, hy + HEAD_RY - 4], 84, 22, 0, 24), "gshadow", 0.3));
   parts.push(...headGroup(o, head, track));
-  return { parts, track, headC: head.c };
+  return { parts, track, headC: head.c, reach: null };
 }
 
 // ---------------------------------------------------------------- stilar
@@ -861,6 +869,10 @@ export interface FigureDrawing {
   maxx: number;
   /** Hur högt hår, mössa eller huva når ovanför hjässan (normaliserade enheter). */
   headroom: number;
+  /** Den utsträckta öppna handens mitt efter normaliseringen (speglad när
+   *  figuren är vänd åt vänster), eller null. Används när två barn håller
+   *  varandra i handen. */
+  reach: Pt | null;
 }
 
 /** Hur högt det som sticker upp över hjässan når, i ritverktygets enheter. */
@@ -903,7 +915,7 @@ export function figureDrawing(o: FigureOptions, style: FigureStyle, bg: string):
 }
 
 function buildDrawing(o: FigureOptions, style: FigureStyle, bg: string): FigureDrawing {
-  const { parts, track, headC } = build(o);
+  const { parts, track, headC, reach: rawReach } = build(o);
   const C = roleColors(o, style, bg);
   const patterns = patternSpecs(o, style, C, bg);
   const ops = resolve(parts, o, style, bg, Object.keys(patterns).length > 0);
@@ -915,7 +927,8 @@ function buildDrawing(o: FigureOptions, style: FigureStyle, bg: string): FigureD
   let minx = Math.min(...xs) * s;
   let maxx = Math.max(...xs) * s;
   if (mirror) [minx, maxx] = [-maxx, -minx];
-  return { ops, patterns, s, top, mirror, minx, maxx, headroom: headroomFor(o) * s };
+  const reach: Pt | null = rawReach ? [(mirror ? -1 : 1) * rawReach[0] * s, (rawReach[1] - top) * s] : null;
+  return { ops, patterns, s, top, mirror, minx, maxx, headroom: headroomFor(o) * s, reach };
 }
 
 // ---------------------------------------------------------------- SVG

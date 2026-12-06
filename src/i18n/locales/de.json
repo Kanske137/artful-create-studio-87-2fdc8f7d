@@ -560,8 +560,11 @@
   },
   "birth": {
     "countHeading": "Anzahl Babys",
-    "countOne": "Ein Baby",
-    "countTwins": "Zwillinge",
+    "count1": "1 Kind",
+    "count2": "2 Kinder",
+    "count3": "3 Kinder",
+    "count4": "4 Kinder",
+    "countHint": "Zwillinge, Drillinge oder Geschwister – jedes Kind wird in seiner eigenen Länge gezeichnet.",
     "childTabs": "Baby wählen",
     "childN": "Baby {{n}}",
     "detailsHeading": "Angaben",
@@ -577,6 +580,7 @@
     "lengthRange": "Gib die Größe in Zentimetern an, zwischen {{min}} und {{max}} cm.",
     "tooLong": "{{name}} passt in diesem Format nicht im Maßstab 1:1. Höchstens {{max}} cm haben Platz – wähle ein größeres Format oder ein Detail ohne Mütze.",
     "tooWide": "Die Babys passen im Maßstab 1:1 nicht nebeneinander. Wähle für eines Kuschelt oder Gepuckt, oder ein größeres Format.",
+    "tooWideLying": "Die Babys passen im Maßstab 1:1 nicht übereinander. Wähle Kuschelt oder Gepuckt, ein größeres Format oder Hochformat.",
     "scaleToggle": "Zeile „Gezeichnet im Maßstab 1:1“ anzeigen",
     "scaleHint": "Dein Baby wird immer in echter Größe gezeichnet. Die Zeile sagt es auf dem Poster.",
     "skinHeading": "Hautton",
@@ -653,8 +657,12 @@
     "pose": {
       "sover": "Schläft",
       "gosar": "Kuschelt",
-      "inlindad": "Gepuckt"
+      "inlindad": "Gepuckt",
+      "stracker": "Streckt sich"
     },
+    "handInHand": "Hand in Hand",
+    "handInHandHint": "Die Babys halten sich an der Hand.",
+    "handInHandOn": "Die Babys halten sich an der Hand. Schalte es aus, um für jedes Baby eine Pose zu wählen.",
     "gazeHeading": "Schaut nach",
     "gaze": {
       "left": "Links",
@@ -675,6 +683,9 @@
       "overRight": "Oben, rechts"
     },
     "customLine": "Eigene Zeile (optional)",
-    "customLinePlaceholder": "z. B. Willkommen auf der Welt"
+    "customLinePlaceholder": "z. B. Willkommen auf der Welt",
+    "lyingNote1": "Querformat: Das Baby liegt mit dem Kopf nach links.",
+    "lyingNote2": "Querformat: Die Babys liegen übereinander, mit dem Kopf nach links.",
+    "standingNote": "Bei drei oder vier Kindern stehen sie nebeneinander, auch im Querformat."
   }
 }

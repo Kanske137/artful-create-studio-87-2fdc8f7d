@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { templateSchema, type Template } from "@/lib/template-schema";
 import { collectTranslatableStrings, localizeTemplate } from "@/lib/template-i18n";
 import { SAME_IN_ALL_LANGUAGES, TEMPLATE_STRINGS } from "@/i18n/template-strings";
-import { applyBirthSeed, BIRTH_LAYER_IDS, BIRTH_SIZES, BIRTH_STYLE_KEYS } from "./seed-template";
+import { applyBirthSeed, BIRTH_LAYER_IDS, BIRTH_SIZES, BIRTH_STYLE_KEYS, upgradeBirthTemplate } from "./seed-template";
 import { birthLayoutForLayers, sampleBirthInput } from "./layout";
 import { applyFlowLayout } from "@/lib/flow-layout";
 
@@ -32,22 +32,72 @@ const blocks = (t: Template) => [
 ];
 
 describe("födelsetavlans startmall", () => {
-  it("är en giltig, stående mall med barnpanelerna påslagna och formaten där barn ryms", () => {
+  it("är en giltig mall (stående som standard, liggande valbart) med barnpanelerna påslagna och formaten där barn ryms", () => {
     expect(tpl.productOptions.birthOptions?.enabled).toBe(true);
-    expect(tpl.orientations).toEqual(["portrait"]);
+    expect(tpl.orientations).toEqual(["portrait", "landscape"]);
+    expect(tpl.defaultOrientation).toBe("portrait");
     expect(tpl.productOptions.poster?.allowedSizes).toEqual([...BIRTH_SIZES]);
     expect(blocks(tpl)).toHaveLength(BIRTH_STYLE_KEYS.length);
   });
 
-  it("delar lager-id mellan alla stilar och har både Mjuk och Linje", () => {
+  it("delar lager-id mellan alla stilar och format och har Mjuk, Linje, Tecknad och Siluett", () => {
     const styles = new Set<string>();
     for (const b of blocks(tpl)) {
-      const layers = b.block.portrait.layers;
-      expect(layers.map((l) => l.id).sort(), b.name).toEqual(Object.values(BIRTH_LAYER_IDS).sort());
-      const fig = layers.find((l) => l.type === "baby");
-      if (fig?.type === "baby") styles.add(fig.defaults.style);
+      for (const o of ["portrait", "landscape"] as const) {
+        const layers = b.block[o].layers;
+        expect(layers.map((l) => l.id).sort(), `${b.name} ${o}`).toEqual(Object.values(BIRTH_LAYER_IDS).sort());
+        const fig = layers.find((l) => l.type === "baby");
+        if (fig?.type === "baby") styles.add(fig.defaults.style);
+      }
     }
-    expect([...styles].sort()).toEqual(["linje", "mjuk"]);
+    expect([...styles].sort()).toEqual(["linje", "mjuk", "siluett", "tecknad"]);
+  });
+
+  it("liggande format: barnen ligger, stående: de står; siluetter har färg och natthimlen stjärnor", () => {
+    for (const b of blocks(tpl)) {
+      const p = b.block.portrait.layers.find((l) => l.type === "baby")!;
+      const l = b.block.landscape.layers.find((x) => x.type === "baby")!;
+      if (p.type !== "baby" || l.type !== "baby") throw new Error("figurlager saknas");
+      expect(p.defaults.lying, b.name).toBeFalsy();
+      expect(l.defaults.lying, b.name).toBe(true);
+      expect(b.block.landscape.aspect).toBe("4:3");
+      if (p.defaults.style === "siluett") expect(p.defaults.solidColor, b.name).toMatch(/^#[0-9A-F]{6}$/i);
+      expect(!!p.defaults.stars, b.name).toBe(b.name.startsWith("Natthimmel"));
+      expect(!!l.defaults.stars, b.name).toBe(b.name.startsWith("Natthimmel"));
+    }
+  });
+
+  it("liggande: ett barn på 51 cm ryms på 50×70 och 70×100, men inte på 40×50", () => {
+    const b = blocks(tpl)[0]!.block.landscape;
+    const hidden = new Set<string>([BIRTH_LAYER_IDS.custom, BIRTH_LAYER_IDS.scale]);
+    const flowed = applyFlowLayout(b.layers, b.flow, (id) => hidden.has(id)).filter((l) => !hidden.has(l.id));
+    const kid = { children: [{ look: sampleBirthInput().children[0]!.look, lengthCm: 51 }] };
+    const fit = (size: string) => {
+      const l = birthLayoutForLayers(flowed, kid, size, "landscape", "#FFFFFF")!;
+      return l.lying && l.tooLong.length === 0 && !l.tooWide;
+    };
+    expect(fit("50x70")).toBe(true);
+    expect(fit("70x100")).toBe(true);
+    expect(fit("40x50")).toBe(false);
+  });
+
+  it("uppdatering av en befintlig födelsetavla behåller produktval, översättningar och publicering", () => {
+    const old: Template = {
+      ...tpl,
+      orientations: ["portrait"],
+      extraLayouts: tpl.extraLayouts.slice(0, 2),
+      productOptions: { ...tpl.productOptions, poster: { enabled: true, allowedSizes: ["50x70"], allowedFrames: ["Ingen", "Ek"] } },
+      i18n: { en: { Alva: "Alva" } },
+      publishedAt: "2026-12-06T10:00:00.000Z",
+    };
+    const up = templateSchema.parse(upgradeBirthTemplate(old));
+    expect(up.orientations).toEqual(["portrait", "landscape"]);
+    expect(up.extraLayouts).toHaveLength(BIRTH_STYLE_KEYS.length - 1);
+    expect(up.productOptions).toEqual(old.productOptions);
+    expect(up.i18n).toEqual(old.i18n);
+    expect(up.publishedAt).toBe(old.publishedAt);
+    // Stilarnas id är oförändrade, så sparade designer hittar sin stil.
+    expect(up.extraLayouts.slice(0, 2).map((x) => x.id)).toEqual(old.extraLayouts.map((x) => x.id));
   });
 
   it("texterna styrs från barnpanelen; egen rad och skalraden är dolda tills kunden vill ha dem", () => {

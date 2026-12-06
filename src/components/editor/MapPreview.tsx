@@ -16,6 +16,7 @@ import { useRaceStore, raceLocaleFor } from "@/stores/raceStore";
 import { LyricsView, WaveformView } from "./layers/SongLayerViews";
 import { songRenderInput, useSongStore } from "@/stores/songStore";
 import { BabyLayerView } from "./layers/BabyLayerView";
+import { birthSkyFor } from "@/lib/birth/layout";
 import { birthRenderInput, useBirthStore } from "@/stores/birthStore";
 import { elevationSeries } from "@/lib/race/geo";
 import { raceFieldText, raceInactiveLayerIds, raceStatItems } from "@/lib/race/derive";
@@ -1170,7 +1171,14 @@ export function MapPreview({
                   pointerEvents: "none",
                 }}
               >
-                <BabyLayerView layer={l} birth={birth} frontWcm={frontW} frontHcm={frontH} bg={posterBgColor} />
+                <BabyLayerView
+                  layer={l}
+                  birth={birth}
+                  frontWcm={frontW}
+                  frontHcm={frontH}
+                  bg={posterBgColor}
+                  sky={birthSkyFor(l, layers)}
+                />
               </div>
             );
           }

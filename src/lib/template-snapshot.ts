@@ -49,7 +49,7 @@ import { drawWaveform } from "./song/render-waveform";
 import { drawLyrics, ensureLyricsFont } from "./song/render-lyrics";
 import { generateWaveSamples } from "./song/waveform";
 import type { SongRenderInput } from "./song/types";
-import { composeBirthLayers, drawBirthFront, layoutBirth, sampleBirthInput } from "./birth/layout";
+import { birthSkyFor, composeBirthLayers, drawBirthFront, layoutBirth, sampleBirthInput } from "./birth/layout";
 import type { BirthRenderInput } from "./birth/types";
 import { placeBirthLayout } from "./birth/placement";
 
@@ -987,7 +987,7 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
   // samma uträkning som editorns förhandsvisning.
   // Födelsetavla: kundens textplacering, samma som editorns templateLayers.
   const placed = input.template.productOptions.birthOptions?.enabled
-    ? placeBirthLayout(layout.layers, layout.flow, input.birth?.placement)
+    ? placeBirthLayout(layout.layers, layout.flow, input.birth?.placement, input.birth?.children.length ?? 1)
     : { layers: layout.layers, flow: layout.flow };
   const flowed = applyFlowLayout(placed.layers, placed.flow);
   // Födelsetavla: barnen och texten centreras som en grupp när formatet har
@@ -1316,9 +1316,16 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
         frontHcm,
         layer.defaults.style,
         input.livePosterBgColor || layout.background.color,
-        { solid: layer.defaults.solidColor, footGapPct: layer.defaults.footGapPct },
+        { solid: layer.defaults.solidColor, footGapPct: layer.defaults.footGapPct, lying: layer.defaults.lying },
       );
-      drawBirthFront(ctx, birthLayout, frontWcm, frontHcm, { x: frontPxX, y: frontPxY, w: frontPxW, h: frontPxH });
+      drawBirthFront(
+        ctx,
+        birthLayout,
+        frontWcm,
+        frontHcm,
+        { x: frontPxX, y: frontPxY, w: frontPxW, h: frontPxH },
+        birthSkyFor(layer, layers),
+      );
     } else if (layer.type === "waveform") {
       // Låttavla: samma renderare som editorns WaveformView.
       const song = input.song;

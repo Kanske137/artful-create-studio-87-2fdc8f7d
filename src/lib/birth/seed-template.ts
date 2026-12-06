@@ -1,6 +1,10 @@
 // Färdig startmall för födelsetavlan ("Skapa mall" → Startmall: Födelsetavla).
 //
-// Version 1: stående, stilarna Mjuk och Linje i några bakgrundsfärger.
+// Version 2 (december 2026): stilarna Mjuk, Linje, Tecknad, Siluett och
+// Natthimmel, och liggande format där ett eller två barn ligger med huvudet
+// åt vänster (tre eller fyra barn står bredvid varandra). Befintliga mallar
+// uppdateras med upgradeBirthTemplate (admin → Stilar → "Uppdatera från
+// startmallen").
 // Barnen ritas i skala 1:1 i figurlagret. Figuren, namnet, uppgifterna,
 // kundens egen rad och raden "Ritad i skala 1:1" ligger i EN flödesgrupp över
 // hela höjden där figurrutan växer (grow): dolda rader (egen rad och skalraden
@@ -15,6 +19,7 @@
 // av stil. Texterna skrivs på svenska; översättningar ligger i
 // src/i18n/template-strings (en/da/fi/de).
 import { defaultLocks, type OrientationLayout, type Template, type TemplateLayer } from "@/lib/template-schema";
+import type { FigureStyle } from "./figure";
 
 export const BIRTH_LAYER_IDS = {
   figure: "birth-figure",
@@ -38,11 +43,17 @@ export const BIRTH_EXAMPLE_CUSTOM = "Välkommen till världen";
 interface Style {
   key: string;
   name: string;
-  figure: "mjuk" | "linje";
+  figure: FigureStyle;
   bg: string;
   ink: string;
   muted: string;
+  /** Siluett: figurens färg. */
+  solid?: string;
+  /** Natthimmel: stjärnornas och månens färg. */
+  stars?: string;
 }
+
+const NIGHT = { bg: "#1F2B45", ink: "#F3EBDD", muted: "#B8C1D3", stars: "#F2E2B3" };
 
 const STYLES: Style[] = [
   { key: "sand", name: "Sand", figure: "mjuk", bg: "#F3ECE2", ink: "#2F2A26", muted: "#7A6E63" },
@@ -52,41 +63,80 @@ const STYLES: Style[] = [
   { key: "linje-vit", name: "Linje – vit", figure: "linje", bg: "#FAF8F4", ink: "#2F2A26", muted: "#6F665D" },
   { key: "linje-dimbla", name: "Linje – dimblå", figure: "linje", bg: "#DCE3E6", ink: "#2F2A26", muted: "#5F6B72" },
   { key: "linje-sand", name: "Linje – sand", figure: "linje", bg: "#F3ECE2", ink: "#2F2A26", muted: "#7A6E63" },
+  { key: "tecknad-vit", name: "Tecknad – vit", figure: "tecknad", bg: "#FAF8F4", ink: "#2F2A26", muted: "#6F665D" },
+  { key: "tecknad-sand", name: "Tecknad – sand", figure: "tecknad", bg: "#F3ECE2", ink: "#2F2A26", muted: "#7A6E63" },
+  { key: "siluett-sand", name: "Siluett – sand", figure: "siluett", bg: "#F3ECE2", solid: "#7C6352", ink: "#2F2A26", muted: "#7A6E63" },
+  { key: "siluett-dimbla", name: "Siluett – dimblå", figure: "siluett", bg: "#DFE6EA", solid: "#4E6478", ink: "#28323A", muted: "#66747F" },
+  { key: "natthimmel", name: "Natthimmel", figure: "mjuk", ...NIGHT },
+  { key: "natthimmel-siluett", name: "Natthimmel – siluett", figure: "siluett", solid: "#EFE3C8", ...NIGHT },
 ];
 
 export const BIRTH_STYLE_KEYS = STYLES.map((s) => s.key);
 
-// Mått i % av framsidan (stående).
-const TOP = 2.5;
-const BOTTOM = 96.5;
-const GAP = 0.4;
-const FOOT_GAP = 1.4; // luft mellan hälarna och namnet, inne i figurrutan
-const TEXT_X = 13;
-const TEXT_W = 74;
-const H = { names: 5, details: 4.8, custom: 1.9, scale: 1.2 };
-// Lagrens egna lägen = flödet med alla rader synliga (admin ser då allt).
-const FIG_H = BOTTOM - TOP - (H.names + H.details + H.custom + H.scale) - 4 * GAP;
-const Y = (() => {
-  const names = TOP + FIG_H + GAP;
-  const details = names + H.names + GAP;
-  const custom = details + H.details + GAP;
-  const scale = custom + H.custom + GAP;
-  return { names, details, custom, scale };
-})();
+// Mått i % av framsidan. Liggande har samma mått i centimeter som stående på
+// samma format (50×70 blir 70 brett och 50 högt): höjderna är 70/50 = 1,4
+// gånger större i procent, och texten skalas med kortsidan precis som stående.
+interface Geometry {
+  top: number;
+  bottom: number;
+  gap: number;
+  /** Luft mellan hälarna och namnet, inne i figurrutan. */
+  footGap: number;
+  textX: number;
+  textW: number;
+  h: { names: number; details: number; custom: number; scale: number };
+}
 
-function figureLayer(s: Style): TemplateLayer {
+const PORTRAIT: Geometry = {
+  top: 2.5,
+  bottom: 96.5,
+  gap: 0.4,
+  footGap: 1.4,
+  textX: 13,
+  textW: 74,
+  h: { names: 5, details: 4.8, custom: 1.9, scale: 1.2 },
+};
+
+const K = 1.4;
+const LANDSCAPE: Geometry = {
+  top: 3.5,
+  bottom: 95.5,
+  gap: PORTRAIT.gap * K,
+  footGap: PORTRAIT.footGap * K,
+  textX: 13,
+  textW: 74,
+  h: { names: PORTRAIT.h.names * K, details: PORTRAIT.h.details * K, custom: PORTRAIT.h.custom * K, scale: PORTRAIT.h.scale * K },
+};
+
+/** Lagrens egna lägen = flödet med alla rader synliga (admin ser då allt). */
+function positions(g: Geometry) {
+  const figH = g.bottom - g.top - (g.h.names + g.h.details + g.h.custom + g.h.scale) - 4 * g.gap;
+  const names = g.top + figH + g.gap;
+  const details = names + g.h.names + g.gap;
+  const custom = details + g.h.details + g.gap;
+  const scale = custom + g.h.custom + g.gap;
+  return { figH, y: { names, details, custom, scale } };
+}
+
+function figureLayer(s: Style, g: Geometry, figH: number, lying: boolean): TemplateLayer {
   return {
     id: BIRTH_LAYER_IDS.figure,
     name: "Barnen",
     type: "baby",
     xPct: 3,
-    yPct: TOP,
+    yPct: g.top,
     wPct: 94,
-    hPct: FIG_H,
+    hPct: figH,
     rotation: 0,
     zIndex: 5,
     locks: defaultLocks({ content: true }),
-    defaults: { style: s.figure, footGapPct: FOOT_GAP },
+    defaults: {
+      style: s.figure,
+      footGapPct: g.footGap,
+      ...(s.solid ? { solidColor: s.solid } : {}),
+      ...(lying ? { lying: true } : {}),
+      ...(s.stars ? { stars: { color: s.stars } } : {}),
+    },
   };
 }
 
@@ -94,6 +144,7 @@ function text(
   id: string,
   name: string,
   value: string,
+  g: Geometry,
   yPct: number,
   hPct: number,
   z: number,
@@ -105,9 +156,9 @@ function text(
     id,
     name,
     type: "text",
-    xPct: TEXT_X,
+    xPct: g.textX,
     yPct,
-    wPct: TEXT_W,
+    wPct: g.textW,
     hPct,
     rotation: 0,
     zIndex: z,
@@ -130,19 +181,22 @@ function text(
   } as TemplateLayer;
 }
 
-function layout(s: Style): OrientationLayout {
+function layout(s: Style, orientation: "portrait" | "landscape"): OrientationLayout {
+  const g = orientation === "portrait" ? PORTRAIT : LANDSCAPE;
+  const { figH, y } = positions(g);
   return {
-    aspect: "3:4",
+    aspect: orientation === "portrait" ? "3:4" : "4:3",
     background: { color: s.bg },
     layers: [
-      figureLayer(s),
-      text(BIRTH_LAYER_IDS.names, "Namn", "Alva", Y.names, H.names, 10, { font: "Fraunces", sizePt: 36, color: s.ink, lineHeight: 1.1, spacing: -0.01 }, {}, "names"),
+      figureLayer(s, g, figH, orientation === "landscape"),
+      text(BIRTH_LAYER_IDS.names, "Namn", "Alva", g, y.names, g.h.names, 10, { font: "Fraunces", sizePt: 36, color: s.ink, lineHeight: 1.1, spacing: -0.01 }, {}, "names"),
       text(
         BIRTH_LAYER_IDS.details,
         "Uppgifter",
         BIRTH_EXAMPLE_DETAILS,
-        Y.details,
-        H.details,
+        g,
+        y.details,
+        g.h.details,
         11,
         { font: "Jost", sizePt: 9, color: s.muted, spacing: 0.16, uppercase: true, lineHeight: 1.5 },
         {},
@@ -153,8 +207,9 @@ function layout(s: Style): OrientationLayout {
         BIRTH_LAYER_IDS.custom,
         "Egen rad",
         BIRTH_EXAMPLE_CUSTOM,
-        Y.custom,
-        H.custom,
+        g,
+        y.custom,
+        g.h.custom,
         12,
         { font: "Fraunces", sizePt: 13, color: s.ink, lineHeight: 1.2 },
         { hiddenByDefault: true },
@@ -165,8 +220,9 @@ function layout(s: Style): OrientationLayout {
         BIRTH_LAYER_IDS.scale,
         "Ritad i skala 1:1",
         "Ritad i skala 1:1",
-        Y.scale,
-        H.scale,
+        g,
+        y.scale,
+        g.h.scale,
         13,
         { font: "Jost", sizePt: 6.5, color: s.muted, spacing: 0.18, uppercase: true },
         { hiddenByDefault: true, locks: defaultLocks({ content: true, visibility: false }) },
@@ -177,10 +233,10 @@ function layout(s: Style): OrientationLayout {
       {
         id: "birth-flow",
         xPct: 3,
-        yPct: TOP,
+        yPct: g.top,
         wPct: 94,
-        hPct: BOTTOM - TOP,
-        gapPct: GAP,
+        hPct: g.bottom - g.top,
+        gapPct: g.gap,
         align: "start",
         items: [
           { layerId: BIRTH_LAYER_IDS.figure, grow: true },
@@ -194,9 +250,9 @@ function layout(s: Style): OrientationLayout {
   };
 }
 
-// Version 1 är bara stående: liggande ritas inte (barnet ligger då på sidan,
-// se plan för version 2). Blocket finns för att mallen kräver båda.
-const block = (s: Style) => ({ portrait: layout(s), landscape: { ...layout(s), aspect: "4:3" as const } });
+// Stående: barnen står med hälarna mot texten. Liggande: ett eller två barn
+// ligger med huvudet åt vänster, tre eller fyra står bredvid varandra.
+const block = (s: Style) => ({ portrait: layout(s, "portrait"), landscape: layout(s, "landscape") });
 
 /** Lägg födelsetavlans stilar och inställningar på en mall med valda produkttyper. */
 export function applyBirthSeed(base: Template): Template {
@@ -214,11 +270,20 @@ export function applyBirthSeed(base: Template): Template {
       ...(po.acrylic ? { acrylic: onlyBirthSizes(po.acrylic) } : {}),
       birthOptions: { enabled: true },
     },
-    orientations: ["portrait"],
+    orientations: ["portrait", "landscape"],
     defaultOrientation: "portrait",
     defaultLayoutName: standard!.name,
     defaultLayout: block(standard!),
     extraLayouts: rest.map((s) => ({ id: `birth-${s.key}`, name: s.name, defaultLayout: block(s) })),
     contentVariants: [],
   };
+}
+
+/** Uppdaterar en befintlig födelsetavla till startmallens stilar och format
+ *  (version 2). Produktval, översättningar och övriga inställningar behålls;
+ *  stilarna byts ut mot startmallens, så att egna ändringar i stilarna skrivs
+ *  över. Stilarnas id är desamma som tidigare, så sparade designer hittar sin stil. */
+export function upgradeBirthTemplate(t: Template): Template {
+  const seeded = applyBirthSeed(t);
+  return { ...seeded, productOptions: t.productOptions, defaultOrientation: t.defaultOrientation ?? "portrait" };
 }
