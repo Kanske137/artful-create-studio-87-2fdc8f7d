@@ -27,6 +27,8 @@ interface BirthStoreState {
   placement: BirthPlacement;
   /** Kundens egen rad (t.ex. "Välkommen till världen"). Tom ⇒ raden döljs. */
   customLine: string;
+  /** Bytte editorn själv till liggande format när kunden valde tre barn? */
+  autoLandscape: boolean;
 
   setCount: (n: number) => void;
   /** Två barn håller varandra i handen (båda får posen Hand i hand). */
@@ -36,6 +38,7 @@ interface BirthStoreState {
   setPlace: (place: string) => void;
   setPlacement: (placement: BirthPlacement) => void;
   setCustomLine: (text: string) => void;
+  setAutoLandscape: (v: boolean) => void;
   /** Återställ från en sparad design ("Redigera design"). */
   restore: (s: Partial<Pick<BirthStoreState, "children" | "place" | "placement" | "customLine">>) => void;
   reset: () => void;
@@ -77,7 +80,7 @@ function withoutHandInHand(children: BirthChild[]): BirthChild[] {
   });
 }
 
-const initial = () => ({ children: [newBirthChild()], active: 0, place: "", placement: DEFAULT_PLACEMENT, customLine: "" });
+const initial = () => ({ children: [newBirthChild()], active: 0, place: "", placement: DEFAULT_PLACEMENT, customLine: "", autoLandscape: false });
 
 export const useBirthStore = create<BirthStoreState>((set, get) => ({
   ...initial(),
@@ -133,6 +136,7 @@ export const useBirthStore = create<BirthStoreState>((set, get) => ({
   setPlace: (place) => set({ place }),
   setPlacement: (placement) => set({ placement }),
   setCustomLine: (customLine) => set({ customLine }),
+  setAutoLandscape: (autoLandscape) => set({ autoLandscape }),
   restore: (s) => {
     const children = (s.children ?? []).slice(0, BIRTH_MAX_CHILDREN).map((c) => ({ ...newBirthChild(), ...c }));
     set({

@@ -55,7 +55,15 @@ interface Job {
   message?: string;
 }
 
-const HANDLES = ["kungtavla", "drottningtavla", "kungligt-parportratt"];
+const HANDLES = [
+  "kungtavla",
+  "drottningtavla",
+  "kungligt-parportratt",
+  "prinsesstavla",
+  "superhjaltetavla",
+  "filmstjarnetavla",
+  "renassansportratt",
+];
 const FACES_STORAGE_KEY = "arthena-portrait-test-faces";
 
 /** Fiktiva testpersoner, skapade med Nano Banana 2 — inga riktiga kunder. */
@@ -176,8 +184,9 @@ export default function PortraitTestPage() {
   const [templates, setTemplates] = useState<TemplateInfo[]>([]);
   const [faces, setFaces] = useState<Face[]>(() => loadFaces());
   const [selectedFaces, setSelectedFaces] = useState<Set<string>>(new Set());
-  const [selectedHandles, setSelectedHandles] = useState<Set<string>>(new Set(HANDLES));
-  const [selectedEngines, setSelectedEngines] = useState<Set<PortraitEngine>>(new Set(ENGINE_ORDER));
+  const [selectedHandles, setSelectedHandles] = useState<Set<string>>(new Set(HANDLES.slice(3)));
+  // Förval: bara Nano Banana Pro (produktionsmotorn), så att en körning blir billig.
+  const [selectedEngines, setSelectedEngines] = useState<Set<PortraitEngine>>(new Set<PortraitEngine>(["nbpro"]));
   const [matchGender, setMatchGender] = useState(true);
   const [creatingFaces, setCreatingFaces] = useState(false);
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -312,7 +321,7 @@ export default function PortraitTestPage() {
           });
         }
       } else {
-        const wantGender: Gender | null = /drottning|queen/i.test(t.handle) ? "f" : /kung|king/i.test(t.handle) ? "m" : null;
+        const wantGender: Gender | null = /drottning|queen|prinsess/i.test(t.handle) ? "f" : /kung|king/i.test(t.handle) ? "m" : null;
         for (const f of chosen) {
           if (matchGender && wantGender && f.gender && f.gender !== wantGender) continue;
           cases.push({ kind: "single", label: `${t.title}: ${f.label}`, template: t, face: f });

@@ -28,6 +28,7 @@ import {
   type BirthPlacement,
   type BirthPose,
 } from "@/lib/birth/types";
+import { orientationForChildCount } from "@/lib/birth/orientation";
 
 const SKINS = Object.keys(SKIN) as SkinKey[];
 const HAIR_KINDS: HairKind[] = ["ingen", "dun", "lock", "tofs", "kalufs", "lockigt"];
@@ -424,6 +425,24 @@ export function BirthDetailsSection() {
   const { t, i18n } = useTranslation();
   const children = useBirthStore((s) => s.children);
   const setCount = useBirthStore((s) => s.setCount);
+  const setOrientation = useEditorStore((s) => s.setOrientation);
+  // Tre barn: liggande format blir förval (se lib/birth/orientation.ts).
+  const onCountChange = (n: number) => {
+    const prevCount = useBirthStore.getState().children.length;
+    setCount(n);
+    const nextCount = useBirthStore.getState().children.length;
+    const { orientation, template } = useEditorStore.getState();
+    const { autoLandscape, setAutoLandscape } = useBirthStore.getState();
+    const next = orientationForChildCount({
+      prevCount,
+      nextCount,
+      orientation,
+      allowed: template?.orientations ?? ["portrait", "landscape"],
+      autoLandscape,
+    });
+    if (next.orientation !== orientation) setOrientation(next.orientation);
+    if (next.autoLandscape !== autoLandscape) setAutoLandscape(next.autoLandscape);
+  };
   const place = useBirthStore((s) => s.place);
   const setPlace = useBirthStore((s) => s.setPlace);
   const customLine = useBirthStore((s) => s.customLine);
@@ -439,7 +458,7 @@ export function BirthDetailsSection() {
           <Choices
             label={t("birth.countHeading")}
             value={children.length}
-            onChange={setCount}
+            onChange={onCountChange}
             options={Array.from({ length: BIRTH_MAX_CHILDREN }, (_, i) => ({ value: i + 1, label: t(`birth.count${i + 1}`) }))}
           />
           <p className="text-[11px] text-muted-foreground leading-snug">{t("birth.countHint")}</p>

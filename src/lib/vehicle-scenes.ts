@@ -116,12 +116,15 @@ export function buildVehicleScenePrompt(kind: VehicleKind, scene: VehicleScene):
     ? "The rider is the only person in the image."
     : "No people in the image.";
   return [
-    `Use the attached photo as the exact reference for the ${v}. Keep it the very same ${v}: ${identity}. Do not redesign or restyle it and keep its real proportions. Replace any licence plate with a clean blank plate.`,
+    `Use the attached photo as the exact reference for the ${v}. Keep it the very same ${v}: ${identity}. Do not redesign or restyle it and keep its real proportions. Keep the licence plate exactly as in the photo, with the same characters.`,
     scene.scene.split("{v}").join(v),
     `Composition: a portrait-format poster. The ${v} is large and sharp in the lower two-thirds of the frame, filling about three quarters of the width, seen from a low, dynamic three-quarter angle on the same side as in the photo. Keep the top quarter of the image calm and fairly dark, with no important details, so a title can be printed there.`,
-    `High detail, crisp clean edges, print quality. No added text, letters, numbers or logos anywhere, and no watermark. ${people}`,
+    `High detail, crisp clean edges, print quality. Apart from the licence plate, no added text, letters, numbers or logos anywhere, and no watermark. ${people}`,
   ].join("\n\n");
 }
+
+/** Högsta uppskattade kostnad för en testomgång (Akram 7 dec 2026). */
+export const VEHICLE_TEST_MAX_SEK = 25;
 
 export type VehicleEngine = "nbpro" | "nb2" | "seedream" | "kontext";
 
@@ -166,7 +169,8 @@ export function vehicleEngineInput(engine: VehicleEngine, photoUrl: string, prom
   }
 }
 
-/** Fiktiva testfordon, skapade med Nano Banana 2 — inga kunders bilar. */
+/** Fiktiva testfordon, skapade med Nano Banana 2 — inga kunders bilar. Tre
+ *  stycken (två bilar, en MC) så att en hel testomgång kostar högst cirka 25 kr. */
 export const SYNTHETIC_VEHICLES: Array<{ id: string; label: string; kind: VehicleKind; prompt: string }> = [
   {
     id: "volvo-240-rod",
@@ -176,32 +180,11 @@ export const SYNTHETIC_VEHICLES: Array<{ id: string; label: string; kind: Vehicl
       "Candid smartphone photo of a red 1988 Volvo 240 sedan parked on a residential street in a Swedish suburb, overcast daylight, three-quarter front view from standing height, a wheelie bin and a hedge in the background, slightly crooked framing. Realistic everyday photo.",
   },
   {
-    id: "golf-gti-vit",
-    label: "VW Golf GTI, vit",
-    kind: "car",
-    prompt:
-      "Candid smartphone photo of a white 2019 Volkswagen Golf GTI hatchback parked in a gravel driveway next to a red wooden Swedish house, bright daylight, three-quarter front view, a garden hose and bicycles in the background. Realistic everyday photo.",
-  },
-  {
     id: "xc60-svart",
     label: "Volvo XC60, svart",
     kind: "car",
     prompt:
       "Candid smartphone photo of a black 2022 Volvo XC60 SUV in a supermarket parking lot, cloudy afternoon, three-quarter rear view, shopping trolleys and other parked cars in the background. Realistic everyday photo.",
-  },
-  {
-    id: "porsche-911-gron",
-    label: "Porsche 911 (1972), grön",
-    kind: "car",
-    prompt:
-      "Candid smartphone photo of a dark green 1972 Porsche 911 parked on a gravel area by a lake, late afternoon light, side three-quarter view, a wooden jetty and birch trees in the background. Realistic everyday photo.",
-  },
-  {
-    id: "sportster-svart",
-    label: "Harley-Davidson Sportster, svart",
-    kind: "mc",
-    prompt:
-      "Candid smartphone photo of a matte black Harley-Davidson Sportster motorcycle on its side stand in front of an open garage, daylight, side view, a lawnmower and shelves with tools in the background. Realistic everyday photo.",
   },
   {
     id: "ducati-monster-rod",

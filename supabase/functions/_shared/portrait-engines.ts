@@ -57,7 +57,17 @@ export function parsePortraitTestEngine(v: unknown): PortraitTestEngine | null {
 // Misslyckas Nano Banana Pro (fel eller vägran, t.ex. barn på fotot) körs
 // dagens kedja som reserv. Nödbroms utan omdeploy: secret
 // PORTRAIT_NBPRO_DISABLED=true.
-export const NBPRO_PRODUCTION_HANDLES = ["kungtavla", "drottningtavla", "kungligt-parportratt"];
+// 7 dec 2026 (Akram): även Prinsesstavla, Superhjältetavla, Filmstjärnetavla
+// och Renässansporträtt. Barnfoton som Nano Banana Pro nekar går till reserven.
+export const NBPRO_PRODUCTION_HANDLES = [
+  "kungtavla",
+  "drottningtavla",
+  "kungligt-parportratt",
+  "prinsesstavla",
+  "superhjaltetavla",
+  "filmstjarnetavla",
+  "renassansportratt",
+];
 
 const REF_CACHE_MS = 10 * 60_000;
 let nbproRefCache: { at: number; urls: Set<string> } | null = null;

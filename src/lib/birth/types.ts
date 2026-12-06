@@ -56,7 +56,12 @@ export interface BirthRenderInput {
   placement?: BirthPlacement;
 }
 
-export const BIRTH_MAX_CHILDREN = 4;
+/** Högst tre barn: fler än tre får i praktiken inte plats (Akram 7 dec 2026). */
+export const BIRTH_MAX_CHILDREN = 3;
+
+/** Från så här många barn är liggande format förval (tre barn står bredvid
+ *  varandra och får bäst plats på bredden). */
+export const BIRTH_LANDSCAPE_FROM_CHILDREN = 3;
 
 /** Liggande format: så här många barn ritas liggande (ovanför varandra).
  *  Fler barn står bredvid varandra, som på stående tavlor. */

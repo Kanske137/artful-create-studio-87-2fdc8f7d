@@ -14,6 +14,7 @@ import { uploadAiReferenceImage } from "@/lib/ai-reference-upload";
 import {
   SYNTHETIC_VEHICLES,
   VEHICLE_ENGINES,
+  VEHICLE_TEST_MAX_SEK,
   VEHICLE_SCENES,
   buildVehicleScenePrompt,
   vehicleEngineInput,
@@ -199,8 +200,10 @@ export default function VehicleTestPage() {
       cur.map((r) => (r.id === runId ? { ...r, items: r.items.map((i) => (i.key === key ? { ...i, ...patch } : i)) } : r)),
     );
 
+  const overBudget = estimatedCost > VEHICLE_TEST_MAX_SEK;
+
   const runTest = async () => {
-    if (planned.length === 0) return;
+    if (planned.length === 0 || overBudget) return;
     const runId = Date.now().toString(36);
     const items: RunItem[] = planned.map((p) => ({
       key: `fordon-${runId}-${p.vehicle.id}-${p.sceneId}-${p.engine}`.slice(0, 80),
@@ -274,7 +277,7 @@ export default function VehicleTestPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" size="sm" onClick={createSyntheticVehicles} disabled={creating}>
               {creating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Car className="mr-2 h-4 w-4" />}
-              Skapa {SYNTHETIC_VEHICLES.length} fiktiva testfordon (ca 4 kr)
+              Skapa {SYNTHETIC_VEHICLES.length} fiktiva testfordon (ca 2 kr)
             </Button>
             <select
               className="rounded-md border px-2 py-1.5 text-sm"
@@ -350,12 +353,15 @@ export default function VehicleTestPage() {
             </div>
           </details>
           <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={runTest} disabled={running || planned.length === 0}>
+            <Button onClick={runTest} disabled={running || planned.length === 0 || overBudget}>
               {running ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
               Kör {planned.length} bilder
             </Button>
             <span className="text-sm text-muted-foreground">
-              Uppskattad kostnad ca {Math.round(estimatedCost)} kr. Låt sidan vara öppen tills körningen är klar.
+              Uppskattad kostnad ca {Math.round(estimatedCost)} kr
+              {overBudget
+                ? ` – över taket på ${VEHICLE_TEST_MAX_SEK} kr. Välj färre fordon, stilar eller motorer.`
+                : ". Låt sidan vara öppen tills körningen är klar."}
             </span>
           </div>
         </section>

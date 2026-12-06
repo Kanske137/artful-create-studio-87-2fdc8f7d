@@ -273,9 +273,10 @@ describe("barnens tillstånd", () => {
     expect(new Set(kids.map((c) => c.cloth)).size).toBe(3);
     expect(kids[2]!.dateISO).toBe("2026-03-12");
     expect(kids[0]!.name).toBe("Alva");
+    // Högst tre barn (7 dec 2026): fyra begränsas till tre.
     useBirthStore.getState().setCount(4);
     kids = useBirthStore.getState().children;
-    expect(kids.map((c) => c.gaze)).toEqual(["right", "left", "right", "left"]);
+    expect(kids).toHaveLength(3);
     useBirthStore.getState().setCount(2);
     kids = useBirthStore.getState().children;
     expect(kids).toHaveLength(2);
