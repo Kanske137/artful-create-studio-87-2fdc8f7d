@@ -160,9 +160,10 @@ function pickHiresMaxPx(): number {
   const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
   const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
-  // 70×100 cm behöver 4800 px långsida för fulla 48 px/cm — högre tak ger
-  // skarpare storformat (särskilt kartlinjer). renderHiresTemplateSnapshotSafe
-  // gör om vid 70 % om GPU:n inte klarar canvasen, så taket är riskfritt.
+  // Taket styr de stora formaten (72 px/cm upp till 40×50 på dator, 30×40 på
+  // mobil). 70×100 cm får 48 px/cm vid 4800 px långsida. Högre tak ger skarpare
+  // storformat (särskilt kartlinjer). renderHiresTemplateSnapshotSafe gör om vid
+  // 70 % om GPU:n inte klarar canvasen, så taket är riskfritt.
   if (isMobile) return 3200;
   if (dpr >= 2) return 5600;
   return 4800;
@@ -923,7 +924,10 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
   const wCm = frontWcm + 2 * extraCm;
   const hCm = frontHcm + 2 * extraCm;
 
-  const PX_PER_CM = input.hires ? 48 : 24;
+  // Tryckfil: 72 px/cm (cirka 183 dpi) sedan 7 dec 2026, förut 48. Taket i
+  // pickHiresMaxPx begränsar de stora formaten: 50×70 får cirka 68 px/cm och
+  // 70×100 som förut 48 px/cm på dator (4 800 px långsida).
+  const PX_PER_CM = input.hires ? 72 : 24;
   const MAX_PX = input.maxPxOverride ?? (input.hires ? pickHiresMaxPx() : 1800);
   const longestPx = Math.max(wCm, hCm) * PX_PER_CM;
   const scale = longestPx > MAX_PX ? MAX_PX / longestPx : 1;
