@@ -205,6 +205,11 @@ export const aiPhotoDefaultsSchema = z.object({
    *  short — long prompts trigger geometry drift. When false/absent the
    *  legacy behaviour is unchanged. */
   simpleStyleMode: z.boolean().optional(),
+  /** Foto till konst (7 dec 2026): måla om HELA fotot i vald stil, med
+   *  bakgrund och omgivning, i stället för att frilägga motivet. Bara för
+   *  subjectKind "removeBackground". Landskap och stadsvyer behåller då sitt
+   *  innehåll. */
+  wholeImage: z.boolean().optional(),
   /** OPTIONAL multi-face mode. Strictly additive: when `enabled !== true`
    *  the layer behaves EXACTLY like a single-face aiPhoto (same UI, same
    *  edge function, same cache, same render). When enabled the customer

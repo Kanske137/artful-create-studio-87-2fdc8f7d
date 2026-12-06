@@ -66,10 +66,12 @@ function refSlotFor(
   refUrl: string | null,
   styleId: string | null,
   simpleMode?: boolean,
+  wholeImage?: boolean,
 ): string {
   if (subjectKind === "removeBackground") {
     let base = `no-ref::style:${styleId ?? "none"}`;
     if (simpleMode) base += `::simple:1`;
+    if (wholeImage) base += `::whole:1`;
     return base;
   }
   const slot = refUrl ?? "";
@@ -267,11 +269,13 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
     try {
       const hash = await ensureHash();
       const simpleStyleMode = isRemoveBg && layer.defaults.simpleStyleMode === true;
+      const wholeImage = isRemoveBg && layer.defaults.wholeImage === true;
       const cacheRefSlot = refSlotFor(
         subjectKind,
         refUrl,
         selectedStyleId,
         simpleStyleMode,
+        wholeImage,
       );
       // Only use cache when the user hasn't explicitly asked for a regenerate.
       if (!opts.force && hash) {
@@ -357,6 +361,7 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
         preserveSubjectColors: layer.defaults.preserveSubjectColors ?? null,
         fluxStylePrompt: layer.defaults.fluxStylePrompt ?? null,
         simpleStyleMode,
+        wholeImage,
         styleInstruction: selectedPreset?.styleInstruction ?? null,
         humanEngine: subjectKind === "human" ? AI_ENGINE_OVERRIDE : null,
       });

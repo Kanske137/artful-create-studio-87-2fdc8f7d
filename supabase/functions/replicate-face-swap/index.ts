@@ -424,6 +424,41 @@ async function runPetSwap(params: { referenceImageUrl: string; faceImageUrl: str
 // even when the template has no reference. An optional `stylePrompt`
 // (from the template's AI style presets) is applied to the SUBJECT only;
 // the background-removal + dot-ring effect is enforced regardless.
+// ---------- Route 3e: hela fotot i vald stil (Foto till konst, 7 dec 2026) ----------
+// Ingen friläggning: motivet, bakgrunden och omgivningen behålls och hela bilden
+// målas om i kundens stil. Gör att landskap, hus och stadsvyer fungerar.
+async function runWholeImageStyle(params: {
+  faceImageUrl: string;
+  adminPrompt: string;
+  stylePrompt: string | null;
+  styleLabel: string | null;
+  targetAspectRatio: number | null;
+}) {
+  const style = params.stylePrompt?.trim()
+    ? params.stylePrompt.trim()
+    : "a soft watercolor painting with delicate brush strokes and gentle washes";
+  const aspect =
+    params.targetAspectRatio && params.targetAspectRatio > 0 ? nearestNanoAspect(params.targetAspectRatio) : null;
+  const promptText = [
+    `Repaint the WHOLE input photo as a work of art in the style described below, including the background, sky and surroundings.`,
+    `Keep the composition and everything in the scene: the same people, animals, buildings, landscape and objects, with their identity, faces, proportions and positions. Do not remove, add or move anything.`,
+    params.adminPrompt?.trim() ? `Guidance from the artist (composition only): ${params.adminPrompt.trim()}` : "",
+    `Style: ${style}`,
+    aspect
+      ? `Return ONE single image with an aspect ratio of about ${aspect}. Extend or trim the edges of the scene naturally so the main subject stays complete. No collage, no frame, no text.`
+      : `Return ONE single image with the same aspect ratio as the input. No collage, no frame, no text.`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  console.log(`[runWholeImageStyle] style="${params.styleLabel ?? "(standard)"}" aspectRatio=${aspect ?? "match_input_image"}`);
+  return callNanoBanana({
+    promptText,
+    imageUrls: [params.faceImageUrl],
+    resolution: "4K",
+    aspectRatio: aspect,
+  });
+}
+
 async function runRemoveBackground(params: {
   faceImageUrl: string;
   adminPrompt: string;
@@ -438,7 +473,11 @@ async function runRemoveBackground(params: {
   subjectKind: "removeBackground";
   simpleStyleMode: boolean;
   styleInstruction: string | null;
+  /** Måla om hela fotot i vald stil i stället för att frilägga (Foto till konst). */
+  wholeImage?: boolean;
 }) {
+  if (params.wholeImage) return runWholeImageStyle(params);
+
   // Detect whether the chosen AI style is a watercolor style. The colorful
   // dot/splatter ring is ONLY appropriate for watercolor — for any other
   // style (pencil sketch, line-art, oil, cartoon, vector, etc.) the dots
@@ -1074,6 +1113,7 @@ Deno.serve(async (req) => {
     const fluxEnabledHandler = Deno.env.get("FLUX_REMOVEBG_ENABLED") === "true";
     const hasFluxStyle = typeof body?.fluxStylePrompt === "string" && body.fluxStylePrompt.trim().length > 0;
     const simpleStyleMode: boolean = subjectKind === "removeBackground" && body?.simpleStyleMode === true;
+    const wholeImage: boolean = subjectKind === "removeBackground" && body?.wholeImage === true;
     const styleInstruction: string | null =
       typeof body?.styleInstruction === "string" && body.styleInstruction.trim().length > 0
         ? body.styleInstruction.trim()
@@ -1082,7 +1122,8 @@ Deno.serve(async (req) => {
       simpleStyleMode &&
       (!!styleInstruction ||
         (typeof body?.removeBackgroundStylePrompt === "string" && body.removeBackgroundStylePrompt.trim().length > 0));
-    const willUseFlux = !willUseSimple && subjectKind === "removeBackground" && fluxEnabledHandler && hasFluxStyle;
+    const willUseFlux =
+      !wholeImage && !willUseSimple && subjectKind === "removeBackground" && fluxEnabledHandler && hasFluxStyle;
     const route =
       subjectKind === "human"
         ? singlePassEngine
@@ -1092,7 +1133,9 @@ Deno.serve(async (req) => {
           : "human-cdingram"
         : subjectKind === "pet"
           ? "pet-nano-banana"
-          : willUseSimple
+          : wholeImage
+            ? "whole-image-nano-banana"
+            : willUseSimple
             ? "remove-bg-simple"
             : willUseFlux
               ? "remove-bg-flux"
@@ -1104,7 +1147,7 @@ Deno.serve(async (req) => {
           : hybridEnabled
           ? `${FACE_SWAP_MODEL_NAME}+${NANO_BANANA_MODEL}`
           : FACE_SWAP_MODEL_NAME
-        : willUseSimple || willUseFlux
+        : !wholeImage && (willUseSimple || willUseFlux)
           ? "black-forest-labs/flux-kontext-pro+851-labs/background-remover"
           : NANO_BANANA_MODEL;
 
@@ -1188,8 +1231,9 @@ Deno.serve(async (req) => {
               designId,
               fluxStylePrompt,
               subjectKind: "removeBackground",
-              simpleStyleMode,
+              simpleStyleMode: wholeImage ? false : simpleStyleMode,
               styleInstruction,
+              wholeImage,
             });
 
     if (!result.ok) {
