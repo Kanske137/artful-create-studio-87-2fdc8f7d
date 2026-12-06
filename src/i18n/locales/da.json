@@ -146,6 +146,8 @@
     "errorOnlyImages": "Kun billedfiler understøttes",
     "errorTooLarge": "Billedet er for stort",
     "errorTooLargeHint": "Maks 25 MB. Komprimér og prøv igen.",
+    "qualitySmall": "Billedet er ret lille ({{width}} × {{height}} px). Et større billede giver et skarpere resultat.",
+    "qualityBlurry": "Billedet ser lidt uskarpt ud. Et skarpt billede, hvor motivet ses tydeligt, giver det bedste resultat.",
     "errorTooSmall": "Billedet er for lille til tryk ({{w}}×{{h}}). Mindst {{min}} px på korteste side krævet.",
     "errorWrongType": "Billedet skal være JPEG, PNG eller WebP.",
     "errorReadFailed": "Kunne ikke læse billedet."

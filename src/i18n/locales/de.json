@@ -146,6 +146,8 @@
     "errorOnlyImages": "Es werden nur Bilddateien unterstützt",
     "errorTooLarge": "Bild zu groß",
     "errorTooLargeHint": "Max. 25 MB. Komprimiere und versuche es erneut.",
+    "qualitySmall": "Das Foto ist recht klein ({{width}} × {{height}} px). Ein größeres Foto ergibt ein schärferes Ergebnis.",
+    "qualityBlurry": "Das Foto wirkt etwas unscharf. Ein scharfes Foto, auf dem das Motiv gut zu sehen ist, ergibt das beste Ergebnis.",
     "errorTooSmall": "Bild zu klein für den Druck ({{w}}×{{h}}). Mindestens {{min}} px an der kürzesten Seite erforderlich.",
     "errorWrongType": "Das Bild muss JPEG, PNG oder WebP sein.",
     "errorReadFailed": "Bild konnte nicht gelesen werden."

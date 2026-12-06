@@ -2,6 +2,7 @@
 // session och bildgallerier (uppladdat → genererat). Läser data via admin-
 // sessionen (RLS kräver admin-e-posten). Svenska — adminytan är intern.
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { failuresByTemplate } from "@/lib/generation-failures";
 import { Link } from "react-router-dom";
 import {
   BarChart3,
@@ -238,6 +239,12 @@ export default function AnalyticsPage() {
     }
     return map;
   }, [events, generations]);
+
+  // Misslyckade genereringar per mall senaste 7 dagarna (veckouppföljning).
+  const failureSummary = useMemo(
+    () => failuresByTemplate(generations, Date.now() - 7 * 24 * 3600 * 1000),
+    [generations],
+  );
 
   // Sessioner där besökaren gjort något: klickat/skrivit i editorn, laddat upp,
   // genererat, valt lopp/låt, lagt i varukorg, köpt eller lämnat feedback.
@@ -819,6 +826,43 @@ export default function AnalyticsPage() {
             Inga sessioner ännu. Data börjar samlas så fort kunder öppnar editorn.
           </div>
         ) : (
+          <div className="space-y-6">
+          {failureSummary.length > 0 && (
+            <div className="space-y-2">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                Misslyckade genereringar per mall, 7 dagar
+              </h2>
+              <div className="overflow-x-auto rounded-lg border bg-card">
+                <table className="w-full text-sm">
+                  <thead className="text-left text-xs text-muted-foreground">
+                    <tr>
+                      <th className="px-3 py-2">Mall</th>
+                      <th className="px-3 py-2">Körningar</th>
+                      <th className="px-3 py-2">Misslyckade</th>
+                      <th className="px-3 py-2">Vanligaste fel</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {failureSummary.map((f) => (
+                      <tr key={f.handle} className="border-t align-top">
+                        <td className="px-3 py-2 font-medium">{f.handle}</td>
+                        <td className="px-3 py-2">{f.total}</td>
+                        <td className={`px-3 py-2 ${f.failedPct >= 20 ? "text-red-700 font-medium" : ""}`}>
+                          {f.failed} ({f.failedPct} %)
+                        </td>
+                        <td className="px-3 py-2 text-xs text-muted-foreground">
+                          {f.topErrors.map((e) => `${e.error} (${e.count})`).join(" · ")}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                Bygger på de senast inlästa genereringarna. Adminens testkörningar räknas inte.
+              </p>
+            </div>
+          )}
           <div className="space-y-2">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
               Senaste sessionerna
@@ -947,6 +991,7 @@ export default function AnalyticsPage() {
               kund kan ha flera, och med registrerad e-post grupperas de till en person.
               Kundbilder öppnas i ny flik.
             </p>
+          </div>
           </div>
         )}
       </main>

@@ -23,6 +23,7 @@ import { useEditorStore } from "@/stores/editorStore";
 import { useAiBusyStore } from "@/stores/aiBusyStore";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadCartPreview } from "@/lib/upload-preview";
+import { assessPhoto } from "@/lib/photo-quality";
 import { getSessionKey, track } from "@/lib/analytics";
 import {
   ensureSubscriberGatePassed,
@@ -209,6 +210,12 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
     }
     const url = URL.createObjectURL(f);
     setAiPhotoSource(layer.id, f, url);
+    // Fotokontroll: råd innan kunden lägger en generering på ett svagt foto.
+    void assessPhoto(f).then((q) => {
+      if (!q) return;
+      if (q.small) toast.warning(t("photo.qualitySmall", { width: q.width, height: q.height }));
+      else if (q.blurry) toast.warning(t("photo.qualityBlurry"));
+    });
   };
 
   const ensureUploadedUrl = async (): Promise<string | null> => {

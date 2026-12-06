@@ -385,9 +385,13 @@ async function runPetSwap(params: { referenceImageUrl: string; faceImageUrl: str
     : "";
 
   const promptText = [
-    `You are editing image #1 (the reference scene). Image #2 is a photograph of the customer's own pet (a cat or a dog).`,
+    `You are editing image #1 (the reference scene). Image #2 is a photograph of the customer's own pet (for example a dog, a cat or a rabbit).`,
     `Image #2 is provided ONLY as an identity reference — its framing, crop, camera distance, pose, background and lighting are IRRELEVANT and must never influence the output.`,
-    `Replace the pet that appears in image #1 with the specific pet from image #2 — keep the unique markings, fur color/pattern, breed traits, eye color, ear shape and overall identity from image #2.`,
+    `Replace the WHOLE animal in image #1 — head and body — with the specific pet from image #2, so that the owner instantly recognises their own pet. Copy exactly from image #2:`,
+    `- fur colour and pattern over the whole body (patches, stripes, spots, socks, blaze, chest markings);`,
+    `- eye colour, nose colour, ear shape and position, muzzle length and shape;`,
+    `- coat length and texture, breed traits and body proportions.`,
+    `If the artist guidance below mentions only the face or head, the body must still get the fur colour and markings from image #2 — never keep the original animal's fur on the body.`,
     `FRAMING — ABSOLUTE RULE: never zoom in, zoom out, crop, pan, rotate, mirror or re-center. The animal, its headwear/costume and every object in image #1 must keep exactly the same size, position and margins to all four edges as in image #1. Nothing that is fully visible in image #1 (crown, hat, ears, body, props, background) may be enlarged, pushed out of frame or cut off at any edge.`,
     `Keep EVERYTHING ELSE from image #1 unchanged: the costume/clothing, props, background, lighting, camera angle, art style, composition, framing, and aspect ratio. Do not change the pose unless required to make the new pet fit naturally.`,
     `Return ONE single edited image (NOT a collage, NOT side-by-side, NOT a comparison). Output must have the same aspect ratio as image #1.`,

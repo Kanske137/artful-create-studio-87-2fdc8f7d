@@ -146,6 +146,8 @@
     "errorOnlyImages": "Vain kuvatiedostot tuetaan",
     "errorTooLarge": "Kuva on liian suuri",
     "errorTooLargeHint": "Enint. 25 MB. Pakkaa ja yritä uudelleen.",
+    "qualitySmall": "Kuva on melko pieni ({{width}} × {{height}} px). Suurempi kuva antaa terävämmän tuloksen.",
+    "qualityBlurry": "Kuva näyttää hieman epätarkalta. Terävä kuva, jossa kohde näkyy selvästi, antaa parhaan tuloksen.",
     "errorTooSmall": "Kuva liian pieni tulostukseen ({{w}}×{{h}}). Vähintään {{min}} px lyhimmällä sivulla.",
     "errorWrongType": "Kuvan tulee olla JPEG, PNG tai WebP.",
     "errorReadFailed": "Kuvaa ei voitu lukea."
