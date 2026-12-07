@@ -127,7 +127,7 @@ export function AiStyleSection({ presets, layerId }: Props) {
     const { startAiJob, updateAiJobStage, endAiJob } = useAiBusyStore.getState();
     setBusyId(preset.id);
     setStage(t("ai.stagePrep"));
-    startAiJob(jobId, { label: t("ai.creatingImage"), expectedSeconds: 12, stage: t("ai.stagePrep") });
+    startAiJob(jobId, { label: t("ai.creatingImage"), expectedSeconds: 40, stage: t("ai.stagePrep") });
     try {
       // Resolve a stable cache key first (the hash) — never the upload URL.
       const hash = await ensurePhotoHash();
@@ -220,7 +220,7 @@ export function AiStyleSection({ presets, layerId }: Props) {
     return (
       <AiProgress
         active={busyId !== null}
-        expectedSeconds={12}
+        expectedSeconds={40}
         label={t("ai.creatingImage")}
         stage={stage}
       />
@@ -285,7 +285,7 @@ export function AiStyleSection({ presets, layerId }: Props) {
 
       <AiProgress
         active={busyId !== null}
-        expectedSeconds={12}
+        expectedSeconds={40}
         label={t("ai.creatingImage")}
         stage={stage}
       />

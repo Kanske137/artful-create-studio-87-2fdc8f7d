@@ -82,12 +82,18 @@ Deno.serve(async (req) => {
       session_key: typeof sessionKey === "string" ? sessionKey : null,
       design_id: typeof designId === "string" ? designId : null,
       subject_kind: "style",
-      provider: "black-forest-labs/flux-kontext-pro",
+      provider: "google/nano-banana-2",
       input_image_url: imageUrl,
     });
 
-    // Starta prediction
-    const start = await fetch("https://api.replicate.com/v1/models/black-forest-labs/flux-kontext-pro/predictions", {
+    // Starta prediction. Nano Banana 2 i 4K (2026-12-07): Flux Kontext Pro gav
+    // cirka 1 MP, för lite för tryck i 30 × 40 och större. NB2 följer samma
+    // korta stilinstruktion och levererar tryckbar upplösning direkt, utan
+    // uppskalning.
+    const nbPrompt =
+      `${prompt}\n\nKeep the subject, pose, composition and framing exactly as in the photo. ` +
+      `No added text, letters or logos.`;
+    const start = await fetch("https://api.replicate.com/v1/models/google/nano-banana-2/predictions", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${REPLICATE_API_TOKEN}`,
@@ -96,11 +102,11 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         input: {
-          input_image: imageUrl,
-          prompt,
-          output_format: "jpg",
+          prompt: nbPrompt,
+          image_input: [imageUrl],
           aspect_ratio: "match_input_image",
-          safety_tolerance: 2,
+          resolution: "4K",
+          output_format: "jpg",
         },
       }),
     });
@@ -112,7 +118,8 @@ Deno.serve(async (req) => {
     }
 
     // Polla om inte klar
-    const deadline = Date.now() + 60_000;
+    // NB2 i 4K tar cirka 35–45 s; håll totalen under edge-funktionens 150 s.
+    const deadline = Date.now() + 105_000;
     while (
       prediction.status !== "succeeded" &&
       prediction.status !== "failed" &&
