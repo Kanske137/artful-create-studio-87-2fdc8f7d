@@ -31,6 +31,7 @@ import {
   resolveLineHeight,
   resolveLetterSpacingEm,
   resolveSpans,
+  applyChosenFont,
   type LinkedPlace,
 } from "./text-typography";
 import { iconSvgString } from "./map-icon-catalog";
@@ -469,7 +470,7 @@ function drawTextLayer(
   const lineMul = resolveLineHeight(d);
 
   // Segmentera texten med spans (samma helper som editorn) och bryt i rader.
-  const segments = resolveSpans(text, liveSpans ?? d.spans);
+  const segments = applyChosenFont(resolveSpans(text, liveSpans ?? d.spans), liveFont, d.font);
 
   // Krymp till bredd (fitWidth): samma beräkning som editorns TextLayerView.
   let fit = 1;

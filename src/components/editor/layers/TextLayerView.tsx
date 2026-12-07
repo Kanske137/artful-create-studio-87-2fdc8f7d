@@ -9,7 +9,7 @@ import {
   resolveFontPx,
   resolveLineHeight,
   resolveLetterSpacingEm,
-  resolveSpans,
+  resolveSpans, applyChosenFont,
   decorationDefaults,
   mmToPx,
   displayText,
@@ -104,7 +104,7 @@ export function TextLayerView({
 
   // Versaler ändrar bara visningen (samma som tryckfilen).
   const shownText = displayText(d, effectiveText);
-  const segments = resolveSpans(shownText, effectiveSpans ?? d.spans);
+  const segments = applyChosenFont(resolveSpans(shownText, effectiveSpans ?? d.spans), effectiveFont, d.font);
   // Krymp till bredd: samma beräkning som tryckfilen (template-snapshot).
   const fit = useMemo(
     () =>

@@ -309,6 +309,19 @@ export interface ResolvedSpan {
 /** Slice the text into contiguous segments, applying spans on top.
  *  Spans are clipped to text length, sorted, and gaps become unstyled
  *  segments. Overlapping spans take the LAST one's style for the overlap. */
+/** Kundens typsnittsval gäller hela texten. Har kunden valt ett annat typsnitt
+ *  än mallens (chosenFont ≠ defaultFont) ersätts spannens egna typsnitt, annars
+ *  vinner ett span-typsnitt i mallen över kundens val och typsnittsväljaren
+ *  ser trasig ut. Utan eget val behålls mallens blandade typsnitt. */
+export function applyChosenFont(
+  segments: ResolvedSpan[],
+  chosenFont: string | null | undefined,
+  defaultFont: string | null | undefined,
+): ResolvedSpan[] {
+  if (!chosenFont || chosenFont === defaultFont) return segments;
+  return segments.map((s) => (s.font && s.font !== chosenFont ? { ...s, font: chosenFont } : s));
+}
+
 export function resolveSpans(text: string, spans?: TextSpan[]): ResolvedSpan[] {
   if (!spans || spans.length === 0 || text.length === 0) {
     return [{ start: 0, end: text.length, text }];
