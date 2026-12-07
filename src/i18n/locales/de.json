@@ -195,7 +195,9 @@
     "subjectHintRemoveBg": "Lade ein Bild hoch, auf dem das Motiv klar sichtbar ist — wir entfernen den Hintergrund für dich.",
     "chooseSubject": "Motiv wählen",
     "previousVersions": "Frühere Versionen",
-    "reused": "Version wiederverwendet"
+    "reused": "Version wiederverwendet",
+    "chooseStyle": "Stil wählen",
+    "styleHintWholeImage": "Das ganze Foto wird im gewählten Stil neu gemalt, samt Hintergrund."
   },
   "preview": {
     "title": "Vorschau",
@@ -262,7 +264,8 @@
     "label": "Beispielbild – wird durch dein Foto ersetzt"
   },
   "steps": {
-    "flow": "1. Hochladen · 2. Erstellen · 3. Bestellen"
+    "flow": "1. Hochladen · 2. Erstellen · 3. Bestellen",
+    "flowStyle": "1. Stil wählen · 2. Hochladen · 3. Erstellen · 4. Bestellen"
   },
   "demo": {
     "tryButton": "Mit Beispielbild ausprobieren",

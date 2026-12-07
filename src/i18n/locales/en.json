@@ -195,7 +195,9 @@
     "subjectHintRemoveBg": "Upload an image where the subject is clearly visible — we'll remove the background for you.",
     "chooseSubject": "Choose subject",
     "previousVersions": "Previous versions",
-    "reused": "Reused version"
+    "reused": "Reused version",
+    "chooseStyle": "Choose a style",
+    "styleHintWholeImage": "The whole photo is repainted in the style you choose, background included."
   },
   "preview": {
     "title": "Preview",
@@ -257,7 +259,8 @@
     "label": "Example image – replaced with your photo"
   },
   "steps": {
-    "flow": "1. Upload · 2. Create · 3. Order"
+    "flow": "1. Upload · 2. Create · 3. Order",
+    "flowStyle": "1. Choose style · 2. Upload · 3. Create · 4. Order"
   },
   "demo": {
     "tryButton": "Try with an example image",

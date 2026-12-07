@@ -195,7 +195,9 @@
     "subjectHintRemoveBg": "Lataa kuva, jossa aihe näkyy selvästi — poistamme taustan puolestasi.",
     "chooseSubject": "Valitse aihe",
     "previousVersions": "Aiemmat versiot",
-    "reused": "Versio otettu uudelleen käyttöön"
+    "reused": "Versio otettu uudelleen käyttöön",
+    "chooseStyle": "Valitse tyyli",
+    "styleHintWholeImage": "Koko kuva maalataan valitsemaasi tyyliin taustoineen."
   },
   "preview": {
     "title": "Esikatsele",
@@ -262,7 +264,8 @@
     "label": "Esimerkkikuva – korvataan omalla kuvallasi"
   },
   "steps": {
-    "flow": "1. Lataa · 2. Luo · 3. Tilaa"
+    "flow": "1. Lataa · 2. Luo · 3. Tilaa",
+    "flowStyle": "1. Valitse tyyli · 2. Lataa · 3. Luo · 4. Tilaa"
   },
   "demo": {
     "tryButton": "Kokeile esimerkkikuvalla",

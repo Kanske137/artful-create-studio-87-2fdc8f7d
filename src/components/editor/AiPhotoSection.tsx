@@ -423,7 +423,7 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
 
       {/* Stegindikator — gör flödet självklart, särskilt på mobil. */}
       <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-        {t("steps.flow")}
+        {t(isRemoveBg && visibleStyles.length > 1 ? "steps.flowStyle" : "steps.flow")}
       </p>
 
       {!isRemoveBg && !refUrl && (
@@ -469,6 +469,63 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
               );
             })}
           </div>
+        </div>
+      )}
+
+      {/* Stilväljaren först (före uppladdningen): kunden väljer stil och laddar sedan upp fotot. */}
+      {isRemoveBg && visibleStyles.length > 1 && (
+        <div className="space-y-2">
+          <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">
+            {t("aiPhoto.chooseStyle")}
+          </Label>
+          <div className="grid grid-cols-3 gap-2">
+            {visibleStyles.map((p) => {
+              const isActive = selectedStyleId === p.id;
+              const simpleStyleMode = layer.defaults.simpleStyleMode === true;
+              const wholeImage = layer.defaults.wholeImage === true;
+              const cachedUrl = source?.hash
+                ? getCachedFaceSwap(layer.id, source.hash, refSlotFor("removeBackground", null, p.id, simpleStyleMode, wholeImage))
+                : null;
+              const thumbSrc = cachedUrl ?? p.thumbnailUrl ?? null;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    if (busy) return;
+                    setSelectedStyleId(p.id);
+                    if (cachedUrl) setAiPhotoResult(layer.id, cachedUrl);
+                  }}
+                  className={cn(
+                    "relative aspect-square rounded-xl overflow-hidden ring-1 ring-border bg-muted transition hover:-translate-y-0.5 disabled:opacity-50 disabled:translate-y-0 disabled:cursor-not-allowed",
+                    isActive && "ring-2 ring-primary",
+                  )}
+                >
+                  {thumbSrc ? (
+                    <img src={thumbSrc} alt={p.label} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-muted to-accent/30 flex items-center justify-center">
+                      <Sparkles className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                  )}
+                  {cachedUrl && (
+                    <span className="absolute top-1 right-1 bg-primary text-primary-foreground text-[9px] font-semibold px-1.5 py-0.5 rounded-full leading-none">
+                      ✓
+                    </span>
+                  )}
+                  <span className="absolute bottom-0 inset-x-0 bg-background/85 backdrop-blur-sm text-[10px] py-1 text-center font-medium">
+                    {p.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[10px] text-muted-foreground">
+            {layer.defaults.wholeImage === true
+              ? t("aiPhoto.styleHintWholeImage")
+              : t("aiPhoto.styleHintBackgroundOnly")}
+          </p>
         </div>
       )}
 
@@ -536,60 +593,6 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
           onChange={(e) => onFiles(e.target.files)}
         />
       </div>
-
-      {/* Style picker — only for removeBackground when the template has presets. */}
-      {isRemoveBg && visibleStyles.length > 1 && (
-        <div className="space-y-2">
-          <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">
-            {t("aiPhoto.chooseStyleOptional")}
-          </Label>
-          <div className="grid grid-cols-3 gap-2">
-            {visibleStyles.map((p) => {
-              const isActive = selectedStyleId === p.id;
-              const simpleStyleMode = layer.defaults.simpleStyleMode === true;
-              const cachedUrl = source?.hash
-                ? getCachedFaceSwap(layer.id, source.hash, refSlotFor("removeBackground", null, p.id, simpleStyleMode))
-                : null;
-              const thumbSrc = cachedUrl ?? p.thumbnailUrl ?? null;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    if (busy) return;
-                    setSelectedStyleId(p.id);
-                    if (cachedUrl) setAiPhotoResult(layer.id, cachedUrl);
-                  }}
-                  className={cn(
-                    "relative aspect-square rounded-xl overflow-hidden ring-1 ring-border bg-muted transition hover:-translate-y-0.5 disabled:opacity-50 disabled:translate-y-0 disabled:cursor-not-allowed",
-                    isActive && "ring-2 ring-primary",
-                  )}
-                >
-                  {thumbSrc ? (
-                    <img src={thumbSrc} alt={p.label} className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-muted to-accent/30 flex items-center justify-center">
-                      <Sparkles className="h-5 w-5 text-muted-foreground" />
-                    </div>
-                  )}
-                  {cachedUrl && (
-                    <span className="absolute top-1 right-1 bg-primary text-primary-foreground text-[9px] font-semibold px-1.5 py-0.5 rounded-full leading-none">
-                      ✓
-                    </span>
-                  )}
-                  <span className="absolute bottom-0 inset-x-0 bg-background/85 backdrop-blur-sm text-[10px] py-1 text-center font-medium">
-                    {p.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <p className="text-[10px] text-muted-foreground">
-            {t("aiPhoto.styleHintBackgroundOnly")}
-          </p>
-        </div>
-      )}
 
       <Button
         type="button"

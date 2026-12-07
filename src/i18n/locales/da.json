@@ -195,7 +195,9 @@
     "subjectHintRemoveBg": "Upload et billede hvor motivet er tydeligt — vi fjerner baggrunden for dig.",
     "chooseSubject": "Vælg motiv",
     "previousVersions": "Tidligere versioner",
-    "reused": "Version genbrugt"
+    "reused": "Version genbrugt",
+    "chooseStyle": "Vælg stil",
+    "styleHintWholeImage": "Hele billedet males om i den stil, du vælger, inklusive baggrunden."
   },
   "preview": {
     "title": "Forhåndsvisning",
@@ -262,7 +264,8 @@
     "label": "Eksempelbillede – udskiftes med dit foto"
   },
   "steps": {
-    "flow": "1. Upload · 2. Skab · 3. Bestil"
+    "flow": "1. Upload · 2. Skab · 3. Bestil",
+    "flowStyle": "1. Vælg stil · 2. Upload · 3. Skab · 4. Bestil"
   },
   "demo": {
     "tryButton": "Prøv med eksempelbillede",

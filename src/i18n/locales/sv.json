@@ -195,7 +195,9 @@
     "subjectHintRemoveBg": "Ladda upp bilden där motivet syns tydligt — vi tar bort bakgrunden åt dig.",
     "chooseSubject": "Välj motiv",
     "previousVersions": "Tidigare versioner",
-    "reused": "Återanvänd version"
+    "reused": "Återanvänd version",
+    "chooseStyle": "Välj stil",
+    "styleHintWholeImage": "Hela fotot målas om i stilen du väljer, bakgrunden följer med."
   },
   "preview": {
     "title": "Förhandsgranska",
@@ -262,7 +264,8 @@
     "label": "Exempelbild – byts mot ditt foto"
   },
   "steps": {
-    "flow": "1. Ladda upp · 2. Skapa · 3. Beställ"
+    "flow": "1. Ladda upp · 2. Skapa · 3. Beställ",
+    "flowStyle": "1. Välj stil · 2. Ladda upp · 3. Skapa · 4. Beställ"
   },
   "demo": {
     "tryButton": "Prova med exempelbild",
