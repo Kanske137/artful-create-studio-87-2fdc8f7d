@@ -19,6 +19,7 @@ import { getEnabledMapStyleIds, mapStyleLabel, mapStyleLabelKey, mapStylePreview
 import { FormatSection } from "./FormatSection";
 import { PhotoUploadSection } from "./PhotoUploadSection";
 import { AiStyleSection } from "./AiStyleSection";
+import { AiStylePrePicker } from "./AiStylePrePicker";
 import { AiPhotoSection } from "./AiPhotoSection";
 import { MultiFaceUploadSection } from "./MultiFaceUploadSection";
 import { LayersSection } from "./LayersSection";
@@ -568,8 +569,19 @@ function PhotoLayersControls({
     const showShape = !l.locks.shape || !l.locks.size || !l.locks.move;
     const hasUpload = !!photoSources[l.id];
     const showAi = hasUpload && aiStyles.length > 0;
+    // Stilval före uppladdning (8 dec 2026): välj stil först, stilen skapas
+    // automatiskt när fotot är uppladdat.
+    const showPreStyle = !hasUpload && aiStyles.filter((p: any) => p.enabled !== false).length > 1;
     return (
       <div className="space-y-4 rounded-xl" data-layer-id={l.id}>
+        {showPreStyle && (
+          <div className="space-y-2">
+            <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              {t("section.aiStyle")}
+            </Label>
+            <AiStylePrePicker presets={aiStyles as any} layerId={l.id} />
+          </div>
+        )}
         <PhotoUploadSection layerId={l.id} />
         {showShape && (
           <div className="pt-4 border-t">

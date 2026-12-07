@@ -197,7 +197,8 @@
     "previousVersions": "Tidligere versioner",
     "reused": "Version genbrugt",
     "chooseStyle": "Vælg stil",
-    "styleHintWholeImage": "Hele billedet males om i den stil, du vælger, inklusive baggrunden."
+    "styleHintWholeImage": "Hele billedet males om i den stil, du vælger, inklusive baggrunden.",
+    "styleHintScene": "Køretøjet forbliver som det er og placeres i nye omgivelser i den stil, du vælger."
   },
   "preview": {
     "title": "Forhåndsvisning",
@@ -692,5 +693,10 @@
     "lyingNote1": "Liggende format: barnet ligger med hovedet til venstre.",
     "lyingNote2": "Liggende format: børnene ligger over hinanden med hovedet til venstre.",
     "standingNote": "Med tre børn står børnene ved siden af hinanden, også i liggende format."
+  },
+  "aiStyle": {
+    "original": "Originalfoto",
+    "preHint": "Vælg en stil nu eller senere. Den skabes automatisk, når du har uploadet dit foto.",
+    "preHintChosen": "Stilen skabes automatisk, når du har uploadet dit foto."
   }
 }

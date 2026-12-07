@@ -210,6 +210,12 @@ export const aiPhotoDefaultsSchema = z.object({
    *  subjectKind "removeBackground". Landskap och stadsvyer behåller då sitt
    *  innehåll. */
   wholeImage: z.boolean().optional(),
+  /** Bil- och MC-postern (8 dec 2026): hel scen runt kundens eget fordon i ett
+   *  steg, utan friläggning. Stilens prompt beskriver scenen ({v} = fordonet).
+   *  Bara för subjectKind "removeBackground". */
+  sceneMode: z.boolean().optional(),
+  /** Fordonstyp för scenläget: styr ordvalet i prompten. */
+  vehicleKind: z.enum(["car", "mc"]).optional(),
   /** OPTIONAL multi-face mode. Strictly additive: when `enabled !== true`
    *  the layer behaves EXACTLY like a single-face aiPhoto (same UI, same
    *  edge function, same cache, same render). When enabled the customer

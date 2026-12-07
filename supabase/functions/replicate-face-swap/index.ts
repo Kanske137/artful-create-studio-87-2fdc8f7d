@@ -459,6 +459,51 @@ async function runWholeImageStyle(params: {
   });
 }
 
+// Hela scener runt kundens eget fordon i ett steg (bil- och MC-postern,
+// 2026-12-08). Ingen friläggning: fordonet behålls och placeras i den scen
+// som stilens prompt beskriver; {v} i prompten byts mot fordonet. Samma
+// regler som i fordonstestet (src/lib/vehicle-scenes.ts): samma fordon,
+// registreringsskylten kvar, ingen annan text.
+const VEHICLE_IDENTITY: Record<"car" | "mc", string> = {
+  car: "same make, model, generation and body style, the identical paint colour and finish, the same wheels and rims, headlights, grille, mirrors, trim, decals and any visible modifications",
+  mc: "same make and model, the identical paint colour and finish on the tank and bodywork, the same frame, engine, exhaust, wheels, seat, handlebars, lights and any visible modifications",
+};
+
+async function runVehicleScene(params: {
+  faceImageUrl: string;
+  stylePrompt: string | null;
+  styleLabel: string | null;
+  targetAspectRatio: number | null;
+  vehicleKind?: "car" | "mc" | null;
+}) {
+  const kind: "car" | "mc" = params.vehicleKind === "mc" ? "mc" : "car";
+  const v = kind === "mc" ? "motorcycle" : "car";
+  const scene = (
+    params.stylePrompt?.trim() ||
+    "Style: a bold vintage motorsport poster illustration. Flat screen-printed colours built from the {v}'s own paint colour plus off-white and deep black, strong diagonal speed lines and graphic shapes sweeping behind it, halftone dot texture and subtle paper grain. The {v} is drawn crisp with confident ink outlines and dramatic perspective, as if racing past."
+  )
+    .split("{v}")
+    .join(v);
+  const aspect =
+    params.targetAspectRatio && params.targetAspectRatio > 0 ? nearestNanoAspect(params.targetAspectRatio) : null;
+  const promptText = [
+    `Use the attached photo as the exact reference for the ${v}. Keep it the very same ${v}: ${VEHICLE_IDENTITY[kind]}. Do not redesign or restyle it and keep its real proportions. Keep the licence plate exactly as in the photo, with the same characters.`,
+    scene,
+    `Composition: a poster. The ${v} is large and sharp, filling about three quarters of the width, seen from a low, dynamic three-quarter angle on the same side as in the photo, with the whole ${v} inside the frame.`,
+    `High detail, crisp clean edges, print quality. Apart from the licence plate, no added text, letters, numbers or logos anywhere, and no watermark. No people in the image.`,
+    aspect
+      ? `Return ONE single image with an aspect ratio of about ${aspect}. No collage, no frame.`
+      : `Return ONE single image. No collage, no frame.`,
+  ].join("\n\n");
+  console.log(`[runVehicleScene] kind=${kind} style="${params.styleLabel ?? "(standard)"}" aspectRatio=${aspect ?? "match_input_image"}`);
+  return callNanoBanana({
+    promptText,
+    imageUrls: [params.faceImageUrl],
+    resolution: "4K",
+    aspectRatio: aspect,
+  });
+}
+
 async function runRemoveBackground(params: {
   faceImageUrl: string;
   adminPrompt: string;
@@ -475,7 +520,11 @@ async function runRemoveBackground(params: {
   styleInstruction: string | null;
   /** Måla om hela fotot i vald stil i stället för att frilägga (Foto till konst). */
   wholeImage?: boolean;
+  /** Hel scen runt kundens fordon (bil- och MC-postern). */
+  sceneMode?: boolean;
+  vehicleKind?: "car" | "mc" | null;
 }) {
+  if (params.sceneMode) return runVehicleScene(params);
   if (params.wholeImage) return runWholeImageStyle(params);
 
   // Detect whether the chosen AI style is a watercolor style. The colorful
@@ -1113,17 +1162,21 @@ Deno.serve(async (req) => {
     const fluxEnabledHandler = Deno.env.get("FLUX_REMOVEBG_ENABLED") === "true";
     const hasFluxStyle = typeof body?.fluxStylePrompt === "string" && body.fluxStylePrompt.trim().length > 0;
     const simpleStyleMode: boolean = subjectKind === "removeBackground" && body?.simpleStyleMode === true;
-    const wholeImage: boolean = subjectKind === "removeBackground" && body?.wholeImage === true;
+    const sceneMode: boolean = subjectKind === "removeBackground" && body?.sceneMode === true;
+    const vehicleKind: "car" | "mc" | null =
+      body?.vehicleKind === "mc" ? "mc" : body?.vehicleKind === "car" ? "car" : null;
+    const wholeImage: boolean = subjectKind === "removeBackground" && !sceneMode && body?.wholeImage === true;
     const styleInstruction: string | null =
       typeof body?.styleInstruction === "string" && body.styleInstruction.trim().length > 0
         ? body.styleInstruction.trim()
         : null;
     const willUseSimple =
+      !sceneMode &&
       simpleStyleMode &&
       (!!styleInstruction ||
         (typeof body?.removeBackgroundStylePrompt === "string" && body.removeBackgroundStylePrompt.trim().length > 0));
     const willUseFlux =
-      !wholeImage && !willUseSimple && subjectKind === "removeBackground" && fluxEnabledHandler && hasFluxStyle;
+      !sceneMode && !wholeImage && !willUseSimple && subjectKind === "removeBackground" && fluxEnabledHandler && hasFluxStyle;
     const route =
       subjectKind === "human"
         ? singlePassEngine
@@ -1133,7 +1186,9 @@ Deno.serve(async (req) => {
           : "human-cdingram"
         : subjectKind === "pet"
           ? "pet-nano-banana"
-          : wholeImage
+          : sceneMode
+            ? "vehicle-scene-nano-banana"
+            : wholeImage
             ? "whole-image-nano-banana"
             : willUseSimple
             ? "remove-bg-simple"
@@ -1147,7 +1202,7 @@ Deno.serve(async (req) => {
           : hybridEnabled
           ? `${FACE_SWAP_MODEL_NAME}+${NANO_BANANA_MODEL}`
           : FACE_SWAP_MODEL_NAME
-        : !wholeImage && (willUseSimple || willUseFlux)
+        : !sceneMode && !wholeImage && (willUseSimple || willUseFlux)
           ? "black-forest-labs/flux-kontext-pro+851-labs/background-remover"
           : NANO_BANANA_MODEL;
 
@@ -1231,9 +1286,11 @@ Deno.serve(async (req) => {
               designId,
               fluxStylePrompt,
               subjectKind: "removeBackground",
-              simpleStyleMode: wholeImage ? false : simpleStyleMode,
+              simpleStyleMode: wholeImage || sceneMode ? false : simpleStyleMode,
               styleInstruction,
               wholeImage,
+              sceneMode,
+              vehicleKind,
             });
 
     if (!result.ok) {

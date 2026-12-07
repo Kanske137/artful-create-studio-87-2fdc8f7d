@@ -197,7 +197,8 @@
     "previousVersions": "Tidigare versioner",
     "reused": "Återanvänd version",
     "chooseStyle": "Välj stil",
-    "styleHintWholeImage": "Hela fotot målas om i stilen du väljer, bakgrunden följer med."
+    "styleHintWholeImage": "Hela fotot målas om i stilen du väljer, bakgrunden följer med.",
+    "styleHintScene": "Fordonet behålls som det är och placeras i en ny miljö i stilen du väljer."
   },
   "preview": {
     "title": "Förhandsgranska",
@@ -692,5 +693,10 @@
     "lyingNote1": "Liggande format: barnet ligger med huvudet åt vänster.",
     "lyingNote2": "Liggande format: barnen ligger ovanför varandra med huvudet åt vänster.",
     "standingNote": "Med tre barn står barnen bredvid varandra, även i liggande format."
+  },
+  "aiStyle": {
+    "original": "Originalfoto",
+    "preHint": "Välj en stil nu eller senare. Den skapas automatiskt när du har laddat upp ditt foto.",
+    "preHintChosen": "Stilen skapas automatiskt när du har laddat upp ditt foto."
   }
 }

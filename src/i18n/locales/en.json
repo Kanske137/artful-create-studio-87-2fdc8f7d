@@ -197,7 +197,8 @@
     "previousVersions": "Previous versions",
     "reused": "Reused version",
     "chooseStyle": "Choose a style",
-    "styleHintWholeImage": "The whole photo is repainted in the style you choose, background included."
+    "styleHintWholeImage": "The whole photo is repainted in the style you choose, background included.",
+    "styleHintScene": "Your vehicle stays exactly as it is and is placed in a new setting in the style you choose."
   },
   "preview": {
     "title": "Preview",
@@ -692,5 +693,10 @@
     "lyingNote1": "Landscape: the baby lies with the head to the left.",
     "lyingNote2": "Landscape: the babies lie one above the other, heads to the left.",
     "standingNote": "With three children, they stand side by side, also in landscape."
+  },
+  "aiStyle": {
+    "original": "Original photo",
+    "preHint": "Pick a style now or later. It is created automatically once you have uploaded your photo.",
+    "preHintChosen": "The style is created automatically once you have uploaded your photo."
   }
 }

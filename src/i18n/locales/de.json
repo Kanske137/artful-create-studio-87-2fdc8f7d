@@ -197,7 +197,8 @@
     "previousVersions": "Frühere Versionen",
     "reused": "Version wiederverwendet",
     "chooseStyle": "Stil wählen",
-    "styleHintWholeImage": "Das ganze Foto wird im gewählten Stil neu gemalt, samt Hintergrund."
+    "styleHintWholeImage": "Das ganze Foto wird im gewählten Stil neu gemalt, samt Hintergrund.",
+    "styleHintScene": "Dein Fahrzeug bleibt, wie es ist, und wird im gewählten Stil in eine neue Szene gesetzt."
   },
   "preview": {
     "title": "Vorschau",
@@ -692,5 +693,10 @@
     "lyingNote1": "Querformat: Das Baby liegt mit dem Kopf nach links.",
     "lyingNote2": "Querformat: Die Babys liegen übereinander, mit dem Kopf nach links.",
     "standingNote": "Bei drei Kindern stehen sie nebeneinander, auch im Querformat."
+  },
+  "aiStyle": {
+    "original": "Originalfoto",
+    "preHint": "Wähle jetzt oder später einen Stil. Er wird automatisch erstellt, sobald du dein Foto hochgeladen hast.",
+    "preHintChosen": "Der Stil wird automatisch erstellt, sobald du dein Foto hochgeladen hast."
   }
 }

@@ -13,6 +13,7 @@ import { Loader2, Sparkles, Undo2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEditorStore } from "@/stores/editorStore";
 import { useAiBusyStore, useIsAnyAiBusy } from "@/stores/aiBusyStore";
+import { usePendingAiStyleStore } from "@/stores/pendingAiStyleStore";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadCartPreview } from "@/lib/upload-preview";
 import { getSessionKey } from "@/lib/analytics";
@@ -182,6 +183,9 @@ export function AiStyleSection({ presets, layerId }: Props) {
     clearAiResultOnlyFor(layerId);
   };
 
+  const pendingPresetId = usePendingAiStyleStore((st) => st.byLayer[layerId] ?? null);
+  const setPendingPreset = usePendingAiStyleStore((st) => st.setPending);
+
   if (!photoFile) {
     return (
       <div className="space-y-3">
@@ -198,21 +202,25 @@ export function AiStyleSection({ presets, layerId }: Props) {
 
   const visiblePresets = presets.filter((p) => p.enabled !== false);
   const singlePreset = visiblePresets.length === 1 ? visiblePresets[0] : null;
+  // Stil som kunden valde före uppladdningen (AiStylePrePicker).
+  const pendingPreset = pendingPresetId ? visiblePresets.find((p) => p.id === pendingPresetId) ?? null : null;
+  const autoPreset = singlePreset ?? pendingPreset;
   const autoAppliedRef = useRef<string | null>(null);
 
-  // När bara EN stil är aktiverad: dölj väljaren men applicera stilen automatiskt
-  // så fort kunden har laddat upp en bild (cache används om möjligt).
+  // När bara EN stil är aktiverad, eller kunden valde stil före uppladdningen:
+  // applicera stilen automatiskt så fort bilden finns (cache används om möjligt).
   useEffect(() => {
-    if (!singlePreset) return;
+    if (!autoPreset) return;
     if (!photoFile || !photoHash) return;
     if (aiPrintFileUrl) return;
     if (busyId) return;
-    const key = `${photoHash}::${singlePreset.id}`;
+    const key = `${photoHash}::${autoPreset.id}`;
     if (autoAppliedRef.current === key) return;
     autoAppliedRef.current = key;
-    void applyStyle(singlePreset);
+    if (!singlePreset) setPendingPreset(layerId, null);
+    void applyStyle(autoPreset);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [singlePreset?.id, photoFile, photoHash, aiPrintFileUrl, busyId]);
+  }, [autoPreset?.id, photoFile, photoHash, aiPrintFileUrl, busyId]);
 
   if (visiblePresets.length === 0) return null;
   if (singlePreset) {

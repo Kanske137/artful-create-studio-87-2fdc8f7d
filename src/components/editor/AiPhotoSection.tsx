@@ -67,9 +67,11 @@ function refSlotFor(
   styleId: string | null,
   simpleMode?: boolean,
   wholeImage?: boolean,
+  sceneMode?: boolean,
 ): string {
   if (subjectKind === "removeBackground") {
     let base = `no-ref::style:${styleId ?? "none"}`;
+    if (sceneMode) return `${base}::scene:1`;
     if (simpleMode) base += `::simple:1`;
     if (wholeImage) base += `::whole:1`;
     return base;
@@ -270,12 +272,14 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
       const hash = await ensureHash();
       const simpleStyleMode = isRemoveBg && layer.defaults.simpleStyleMode === true;
       const wholeImage = isRemoveBg && layer.defaults.wholeImage === true;
+      const sceneMode = isRemoveBg && layer.defaults.sceneMode === true;
       const cacheRefSlot = refSlotFor(
         subjectKind,
         refUrl,
         selectedStyleId,
         simpleStyleMode,
         wholeImage,
+        sceneMode,
       );
       // Only use cache when the user hasn't explicitly asked for a regenerate.
       if (!opts.force && hash) {
@@ -362,6 +366,8 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
         fluxStylePrompt: layer.defaults.fluxStylePrompt ?? null,
         simpleStyleMode,
         wholeImage,
+        sceneMode,
+        vehicleKind: sceneMode ? (layer.defaults.vehicleKind ?? "car") : null,
         styleInstruction: selectedPreset?.styleInstruction ?? null,
         humanEngine: subjectKind === "human" ? AI_ENGINE_OVERRIDE : null,
       });
@@ -483,8 +489,9 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
               const isActive = selectedStyleId === p.id;
               const simpleStyleMode = layer.defaults.simpleStyleMode === true;
               const wholeImage = layer.defaults.wholeImage === true;
+              const sceneMode = layer.defaults.sceneMode === true;
               const cachedUrl = source?.hash
-                ? getCachedFaceSwap(layer.id, source.hash, refSlotFor("removeBackground", null, p.id, simpleStyleMode, wholeImage))
+                ? getCachedFaceSwap(layer.id, source.hash, refSlotFor("removeBackground", null, p.id, simpleStyleMode, wholeImage, sceneMode))
                 : null;
               const thumbSrc = cachedUrl ?? p.thumbnailUrl ?? null;
               return (
@@ -522,9 +529,11 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
             })}
           </div>
           <p className="text-[10px] text-muted-foreground">
-            {layer.defaults.wholeImage === true
-              ? t("aiPhoto.styleHintWholeImage")
-              : t("aiPhoto.styleHintBackgroundOnly")}
+            {layer.defaults.sceneMode === true
+              ? t("aiPhoto.styleHintScene")
+              : layer.defaults.wholeImage === true
+                ? t("aiPhoto.styleHintWholeImage")
+                : t("aiPhoto.styleHintBackgroundOnly")}
           </p>
         </div>
       )}

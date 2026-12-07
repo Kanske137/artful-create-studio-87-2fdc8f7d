@@ -65,6 +65,14 @@ export const VEHICLE_SCENES: VehicleScene[] = [
       "Scene: a retro 1980s synthwave world. A huge striped sunset sun on the horizon, a glowing magenta grid floor running into the distance, palm tree silhouettes and a starry gradient sky from deep violet to hot pink, with chrome highlights and neon reflections on the {v}'s bodywork, a soft glow and light film grain. Stylised world, but the {v} itself stays realistic and faithful.",
   },
   {
+    id: "clouds",
+    label: "Färgmoln",
+    kinds: ["car", "mc"],
+    keepsPaint: true,
+    scene:
+      "Style: a clean, bright studio poster. The {v} stands on a seamless off-white background, crisp and sharp, surrounded by soft, airy clouds of colourful smoke in pastel pink, turquoise, peach and violet that drift around and behind it, with a few fine particles of coloured powder in the air and a soft, natural shadow under the {v}. Light, playful and modern, high-key lighting, photorealistic {v}.",
+  },
+  {
     id: "blueprint",
     label: "Ritning",
     kinds: ["car", "mc"],

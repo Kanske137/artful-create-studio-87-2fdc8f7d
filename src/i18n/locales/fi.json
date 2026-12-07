@@ -197,7 +197,8 @@
     "previousVersions": "Aiemmat versiot",
     "reused": "Versio otettu uudelleen käyttöön",
     "chooseStyle": "Valitse tyyli",
-    "styleHintWholeImage": "Koko kuva maalataan valitsemaasi tyyliin taustoineen."
+    "styleHintWholeImage": "Koko kuva maalataan valitsemaasi tyyliin taustoineen.",
+    "styleHintScene": "Ajoneuvo pysyy ennallaan ja se sijoitetaan uuteen ympäristöön valitsemallasi tyylillä."
   },
   "preview": {
     "title": "Esikatsele",
@@ -692,5 +693,10 @@
     "lyingNote1": "Vaakataulu: vauva makaa pää vasemmalla.",
     "lyingNote2": "Vaakataulu: vauvat makaavat päällekkäin pää vasemmalla.",
     "standingNote": "Kolme lasta ovat vierekkäin myös vaakataulussa."
+  },
+  "aiStyle": {
+    "original": "Alkuperäinen kuva",
+    "preHint": "Valitse tyyli nyt tai myöhemmin. Se luodaan automaattisesti, kun olet ladannut kuvasi.",
+    "preHintChosen": "Tyyli luodaan automaattisesti, kun olet ladannut kuvasi."
   }
 }
