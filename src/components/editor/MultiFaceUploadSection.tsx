@@ -25,7 +25,7 @@ import {
   invokeWithSubscriberGate,
   markFreeGenerationUsed,
 } from "@/lib/subscriber-gate";
-import { hashFile } from "@/lib/ai-cache-storage";
+import { hashFile, lookupUploadHash, rememberUploadHash } from "@/lib/ai-cache-storage";
 import {
   loadMultiFaceCache,
   saveMultiFaceCache,
@@ -146,6 +146,17 @@ export function MultiFaceUploadSection({ layer, heading }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layer.id, slots.map((s) => `${s.id}:${layerPortraits[s.id]?.file?.name ?? ""}`).join("|")]);
 
+  // Sparad bild för nuvarande referens + porträtt. Knappen skapar en ny bild bara
+  // när just den redan visas (ny variant); annars återanvänds den sparade.
+  const currentCachedUrl = (() => {
+    if (!refUrl) return null;
+    const entries = slots.map((s) => ({ slotId: s.id, hash: layerPortraits[s.id]?.hash ?? "" }));
+    if (entries.some((e) => !e.hash)) return null;
+    const key = makeMultiFaceKey(layer.id, AI_ENGINE_OVERRIDE ? `${refUrl}::engine:${AI_ENGINE_OVERRIDE}` : refUrl, entries);
+    return cacheRef.current[key]?.url ?? null;
+  })();
+  const showingCurrentCached = !!result && !!currentCachedUrl && result === currentCachedUrl;
+
   if (!cfg?.enabled || slots.length < 2) {
     return null;
   }
@@ -242,6 +253,7 @@ export function MultiFaceUploadSection({ layer, heading }: Props) {
           const url = await ensureUploaded(s.id);
           if (!url) throw new Error(`upload failed for slot ${s.id}`);
           portraitsByID[s.id] = url;
+          rememberUploadHash(url, hashEntries.find((e) => e.slotId === s.id)?.hash);
         }),
       );
 
@@ -301,7 +313,11 @@ export function MultiFaceUploadSection({ layer, heading }: Props) {
       };
       saveMultiFaceCache(cacheRef.current);
       markFreeGenerationUsed();
-      invalidatePreviousResults();
+      invalidatePreviousResults({
+        output_image_url: printFileUrl,
+        subject_kind: "multiFace",
+        reference_image_url: refUrl,
+      });
       toast.success(t("aiPhoto.ready"));
     } catch (e) {
       const msg = e instanceof Error ? e.message : t("common.unknownError");
@@ -379,7 +395,7 @@ export function MultiFaceUploadSection({ layer, heading }: Props) {
 
       <Button
         type="button"
-        onClick={() => runSwap({ force: !!result })}
+        onClick={() => runSwap({ force: showingCurrentCached })}
         disabled={!allFilled || !refUrl || busy}
         className="w-full"
       >
@@ -391,7 +407,7 @@ export function MultiFaceUploadSection({ layer, heading }: Props) {
         ) : (
           <>
             <Sparkles className="h-4 w-4 mr-2" />
-            {result ? t("multiFace.recreate") : t("multiFace.create")}
+            {showingCurrentCached ? t("aiPhoto.newVariant") : t("multiFace.create")}
           </>
         )}
       </Button>
@@ -407,13 +423,16 @@ export function MultiFaceUploadSection({ layer, heading }: Props) {
 
       {/* Tidigare uppladdade foton — fyller första lediga porträttplatsen. */}
       <PreviousUploads
-        onPick={(f) => {
+        onPick={(f, url) => {
           const empty = slots.find((s) => !layerPortraits[s.id]?.file);
           if (!empty) {
             toast.info(t("previousUploads.allSlotsFull"));
             return;
           }
           setMultiFacePortrait(layer.id, empty.id, f, URL.createObjectURL(f));
+          setMultiFacePortraitUploadedUrl(layer.id, empty.id, url);
+          const known = lookupUploadHash(url);
+          if (known) setMultiFacePortraitHash(layer.id, empty.id, known);
         }}
       />
 

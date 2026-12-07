@@ -198,7 +198,8 @@
     "reused": "Versio otettu uudelleen käyttöön",
     "chooseStyle": "Valitse tyyli",
     "styleHintWholeImage": "Koko kuva maalataan valitsemaasi tyyliin taustoineen.",
-    "styleHintScene": "Ajoneuvo pysyy ennallaan ja se sijoitetaan uuteen ympäristöön valitsemallasi tyylillä."
+    "styleHintScene": "Ajoneuvo pysyy ennallaan ja se sijoitetaan uuteen ympäristöön valitsemallasi tyylillä.",
+    "newVariant": "Luo uusi versio"
   },
   "preview": {
     "title": "Esikatsele",

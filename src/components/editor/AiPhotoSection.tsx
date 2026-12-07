@@ -30,7 +30,7 @@ import {
   invokeWithSubscriberGate,
   markFreeGenerationUsed,
 } from "@/lib/subscriber-gate";
-import { hashFile } from "@/lib/ai-cache-storage";
+import { hashFile, lookupUploadHash, rememberUploadHash } from "@/lib/ai-cache-storage";
 import type { TemplateLayer, AiStylePreset } from "@/lib/template-schema";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -174,6 +174,23 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
   // Style picker state — only relevant for removeBackground mode.
   const visibleStyles = (aiStylePresets ?? []).filter((p) => p.enabled !== false);
   const [selectedStyleId, setSelectedStyleId] = useState<string | null>(null);
+  // Den valda stilens (eller referensens) sparade bild för det här fotot. Knappen
+  // skapar en ny bild bara när den redan visas (ny variant); annars används den
+  // sparade bilden, så ett stilbyte fram och tillbaka aldrig kostar en ny generering.
+  const selectedCachedUrl = (() => {
+    const h = source?.hash;
+    if (!h) return null;
+    const slot = refSlotFor(
+      subjectKind,
+      refUrl,
+      selectedStyleId,
+      isRemoveBg && layer.defaults.simpleStyleMode === true,
+      isRemoveBg && layer.defaults.wholeImage === true,
+      isRemoveBg && layer.defaults.sceneMode === true,
+    );
+    return getCachedFaceSwap(layer.id, h, slot);
+  })();
+  const showingSelectedCached = !!result && !!selectedCachedUrl && result === selectedCachedUrl;
 
   // Auto-select the first available style when none is picked yet (the
   // "Ingen stil"/no-style option has been removed — customers must pick one).
@@ -294,6 +311,7 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
       updateAiJobStage(jobId, t("ai.stageUpload"));
       const faceImageUrl = await ensureUploadedUrl();
       if (!faceImageUrl) return;
+      if (hash) rememberUploadHash(faceImageUrl, hash);
       const designId = `swap-${(crypto as { randomUUID?: () => string }).randomUUID?.() ?? Date.now()}`;
 
       const selectedPreset = isRemoveBg && selectedStyleId
@@ -402,7 +420,14 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
       setAiPhotoResult(layer.id, printFileUrl);
       if (hash) addFaceSwapToCache(layer.id, hash, cacheRefSlot, printFileUrl);
       markFreeGenerationUsed();
-      invalidatePreviousResults();
+      invalidatePreviousResults({
+        output_image_url: printFileUrl,
+        subject_kind: subjectKind,
+        reference_image_url: isRemoveBg ? null : refUrl ?? null,
+        input_image_url: faceImageUrl,
+        style_id: selectedPreset?.id ?? null,
+        style_label: selectedPreset?.label ?? null,
+      });
       toast.success(t("aiPhoto.ready"));
     } catch (e) {
       const msg = e instanceof Error ? e.message : t("common.unknownError");
@@ -605,7 +630,7 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
 
       <Button
         type="button"
-        onClick={() => runSwap({ force: !!result })}
+        onClick={() => runSwap({ force: showingSelectedCached })}
         disabled={disabledCreate}
         className="w-full"
       >
@@ -617,7 +642,7 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
         ) : (
           <>
             <Sparkles className="h-4 w-4 mr-2" />
-            {result ? t("aiPhoto.recreate") : t("aiPhoto.create")}
+            {showingSelectedCached ? t("aiPhoto.newVariant") : t("aiPhoto.create")}
           </>
         )}
       </Button>
@@ -633,7 +658,16 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
       />
 
       {/* Tidigare uppladdade foton — klick använder fotot i denna mall. */}
-      <PreviousUploads onPick={(f) => setAiPhotoSource(layer.id, f, URL.createObjectURL(f))} />
+      <PreviousUploads
+        onPick={(f, url) => {
+          // Lagrad URL (ingen ny uppladdning) + originalfotots hash när den är
+          // känd, så att redan skapade bilder för fotot återanvänds direkt.
+          setAiPhotoSource(layer.id, f, URL.createObjectURL(f));
+          setAiPhotoUploadedUrl(layer.id, url);
+          const known = lookupUploadHash(url);
+          if (known) setAiPhotoHash(layer.id, known);
+        }}
+      />
 
       <AiProgress
         active={busy}

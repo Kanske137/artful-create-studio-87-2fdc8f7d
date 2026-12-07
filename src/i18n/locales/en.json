@@ -198,7 +198,8 @@
     "reused": "Reused version",
     "chooseStyle": "Choose a style",
     "styleHintWholeImage": "The whole photo is repainted in the style you choose, background included.",
-    "styleHintScene": "Your vehicle stays exactly as it is and is placed in a new setting in the style you choose."
+    "styleHintScene": "Your vehicle stays exactly as it is and is placed in a new setting in the style you choose.",
+    "newVariant": "Create a new variant"
   },
   "preview": {
     "title": "Preview",

@@ -22,7 +22,7 @@ import {
   invokeWithSubscriberGate,
   markFreeGenerationUsed,
 } from "@/lib/subscriber-gate";
-import { hashFile } from "@/lib/ai-cache-storage";
+import { hashFile, lookupUploadHash, rememberUploadHash } from "@/lib/ai-cache-storage";
 import type { AiStylePreset } from "@/lib/template-schema";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -74,7 +74,9 @@ export function AiStyleSection({ presets, layerId }: Props) {
   // typical phone photos) and runs only once per upload thanks to setPhotoHash
   // bailing out when the hash is unchanged.
   useEffect(() => {
-    if (!photoFile) return;
+    // Hoppa över när hashen redan är känd (t.ex. ett foto ur "Dina uppladdade
+    // foton" som fått originalfotots hash), annars skrivs den över.
+    if (!photoFile || photoHash) return;
     let cancelled = false;
     hashFile(photoFile)
       .then((h) => {
@@ -84,7 +86,17 @@ export function AiStyleSection({ presets, layerId }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [photoFile, layerId, setPhotoHashFor]);
+  }, [photoFile, photoHash, layerId, setPhotoHashFor]);
+
+  // Foto ur "Dina uppladdade foton": använd den lagrade URL:en (ingen ny
+  // uppladdning) och originalfotots hash när den är känd, så att redan skapade
+  // stilar återanvänds direkt.
+  const pickPreviousUpload = (f: File, url: string) => {
+    setPhotoSourceFor(layerId, f, URL.createObjectURL(f));
+    setOriginalPhotoUrlFor(layerId, url);
+    const known = lookupUploadHash(url);
+    if (known) setPhotoHashFor(layerId, known);
+  };
 
   const ensureUploadedPhotoUrl = async (): Promise<string | null> => {
     if (originalPhotoUrl) return originalPhotoUrl;
@@ -146,6 +158,7 @@ export function AiStyleSection({ presets, layerId }: Props) {
       updateAiJobStage(jobId, t("ai.stageUpload"));
       const imageUrl = await ensureUploadedPhotoUrl();
       if (!imageUrl) return;
+      if (hash) rememberUploadHash(imageUrl, hash);
 
       const designId = (crypto as any)?.randomUUID?.() ?? `${Date.now()}`;
       setStage(t("ai.stageCreate"));
@@ -155,6 +168,8 @@ export function AiStyleSection({ presets, layerId }: Props) {
         prompt: preset.prompt,
         designId,
         sessionKey: getSessionKey(),
+        styleId: preset.id,
+        styleLabel: preset.label,
       });
       if (res.handled) return;
       const { data, error } = res;
@@ -166,7 +181,13 @@ export function AiStyleSection({ presets, layerId }: Props) {
       setAiPrintFileUrlFor(layerId, printFileUrl);
       if (hash) addAiResultToCache(hash, preset.id, preset.label, printFileUrl);
       markFreeGenerationUsed();
-      invalidatePreviousResults();
+      invalidatePreviousResults({
+        output_image_url: printFileUrl,
+        subject_kind: "style",
+        input_image_url: imageUrl,
+        style_id: preset.id,
+        style_label: preset.label,
+      });
       toast.success(t("ai.styleApplied", { name: preset.label }));
     } catch (e) {
       const msg = e instanceof Error ? e.message : t("common.unknownError");
@@ -185,20 +206,6 @@ export function AiStyleSection({ presets, layerId }: Props) {
 
   const pendingPresetId = usePendingAiStyleStore((st) => st.byLayer[layerId] ?? null);
   const setPendingPreset = usePendingAiStyleStore((st) => st.setPending);
-
-  if (!photoFile) {
-    return (
-      <div className="space-y-3">
-        <p className="text-xs text-muted-foreground">
-          Ladda upp en bild först för att kunna välja AI-stil.
-        </p>
-        {/* Tidigare uppladdade foton — klick använder fotot här direkt. */}
-        <PreviousUploads
-          onPick={(f) => setPhotoSourceFor(layerId, f, URL.createObjectURL(f))}
-        />
-      </div>
-    );
-  }
 
   const visiblePresets = presets.filter((p) => p.enabled !== false);
   const singlePreset = visiblePresets.length === 1 ? visiblePresets[0] : null;
@@ -221,6 +228,19 @@ export function AiStyleSection({ presets, layerId }: Props) {
     void applyStyle(autoPreset);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoPreset?.id, photoFile, photoHash, aiPrintFileUrl, busyId]);
+
+  if (!photoFile) {
+    return (
+      <div className="space-y-3">
+        <p className="text-xs text-muted-foreground">
+          Ladda upp en bild först för att kunna välja AI-stil.
+        </p>
+        {/* Tidigare uppladdade foton — klick använder fotot här direkt. */}
+        <PreviousUploads onPick={pickPreviousUpload} />
+      </div>
+    );
+  }
+
 
   if (visiblePresets.length === 0) return null;
   if (singlePreset) {
@@ -367,7 +387,7 @@ export function AiStyleSection({ presets, layerId }: Props) {
         onPick={(url) => setAiPrintFileUrlFor(layerId, url)}
       />
       <PreviousUploads
-        onPick={(f) => setPhotoSourceFor(layerId, f, URL.createObjectURL(f))}
+        onPick={pickPreviousUpload}
       />
     </div>
   );

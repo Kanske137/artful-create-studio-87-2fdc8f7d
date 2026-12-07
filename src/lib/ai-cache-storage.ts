@@ -53,6 +53,44 @@ export function saveAiCache(cache: Record<string, AiCacheEntry>): void {
   }
 }
 
+// Uppladdad bild-URL → fotots hash. När kunden väljer ett foto ur "Dina
+// uppladdade foton" hämtas en omkomprimerad kopia, vars hash skiljer sig från
+// originalets. Med den här kopplingen får kopian originalets hash, så att stilar
+// som redan skapats för fotot återanvänds i stället för att genereras på nytt.
+const UPLOAD_HASH_KEY = "lovable.upload-hash.v1";
+const UPLOAD_HASH_MAX = 120;
+
+function readUploadHashes(): Record<string, { h: string; t: number }> {
+  try {
+    const raw = window.localStorage.getItem(UPLOAD_HASH_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function rememberUploadHash(url: string | null | undefined, hash: string | null | undefined): void {
+  if (!url || !hash || url.startsWith("blob:") || url.startsWith("data:")) return;
+  try {
+    const all = readUploadHashes();
+    if (all[url]?.h === hash) return;
+    // Nyckelordningen är insättningsordning: ta bort och lägg till sist, och
+    // behåll de senaste posterna.
+    delete all[url];
+    all[url] = { h: hash, t: Date.now() };
+    const entries = Object.entries(all).slice(-UPLOAD_HASH_MAX);
+    window.localStorage.setItem(UPLOAD_HASH_KEY, JSON.stringify(Object.fromEntries(entries)));
+  } catch {
+    // ignore quota errors etc.
+  }
+}
+
+export function lookupUploadHash(url: string | null | undefined): string | null {
+  if (!url) return null;
+  return readUploadHashes()[url]?.h ?? null;
+}
+
 export function makeCacheKey(photoHash: string, presetId: string): string {
   return `${photoHash}|${presetId}`;
 }

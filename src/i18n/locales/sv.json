@@ -198,7 +198,8 @@
     "reused": "Återanvänd version",
     "chooseStyle": "Välj stil",
     "styleHintWholeImage": "Hela fotot målas om i stilen du väljer, bakgrunden följer med.",
-    "styleHintScene": "Fordonet behålls som det är och placeras i en ny miljö i stilen du väljer."
+    "styleHintScene": "Fordonet behålls som det är och placeras i en ny miljö i stilen du väljer.",
+    "newVariant": "Skapa en ny variant"
   },
   "preview": {
     "title": "Förhandsgranska",

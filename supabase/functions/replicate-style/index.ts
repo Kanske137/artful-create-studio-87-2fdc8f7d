@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
     const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
     if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN not configured");
 
-    const { imageUrl, prompt, designId, sessionKey } = await req.json();
+    const { imageUrl, prompt, designId, sessionKey, styleId, styleLabel } = await req.json();
     if (!imageUrl || !prompt) {
       return new Response(JSON.stringify({ error: "imageUrl and prompt required" }), {
         status: 400,
@@ -84,6 +84,9 @@ Deno.serve(async (req) => {
       subject_kind: "style",
       provider: "google/nano-banana-2",
       input_image_url: imageUrl,
+      // Vilken stil som skapades, så att tidigare bilder kan kopplas till stilen.
+      style_id: typeof styleId === "string" ? styleId.slice(0, 64) : null,
+      style_label: typeof styleLabel === "string" ? styleLabel.slice(0, 80) : null,
     });
 
     // Starta prediction. Nano Banana 2 i 4K (2026-12-07): Flux Kontext Pro gav

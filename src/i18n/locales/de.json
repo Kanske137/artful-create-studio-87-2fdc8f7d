@@ -198,7 +198,8 @@
     "reused": "Version wiederverwendet",
     "chooseStyle": "Stil wählen",
     "styleHintWholeImage": "Das ganze Foto wird im gewählten Stil neu gemalt, samt Hintergrund.",
-    "styleHintScene": "Dein Fahrzeug bleibt, wie es ist, und wird im gewählten Stil in eine neue Szene gesetzt."
+    "styleHintScene": "Dein Fahrzeug bleibt, wie es ist, und wird im gewählten Stil in eine neue Szene gesetzt.",
+    "newVariant": "Neue Variante erstellen"
   },
   "preview": {
     "title": "Vorschau",

@@ -198,7 +198,8 @@
     "reused": "Version genbrugt",
     "chooseStyle": "Vælg stil",
     "styleHintWholeImage": "Hele billedet males om i den stil, du vælger, inklusive baggrunden.",
-    "styleHintScene": "Køretøjet forbliver som det er og placeres i nye omgivelser i den stil, du vælger."
+    "styleHintScene": "Køretøjet forbliver som det er og placeres i nye omgivelser i den stil, du vælger.",
+    "newVariant": "Lav en ny variant"
   },
   "preview": {
     "title": "Forhåndsvisning",
