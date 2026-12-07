@@ -437,7 +437,7 @@
     "forvandling": {
       "faceSingle": "Lataa kuva, jossa kasvot näkyvät selvästi suoraan edestä — vain yksi henkilö kuvassa.",
       "multiFace": "Lataa yksi muotokuva kasvoja kohden – jokainen paikka on erillinen. Yksi henkilö per kuva, suoraan edestä, antaa parhaan tuloksen.",
-      "aiPhoto": "Lataa kuva ja valitse tyyli – paina sitten Luo."
+      "aiPhoto": "Valitse tyyli ja lataa kuva – paina sitten Luo."
     },
     "karta": "Hae osoite tai siirrä kartta oikeaan kohtaan.",
     "stil": "Valitse asettelumalli – ne muuttavat sekä sommittelua että ulkoasua.",

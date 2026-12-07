@@ -437,7 +437,7 @@
     "forvandling": {
       "faceSingle": "Lade ein Foto hoch, auf dem das Gesicht frontal klar zu sehen ist — nur eine Person auf dem Bild.",
       "multiFace": "Lade ein Porträt pro Gesicht hoch – jeder Platz ist separat. Eine Person pro Bild, frontal aufgenommen, ergibt das beste Ergebnis.",
-      "aiPhoto": "Lade ein Foto hoch und wähle einen Stil – dann auf Erstellen tippen."
+      "aiPhoto": "Wähle einen Stil und lade ein Foto hoch – dann auf Erstellen tippen."
     },
     "karta": "Suche eine Adresse oder verschiebe die Karte an die richtige Stelle.",
     "stil": "Wähle ein Layout-Design – sie ändern Komposition und Look.",

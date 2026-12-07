@@ -437,7 +437,7 @@
     "forvandling": {
       "faceSingle": "Upload et billede, hvor ansigtet ses tydeligt lige forfra — kun én person på billedet.",
       "multiFace": "Upload ét portræt pr. ansigt – hvert felt er separat. Én person pr. billede, set lige forfra, giver det bedste resultat.",
-      "aiPhoto": "Upload et billede og vælg en stil – tryk derefter Opret."
+      "aiPhoto": "Vælg en stil og upload et billede – tryk derefter Opret."
     },
     "karta": "Søg en adresse eller flyt kortet til det rigtige sted.",
     "stil": "Vælg et layout-design – de ændrer både komposition og udseende.",

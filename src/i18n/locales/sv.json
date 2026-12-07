@@ -437,7 +437,7 @@
     "forvandling": {
       "faceSingle": "Ladda upp en bild där ansiktet syns tydligt rakt framifrån — endast en person på bilden.",
       "multiFace": "Ladda upp ett porträtt per ansikte – varje slot är separat. En person per bild, rakt framifrån, ger bäst resultat.",
-      "aiPhoto": "Ladda upp en bild och välj en stil – tryck sedan Skapa."
+      "aiPhoto": "Välj en stil och ladda upp en bild – tryck sedan Skapa."
     },
     "karta": "Sök en adress eller flytta kartan till rätt plats.",
     "stil": "Välj en layout-design – de byter både komposition och utseende.",

@@ -432,7 +432,7 @@
     "forvandling": {
       "faceSingle": "Upload a photo where the face is clearly visible straight on — only one person in the photo.",
       "multiFace": "Upload one portrait per face – each slot is separate. One person per photo, facing straight ahead, gives the best result.",
-      "aiPhoto": "Upload a photo and pick a style – then press Create."
+      "aiPhoto": "Pick a style and upload a photo – then press Create."
     },
     "karta": "Search an address or move the map to the right spot.",
     "stil": "Pick a layout design – they change both composition and look.",
