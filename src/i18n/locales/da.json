@@ -199,7 +199,9 @@
     "chooseStyle": "Vælg stil",
     "styleHintWholeImage": "Hele billedet males om i den stil, du vælger, inklusive baggrunden.",
     "styleHintScene": "Køretøjet forbliver som det er og placeres i nye omgivelser i den stil, du vælger.",
-    "newVariant": "Lav en ny variant"
+    "newVariant": "Lav en ny variant",
+    "subjectHintScene": "Et billede hvor hele køretøjet ses tydeligt, gerne skråt forfra — vi placerer det i stilens omgivelser.",
+    "subjectHintWholeImage": "Et skarpt billede med motivet tydeligt i billedet — hele billedet males om i stilen."
   },
   "preview": {
     "title": "Forhåndsvisning",

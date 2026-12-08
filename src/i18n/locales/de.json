@@ -199,7 +199,9 @@
     "chooseStyle": "Stil wählen",
     "styleHintWholeImage": "Das ganze Foto wird im gewählten Stil neu gemalt, samt Hintergrund.",
     "styleHintScene": "Dein Fahrzeug bleibt, wie es ist, und wird im gewählten Stil in eine neue Szene gesetzt.",
-    "newVariant": "Neue Variante erstellen"
+    "newVariant": "Neue Variante erstellen",
+    "subjectHintScene": "Ein Foto, auf dem das ganze Fahrzeug gut zu sehen ist, am besten schräg von vorn — wir setzen es in die Szene des Stils.",
+    "subjectHintWholeImage": "Ein scharfes Foto, auf dem das Motiv gut zu sehen ist — das ganze Foto wird im Stil neu gemalt."
   },
   "preview": {
     "title": "Vorschau",

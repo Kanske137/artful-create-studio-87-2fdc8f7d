@@ -199,7 +199,9 @@
     "chooseStyle": "Valitse tyyli",
     "styleHintWholeImage": "Koko kuva maalataan valitsemaasi tyyliin taustoineen.",
     "styleHintScene": "Ajoneuvo pysyy ennallaan ja se sijoitetaan uuteen ympäristöön valitsemallasi tyylillä.",
-    "newVariant": "Luo uusi versio"
+    "newVariant": "Luo uusi versio",
+    "subjectHintScene": "Kuva, jossa koko ajoneuvo näkyy selvästi, mieluiten viistosti edestä — sijoitamme sen tyylin maisemaan.",
+    "subjectHintWholeImage": "Terävä kuva, jossa aihe näkyy selvästi — koko kuva maalataan tyyliin."
   },
   "preview": {
     "title": "Esikatsele",

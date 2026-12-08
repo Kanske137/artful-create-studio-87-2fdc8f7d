@@ -54,7 +54,7 @@ export const VEHICLE_SCENES: VehicleScene[] = [
     kinds: ["car", "mc"],
     keepsPaint: true,
     scene:
-      "Style: a bold vintage motorsport poster illustration. Flat screen-printed colours built from the {v}'s own paint colour plus off-white and deep black, strong diagonal speed lines and graphic shapes sweeping behind it, halftone dot texture and subtle paper grain. The {v} is drawn crisp with confident ink outlines and dramatic perspective, as if racing past. 1960s and 70s race poster aesthetic.",
+      "Style: a bold vintage motorsport poster illustration. Flat screen-printed colours built from the {v}'s own paint colour plus off-white and deep black, strong diagonal speed lines and graphic shapes sweeping behind it, halftone dot texture and subtle paper grain. The {v} is drawn crisp with confident ink outlines and dramatic perspective, as if racing past. 1960s and 70s race poster aesthetic. The illustration runs edge to edge, with no paper margin, border or frame.",
   },
   {
     id: "synthwave",

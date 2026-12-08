@@ -199,7 +199,9 @@
     "chooseStyle": "Choose a style",
     "styleHintWholeImage": "The whole photo is repainted in the style you choose, background included.",
     "styleHintScene": "Your vehicle stays exactly as it is and is placed in a new setting in the style you choose.",
-    "newVariant": "Create a new variant"
+    "newVariant": "Create a new variant",
+    "subjectHintScene": "A photo where the whole vehicle is clearly visible, ideally from a front three-quarter angle — we'll place it in the style's setting.",
+    "subjectHintWholeImage": "A sharp photo with the subject clearly in view — the whole photo is repainted in the style."
   },
   "preview": {
     "title": "Preview",

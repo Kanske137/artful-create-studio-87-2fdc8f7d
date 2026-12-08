@@ -199,7 +199,9 @@
     "chooseStyle": "Välj stil",
     "styleHintWholeImage": "Hela fotot målas om i stilen du väljer, bakgrunden följer med.",
     "styleHintScene": "Fordonet behålls som det är och placeras i en ny miljö i stilen du väljer.",
-    "newVariant": "Skapa en ny variant"
+    "newVariant": "Skapa en ny variant",
+    "subjectHintScene": "Ett foto där hela fordonet syns tydligt, gärna snett framifrån — vi placerar det i stilens miljö.",
+    "subjectHintWholeImage": "Ett skarpt foto med motivet tydligt i bild — hela fotot målas om i stilen."
   },
   "preview": {
     "title": "Förhandsgranska",

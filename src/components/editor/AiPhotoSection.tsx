@@ -584,7 +584,11 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
               {subjectKind === "pet"
                 ? t("aiPhoto.subjectHintPet")
                 : subjectKind === "removeBackground"
-                  ? t("aiPhoto.subjectHintRemoveBg")
+                  ? layer.defaults.sceneMode === true
+                    ? t("aiPhoto.subjectHintScene")
+                    : layer.defaults.wholeImage === true
+                      ? t("aiPhoto.subjectHintWholeImage")
+                      : t("aiPhoto.subjectHintRemoveBg")
                   : t("aiPhoto.subjectHintHuman")}
             </span>
           </button>
