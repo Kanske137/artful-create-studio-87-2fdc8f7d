@@ -150,7 +150,8 @@
     "qualityBlurry": "Das Foto wirkt etwas unscharf. Ein scharfes Foto, auf dem das Motiv gut zu sehen ist, ergibt das beste Ergebnis.",
     "errorTooSmall": "Bild zu klein für den Druck ({{w}}×{{h}}). Mindestens {{min}} px an der kürzesten Seite erforderlich.",
     "errorWrongType": "Das Bild muss JPEG, PNG oder WebP sein.",
-    "errorReadFailed": "Bild konnte nicht gelesen werden."
+    "errorReadFailed": "Bild konnte nicht gelesen werden.",
+    "placeholderUpload": "Foto hochladen"
   },
   "ai": {
     "uploadFirst": "Lade zuerst ein Bild hoch, um einen KI-Stil zu wählen.",
@@ -201,7 +202,8 @@
     "styleHintScene": "Dein Fahrzeug bleibt, wie es ist, und wird im gewählten Stil in eine neue Szene gesetzt.",
     "newVariant": "Neue Variante erstellen",
     "subjectHintScene": "Ein Foto, auf dem das ganze Fahrzeug gut zu sehen ist, am besten schräg von vorn — wir setzen es in die Szene des Stils.",
-    "subjectHintWholeImage": "Ein scharfes Foto, auf dem das Motiv gut zu sehen ist — das ganze Foto wird im Stil neu gemalt."
+    "subjectHintWholeImage": "Ein scharfes Foto, auf dem das Motiv gut zu sehen ist — das ganze Foto wird im Stil neu gemalt.",
+    "placeholderAfterCreate": "Dein KI-Bild erscheint hier nach Jetzt erstellen"
   },
   "preview": {
     "title": "Vorschau",
@@ -212,7 +214,8 @@
     "threeDLabel": "3D-Ansicht",
     "threeDBadge": "3D",
     "dragToRotate": "ziehen zum Drehen",
-    "title3D": "3D-Vorschau"
+    "title3D": "3D-Vorschau",
+    "dragToRotateAround": "ziehen zum Drehen — auch um die Rückseite herum"
   },
   "watermark": {
     "notice": "Das Arthena-Wasserzeichen erscheint nur in der Vorschau – auf dem Druck ist es nicht enthalten."

@@ -150,7 +150,8 @@
     "qualityBlurry": "Kuva näyttää hieman epätarkalta. Terävä kuva, jossa kohde näkyy selvästi, antaa parhaan tuloksen.",
     "errorTooSmall": "Kuva liian pieni tulostukseen ({{w}}×{{h}}). Vähintään {{min}} px lyhimmällä sivulla.",
     "errorWrongType": "Kuvan tulee olla JPEG, PNG tai WebP.",
-    "errorReadFailed": "Kuvaa ei voitu lukea."
+    "errorReadFailed": "Kuvaa ei voitu lukea.",
+    "placeholderUpload": "Lataa kuva"
   },
   "ai": {
     "uploadFirst": "Lataa ensin kuva valitaksesi tekoälytyylin.",
@@ -201,7 +202,8 @@
     "styleHintScene": "Ajoneuvo pysyy ennallaan ja se sijoitetaan uuteen ympäristöön valitsemallasi tyylillä.",
     "newVariant": "Luo uusi versio",
     "subjectHintScene": "Kuva, jossa koko ajoneuvo näkyy selvästi, mieluiten viistosti edestä — sijoitamme sen tyylin maisemaan.",
-    "subjectHintWholeImage": "Terävä kuva, jossa aihe näkyy selvästi — koko kuva maalataan tyyliin."
+    "subjectHintWholeImage": "Terävä kuva, jossa aihe näkyy selvästi — koko kuva maalataan tyyliin.",
+    "placeholderAfterCreate": "Tekoälykuva näkyy tässä, kun olet painanut Luo nyt"
   },
   "preview": {
     "title": "Esikatsele",
@@ -212,7 +214,8 @@
     "threeDLabel": "3D-näkymä",
     "threeDBadge": "3D",
     "dragToRotate": "vedä kiertääksesi",
-    "title3D": "3D-esikatselu"
+    "title3D": "3D-esikatselu",
+    "dragToRotateAround": "vedä kääntääksesi — myös takapuolen ympäri"
   },
   "watermark": {
     "notice": "Arthena-vesileima näkyy vain esikatselussa – se ei tule painotuotteeseen."

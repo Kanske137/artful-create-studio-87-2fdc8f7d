@@ -233,7 +233,7 @@ export function AiStyleSection({ presets, layerId }: Props) {
     return (
       <div className="space-y-3">
         <p className="text-xs text-muted-foreground">
-          Ladda upp en bild först för att kunna välja AI-stil.
+          {t("ai.uploadFirst")}
         </p>
         {/* Tidigare uppladdade foton — klick använder fotot här direkt. */}
         <PreviousUploads onPick={pickPreviousUpload} />
@@ -264,7 +264,7 @@ export function AiStyleSection({ presets, layerId }: Props) {
     <div className="space-y-3">
       <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground">
         <Sparkles className="h-3 w-3" />
-        Välj stil
+        {t("ai.chooseStyle")}
       </div>
       <div className="grid grid-cols-3 gap-2">
         {visiblePresets.map((p) => {
@@ -321,7 +321,7 @@ export function AiStyleSection({ presets, layerId }: Props) {
       {history.length > 0 && (
         <div className="space-y-2 pt-1">
           <div className="text-[11px] uppercase tracking-wider text-muted-foreground">
-            Dina provade stilar
+            {t("ai.yourTried")}
           </div>
           <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
             {history.map((entry) => {
@@ -375,7 +375,7 @@ export function AiStyleSection({ presets, layerId }: Props) {
             className="w-full"
           >
             <Undo2 className="h-3.5 w-3.5 mr-1.5" />
-            Återgå till foto utan stil
+            {t("ai.revertToOriginal")}
           </Button>
         </>
       )}

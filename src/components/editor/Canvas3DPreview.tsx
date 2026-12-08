@@ -3,6 +3,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
 import { Loader2, AlertCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { CANVAS_BLEED_CM, canvasWrapExtCm } from "@/lib/gelato-geometry";
 
 interface Canvas3DPreviewProps {
@@ -464,6 +465,7 @@ export function Canvas3DPreview({
   printUrl, loading, error, widthCm, heightCm, depthCm,
   wrapExtCm, bleedCm = CANVAS_BLEED_CM, embedded = false,
 }: Canvas3DPreviewProps) {
+  const { t } = useTranslation();
   const wrapExt = wrapExtCm ?? canvasWrapExtCm(depthCm);
   const inner = (
     <div
@@ -502,7 +504,7 @@ export function Canvas3DPreview({
         </Canvas>
       )}
       <div className="absolute bottom-2 right-3 text-[11px] text-muted-foreground bg-background/80 backdrop-blur-sm px-2 py-1 rounded-full pointer-events-none">
-        dra för att rotera — även runt baksidan
+        {t("preview.dragToRotateAround")}
       </div>
     </div>
   );
@@ -513,7 +515,7 @@ export function Canvas3DPreview({
     <div className="border-t bg-[hsl(var(--paper))]">
       <div className="px-4 py-3">
         <h3 className="text-xs uppercase tracking-wider font-semibold text-muted-foreground mb-3">
-          3D-förhandsvisning
+          {t("preview.title3D")}
         </h3>
         {inner}
       </div>

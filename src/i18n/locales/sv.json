@@ -150,7 +150,8 @@
     "qualityBlurry": "Fotot ser lite suddigt ut. Ett skarpt foto där motivet syns tydligt ger bäst resultat.",
     "errorTooSmall": "Bilden är för liten för print ({{w}}×{{h}}). Minst {{min}} px på kortaste sidan krävs.",
     "errorWrongType": "Bilden måste vara JPEG, PNG eller WebP.",
-    "errorReadFailed": "Kunde inte läsa bilden."
+    "errorReadFailed": "Kunde inte läsa bilden.",
+    "placeholderUpload": "Ladda upp en bild"
   },
   "ai": {
     "uploadFirst": "Ladda upp en bild först för att kunna välja AI-stil.",
@@ -201,7 +202,8 @@
     "styleHintScene": "Fordonet behålls som det är och placeras i en ny miljö i stilen du väljer.",
     "newVariant": "Skapa en ny variant",
     "subjectHintScene": "Ett foto där hela fordonet syns tydligt, gärna snett framifrån — vi placerar det i stilens miljö.",
-    "subjectHintWholeImage": "Ett skarpt foto med motivet tydligt i bild — hela fotot målas om i stilen."
+    "subjectHintWholeImage": "Ett skarpt foto med motivet tydligt i bild — hela fotot målas om i stilen.",
+    "placeholderAfterCreate": "AI-bild visas här efter Skapa nu"
   },
   "preview": {
     "title": "Förhandsgranska",
@@ -212,7 +214,8 @@
     "threeDLabel": "3D-vy",
     "threeDBadge": "3D",
     "dragToRotate": "dra för att rotera",
-    "title3D": "3D-förhandsvisning"
+    "title3D": "3D-förhandsvisning",
+    "dragToRotateAround": "dra för att rotera — även runt baksidan"
   },
   "watermark": {
     "notice": "Arthena-vattenmärket visas bara i förhandsvisningen – det kommer inte med på trycket."

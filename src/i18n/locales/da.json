@@ -150,7 +150,8 @@
     "qualityBlurry": "Billedet ser lidt uskarpt ud. Et skarpt billede, hvor motivet ses tydeligt, giver det bedste resultat.",
     "errorTooSmall": "Billedet er for lille til tryk ({{w}}×{{h}}). Mindst {{min}} px på korteste side krævet.",
     "errorWrongType": "Billedet skal være JPEG, PNG eller WebP.",
-    "errorReadFailed": "Kunne ikke læse billedet."
+    "errorReadFailed": "Kunne ikke læse billedet.",
+    "placeholderUpload": "Upload et billede"
   },
   "ai": {
     "uploadFirst": "Upload et billede først for at kunne vælge AI-stil.",
@@ -201,7 +202,8 @@
     "styleHintScene": "Køretøjet forbliver som det er og placeres i nye omgivelser i den stil, du vælger.",
     "newVariant": "Lav en ny variant",
     "subjectHintScene": "Et billede hvor hele køretøjet ses tydeligt, gerne skråt forfra — vi placerer det i stilens omgivelser.",
-    "subjectHintWholeImage": "Et skarpt billede med motivet tydeligt i billedet — hele billedet males om i stilen."
+    "subjectHintWholeImage": "Et skarpt billede med motivet tydeligt i billedet — hele billedet males om i stilen.",
+    "placeholderAfterCreate": "AI-billedet vises her, når du har trykket Skab nu"
   },
   "preview": {
     "title": "Forhåndsvisning",
@@ -212,7 +214,8 @@
     "threeDLabel": "3D-visning",
     "threeDBadge": "3D",
     "dragToRotate": "træk for at rotere",
-    "title3D": "3D-forhåndsvisning"
+    "title3D": "3D-forhåndsvisning",
+    "dragToRotateAround": "træk for at rotere — også rundt om bagsiden"
   },
   "watermark": {
     "notice": "Arthena-vandmærket vises kun i forhåndsvisningen – det kommer ikke med på trykket."

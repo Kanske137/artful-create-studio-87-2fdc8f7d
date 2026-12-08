@@ -959,7 +959,7 @@ export function MapPreview({
                     >
                       <span className="text-base">✨</span>
                       <span className="text-[10px] text-muted-foreground leading-tight">
-                        AI-bild visas här efter Skapa nu
+                        {t("aiPhoto.placeholderAfterCreate")}
                       </span>
                     </div>
                   )
@@ -1377,6 +1377,7 @@ function PhotoLayerView({
   zoom,
   draggable,
 }: PhotoLayerViewProps) {
+  const { t } = useTranslation();
   const setLayerPhotoOffset = useEditorStore((s) => s.setLayerPhotoOffset);
   const setLayerPhotoZoom = useEditorStore((s) => s.setLayerPhotoZoom);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -1741,7 +1742,7 @@ function PhotoLayerView({
             shape === "rect" ? " border-2 border-dashed border-foreground/30" : ""
           }`}
         >
-          Ladda upp en bild
+          {t("photo.placeholderUpload")}
         </div>
       )}
     </div>

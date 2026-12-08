@@ -150,7 +150,8 @@
     "qualityBlurry": "The photo looks a little blurry. A sharp photo where the subject is clearly visible gives the best result.",
     "errorTooSmall": "Image too small for print ({{w}}×{{h}}). At least {{min}} px on the shortest side required.",
     "errorWrongType": "The image must be JPEG, PNG or WebP.",
-    "errorReadFailed": "Could not read the image."
+    "errorReadFailed": "Could not read the image.",
+    "placeholderUpload": "Upload a photo"
   },
   "ai": {
     "uploadFirst": "Upload an image first to be able to pick an AI style.",
@@ -201,7 +202,8 @@
     "styleHintScene": "Your vehicle stays exactly as it is and is placed in a new setting in the style you choose.",
     "newVariant": "Create a new variant",
     "subjectHintScene": "A photo where the whole vehicle is clearly visible, ideally from a front three-quarter angle — we'll place it in the style's setting.",
-    "subjectHintWholeImage": "A sharp photo with the subject clearly in view — the whole photo is repainted in the style."
+    "subjectHintWholeImage": "A sharp photo with the subject clearly in view — the whole photo is repainted in the style.",
+    "placeholderAfterCreate": "Your AI image appears here after Create now"
   },
   "preview": {
     "title": "Preview",
@@ -212,7 +214,8 @@
     "threeDLabel": "3D view",
     "threeDBadge": "3D",
     "dragToRotate": "drag to rotate",
-    "title3D": "3D preview"
+    "title3D": "3D preview",
+    "dragToRotateAround": "drag to rotate — all the way round the back"
   },
   "watermark": {
     "notice": "The Arthena watermark appears only in the preview – it will not be on the printed product."
