@@ -876,7 +876,9 @@ function StylesSection({
     if (!window.confirm("Sätt som standard? Den nuvarande Standard-layouten flyttas till en stil.")) return;
     const oldStandard = {
       id: `style-${Date.now().toString(36)}`,
-      name: template.defaultLayoutName?.trim() || "Tidigare standard",
+      // Samma namn som kunden redan ser ("Standard") — det finns översatt i
+      // alla språk. "Tidigare standard" saknade översättning och syntes för kund.
+      name: template.defaultLayoutName?.trim() || "Standard",
       thumbnailUrl: template.defaultLayoutThumbnailUrl,
       defaultLayout: template.defaultLayout,
       canvasLayout: template.canvasLayout,
