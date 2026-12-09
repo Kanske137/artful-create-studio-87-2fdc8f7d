@@ -1,6 +1,6 @@
 // Låttavlornas startmall: giltig mall, båda lägena finns, lager-id delas
 // mellan stilarna, allt inom säkerhetsmarginalen och allt kunden ser är
-// översatt till en, da och fi.
+// översatt till en, da, fi, de och fr.
 import { describe, expect, it } from "vitest";
 import { templateSchema, type Template, type TemplateLayer } from "@/lib/template-schema";
 import { collectTranslatableStrings, localizeTemplate } from "@/lib/template-i18n";
@@ -106,7 +106,7 @@ describe("låttavlans startmall", () => {
     }
   });
 
-  it.each(["en", "da", "fi"] as const)("allt kunden ser finns på %s", (lang) => {
+  it.each(["en", "da", "fi", "de", "fr"] as const)("allt kunden ser finns på %s", (lang) => {
     const dict = TEMPLATE_STRINGS[lang]!;
     const missing = collectTranslatableStrings(tpl)
       .map((s) => s.source)

@@ -1,7 +1,7 @@
 // Formatering av loppdata: tid, tempo, distans, datum, etiketter.
 import type { RaceStatKey } from "@/lib/template-schema";
 
-export type RaceLocale = "sv" | "en" | "da" | "fi";
+export type RaceLocale = "sv" | "en" | "da" | "fi" | "de" | "fr";
 
 /** Mobilens siffertangentbord har inget ":" (iOS). Kunden skriver tiden med
  *  decimaltangenten ("3,45,12" eller "3.45.12") och vi gör om det till
@@ -68,6 +68,8 @@ const MONTHS: Record<RaceLocale, string[]> = {
   en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
   da: ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"],
   fi: ["tammikuuta", "helmikuuta", "maaliskuuta", "huhtikuuta", "toukokuuta", "kesäkuuta", "heinäkuuta", "elokuuta", "syyskuuta", "lokakuuta", "marraskuuta", "joulukuuta"],
+  de: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+  fr: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
 };
 
 /** "2026-05-30" → "30 maj 2026" / "30 May 2026" / "30. maj 2026" /
@@ -78,8 +80,8 @@ export function formatRaceDate(dateISO: string, locale: RaceLocale = "sv"): stri
   const month = MONTHS[locale][parseInt(m[2]!, 10) - 1];
   if (!month) return "";
   const day = parseInt(m[3]!, 10);
-  // Danska och finska skriver dagen som ordningstal med punkt.
-  const dayStr = locale === "da" || locale === "fi" ? `${day}.` : String(day);
+  // Danska, finska och tyska skriver dagen som ordningstal med punkt.
+  const dayStr = locale === "da" || locale === "fi" || locale === "de" ? `${day}.` : String(day);
   return `${dayStr} ${month} ${m[1]}`;
 }
 
@@ -93,6 +95,8 @@ export const RACE_STAT_LABELS: Record<RaceLocale, Record<RaceStatKey, string>> =
   en: { distance: "DISTANCE", time: "TIME", pace: "PACE", bib: "BIB", placement: "PLACE" },
   da: { distance: "DISTANCE", time: "TID", pace: "TEMPO", bib: "STARTNR.", placement: "PLACERING" },
   fi: { distance: "MATKA", time: "AIKA", pace: "VAUHTI", bib: "NUMERO", placement: "SIJOITUS" },
+  de: { distance: "DISTANZ", time: "ZEIT", pace: "PACE", bib: "STARTNR.", placement: "PLATZ" },
+  fr: { distance: "DISTANCE", time: "TEMPS", pace: "ALLURE", bib: "DOSSARD", placement: "CLASSEMENT" },
 };
 
 /** "42,195", "42.2", "21,1 km" → km. Null om ogiltigt. */

@@ -18,7 +18,7 @@ import localExamples from "@/i18n/template-strings/local-examples.json";
 import type { OrientationLayout, Template, TemplateLayer, TextSpan } from "./template-schema";
 
 export const SOURCE_LOCALE = "sv";
-export const TRANSLATION_LOCALES = ["en", "da", "fi", "de"] as const;
+export const TRANSLATION_LOCALES = ["en", "da", "fi", "de", "fr"] as const;
 export type TranslationLocale = (typeof TRANSLATION_LOCALES)[number];
 
 /** Ordlista per språk: svensk källtext → översättning. */
@@ -27,7 +27,7 @@ export type TemplateDictionaries = Partial<Record<TranslationLocale, TemplateDic
 
 // ---------- exempelorter i kundens land ----------
 // Kart- och stjärnhimmelsmallarna öppnar på en svensk exempelort (Stockholm,
-// Göteborg, Malmö). En kund på danska, finska eller tyska möts i stället av
+// Göteborg, Malmö). En kund på danska, finska, tyska eller franska möts i stället av
 // motsvarande ort i sitt land. Ortnamnen i mallarnas texter byts i de
 // gemensamma ordlistorna (template-strings), så att text och karta stämmer.
 
@@ -62,6 +62,11 @@ export const LOCAL_PLACES: Partial<Record<TranslationLocale, LocalPlace[]>> = {
     { center: [9.9937, 53.5511], city: "Hamburg", country: "Deutschland" },
     { center: [11.582, 48.1351], city: "München", country: "Deutschland" },
   ],
+  fr: [
+    { center: [2.3522, 48.8566], city: "Paris", country: "France" },
+    { center: [4.8357, 45.764], city: "Lyon", country: "France" },
+    { center: [5.3698, 43.2965], city: "Marseille", country: "France" },
+  ],
 };
 
 /** "Sverige" på kundens språk, för kartor vid andra svenska orter än exempelorterna. */
@@ -69,6 +74,7 @@ export const SWEDEN_NAME: Partial<Record<TranslationLocale, string>> = {
   da: "Sverige",
   fi: "Ruotsi",
   de: "Schweden",
+  fr: "Suède",
 };
 
 interface LocalHome {

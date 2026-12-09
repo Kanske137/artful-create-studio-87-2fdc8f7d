@@ -129,12 +129,12 @@ export function raceCountryCode(race: Pick<RaceDef, "country">): string | null {
 
 /** Ortnamn som skrivs olika på kundens språk. Saknas språket: svenskan. */
 const CITY_NAMES: Record<string, Partial<Record<string, string>>> = {
-  Köpenhamn: { en: "Copenhagen", da: "København", fi: "Kööpenhamina", de: "Kopenhagen" },
-  Helsingfors: { en: "Helsinki", da: "Helsinki", fi: "Helsinki", de: "Helsinki" },
+  Köpenhamn: { en: "Copenhagen", da: "København", fi: "Kööpenhamina", de: "Kopenhagen", fr: "Copenhague" },
+  Helsingfors: { en: "Helsinki", da: "Helsinki", fi: "Helsinki", de: "Helsinki", fr: "Helsinki" },
   Göteborg: { en: "Gothenburg" },
-  Sevilla: { en: "Seville" },
-  Köln: { en: "Cologne", fi: "Köln" },
-  München: { en: "Munich", da: "München", fi: "München" },
+  Sevilla: { en: "Seville", fr: "Séville" },
+  Köln: { en: "Cologne", fi: "Köln", fr: "Cologne" },
+  München: { en: "Munich", da: "München", fi: "München", fr: "Munich" },
 };
 
 export function localCityName(city: string, locale: string | null | undefined): string {
@@ -152,7 +152,7 @@ export function localizeRace(race: RaceDef, locale: string | null | undefined): 
 /** Landskod när Shopify inte skickat något land: språkets hemland. */
 export function countryForLocale(locale: string | null | undefined): string | null {
   const base = (locale ?? "").toLowerCase().split(/[-_]/)[0];
-  return ({ sv: "SE", da: "DK", fi: "FI", de: "DE" } as Record<string, string>)[base ?? ""] ?? null;
+  return ({ sv: "SE", da: "DK", fi: "FI", de: "DE", fr: "FR" } as Record<string, string>)[base ?? ""] ?? null;
 }
 
 /** Lopp med bana: kundens eget land först, sedan största först (lika stora:

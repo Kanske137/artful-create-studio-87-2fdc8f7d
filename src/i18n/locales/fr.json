@@ -53,7 +53,14 @@
     "style": "Style",
     "layers": "Calques",
     "starmap": "Ciel étoilé",
-    "variant": "Motif"
+    "variant": "Motif",
+    "race": "Course",
+    "raceDetails": "Vos informations",
+    "song": "Chanson",
+    "birthChildren": "Enfants",
+    "birthLook": "Apparence",
+    "birthOutfit": "Tenue",
+    "birthPose": "Position"
   },
   "format": {
     "backgroundColor": "Couleur de fond",
@@ -65,7 +72,7 @@
     "depth": "Profondeur",
     "material": "Matériau",
     "finish": "Finition",
-    "frameOrHanger": "Cadre / Suspension",
+    "frameOrHanger": "Cadre / Porte-affiche",
     "orientation": "Orientation",
     "depthValue": "{{cm}} cm",
     "popular": "Le plus populaire",
@@ -84,10 +91,10 @@
     "black": "Noir",
     "oak": "Chêne",
     "walnut": "Noyer",
-    "hangerOak": "Suspension Chêne",
-    "hangerWalnut": "Suspension Noyer",
-    "hangerBlack": "Suspension Noir",
-    "hangerWhite": "Suspension Blanc",
+    "hangerOak": "Porte-affiche Chêne",
+    "hangerWalnut": "Porte-affiche Noyer",
+    "hangerBlack": "Porte-affiche Noir",
+    "hangerWhite": "Porte-affiche Blanc",
     "unavailable": "Indisponible",
     "unavailableForSize": "Indisponible pour cette taille",
     "noneSummary": "sans cadre"
@@ -118,13 +125,17 @@
     "font": "Police",
     "tab": "Texte {{n}}",
     "autoHint": "Laissez vide pour revenir au texte automatique",
-    "fontSize": "Taille du texte"
+    "fontSize": "Taille du texte",
+    "autoSum": "Calculé automatiquement. Saisissez votre propre temps pour le modifier."
   },
   "layer": {
     "size": "Taille",
     "tipMove": "Astuce : faites glisser la poignée ✥ sur le calque dans l'aperçu pour le déplacer.",
     "imageTab": "Image {{n}}",
-    "transformationTab": "Transformation {{n}}"
+    "transformationTab": "Transformation {{n}}",
+    "moveHandle": "Déplacer le calque",
+    "moveHandleHint": "Faites glisser pour déplacer le calque",
+    "resizeHandleShort": "Redimensionner"
   },
   "photo": {
     "uploadCta": "Télécharger une image",
@@ -135,9 +146,12 @@
     "errorOnlyImages": "Seuls les fichiers image sont pris en charge",
     "errorTooLarge": "Image trop volumineuse",
     "errorTooLargeHint": "Max 25 Mo. Compressez et réessayez.",
+    "qualitySmall": "La photo est assez petite ({{width}} × {{height}} px). Une photo plus grande donne un résultat plus net.",
+    "qualityBlurry": "La photo semble un peu floue. Une photo nette où le sujet est bien visible donne le meilleur résultat.",
     "errorTooSmall": "Image trop petite pour l'impression ({{w}}×{{h}}). Au moins {{min}} px sur le côté le plus court.",
     "errorWrongType": "L'image doit être JPEG, PNG ou WebP.",
-    "errorReadFailed": "Impossible de lire l'image."
+    "errorReadFailed": "Impossible de lire l'image.",
+    "placeholderUpload": "Téléchargez une image"
   },
   "ai": {
     "uploadFirst": "Téléchargez d'abord une image pour choisir un style IA.",
@@ -161,7 +175,9 @@
     "overlay": {
       "title": "Création de votre image",
       "subtitle": "Cela ne prend qu'un instant …"
-    }
+    },
+    "stageSlow": "Cela prend un peu plus de temps que d'habitude…",
+    "stagePrepShort": "Préparation…"
   },
   "aiPhoto": {
     "yourImage": "Votre image",
@@ -180,7 +196,14 @@
     "subjectHintRemoveBg": "Téléchargez une image où le sujet est clairement visible — nous supprimerons l'arrière-plan.",
     "chooseSubject": "Choisir le sujet",
     "previousVersions": "Versions précédentes",
-    "reused": "Version réutilisée"
+    "reused": "Version réutilisée",
+    "chooseStyle": "Choisissez un style",
+    "styleHintWholeImage": "Toute la photo est repeinte dans le style choisi, arrière-plan compris.",
+    "styleHintScene": "Le véhicule reste tel quel et est placé dans un nouveau décor, dans le style choisi.",
+    "newVariant": "Créer une nouvelle variante",
+    "subjectHintScene": "Une photo où tout le véhicule est bien visible, idéalement de trois quarts avant : nous le plaçons dans le décor du style.",
+    "subjectHintWholeImage": "Une photo nette avec le sujet bien visible : toute la photo est repeinte dans le style.",
+    "placeholderAfterCreate": "L'image IA s'affichera ici après « Créer maintenant »"
   },
   "preview": {
     "title": "Aperçu",
@@ -191,7 +214,8 @@
     "threeDLabel": "Vue 3D",
     "threeDBadge": "3D",
     "dragToRotate": "glisser pour pivoter",
-    "title3D": "Aperçu 3D"
+    "title3D": "Aperçu 3D",
+    "dragToRotateAround": "faites glisser pour faire pivoter, même vers l'arrière"
   },
   "watermark": {
     "notice": "Le filigrane Arthena n'apparaît que dans l'aperçu – il ne sera pas présent sur le produit imprimé."
@@ -209,6 +233,11 @@
     "errorGeneric": "Une erreur s'est produite. Veuillez réessayer.",
     "rateLimited": "Vous avez atteint la limite quotidienne de générations IA. Réessayez demain.",
     "successToast": "C'est fait ! Continuez à créer."
+  },
+  "result": {
+    "done": "C'est prêt ! Voici votre création.",
+    "changePhoto": "Changer de photo",
+    "changeStyle": "Changer de style"
   },
   "feedback": {
     "question": "Satisfait du résultat ?",
@@ -242,7 +271,8 @@
     "label": "Image d'exemple – remplacée par votre photo"
   },
   "steps": {
-    "flow": "1. Téléchargez · 2. Créez · 3. Commandez"
+    "flow": "1. Téléchargez · 2. Créez · 3. Commandez",
+    "flowStyle": "1. Choisissez un style · 2. Téléchargez · 3. Créez · 4. Commandez"
   },
   "demo": {
     "tryButton": "Essayer avec une image d'exemple",
@@ -260,7 +290,20 @@
     "variantUnavailableHint": "{{size}} · {{variant}} introuvable pour {{handle}}.",
     "freeformEmpty": "Ajoutez d'abord un élément à votre design",
     "freeformEmptyHint": "Ajoutez au moins une image, une carte ou du texte avant de passer à la caisse.",
-    "updated": "Panier mis à jour"
+    "blockedRace": "Choisissez une course ou téléchargez votre fichier GPX avant de commander",
+    "blockedRaceExample": "Le parcours est affiché à titre d'exemple. Choisissez votre course ou saisissez vos informations avant de commander",
+    "updated": "Panier mis à jour",
+    "blockedSong": "Choisissez une chanson avant de commander",
+    "blockedSongLyrics": "Ajoutez les paroles avant de commander : le texte d'exemple n'est pas imprimé",
+    "blockedSongTexts": "Écrivez vos propres textes, ou masquez les lignes, avant de commander",
+    "blockedSongLyricsReview": "Confirmez que vous avez relu les paroles avant de commander",
+    "blockedTitle": "Avant de pouvoir commander",
+    "listCustomize": "Modifiez au moins un de ces champs :",
+    "listSongTexts": "Écrivez votre texte ou masquez la ligne :",
+    "listPhoto": "Image manquante dans :",
+    "listMore": "+{{count}} autres",
+    "blockedBirth": "Indiquez le prénom et la taille avant de commander",
+    "blockedBirthFit": "Ne tient pas à l'échelle 1:1 sur ce format : voir l'onglet Enfants"
   },
   "scene": {
     "livingroom": "Salon",
@@ -297,7 +340,10 @@
     "mintgron": "Vert Menthe/Sauge",
     "marinbla": "Bleu Marin",
     "varmbeige": "Beige Chaud/Crème",
-    "skogsgron": "Vert Forêt Profond/Noir"
+    "skogsgron": "Vert Forêt Profond/Noir",
+    "blatryck": "Cyanotype",
+    "guldlinje": "Ligne dorée",
+    "noir": "Noir"
   },
   "mapIcons": {
     "heading": "Icônes",
@@ -329,11 +375,11 @@
   },
   "multiFace": {
     "uploadRequirements": "Une photo par personne — visage de face, une seule personne par photo.",
-    "uploadFor": "Téléverser le visage – {{label}}",
+    "uploadFor": "Téléchargez le visage – {{label}}",
     "create": "Créer l’image",
     "recreate": "Créer à nouveau",
     "creating": "Création…",
-    "allRequired": "Téléversez un portrait pour chaque visage pour continuer."
+    "allRequired": "Téléchargez un portrait pour chaque visage pour continuer."
   },
   "layers": {
     "intro": "Ajoutez des calques pour créer votre design librement — image, carte, texte et décoration.",
@@ -345,6 +391,9 @@
     "maxReached": "Nombre maximum de calques atteint",
     "moveUp": "Monter",
     "moveDown": "Descendre",
+    "dragHandle": "Faites glisser pour réorganiser",
+    "toggleVisible": "Afficher le calque",
+    "toggleHidden": "Masquer le calque",
     "delete": "Supprimer le calque",
     "deleteDisabledTpl": "Les calques du modèle ne peuvent pas être supprimés",
     "addPhoto": "Photo",
@@ -354,9 +403,6 @@
     "addShape": "Forme",
     "addLine": "Ligne",
     "addMargin": "Marge",
-    "dragHandle": "Faites glisser pour réorganiser",
-    "toggleVisible": "Afficher le calque",
-    "toggleHidden": "Masquer le calque",
     "onboarding": {
       "title": "Comment fonctionne « Créer soi-même »",
       "body": "Ajoutez des images, une carte, du texte et de la déco. Glissez pour réorganiser, touchez l'œil pour masquer et la corbeille pour supprimer.",
@@ -406,7 +452,10 @@
     "format": "Choisissez la taille et le cadre éventuel.",
     "lager": "Ajoutez images, texte ou formes.",
     "startHere": "Commencer ici",
-    "continueHere": "Continuer ici"
+    "continueHere": "Continuer ici",
+    "lopp": "Choisissez votre course dans la liste, ou téléchargez votre fichier GPX.",
+    "loppinfo": "Saisissez votre nom et votre temps, et choisissez ce qui apparaît sur le tableau.",
+    "barn": "Commencez par le prénom et la taille. La silhouette est dessinée à la taille réelle de l'enfant."
   },
   "starmap": {
     "date": "Date",
@@ -415,14 +464,245 @@
     "grid": "Grille céleste",
     "tip": "Le ciel est calculé astronomiquement pour la date, l'heure et le lieu choisis."
   },
-  "result": {
-    "done": "C'est prêt ! Voici votre création.",
-    "changePhoto": "Changer de photo",
-    "changeStyle": "Changer de style"
+  "race": {
+    "pickTitle": "Choisissez votre course",
+    "pickHint": "Le parcours est tracé directement sur la carte.",
+    "search": "Rechercher une course ou une ville",
+    "noRaces": "Aucune course dans la liste pour l'instant : téléchargez votre fichier GPX ci-dessous et votre parcours sera tracé immédiatement.",
+    "noMatch": "Aucune course ne correspond à la recherche.",
+    "prevPage": "Précédent",
+    "nextPage": "Suivant",
+    "pageRange": "{{from}}–{{to}} sur {{total}}",
+    "loading": "Chargement du parcours…",
+    "loadFailed": "Le parcours n'a pas pu être chargé. Réessayez.",
+    "gpxTitle": "Vous avez couru une autre course ?",
+    "gpxHint": "Téléchargez le fichier de votre activité pour tracer votre propre parcours, avec votre temps et vos temps au kilomètre. Fonctionne avec les fichiers GPX, TCX et FIT de Strava, Garmin Connect, Polar, Suunto ou des applis Apple Watch, par exemple. Le fichier reste dans votre navigateur.",
+    "gpxButton": "Télécharger un fichier d'activité",
+    "gpxReplace": "Changer de fichier",
+    "gpxActive": "Votre parcours : {{distance}}",
+    "fieldsTitle": "Texte sur le tableau",
+    "title": "Nom de la course",
+    "titlePlaceholder": "ex. Marathon de Paris",
+    "city": "Ville",
+    "runnerName": "Votre nom",
+    "date": "Date",
+    "finishTime": "Temps final",
+    "finishTimePlaceholder": "ex. 3:45:12",
+    "finishTimeInvalid": "Saisissez le temps au format h:mm:ss, ex. 3:45:12",
+    "bib": "Numéro de dossard",
+    "placement": "Classement",
+    "customLine": "Ligne personnelle",
+    "customLinePlaceholder": "ex. Mon premier marathon",
+    "showTitle": "Afficher sur le tableau",
+    "show": {
+      "photo": "Photo",
+      "elevation": "Profil d'altitude",
+      "stats": "Ligne de statistiques",
+      "subtitle": "Ville et date",
+      "runnerName": "Nom",
+      "date": "Date",
+      "customLine": "Ligne personnelle",
+      "distance": "Distance",
+      "time": "Temps final",
+      "pace": "Allure (calculée automatiquement)",
+      "bib": "Numéro de dossard",
+      "placement": "Classement",
+      "startFinish": "Départ et arrivée",
+      "kmMarkers": "Repères kilométriques",
+      "splits": "Temps au kilomètre"
+    },
+    "look": "Apparence",
+    "routeColor": "Couleur du parcours",
+    "background": "Arrière-plan",
+    "distanceField": "Distance (km)",
+    "paceField": "Allure (min/km)",
+    "pacePlaceholder": "Calculée"
+  },
+  "cartProps": {
+    "orientation": "Orientation",
+    "race": "Course",
+    "ownGpx": "Fichier GPX personnel",
+    "song": "Chanson"
   },
   "editRestore": {
     "frameAdded": "Le cadre est sélectionné. Choisissez-en un autre si vous le souhaitez, puis appuyez sur Mettre à jour.",
-    "loading": "Ouverture de ton design…",
-    "failed": "Impossible d'ouvrir ton design enregistré. Ton tableau est toujours dans le panier."
+    "loading": "Ouverture de votre design…",
+    "failed": "Impossible d'ouvrir votre design enregistré. Votre tableau est toujours dans le panier."
+  },
+  "song": {
+    "heading": "Choisissez une chanson",
+    "searchPlaceholder": "Rechercher une chanson ou un artiste",
+    "searchHint": "Recherchez parmi des millions de chansons. Le titre, l'artiste et la durée se remplissent automatiquement.",
+    "searchError": "La recherche ne fonctionne pas pour le moment. Réessayez ou saisissez la chanson vous-même.",
+    "noResults": "Aucun résultat. Essayez une autre orthographe ou saisissez la chanson vous-même.",
+    "change": "Changer de chanson",
+    "cancel": "Annuler",
+    "manualLink": "Vous ne trouvez pas la chanson ? Saisissez-la vous-même",
+    "manualTitle": "Titre de la chanson",
+    "manualArtist": "Artiste",
+    "manualLength": "Durée (facultatif, ex. 3:45)",
+    "manualLengthInvalid": "Saisissez la durée au format minutes:secondes, ex. 3:45.",
+    "manualSave": "Utiliser cette chanson",
+    "modeHeading": "Afficher la chanson en",
+    "modeWave": "Onde sonore",
+    "modeLyrics": "Paroles",
+    "modeHint": "Vous pouvez changer à tout moment : la chanson et vos textes sont conservés.",
+    "labelsHeading": "Texte sur le tableau",
+    "labelTitle": "Titre",
+    "labelArtist": "Artiste",
+    "labelsReset": "Rétablir les informations de la chanson",
+    "lyricsHeading": "Paroles",
+    "lyricsLoading": "Chargement des paroles…",
+    "lyricsMissing": "Nous n'avons pas trouvé de paroles pour cette chanson. Écrivez-les ou collez-les vous-même.",
+    "lyricsError": "Les paroles n'ont pas pu être chargées pour le moment. Réessayez ou saisissez-les vous-même.",
+    "lyricsPlaceholder": "Écrivez ou collez le texte ici",
+    "lyricsReview": "Relisez le texte : il sera imprimé exactement tel qu'il apparaît ici. Vous pouvez aussi écrire un texte entièrement personnel.",
+    "lyricsRefetch": "Recharger les paroles de la chanson",
+    "waveAria": "Onde sonore de la chanson choisie",
+    "lyricsAria": "Paroles sur le tableau",
+    "sampleLyrics": "Nous dansions dans la cuisine quand la pluie tombait et que la radio jouait notre chanson. Chaque couplet un nouveau jour et chaque refrain un souvenir partagé. Prends ma main et laisse la musique nous ramener à la maison. Prends ma main et laisse la musique nous ramener à la maison. Prends ma main et laisse la musique nous ramener à la maison.",
+    "colorsHeading": "Couleurs",
+    "background": "Arrière-plan",
+    "colorWave": "Couleur de l'onde",
+    "colorDisc": "Couleur du disque",
+    "colorText": "Couleur du texte",
+    "colorDefault": "Couleur du style",
+    "colorCustom": "Couleur personnalisée",
+    "lyricsConfirm": "J'ai relu le texte : il doit être imprimé ainsi"
+  },
+  "birth": {
+    "countHeading": "Nombre d'enfants",
+    "count1": "1 enfant",
+    "count2": "2 enfants",
+    "count3": "3 enfants",
+    "count4": "4 enfants",
+    "countHint": "Jumeaux, triplés ou frères et sœurs : chaque enfant est dessiné à sa propre taille.",
+    "childTabs": "Choisir l'enfant",
+    "childN": "Enfant {{n}}",
+    "detailsHeading": "Informations",
+    "name": "Prénom",
+    "namePlaceholder": "ex. Louise",
+    "length": "Taille",
+    "weight": "Poids",
+    "date": "Date de naissance",
+    "time": "Heure",
+    "place": "Lieu de naissance (facultatif)",
+    "placePlaceholder": "ex. Lyon",
+    "lengthHint": "La silhouette est dessinée à la taille réelle de l'enfant, du sommet du crâne au talon.",
+    "lengthRange": "Indiquez la taille en centimètres, entre {{min}} et {{max}} cm.",
+    "tooLong": "{{name}} ne tient pas à l'échelle 1:1 sur ce format. {{max}} cm maximum : choisissez un format plus grand, ou un accessoire sans bonnet.",
+    "tooWide": "Les enfants ne tiennent pas côte à côte à l'échelle 1:1. Choisissez Câlin ou Emmailloté pour l'un des enfants, ou un format plus grand.",
+    "tooWideLying": "Les enfants ne tiennent pas l'un au-dessus de l'autre à l'échelle 1:1. Choisissez Câlin ou Emmailloté, un format plus grand ou le format portrait.",
+    "scaleToggle": "Afficher la ligne « Dessiné à l'échelle 1:1 »",
+    "scaleHint": "L'enfant est toujours dessiné à sa taille réelle. Cette ligne l'indique sur le tableau.",
+    "skinHeading": "Teint",
+    "skin": {
+      "s1": "Clair",
+      "s2": "Beige clair",
+      "s3": "Doré",
+      "s4": "Brun moyen",
+      "s5": "Brun",
+      "s6": "Brun foncé"
+    },
+    "hairHeading": "Cheveux",
+    "hair": {
+      "ingen": "Aucun",
+      "dun": "Duvet",
+      "lock": "Mèche",
+      "tofs": "Couette",
+      "kalufs": "Toupet",
+      "lockigt": "Bouclés"
+    },
+    "hairColorHeading": "Couleur des cheveux",
+    "hairColor": {
+      "ljusblond": "Blond clair",
+      "blond": "Blond",
+      "rod": "Roux",
+      "ljusbrun": "Châtain clair",
+      "brun": "Brun",
+      "svart": "Noir"
+    },
+    "eyesHeading": "Yeux",
+    "eyes": {
+      "closed": "Fermés",
+      "open": "Ouverts"
+    },
+    "detailHeading": "Accessoire",
+    "detail": {
+      "ingen": "Aucun",
+      "napp": "Tétine",
+      "mossa": "Bonnet",
+      "bjornmossa": "Bonnet ourson",
+      "rosett": "Nœud"
+    },
+    "detailColorHeading": "Couleur de l'accessoire",
+    "outfitHeading": "Vêtement",
+    "outfit": {
+      "body": "Body",
+      "pyjamas": "Pyjama",
+      "bloja": "Couche"
+    },
+    "swaddleNote": "Emmailloté : la couverture prend la couleur et le motif ci-dessous.",
+    "diaperNote": "La couche est blanche. Choisissez Body ou Pyjama pour la couleur et le motif.",
+    "colorHeading": "Couleur",
+    "color": {
+      "vit": "Blanc",
+      "salvia": "Sauge",
+      "dimbla": "Bleu brume",
+      "rosa": "Rose",
+      "senap": "Moutarde",
+      "lera": "Argile",
+      "marin": "Bleu marine",
+      "gra": "Gris"
+    },
+    "patternHeading": "Motif",
+    "pattern": {
+      "ingen": "Aucun",
+      "rand": "Rayures",
+      "prick": "Pois",
+      "stjarna": "Étoiles",
+      "sjukhus": "Couverture de maternité"
+    },
+    "patternColorHeading": "Couleur du motif",
+    "patternColorAuto": "Ton plus clair",
+    "poseHeading": "Position",
+    "pose": {
+      "sover": "Endormi",
+      "gosar": "Câlin",
+      "inlindad": "Emmailloté",
+      "stracker": "S'étire"
+    },
+    "handInHand": "Main dans la main",
+    "handInHandHint": "Les enfants se tiennent la main.",
+    "handInHandOn": "Les enfants se tiennent la main. Désactivez pour choisir la position de chaque enfant.",
+    "gazeHeading": "Regarde vers",
+    "gaze": {
+      "left": "La gauche",
+      "center": "Droit devant",
+      "right": "La droite"
+    },
+    "switchSize": "Passez au format {{size}} pour que tout tienne à l'échelle 1:1",
+    "fitsOn": "Tient à l'échelle 1:1 en {{sizes}}.",
+    "lengthHintValue": "La silhouette mesurera {{length}} sur le tableau, du sommet du crâne au talon.",
+    "sizeNoFit": "Ne tient pas à l'échelle 1:1",
+    "placementHeading": "Position du texte",
+    "placement": {
+      "underLeft": "Dessous, à gauche",
+      "underCenter": "Dessous, au centre",
+      "underRight": "Dessous, à droite",
+      "overLeft": "Dessus, à gauche",
+      "overCenter": "Dessus, au centre",
+      "overRight": "Dessus, à droite"
+    },
+    "customLine": "Ligne personnelle (facultatif)",
+    "customLinePlaceholder": "ex. Bienvenue au monde",
+    "lyingNote1": "Format paysage : l'enfant est allongé, la tête à gauche.",
+    "lyingNote2": "Format paysage : les enfants sont allongés l'un au-dessus de l'autre, la tête à gauche.",
+    "standingNote": "Avec trois enfants, ils sont debout côte à côte, même en format paysage."
+  },
+  "aiStyle": {
+    "original": "Photo originale",
+    "preHint": "Choisissez un style maintenant ou plus tard. Il sera créé automatiquement une fois votre photo téléchargée.",
+    "preHintChosen": "Le style sera créé automatiquement une fois votre photo téléchargée."
   }
 }

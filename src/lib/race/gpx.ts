@@ -15,7 +15,7 @@ export class GpxError extends Error {
   }
 }
 
-export const GPX_ERROR_MESSAGES: Record<"sv" | "en" | "da" | "fi", Record<GpxErrorCode, string>> = {
+export const GPX_ERROR_MESSAGES: Record<"sv" | "en" | "da" | "fi" | "de" | "fr", Record<GpxErrorCode, string>> = {
   sv: {
     "not-xml": "Filen kunde inte läsas. Välj en GPX-, TCX- eller FIT-fil exporterad från t.ex. Strava, Garmin eller Apple Watch.",
     "not-gpx": "Det här verkar inte vara en GPX-, TCX- eller FIT-fil. Exportera aktiviteten och försök igen.",
@@ -39,6 +39,18 @@ export const GPX_ERROR_MESSAGES: Record<"sv" | "en" | "da" | "fi", Record<GpxErr
     "not-gpx": "Tämä ei näytä GPX-, TCX- tai FIT-tiedostolta. Vie suoritus uudelleen ja yritä uudestaan.",
     "no-points": "Tiedostossa ei ole reittiä. Tarkista, että veit itse suorituksen.",
     "too-few-points": "Tiedoston reitti on liian lyhyt piirrettäväksi.",
+  },
+  de: {
+    "not-xml": "Die Datei konnte nicht gelesen werden. Wähle eine GPX-, TCX- oder FIT-Datei, die du zum Beispiel aus Strava, Garmin oder von der Apple Watch exportiert hast.",
+    "not-gpx": "Das scheint keine GPX-, TCX- oder FIT-Datei zu sein. Exportiere die Aktivität und versuche es noch einmal.",
+    "no-points": "Die Datei enthält keine Route. Prüfe, ob du die Aktivität selbst exportiert hast.",
+    "too-few-points": "Die Route in der Datei ist zu kurz, um sie zu zeichnen.",
+  },
+  fr: {
+    "not-xml": "Le fichier n'a pas pu être lu. Choisissez un fichier GPX, TCX ou FIT exporté depuis Strava, Garmin ou l'Apple Watch, par exemple.",
+    "not-gpx": "Il ne s'agit apparemment pas d'un fichier GPX, TCX ou FIT. Exportez l'activité et réessayez.",
+    "no-points": "Le fichier ne contient aucun parcours. Vérifiez que vous avez exporté l'activité elle-même.",
+    "too-few-points": "Le parcours du fichier est trop court pour être tracé.",
   },
 };
 

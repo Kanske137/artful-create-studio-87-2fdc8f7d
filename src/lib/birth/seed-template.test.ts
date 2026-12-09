@@ -141,7 +141,7 @@ describe("födelsetavlans startmall", () => {
     }
   });
 
-  it.each(["en", "da", "fi", "de"] as const)("allt kunden ser finns på %s", (lang) => {
+  it.each(["en", "da", "fi", "de", "fr"] as const)("allt kunden ser finns på %s", (lang) => {
     const dict = TEMPLATE_STRINGS[lang]!;
     const missing = collectTranslatableStrings(tpl)
       .map((s) => s.source)

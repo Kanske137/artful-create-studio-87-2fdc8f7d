@@ -42,6 +42,7 @@ const LANG_LABEL: Record<TranslationLocale, string> = {
   da: "Danska",
   fi: "Finska",
   de: "Tyska",
+  fr: "Franska",
 };
 
 const KIND_LABEL: Record<TranslatableKind, string> = {

@@ -2,16 +2,16 @@
 // Textlagren med defaults.birthField fylls med dessa via useBirthTextSync.
 import type { BirthChild } from "./types";
 
-export type BirthLocale = "sv" | "da" | "fi" | "en" | "de";
+export type BirthLocale = "sv" | "da" | "fi" | "en" | "de" | "fr";
 
-const INTL: Record<BirthLocale, string> = { sv: "sv-SE", da: "da-DK", fi: "fi-FI", en: "en-GB", de: "de-DE" };
+const INTL: Record<BirthLocale, string> = { sv: "sv-SE", da: "da-DK", fi: "fi-FI", en: "en-GB", de: "de-DE", fr: "fr-FR" };
 
 export function birthLocale(lang: string | undefined): BirthLocale {
   const l = (lang ?? "sv").slice(0, 2).toLowerCase();
-  return l === "da" || l === "fi" || l === "en" || l === "de" ? l : "sv";
+  return l === "da" || l === "fi" || l === "en" || l === "de" || l === "fr" ? l : "sv";
 }
 
-/** "3 480 g" (sv, fi), "3.480 g" (da, de), "3,480 g" (en). */
+/** "3 480 g" (sv, fi, fr), "3.480 g" (da, de), "3,480 g" (en). */
 export function formatWeight(g: number, loc: BirthLocale): string {
   return `${new Intl.NumberFormat(INTL[loc], { maximumFractionDigits: 0 }).format(Math.round(g))} g`;
 }
@@ -32,7 +32,7 @@ export function formatBirthDate(iso: string, loc: BirthLocale): string {
   return new Intl.DateTimeFormat(INTL[loc], { day: "numeric", month: "long", year: "numeric" }).format(d);
 }
 
-/** "kl. 04.12" (sv, da), "klo 4.12" (fi), "04:12" (en), "04:12 Uhr" (de). */
+/** "kl. 04.12" (sv, da), "klo 4.12" (fi), "04:12" (en), "04:12 Uhr" (de), "04h12" (fr). */
 export function formatBirthTime(hhmm: string, loc: BirthLocale): string {
   const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
   if (!m) return "";
@@ -48,6 +48,8 @@ export function formatBirthTime(hhmm: string, loc: BirthLocale): string {
       return `klo ${h}.${min}`;
     case "de":
       return `${hh}:${min} Uhr`;
+    case "fr":
+      return `${hh}h${min}`;
     default:
       return `${hh}:${min}`;
   }
