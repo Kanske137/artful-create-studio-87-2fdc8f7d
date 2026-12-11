@@ -181,7 +181,9 @@
     "subjectHintRemoveBg": "Upload een afbeelding waar het onderwerp duidelijk zichtbaar is — wij verwijderen de achtergrond voor je.",
     "chooseSubject": "Kies onderwerp",
     "previousVersions": "Eerdere versies",
-    "reused": "Versie hergebruikt"
+    "reused": "Versie hergebruikt",
+    "originalHint": "Je foto wordt afgedrukt zoals hij is, zonder AI. Sleep in het voorbeeld om de uitsnede te kiezen.",
+    "originalPreparing": "Je foto wordt klaargemaakt voor de druk…"
   },
   "preview": {
     "title": "Voorbeeld",
@@ -425,5 +427,8 @@
     "frameAdded": "De lijst is gekozen. Kies desgewenst een andere en druk op Bijwerken.",
     "loading": "Je ontwerp wordt geopend…",
     "failed": "Je opgeslagen ontwerp kon niet worden geopend. Je print staat nog in je winkelwagen."
+  },
+  "aiStyle": {
+    "original": "Originele foto"
   }
 }

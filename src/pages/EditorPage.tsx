@@ -35,6 +35,7 @@ import { useCartStore } from "@/stores/cartStore";
 import { CartDrawer } from "@/components/CartDrawer";
 import { renderTemplateSnapshot } from "@/lib/template-snapshot";
 import { uploadCartPreview } from "@/lib/upload-preview";
+import { isAiPhotoOriginal } from "@/lib/ai-photo-original";
 import { getPrintFileUrl } from "@/lib/print-pipeline";
 import { resolveShopifyVariantId } from "@/lib/shopify-variant-resolver";
 import { numericVariantId, productTypeLabel } from "@/lib/variant-match";
@@ -138,6 +139,7 @@ export default function EditorPage() {
     designSource,
     aiPrintFileUrl,
     aiPhotoResults,
+    aiPhotoOriginalUrls,
     shopifyVariantId,
     shopifyVariantResolving,
     setShopifyVariantId,
@@ -589,6 +591,7 @@ export default function EditorPage() {
       photoOverlays: useEditorStore.getState().getPhotoOverlays(),
       aiPhotoResults,
       aiPhotoSelectedRefUrl: useEditorStore.getState().aiPhotoSelectedRefUrl,
+      aiPhotoOriginalUrls: useEditorStore.getState().aiPhotoOriginalUrls,
       race: isRaceTemplate ? raceRenderInput(raceLocaleFor(i18n.language)) : null,
       song: isSongTemplate ? songRenderInput() : null,
       birth: template.productOptions.birthOptions?.enabled ? birthRenderInput() : null,
@@ -820,6 +823,11 @@ export default function EditorPage() {
   // förhandsvisningen (i CTA-blocket, alltid synligt — ej gömt i mobil-drawern),
   // så vi faktiskt fångar om kunden gillar resultatet (Akram: gömd tidigare).
   const firstAiResult = Object.values(aiPhotoResults).find(Boolean) ?? null;
+  // 👍/👎 gäller AI-bilder, inte kundens eget originalfoto.
+  const feedbackAiResult =
+    Object.entries(aiPhotoResults).find(
+      ([id, url]) => !!url && !isAiPhotoOriginal(id, aiPhotoResults, aiPhotoOriginalUrls),
+    )?.[1] ?? null;
   // "Byt stil" visas bara på stiliserings-mallar (removeBackground-lager där
   // kunden faktiskt väljer stil), INTE på face-swap (kung/drottning/husdjur =
   // subjectKind human/pet). OBS: antalet aiStyles duger EJ som signal — temat
@@ -893,8 +901,8 @@ export default function EditorPage() {
         showCartHint={showCartHint}
         isUpdate={editRestored}
       />
-      {firstAiResult && (
-        <GenerationFeedback resultUrl={firstAiResult} className="mx-4 mt-3 mb-2" />
+      {feedbackAiResult && (
+        <GenerationFeedback resultUrl={feedbackAiResult} className="mx-4 mt-3 mb-2" />
       )}
     </div>
   );

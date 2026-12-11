@@ -204,7 +204,9 @@
     "newVariant": "Create a new variant",
     "subjectHintScene": "A photo where the whole vehicle is clearly visible, ideally from a front three-quarter angle — we'll place it in the style's setting.",
     "subjectHintWholeImage": "A sharp photo with the subject clearly in view — the whole photo is repainted in the style.",
-    "placeholderAfterCreate": "Your AI image appears here after Create now"
+    "placeholderAfterCreate": "Your AI image appears here after Create now",
+    "originalHint": "Your photo is printed as it is, without AI. Drag it in the preview to choose the crop.",
+    "originalPreparing": "Preparing your photo for print…"
   },
   "preview": {
     "title": "Preview",

@@ -44,6 +44,7 @@ export function MockupGallery() {
     photoSources,
     photoAiResults,
     aiPhotoResults,
+    aiPhotoOriginalUrls,
     whiteMarginEnabled,
     templateLayers,
     hiddenLayerIds,
@@ -137,6 +138,7 @@ export function MockupGallery() {
           aiStyledLayerIds: Object.keys(photoAiResults ?? {}),
           photoOverlays: { ...photoSources && Object.fromEntries(Object.entries(photoSources).map(([id, s]) => [id, s.previewUrl])), ...photoAiResults },
           aiPhotoResults,
+          aiPhotoOriginalUrls,
         });
         if (myReq !== reqIdRef.current) return;
 
@@ -196,7 +198,7 @@ export function MockupGallery() {
     mapStyleId, mapCenter, mapZoom, showLabels, mapShape,
     text, textFont, textVisible,
     photoSources, photoAiResults,
-    aiPhotoResults,
+    aiPhotoResults, aiPhotoOriginalUrls,
     hiddenLayerIds,
     raceRoute, raceFields, raceShow, raceRouteColor, raceSplits, i18n.language,
     birthChildren, birthPlacement,

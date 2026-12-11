@@ -204,7 +204,9 @@
     "newVariant": "Créer une nouvelle variante",
     "subjectHintScene": "Une photo où tout le véhicule est bien visible, idéalement de trois quarts avant : nous le plaçons dans le décor du style.",
     "subjectHintWholeImage": "Une photo nette avec le sujet bien visible : toute la photo est repeinte dans le style.",
-    "placeholderAfterCreate": "L'image IA s'affichera ici après « Créer maintenant »"
+    "placeholderAfterCreate": "L'image IA s'affichera ici après « Créer maintenant »",
+    "originalHint": "Votre photo est imprimée telle quelle, sans IA. Faites-la glisser dans l'aperçu pour choisir le cadrage.",
+    "originalPreparing": "Préparation de votre photo pour l'impression…"
   },
   "preview": {
     "title": "Aperçu",

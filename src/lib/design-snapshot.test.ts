@@ -16,6 +16,7 @@ vi.mock("@/lib/upload-preview", () => ({
 }));
 
 import { editDesignIdFrom, loadDesignSnapshot, restoreDesignSnapshot, saveDesignSnapshot } from "./design-snapshot";
+import { isAiPhotoOriginal } from "./ai-photo-original";
 
 const baseTemplate: Template = {
   version: 1,
@@ -109,5 +110,21 @@ describe("design-snapshot", () => {
     // Samma foto igen: ingen ny uppladdning.
     await saveDesignSnapshot("9a8b7c6d-1b2c-4d5e-8f90-123456789abc");
     expect(uploads).toEqual(["edit-abc123"]);
+  });
+
+  it("sparar och återställer originalfoto i AI-mallar", async () => {
+    const id = "5b6c7d8e-1b2c-4d5e-8f90-123456789abc";
+    const url = "https://example.supabase.co/storage/v1/object/public/print-files/original-1.jpg";
+    useEditorStore.setState({ aiPhotoResults: { konst: url }, aiPhotoOriginalUrls: { konst: url } });
+    expect(await saveDesignSnapshot(id)).toBe(true);
+    const snap = loadDesignSnapshot(id)!;
+
+    useEditorStore.setState({ aiPhotoResults: {}, aiPhotoOriginalUrls: {} });
+    await act(async () => {
+      await restoreDesignSnapshot(snap);
+    });
+    const after = useEditorStore.getState();
+    expect(after.aiPhotoResults.konst).toBe(url);
+    expect(isAiPhotoOriginal("konst", after.aiPhotoResults, after.aiPhotoOriginalUrls)).toBe(true);
   });
 });

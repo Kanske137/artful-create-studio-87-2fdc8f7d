@@ -204,7 +204,9 @@
     "newVariant": "Skapa en ny variant",
     "subjectHintScene": "Ett foto där hela fordonet syns tydligt, gärna snett framifrån — vi placerar det i stilens miljö.",
     "subjectHintWholeImage": "Ett skarpt foto med motivet tydligt i bild — hela fotot målas om i stilen.",
-    "placeholderAfterCreate": "AI-bild visas här efter Skapa nu"
+    "placeholderAfterCreate": "AI-bild visas här efter Skapa nu",
+    "originalHint": "Ditt foto trycks som det är, utan AI. Dra i förhandsvisningen för att välja utsnitt.",
+    "originalPreparing": "Förbereder ditt foto för tryck…"
   },
   "preview": {
     "title": "Förhandsgranska",

@@ -204,7 +204,9 @@
     "newVariant": "Lav en ny variant",
     "subjectHintScene": "Et billede hvor hele køretøjet ses tydeligt, gerne skråt forfra — vi placerer det i stilens omgivelser.",
     "subjectHintWholeImage": "Et skarpt billede med motivet tydeligt i billedet — hele billedet males om i stilen.",
-    "placeholderAfterCreate": "AI-billedet vises her, når du har trykket Skab nu"
+    "placeholderAfterCreate": "AI-billedet vises her, når du har trykket Skab nu",
+    "originalHint": "Dit foto trykkes, som det er, uden AI. Træk i forhåndsvisningen for at vælge udsnittet.",
+    "originalPreparing": "Forbereder dit foto til tryk…"
   },
   "preview": {
     "title": "Forhåndsvisning",

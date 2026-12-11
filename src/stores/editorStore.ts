@@ -276,6 +276,10 @@ export interface EditorState {
   /** Customer-selected reference image URL per aiPhoto layer (when admin
    *  uploaded multiple references). Drives live preview before "Skapa nu". */
   aiPhotoSelectedRefUrl: Record<string, string>;
+  /** Originalfoto (11 dec 2026): fullupplöst uppladdning av kundens eget foto
+   *  per aiPhoto-lager. När aiPhotoResults[id] är samma URL trycks fotot som
+   *  det är (ingen AI) och ritas med lagrets beskärning och kundens panorering. */
+  aiPhotoOriginalUrls: Record<string, string>;
   /** Persistent face-swap cache keyed by `${faceHash}|${refUrl}|${layerId}`. */
   faceSwapCache: Record<string, FaceSwapCacheEntry>;
 
@@ -332,6 +336,7 @@ export interface EditorState {
   setAiPhotoUploadedUrl: (layerId: string, url: string) => void;
   setAiPhotoResult: (layerId: string, url: string | null) => void;
   setAiPhotoSelectedRef: (layerId: string, url: string | null) => void;
+  setAiPhotoOriginalUrl: (layerId: string, url: string | null) => void;
   clearAiPhoto: (layerId: string) => void;
   addFaceSwapToCache: (
     layerId: string,
@@ -754,6 +759,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   aiPhotoSources: {},
   aiPhotoResults: {},
   aiPhotoSelectedRefUrl: {},
+  aiPhotoOriginalUrls: {},
   faceSwapCache: loadFaceSwapCache(),
   multiFacePortraits: {},
   hiddenLayerIds: {},
@@ -1575,7 +1581,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       delete next[layerId];
       const results = { ...get().aiPhotoResults };
       delete results[layerId];
-      set({ aiPhotoSources: next, aiPhotoResults: results });
+      const originals = { ...get().aiPhotoOriginalUrls };
+      delete originals[layerId];
+      set({ aiPhotoSources: next, aiPhotoResults: results, aiPhotoOriginalUrls: originals });
       return;
     }
     if (prev?.previewUrl?.startsWith("blob:") && prev.previewUrl !== previewUrl) {
@@ -1597,6 +1605,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         const r = { ...get().aiPhotoResults };
         delete r[layerId];
         return r;
+      })(),
+      // Nytt foto → den gamla fullupplösta originaluppladdningen gäller inte längre.
+      aiPhotoOriginalUrls: (() => {
+        const o = { ...get().aiPhotoOriginalUrls };
+        delete o[layerId];
+        return o;
       })(),
     });
   },
@@ -1632,6 +1646,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     else delete cur[layerId];
     set({ aiPhotoSelectedRefUrl: cur });
   },
+  setAiPhotoOriginalUrl: (layerId, url) => {
+    const cur = { ...get().aiPhotoOriginalUrls };
+    if (url) cur[layerId] = url;
+    else delete cur[layerId];
+    set({ aiPhotoOriginalUrls: cur });
+  },
   clearAiPhoto: (layerId) => {
     const sources = { ...get().aiPhotoSources };
     const prev = sources[layerId];
@@ -1641,7 +1661,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     delete sources[layerId];
     const results = { ...get().aiPhotoResults };
     delete results[layerId];
-    set({ aiPhotoSources: sources, aiPhotoResults: results });
+    const originals = { ...get().aiPhotoOriginalUrls };
+    delete originals[layerId];
+    set({ aiPhotoSources: sources, aiPhotoResults: results, aiPhotoOriginalUrls: originals });
   },
   addFaceSwapToCache: (layerId, faceHash, referenceImageUrl, url) => {
     if (!faceHash || !referenceImageUrl) return;

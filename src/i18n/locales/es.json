@@ -181,7 +181,9 @@
     "subjectHintRemoveBg": "Sube una imagen donde el sujeto se vea claramente — nosotros eliminamos el fondo.",
     "chooseSubject": "Elige el motivo",
     "previousVersions": "Versiones anteriores",
-    "reused": "Versión reutilizada"
+    "reused": "Versión reutilizada",
+    "originalHint": "Tu foto se imprime tal cual, sin IA. Arrástrala en la vista previa para elegir el encuadre.",
+    "originalPreparing": "Preparando tu foto para imprimir…"
   },
   "preview": {
     "title": "Vista previa",
@@ -425,5 +427,8 @@
     "frameAdded": "El marco está seleccionado. Elige otro si quieres y pulsa Actualizar.",
     "loading": "Abriendo tu diseño…",
     "failed": "No se pudo abrir tu diseño guardado. Tu cuadro sigue en el carrito."
+  },
+  "aiStyle": {
+    "original": "Foto original"
   }
 }

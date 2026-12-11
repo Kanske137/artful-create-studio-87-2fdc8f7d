@@ -204,7 +204,9 @@
     "newVariant": "Luo uusi versio",
     "subjectHintScene": "Kuva, jossa koko ajoneuvo näkyy selvästi, mieluiten viistosti edestä — sijoitamme sen tyylin maisemaan.",
     "subjectHintWholeImage": "Terävä kuva, jossa aihe näkyy selvästi — koko kuva maalataan tyyliin.",
-    "placeholderAfterCreate": "Tekoälykuva näkyy tässä, kun olet painanut Luo nyt"
+    "placeholderAfterCreate": "Tekoälykuva näkyy tässä, kun olet painanut Luo nyt",
+    "originalHint": "Kuvasi tulostetaan sellaisenaan, ilman tekoälyä. Valitse rajaus vetämällä esikatselussa.",
+    "originalPreparing": "Valmistellaan kuvaasi tulostusta varten…"
   },
   "preview": {
     "title": "Esikatsele",

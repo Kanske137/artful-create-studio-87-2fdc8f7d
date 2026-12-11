@@ -181,7 +181,9 @@
     "subjectHintRemoveBg": "Last opp et bilde der motivet er tydelig — vi fjerner bakgrunnen for deg.",
     "chooseSubject": "Velg motiv",
     "previousVersions": "Tidligere versjoner",
-    "reused": "Versjon gjenbrukt"
+    "reused": "Versjon gjenbrukt",
+    "originalHint": "Bildet ditt trykkes slik det er, uten AI. Dra i forhåndsvisningen for å velge utsnitt.",
+    "originalPreparing": "Klargjør bildet ditt for trykk…"
   },
   "preview": {
     "title": "Forhåndsvis",
@@ -425,5 +427,8 @@
     "frameAdded": "Rammen er valgt. Bytt ramme om du vil, og trykk Oppdater.",
     "loading": "Åpner designet ditt…",
     "failed": "Det lagrede designet kunne ikke åpnes. Bildet ditt ligger fortsatt i handlekurven."
+  },
+  "aiStyle": {
+    "original": "Originalbilde"
   }
 }

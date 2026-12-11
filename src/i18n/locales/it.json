@@ -181,7 +181,9 @@
     "subjectHintRemoveBg": "Carica un'immagine dove il soggetto è chiaramente visibile — rimuoviamo lo sfondo per te.",
     "chooseSubject": "Scegli il soggetto",
     "previousVersions": "Versioni precedenti",
-    "reused": "Versione riutilizzata"
+    "reused": "Versione riutilizzata",
+    "originalHint": "La tua foto viene stampata così com'è, senza IA. Trascinala nell'anteprima per scegliere l'inquadratura.",
+    "originalPreparing": "Preparazione della foto per la stampa…"
   },
   "preview": {
     "title": "Anteprima",
@@ -425,5 +427,8 @@
     "frameAdded": "La cornice è selezionata. Scegline un'altra se vuoi e premi Aggiorna.",
     "loading": "Apertura del tuo design…",
     "failed": "Non è stato possibile aprire il tuo design salvato. Il tuo quadro è ancora nel carrello."
+  },
+  "aiStyle": {
+    "original": "Foto originale"
   }
 }

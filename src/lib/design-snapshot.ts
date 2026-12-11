@@ -72,8 +72,9 @@ type SnapshotState = Pick<
   | "aiPhotoResults"
   | "aiPhotoSelectedRefUrl"
 > &
-  // Valfria: saknas i designer sparade före sporttavlorna.
-  Partial<Pick<EditorState, "textStash" | "manualSumIds">>;
+  // Valfria: saknas i designer sparade före sporttavlorna (textStash,
+  // manualSumIds) respektive före Originalfoto i AI-mallarna (11 dec 2026).
+  Partial<Pick<EditorState, "textStash" | "manualSumIds" | "aiPhotoOriginalUrls">>;
 
 type RaceSnapshot = Pick<
   ReturnType<typeof useRaceStore.getState>,
@@ -257,6 +258,7 @@ export async function saveDesignSnapshot(designId: string): Promise<boolean> {
         photoAiResults: s.photoAiResults,
         aiPhotoResults: s.aiPhotoResults,
         aiPhotoSelectedRefUrl: s.aiPhotoSelectedRefUrl,
+        aiPhotoOriginalUrls: s.aiPhotoOriginalUrls,
         textStash: s.textStash,
         manualSumIds: s.manualSumIds,
       },
@@ -367,6 +369,7 @@ export async function restoreDesignSnapshot(snap: DesignSnapshot): Promise<void>
 
   useEditorStore.getState().restoreDesign({
     ...snap.state,
+    aiPhotoOriginalUrls: snap.state.aiPhotoOriginalUrls ?? {},
     photoSources: Object.fromEntries(photoEntries),
     aiPhotoSources: Object.fromEntries(aiEntries),
     multiFacePortraits,

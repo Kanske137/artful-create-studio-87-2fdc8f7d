@@ -22,6 +22,7 @@ import type { Template, TemplateLayer, TextSpan } from "./template-schema";
 import { getActiveLayoutBlock, applyContentVariant } from "./template-schema";
 import type { LayerValue, MapIcon } from "@/stores/editorStore";
 import { getActiveMarginInsetsPct, expandRectForRemovedMargin } from "./layer-utils";
+import { isAiPhotoOriginal } from "./ai-photo-original";
 import {
   buildEffectiveTextWithSpans,
   displayText,
@@ -134,6 +135,10 @@ export interface TemplateSnapshotInput {
    *  is active. Used to look up the admin-set focal point so the printed
    *  swap result is cropped the same way as the editor preview. */
   aiPhotoSelectedRefUrl?: Record<string, string>;
+  /** Originalfoto: fullupplöst kundfoto per aiPhoto-lager. När resultatet är
+   *  samma URL ritas fotot som ett vanligt foto (lagrets beskärning, kundens
+   *  panorering och zoom) i stället för som AI-resultat. */
+  aiPhotoOriginalUrls?: Record<string, string>;
 
   /** Customer toggle: when false, the white margin layer is omitted and all
    *  other layers are expanded proportionally to fill the freed area. */
@@ -1220,7 +1225,9 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
         const activeRef = activeRefUrl
           ? refList.find((r) => r.url === activeRefUrl) ?? null
           : null;
-        const usingRefOrSwap = !!(aiResultUrl || activeRefUrl);
+        // Originalfoto: kundens eget foto, ritat som ett vanligt foto.
+        const isOriginal = isAiPhotoOriginal(layer.id, input.aiPhotoResults, input.aiPhotoOriginalUrls);
+        const usingRefOrSwap = !isOriginal && !!(aiResultUrl || activeRefUrl);
         const offsetX = usingRefOrSwap ? activeRef?.focalX ?? 0 : av?.offsetX ?? 0;
         const offsetY = usingRefOrSwap ? activeRef?.focalY ?? 0 : av?.offsetY ?? 0;
         const zoom = av?.zoom ?? 1;
@@ -1231,8 +1238,9 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
         // layer's default fit so the print fills the layer exactly like the
         // reference image — matches the editor preview, no empty edges.
         const aiSubjectKind = layer.defaults.subjectKind ?? "human";
-        const fit =
-          aiResultUrl && aiSubjectKind === "removeBackground"
+        const fit = isOriginal
+          ? "cover"
+          : aiResultUrl && aiSubjectKind === "removeBackground"
             ? "contain"
             : layer.defaults.fit;
         // removeBackground only: composite the per-layer backdropColor BEHIND
@@ -1241,7 +1249,7 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
         // layer's shape clip so e.g. circle layers don't paint outside.
         const backdropColor = (layer.defaults as { backdropColor?: string })
           .backdropColor;
-        if (aiResultUrl && aiSubjectKind === "removeBackground" && backdropColor) {
+        if (aiResultUrl && !isOriginal && aiSubjectKind === "removeBackground" && backdropColor) {
           ctx.save();
           clipForShape(ctx, shape, rect.x, rect.y, rect.w, rect.h);
           ctx.fillStyle = backdropColor;
@@ -1253,7 +1261,7 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
           // Vattenmärke endast på kundens EGET AI-resultat — referens- och
           // demobilder märks med exempelpillen i editorn i stället.
           const demoUrl = (layer.defaults as { demoResultUrl?: string }).demoResultUrl ?? null;
-          if (layerWatermark && aiResultUrl && aiResultUrl !== demoUrl) {
+          if (layerWatermark && aiResultUrl && !isOriginal && aiResultUrl !== demoUrl) {
             drawLayerWatermark(ctx, rect, shape);
           }
         } catch (e) {

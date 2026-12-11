@@ -16,13 +16,14 @@
 // caches separately.
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Loader2, Sparkles, Trash2, Upload } from "lucide-react";
+import { ImageIcon, Loader2, Sparkles, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useEditorStore } from "@/stores/editorStore";
 import { useAiBusyStore } from "@/stores/aiBusyStore";
 import { supabase } from "@/integrations/supabase/client";
-import { uploadCartPreview } from "@/lib/upload-preview";
+import { uploadCartPreview, uploadPrintFileBlob } from "@/lib/upload-preview";
+import { ORIGINAL_STYLE_ID, isAiPhotoOriginal, prepareOriginalUpload } from "@/lib/ai-photo-original";
 import { assessPhoto } from "@/lib/photo-quality";
 import { getSessionKey, track } from "@/lib/analytics";
 import {
@@ -103,6 +104,7 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
   const getCachedFaceSwap = useEditorStore((s) => s.getCachedFaceSwap);
   const aiPhotoSelectedRefUrl = useEditorStore((s) => s.aiPhotoSelectedRefUrl);
   const setAiPhotoSelectedRef = useEditorStore((s) => s.setAiPhotoSelectedRef);
+  const aiPhotoOriginalUrls = useEditorStore((s) => s.aiPhotoOriginalUrls);
   // Subscribe to the cache so thumbnails re-render when new swaps complete.
   const faceSwapCache = useEditorStore((s) => s.faceSwapCache);
   void faceSwapCache;
@@ -174,6 +176,20 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
   // Style picker state — only relevant for removeBackground mode.
   const visibleStyles = (aiStylePresets ?? []).filter((p) => p.enabled !== false);
   const [selectedStyleId, setSelectedStyleId] = useState<string | null>(null);
+  // Speglar valet så att en pågående uppladdning av originalfotot ser det
+  // senaste valet (kunden kan byta stil medan fotot laddas upp).
+  const selectedStyleRef = useRef<string | null>(null);
+  const selectStyle = (id: string | null) => {
+    selectedStyleRef.current = id;
+    setSelectedStyleId(id);
+  };
+  // Originalfoto: sista rutan i stilväljaren. Kundens foto trycks som det är,
+  // utan AI (fullupplöst uppladdning, ingen generering, inget vattenmärke).
+  const offerOriginal = isRemoveBg && visibleStyles.length > 1;
+  const isOriginalSelected = offerOriginal && selectedStyleId === ORIGINAL_STYLE_ID;
+  const originalUrl = aiPhotoOriginalUrls[layer.id] ?? null;
+  const [preparingOriginal, setPreparingOriginal] = useState(false);
+  const originalJobRef = useRef<File | null>(null);
   // Den valda stilens (eller referensens) sparade bild för det här fotot. Knappen
   // skapar en ny bild bara när den redan visas (ny variant); annars används den
   // sparade bilden, så ett stilbyte fram och tillbaka aldrig kostar en ny generering.
@@ -198,8 +214,52 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
     if (!isRemoveBg) return;
     if (selectedStyleId) return;
     if (visibleStyles.length === 0) return;
-    setSelectedStyleId(visibleStyles[0].id);
+    // Återöppnad design som visar originalfotot → Originalfoto markerat.
+    if (offerOriginal && isAiPhotoOriginal(layer.id, results, aiPhotoOriginalUrls)) {
+      selectStyle(ORIGINAL_STYLE_ID);
+      return;
+    }
+    selectStyle(visibleStyles[0].id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isRemoveBg, selectedStyleId, visibleStyles]);
+
+  // Visar kundens originalfoto. Laddas upp i full upplösning en gång per foto
+  // (utskriften behöver hela filen, inte förhandsvisningens förminskning).
+  const applyOriginal = async () => {
+    const known = useEditorStore.getState().aiPhotoOriginalUrls[layer.id];
+    if (known) {
+      setAiPhotoResult(layer.id, known);
+      return;
+    }
+    const file = source?.file;
+    if (!file) return;
+    if (originalJobRef.current === file) return; // redan på väg upp
+    originalJobRef.current = file;
+    setPreparingOriginal(true);
+    try {
+      const { blob, ext } = await prepareOriginalUpload(file);
+      const id = `original-${(crypto as { randomUUID?: () => string }).randomUUID?.() ?? Date.now()}`;
+      const url = await uploadPrintFileBlob(blob, id, ext);
+      const st = useEditorStore.getState();
+      // Kunden kan ha bytt foto medan fotot laddades upp.
+      if (st.aiPhotoSources[layer.id]?.file !== file) return;
+      st.setAiPhotoOriginalUrl(layer.id, url);
+      if (selectedStyleRef.current === ORIGINAL_STYLE_ID) st.setAiPhotoResult(layer.id, url);
+    } catch (e) {
+      console.error("[AiPhoto] original upload failed", e);
+      toast.error(t("ai.uploadFailed"));
+    } finally {
+      if (originalJobRef.current === file) originalJobRef.current = null;
+      setPreparingOriginal(false);
+    }
+  };
+
+  // Nytt foto medan Originalfoto är valt → visa det direkt, utan knapptryck.
+  useEffect(() => {
+    if (!isOriginalSelected || !source?.file) return;
+    void applyOriginal();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [source?.file]);
 
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState<string | null>(null);
@@ -268,6 +328,8 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
   };
 
   const runSwap = async (opts: { force?: boolean } = {}) => {
+    // Originalfoto genereras aldrig (knappen visas inte, men för säkerhets skull).
+    if (selectedStyleRef.current === ORIGINAL_STYLE_ID) return;
     // human/pet need a reference image; removeBackground does NOT.
     if (!isRemoveBg && !refUrl) {
       toast.error(t("aiPhoto.missingReference"));
@@ -524,9 +586,10 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
                   key={p.id}
                   type="button"
                   disabled={busy}
+                  aria-pressed={isActive}
                   onClick={() => {
                     if (busy) return;
-                    setSelectedStyleId(p.id);
+                    selectStyle(p.id);
                     if (cachedUrl) setAiPhotoResult(layer.id, cachedUrl);
                   }}
                   className={cn(
@@ -552,14 +615,60 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
                 </button>
               );
             })}
+            {offerOriginal && (
+              <button
+                type="button"
+                disabled={busy || preparingOriginal}
+                aria-pressed={isOriginalSelected}
+                data-testid="ai-photo-original"
+                onClick={() => {
+                  if (busy || preparingOriginal) return;
+                  selectStyle(ORIGINAL_STYLE_ID);
+                  track("ai_style_original", { layerId: layer.id });
+                  void applyOriginal();
+                }}
+                className={cn(
+                  "relative aspect-square rounded-xl overflow-hidden ring-1 ring-border bg-muted transition hover:-translate-y-0.5 disabled:opacity-50 disabled:translate-y-0 disabled:cursor-not-allowed",
+                  isOriginalSelected && "ring-2 ring-primary",
+                )}
+              >
+                {source?.previewUrl ?? originalUrl ? (
+                  <img
+                    src={(source?.previewUrl ?? originalUrl) as string}
+                    alt={t("aiStyle.original")}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-muted to-accent/30 flex items-center justify-center">
+                    <ImageIcon className="h-5 w-5 text-muted-foreground" />
+                  </div>
+                )}
+                {preparingOriginal ? (
+                  <span className="absolute inset-0 flex items-center justify-center bg-background/60">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  </span>
+                ) : (
+                  originalUrl && (
+                    <span className="absolute top-1 right-1 bg-primary text-primary-foreground text-[9px] font-semibold px-1.5 py-0.5 rounded-full leading-none">
+                      ✓
+                    </span>
+                  )
+                )}
+                <span className="absolute bottom-0 inset-x-0 bg-background/85 backdrop-blur-sm text-[10px] py-1 text-center font-medium">
+                  {t("aiStyle.original")}
+                </span>
+              </button>
+            )}
           </div>
-          <p className="text-[10px] text-muted-foreground">
-            {layer.defaults.sceneMode === true
-              ? t("aiPhoto.styleHintScene")
-              : layer.defaults.wholeImage === true
-                ? t("aiPhoto.styleHintWholeImage")
-                : t("aiPhoto.styleHintBackgroundOnly")}
-          </p>
+          {!isOriginalSelected && (
+            <p className="text-[10px] text-muted-foreground">
+              {layer.defaults.sceneMode === true
+                ? t("aiPhoto.styleHintScene")
+                : layer.defaults.wholeImage === true
+                  ? t("aiPhoto.styleHintWholeImage")
+                  : t("aiPhoto.styleHintBackgroundOnly")}
+            </p>
+          )}
         </div>
       )}
 
@@ -632,24 +741,30 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
         />
       </div>
 
-      <Button
-        type="button"
-        onClick={() => runSwap({ force: showingSelectedCached })}
-        disabled={disabledCreate}
-        className="w-full"
-      >
-        {busy ? (
-          <>
-            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-            {t("aiPhoto.creating")}
-          </>
-        ) : (
-          <>
-            <Sparkles className="h-4 w-4 mr-2" />
-            {showingSelectedCached ? t("aiPhoto.newVariant") : t("aiPhoto.create")}
-          </>
-        )}
-      </Button>
+      {isOriginalSelected ? (
+        <p className="text-xs text-muted-foreground" data-testid="ai-photo-original-hint">
+          {preparingOriginal ? t("aiPhoto.originalPreparing") : t("aiPhoto.originalHint")}
+        </p>
+      ) : (
+        <Button
+          type="button"
+          onClick={() => runSwap({ force: showingSelectedCached })}
+          disabled={disabledCreate}
+          className="w-full"
+        >
+          {busy ? (
+            <>
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              {t("aiPhoto.creating")}
+            </>
+          ) : (
+            <>
+              <Sparkles className="h-4 w-4 mr-2" />
+              {showingSelectedCached ? t("aiPhoto.newVariant") : t("aiPhoto.create")}
+            </>
+          )}
+        </Button>
+      )}
 
       {/* 👍/👎-feedback flyttad till CTA-blocket (EditorPage) så den syns
           prominent under förhandsvisningen på alla enheter. */}
@@ -658,7 +773,11 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
       <PreviousResults
         referenceUrls={[...referenceImages.map((r) => r.url), ...(refUrl ? [refUrl] : [])]}
         activeUrl={result}
-        onPick={(url) => setAiPhotoResult(layer.id, url)}
+        onPick={(url) => {
+          // En tidigare AI-bild ersätter originalfotot → släpp Originalfoto-valet.
+          if (selectedStyleRef.current === ORIGINAL_STYLE_ID) selectStyle(null);
+          setAiPhotoResult(layer.id, url);
+        }}
       />
 
       {/* Tidigare uppladdade foton — klick använder fotot i denna mall. */}

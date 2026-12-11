@@ -204,7 +204,9 @@
     "newVariant": "Neue Variante erstellen",
     "subjectHintScene": "Ein Foto, auf dem das ganze Fahrzeug gut zu sehen ist, am besten schräg von vorn — wir setzen es in die Szene des Stils.",
     "subjectHintWholeImage": "Ein scharfes Foto, auf dem das Motiv gut zu sehen ist — das ganze Foto wird im Stil neu gemalt.",
-    "placeholderAfterCreate": "Dein KI-Bild erscheint hier nach Jetzt erstellen"
+    "placeholderAfterCreate": "Dein KI-Bild erscheint hier nach Jetzt erstellen",
+    "originalHint": "Dein Foto wird so gedruckt, wie es ist, ohne KI. Zieh es in der Vorschau, um den Ausschnitt zu wählen.",
+    "originalPreparing": "Dein Foto wird für den Druck vorbereitet…"
   },
   "preview": {
     "title": "Vorschau",

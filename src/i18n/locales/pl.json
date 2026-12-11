@@ -181,7 +181,9 @@
     "subjectHintRemoveBg": "Prześlij zdjęcie, na którym motyw jest wyraźnie widoczny — usuniemy tło za Ciebie.",
     "chooseSubject": "Wybierz motyw",
     "previousVersions": "Poprzednie wersje",
-    "reused": "Wersja ponownie użyta"
+    "reused": "Wersja ponownie użyta",
+    "originalHint": "Twoje zdjęcie zostanie wydrukowane bez zmian, bez AI. Przeciągnij je w podglądzie, aby wybrać kadr.",
+    "originalPreparing": "Przygotowujemy zdjęcie do druku…"
   },
   "preview": {
     "title": "Podgląd",
@@ -425,5 +427,8 @@
     "frameAdded": "Rama jest wybrana. Wybierz inną, jeśli chcesz, i naciśnij Aktualizuj.",
     "loading": "Otwieranie projektu…",
     "failed": "Nie udało się otworzyć zapisanego projektu. Twój obraz nadal jest w koszyku."
+  },
+  "aiStyle": {
+    "original": "Oryginalne zdjęcie"
   }
 }

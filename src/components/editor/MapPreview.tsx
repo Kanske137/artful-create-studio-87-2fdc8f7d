@@ -32,6 +32,7 @@ import { AcrylicCornerOverlay } from "./AcrylicCornerOverlay";
 import { MapIconsOverlay } from "./MapIconsOverlay";
 import { WatermarkOverlay } from "./WatermarkOverlay";
 import { isCustomLayerId } from "@/lib/freeform-layers";
+import { isAiPhotoOriginal } from "@/lib/ai-photo-original";
 
 interface Props {
   frameColor?: string;
@@ -371,6 +372,7 @@ export function MapPreview({
     photoAiResults,
     aiPhotoResults,
     aiPhotoSelectedRefUrl,
+    aiPhotoOriginalUrls,
     whiteMarginEnabled,
     handlesVisible,
   } = useEditorStore();
@@ -864,7 +866,10 @@ export function MapPreview({
             // If the visible image is the admin reference or its swap result,
             // honor the admin-chosen focal. Otherwise (no AI result, no ref —
             // e.g. removeBackground placeholder) fall back to layer offset.
-            const usingRefOrSwap = !!(aiResultUrl || activeRefUrl);
+            // Originalfoto: kundens eget foto visas som ett vanligt foto
+            // (fyller lagret, går att flytta, inget vattenmärke).
+            const isOriginal = isAiPhotoOriginal(l.id, aiPhotoResults, aiPhotoOriginalUrls);
+            const usingRefOrSwap = !isOriginal && !!(aiResultUrl || activeRefUrl);
             const offsetX = usingRefOrSwap ? refFocalX : (av?.offsetX ?? 0);
             const offsetY = usingRefOrSwap ? refFocalY : (av?.offsetY ?? 0);
             const zoom = av?.zoom ?? 1;
@@ -876,12 +881,16 @@ export function MapPreview({
             // layer's default fit so the result fills the layer exactly like
             // the reference image did — no empty edges.
             const aiSubjectKind = l.defaults.subjectKind ?? "human";
-            const effectiveFit = aiResultUrl && aiSubjectKind === "removeBackground" ? "contain" : l.defaults.fit;
+            const effectiveFit = isOriginal
+              ? "cover"
+              : aiResultUrl && aiSubjectKind === "removeBackground"
+                ? "contain"
+                : l.defaults.fit;
             // removeBackground only: render the per-layer backdropColor as a
             // solid fill BEHIND the (potentially transparent) AI result so the
             // editor preview matches the print snapshot exactly. Shape-clipped
             // by the surrounding MapLayerSlot.
-            const rbBackdropColor = aiResultUrl && aiSubjectKind === "removeBackground"
+            const rbBackdropColor = aiResultUrl && !isOriginal && aiSubjectKind === "removeBackground"
               ? (l.defaults as { backdropColor?: string }).backdropColor ?? null
               : null;
             return (
@@ -921,6 +930,7 @@ export function MapPreview({
                       {/* Vattenmärke ENDAST när kundens eget AI-resultat visas —
                           referens/exempelbilder märks av exempelpillen i stället. */}
                       {aiResultUrl &&
+                        !isOriginal &&
                         aiResultUrl !==
                           ((l.defaults as { demoResultUrl?: string }).demoResultUrl ?? null) && (
                           <WatermarkOverlay clipPath={clip} />
@@ -1302,6 +1312,7 @@ export function MapPreview({
           (l.type === "photo" && !!photoAiResults[l.id]) ||
           (l.type === "aiPhoto" &&
             !!aiPhotoResults[l.id] &&
+            !isAiPhotoOriginal(l.id, aiPhotoResults, aiPhotoOriginalUrls) &&
             aiPhotoResults[l.id] !==
               ((l.defaults as { demoResultUrl?: string }).demoResultUrl ?? null)),
       ) && (
