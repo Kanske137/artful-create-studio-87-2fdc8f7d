@@ -160,6 +160,7 @@
     "yourTried": "Dine prøvede stilarter",
     "removeFromHistory": "Fjern fra historik",
     "revertToOriginal": "Tilbage til foto uden stil",
+    "originalActive": "Dit foto trykkes, som det er, uden AI. Vælg en stil ovenfor, hvis du vil prøve en kunststil.",
     "uploadFailed": "Kunne ikke uploade billedet",
     "styleReused": "Stil \"{{name}}\" genbrugt",
     "styleApplied": "Stil \"{{name}}\" anvendt",
@@ -702,7 +703,7 @@
   },
   "aiStyle": {
     "original": "Originalfoto",
-    "preHint": "Vælg en stil nu eller senere. Den skabes automatisk, når du har uploadet dit foto.",
+    "preHint": "Med Originalfoto trykkes dit billede, som det er, uden AI. Vil du have en kunststil, kan du vælge den nu eller senere.",
     "preHintChosen": "Stilen skabes automatisk, når du har uploadet dit foto."
   }
 }

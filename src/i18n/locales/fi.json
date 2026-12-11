@@ -160,6 +160,7 @@
     "yourTried": "Kokeilemasi tyylit",
     "removeFromHistory": "Poista historiasta",
     "revertToOriginal": "Palaa kuvaan ilman tyyliä",
+    "originalActive": "Kuvasi tulostetaan sellaisenaan, ilman tekoälyä. Valitse tyyli yltä, jos haluat kokeilla taidetyyliä.",
     "uploadFailed": "Kuvan lataus epäonnistui",
     "styleReused": "Tyyli \"{{name}}\" käytetty uudelleen",
     "styleApplied": "Tyyli \"{{name}}\" käytetty",
@@ -702,7 +703,7 @@
   },
   "aiStyle": {
     "original": "Alkuperäinen kuva",
-    "preHint": "Valitse tyyli nyt tai myöhemmin. Se luodaan automaattisesti, kun olet ladannut kuvasi.",
+    "preHint": "Alkuperäinen kuva tulostetaan sellaisenaan, ilman tekoälyä. Jos haluat taidetyylin, voit valita sen nyt tai myöhemmin.",
     "preHintChosen": "Tyyli luodaan automaattisesti, kun olet ladannut kuvasi."
   }
 }

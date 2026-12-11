@@ -160,6 +160,7 @@
     "yourTried": "Deine ausprobierten Stile",
     "removeFromHistory": "Aus dem Verlauf entfernen",
     "revertToOriginal": "Zurück zum Foto ohne Stil",
+    "originalActive": "Dein Foto wird so gedruckt, wie es ist, ohne KI. Wähle oben einen Stil, wenn du einen Kunststil ausprobieren möchtest.",
     "uploadFailed": "Bild konnte nicht hochgeladen werden",
     "styleReused": "Stil \"{{name}}\" wiederverwendet",
     "styleApplied": "Stil \"{{name}}\" angewendet",
@@ -702,7 +703,7 @@
   },
   "aiStyle": {
     "original": "Originalfoto",
-    "preHint": "Wähle jetzt oder später einen Stil. Er wird automatisch erstellt, sobald du dein Foto hochgeladen hast.",
+    "preHint": "Mit Originalfoto wird dein Bild so gedruckt, wie es ist, ohne KI. Möchtest du einen Kunststil, kannst du ihn jetzt oder später wählen.",
     "preHintChosen": "Der Stil wird automatisch erstellt, sobald du dein Foto hochgeladen hast."
   }
 }

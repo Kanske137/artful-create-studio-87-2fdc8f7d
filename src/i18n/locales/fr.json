@@ -160,6 +160,7 @@
     "yourTried": "Vos styles essayés",
     "removeFromHistory": "Retirer de l'historique",
     "revertToOriginal": "Revenir à la photo sans style",
+    "originalActive": "Votre photo est imprimée telle quelle, sans IA. Choisissez un style ci-dessus si vous souhaitez essayer un style artistique.",
     "uploadFailed": "Impossible de télécharger l'image",
     "styleReused": "Style \"{{name}}\" réutilisé",
     "styleApplied": "Style \"{{name}}\" appliqué",
@@ -702,7 +703,7 @@
   },
   "aiStyle": {
     "original": "Photo originale",
-    "preHint": "Choisissez un style maintenant ou plus tard. Il sera créé automatiquement une fois votre photo téléchargée.",
+    "preHint": "Avec Photo originale, votre image est imprimée telle quelle, sans IA. Pour un style artistique, vous pouvez le choisir maintenant ou plus tard.",
     "preHintChosen": "Le style sera créé automatiquement une fois votre photo téléchargée."
   }
 }

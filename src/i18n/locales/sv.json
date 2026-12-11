@@ -160,6 +160,7 @@
     "yourTried": "Dina provade stilar",
     "removeFromHistory": "Ta bort från historik",
     "revertToOriginal": "Återgå till foto utan stil",
+    "originalActive": "Ditt foto trycks som det är, utan AI. Välj en stil ovan om du vill prova en konststil.",
     "uploadFailed": "Kunde inte ladda upp bilden",
     "styleReused": "Stil \"{{name}}\" återanvänd",
     "styleApplied": "Stil \"{{name}}\" tillämpad",
@@ -702,7 +703,7 @@
   },
   "aiStyle": {
     "original": "Originalfoto",
-    "preHint": "Välj en stil nu eller senare. Den skapas automatiskt när du har laddat upp ditt foto.",
+    "preHint": "Med Originalfoto trycks din bild som den är, utan AI. Vill du ha en konststil kan du välja den nu eller senare.",
     "preHintChosen": "Stilen skapas automatiskt när du har laddat upp ditt foto."
   }
 }

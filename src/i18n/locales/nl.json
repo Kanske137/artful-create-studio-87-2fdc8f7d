@@ -146,6 +146,7 @@
     "yourTried": "Jouw geprobeerde stijlen",
     "removeFromHistory": "Verwijder uit geschiedenis",
     "revertToOriginal": "Terug naar foto zonder stijl",
+    "originalActive": "Je foto wordt afgedrukt zoals hij is, zonder AI. Kies hierboven een stijl als je een kunststijl wilt proberen.",
     "uploadFailed": "Kan de afbeelding niet uploaden",
     "styleReused": "Stijl \"{{name}}\" hergebruikt",
     "styleApplied": "Stijl \"{{name}}\" toegepast",

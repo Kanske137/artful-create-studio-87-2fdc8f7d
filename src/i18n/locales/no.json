@@ -146,6 +146,7 @@
     "yourTried": "Dine prøvde stiler",
     "removeFromHistory": "Fjern fra historikk",
     "revertToOriginal": "Gå tilbake til foto uten stil",
+    "originalActive": "Bildet ditt trykkes slik det er, uten AI. Velg en stil over hvis du vil prøve en kunststil.",
     "uploadFailed": "Kunne ikke laste opp bildet",
     "styleReused": "Stil \"{{name}}\" gjenbrukt",
     "styleApplied": "Stil \"{{name}}\" anvendt",

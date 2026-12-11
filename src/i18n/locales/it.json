@@ -146,6 +146,7 @@
     "yourTried": "I tuoi stili provati",
     "removeFromHistory": "Rimuovi dalla cronologia",
     "revertToOriginal": "Torna alla foto senza stile",
+    "originalActive": "La tua foto viene stampata così com'è, senza IA. Scegli uno stile qui sopra se vuoi provare uno stile artistico.",
     "uploadFailed": "Impossibile caricare l'immagine",
     "styleReused": "Stile \"{{name}}\" riutilizzato",
     "styleApplied": "Stile \"{{name}}\" applicato",

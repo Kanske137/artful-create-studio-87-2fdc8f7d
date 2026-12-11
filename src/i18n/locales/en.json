@@ -160,6 +160,7 @@
     "yourTried": "Your tried styles",
     "removeFromHistory": "Remove from history",
     "revertToOriginal": "Revert to photo without style",
+    "originalActive": "Your photo is printed as it is, without AI. Choose a style above if you'd like to try an art style.",
     "uploadFailed": "Could not upload the image",
     "styleReused": "Style \"{{name}}\" reused",
     "styleApplied": "Style \"{{name}}\" applied",
@@ -702,7 +703,7 @@
   },
   "aiStyle": {
     "original": "Original photo",
-    "preHint": "Pick a style now or later. It is created automatically once you have uploaded your photo.",
+    "preHint": "With Original photo, your picture is printed as it is, without AI. Want an art style? Choose one now or later.",
     "preHintChosen": "The style is created automatically once you have uploaded your photo."
   }
 }

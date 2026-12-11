@@ -146,6 +146,7 @@
     "yourTried": "Twoje wypróbowane style",
     "removeFromHistory": "Usuń z historii",
     "revertToOriginal": "Wróć do zdjęcia bez stylu",
+    "originalActive": "Twoje zdjęcie zostanie wydrukowane bez zmian, bez AI. Wybierz styl powyżej, jeśli chcesz wypróbować styl artystyczny.",
     "uploadFailed": "Nie można przesłać zdjęcia",
     "styleReused": "Styl \"{{name}}\" użyty ponownie",
     "styleApplied": "Styl \"{{name}}\" zastosowany",

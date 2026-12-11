@@ -9,8 +9,7 @@
 // customer happens to upload the same image twice.
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Loader2, Sparkles, Undo2, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ImageIcon, Loader2, Sparkles, X } from "lucide-react";
 import { useEditorStore } from "@/stores/editorStore";
 import { useAiBusyStore, useIsAnyAiBusy } from "@/stores/aiBusyStore";
 import { usePendingAiStyleStore } from "@/stores/pendingAiStyleStore";
@@ -200,12 +199,15 @@ export function AiStyleSection({ presets, layerId }: Props) {
     }
   };
 
-  const undoAi = () => {
-    clearAiResultOnlyFor(layerId);
-  };
-
   const pendingPresetId = usePendingAiStyleStore((st) => st.byLayer[layerId] ?? null);
   const setPendingPreset = usePendingAiStyleStore((st) => st.setPending);
+
+  // Originalfoto (11 dec 2026): kundens eget foto trycks som det är, utan
+  // AI-stil. Alltid ett eget val i rutnätet, så att ingen tror att AI krävs.
+  const chooseOriginal = () => {
+    setPendingPreset(layerId, null);
+    clearAiResultOnlyFor(layerId);
+  };
 
   const visiblePresets = presets.filter((p) => p.enabled !== false);
   const singlePreset = visiblePresets.length === 1 ? visiblePresets[0] : null;
@@ -257,6 +259,8 @@ export function AiStyleSection({ presets, layerId }: Props) {
 
   // History for the active photo (driven by hash, not URL).
   const history = photoHash ? listAiResultsForPhoto(photoHash) : [];
+  // Ingen AI-stil vald: fotot trycks som det är.
+  const originalActive = !aiPrintFileUrl;
   // Cheap subscription tickle (avoid lint warning for unused var).
   void aiResultCache;
 
@@ -267,6 +271,32 @@ export function AiStyleSection({ presets, layerId }: Props) {
         {t("ai.chooseStyle")}
       </div>
       <div className="grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          disabled={!!busyId}
+          onClick={chooseOriginal}
+          aria-pressed={originalActive}
+          className={cn(
+            "group relative aspect-square rounded-xl overflow-hidden ring-1 ring-border bg-muted hover:-translate-y-0.5 transition disabled:opacity-50 disabled:translate-y-0",
+            originalActive && "ring-2 ring-primary",
+          )}
+        >
+          {source?.previewUrl ? (
+            <img src={source.previewUrl} alt={t("aiStyle.original")} className="w-full h-full object-cover" />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <ImageIcon className="h-5 w-5 text-muted-foreground" />
+            </div>
+          )}
+          {originalActive && (
+            <span className="absolute top-1 right-1 bg-primary text-primary-foreground text-[9px] font-semibold px-1.5 py-0.5 rounded-full leading-none">
+              ✓
+            </span>
+          )}
+          <span className="absolute bottom-0 inset-x-0 bg-background/85 backdrop-blur-sm text-[10px] py-1 text-center font-medium">
+            {t("aiStyle.original")}
+          </span>
+        </button>
         {visiblePresets.map((p) => {
           const busy = busyId === p.id;
           const cachedUrl = photoHash ? getCachedAiResult(photoHash, p.id) : null;
@@ -277,6 +307,7 @@ export function AiStyleSection({ presets, layerId }: Props) {
               type="button"
               disabled={!!busyId}
               onClick={() => applyStyle(p)}
+              aria-pressed={isActive}
               className={cn(
                 "group relative aspect-square rounded-xl overflow-hidden ring-1 ring-border bg-muted hover:-translate-y-0.5 transition disabled:opacity-50 disabled:translate-y-0",
                 isActive && "ring-2 ring-primary",
@@ -310,6 +341,10 @@ export function AiStyleSection({ presets, layerId }: Props) {
           );
         })}
       </div>
+
+      {originalActive && !busyId && (
+        <p className="text-[10px] text-muted-foreground">{t("ai.originalActive")}</p>
+      )}
 
       <AiProgress
         active={busyId !== null}
@@ -364,21 +399,7 @@ export function AiStyleSection({ presets, layerId }: Props) {
         </div>
       )}
 
-      {aiPrintFileUrl && (
-        <>
-          <GenerationFeedback resultUrl={aiPrintFileUrl} />
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={undoAi}
-            className="w-full"
-          >
-            <Undo2 className="h-3.5 w-3.5 mr-1.5" />
-            {t("ai.revertToOriginal")}
-          </Button>
-        </>
-      )}
+      {aiPrintFileUrl && <GenerationFeedback resultUrl={aiPrintFileUrl} />}
 
       {/* Tidigare AI-stilresultat + uppladdade foton (sparade på servern). */}
       <PreviousResults
