@@ -161,6 +161,8 @@ export interface ChatTicket {
   country: string | null;
   emailStatus: "pending" | "sent" | "failed" | "skipped";
   emailError: string | null;
+  /** Ordernummer från formuläret (#1384), om kunden angav ett. */
+  orderNumber: string | null;
 }
 
 interface TicketRow {
@@ -175,6 +177,7 @@ interface TicketRow {
   country: string | null;
   email_status: string;
   email_error: string | null;
+  order_number?: string | null;
 }
 
 type UntypedQuery = {
@@ -188,7 +191,8 @@ export async function fetchChatTickets(limit = 50): Promise<ChatTicket[]> {
   // Tabellen finns ännu inte i den genererade Database-typen, därav den otypade vyn av klienten.
   const table = (supabase as unknown as { from: (t: string) => UntypedQuery }).from("chat_tickets");
   const { data, error } = await table
-    .select("id, created_at, topic, name, email, message, transcript, locale, country, email_status, email_error")
+    // Alla kolumner, så att sidan fungerar även innan kolumnen order_number finns.
+    .select("*")
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) throw new Error(error.message);
@@ -204,6 +208,7 @@ export async function fetchChatTickets(limit = 50): Promise<ChatTicket[]> {
     country: t.country,
     emailStatus: (["pending", "sent", "failed", "skipped"].includes(t.email_status) ? t.email_status : "pending") as ChatTicket["emailStatus"],
     emailError: t.email_error,
+    orderNumber: t.order_number ?? null,
   }));
 }
 

@@ -6,10 +6,13 @@
 // hemligheten RESEND_API_KEY finns. Bilder i formuläret följer bara med som
 // bilagor i mejlet; de sparas inte i databasen.
 
-import { clip } from "./text.ts";
+import { clip, normalizeOrderNumber } from "./text.ts";
 
 export const TICKET_TOPICS = ["damage", "custom_order", "order_change", "payment", "other"] as const;
 export type TicketTopic = typeof TICKET_TOPICS[number];
+
+/** Ärenden om en viss order; formuläret kräver ordernummer för dem (samma lista i widgeten). */
+export const ORDER_TOPICS: readonly TicketTopic[] = ["damage", "order_change"];
 
 /** Ärendetyper i mejlets ämnesrad (svenska, för kundtjänsten). */
 export const TOPIC_LABELS: Record<TicketTopic, string> = {
@@ -39,6 +42,8 @@ export interface TicketInput {
   topic: TicketTopic;
   message: string;
   includeTranscript: boolean;
+  /** Normaliserat ordernummer (#1384) eller null. */
+  orderNumber: string | null;
   images: TicketImage[];
 }
 
@@ -120,7 +125,10 @@ export function checkTicket(body: Record<string, unknown>): TicketCheck {
   if (!images.ok) return { ok: false, code: "bad_image" };
   return {
     ok: true,
-    ticket: { name, email, topic, message, includeTranscript: body.includeTranscript !== false, images: images.images },
+    ticket: {
+      name, email, topic, message, includeTranscript: body.includeTranscript !== false,
+      orderNumber: normalizeOrderNumber(body.orderNumber), images: images.images,
+    },
   };
 }
 
@@ -145,13 +153,15 @@ export function ticketEmail(
   t: TicketInput,
   meta: { locale: string; country: string; page: string | null; transcript: string },
 ): TicketEmail {
-  const subject = clip(`Kundchatten: ${TOPIC_LABELS[t.topic]} – ${t.name}`, 150);
+  const order = t.orderNumber ? ` ${t.orderNumber}` : "";
+  const subject = clip(`Kundchatten: ${TOPIC_LABELS[t.topic]}${order} – ${t.name}`, 150);
   const parts = [
     t.message,
     "",
     `Namn: ${t.name}`,
     `Mejl: ${t.email} (svara på det här mejlet så går svaret till kunden)`,
     `Ärende: ${TOPIC_LABELS[t.topic]}`,
+    ...(t.orderNumber ? [`Order: ${t.orderNumber}`] : ORDER_TOPICS.includes(t.topic) ? ["Order: ej angiven"] : []),
     `Språk och land: ${meta.locale} / ${meta.country}`,
   ];
   if (meta.page) parts.push(`Sida: ${meta.page}`);

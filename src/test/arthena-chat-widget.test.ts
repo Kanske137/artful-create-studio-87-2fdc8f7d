@@ -30,7 +30,8 @@ describe("kundchatt-widgeten", () => {
   });
   afterEach(() => host.remove());
 
-  const config = { endpoint: "https://example.supabase.co/functions/v1/chat", locale: "de", country: "DE", root: "/de-de", product: "karttavla" };
+  // Hjälpbubblan är avstängd här och testas för sig längre ned.
+  const config = { endpoint: "https://example.supabase.co/functions/v1/chat", locale: "de", country: "DE", root: "/de-de", product: "karttavla", nudgeAfter: "0" };
 
   it("visar bara en diskret knapp tills kunden öppnar, och sparar inget i webbläsaren", async () => {
     const w = W.mount(host, config, { fetch: fetchMock });
@@ -129,6 +130,15 @@ describe("kundchatt-widgeten", () => {
 
     name.value = "Anna";
     email.value = "anna@example.com";
+    // Vid skada krävs ordernumret.
+    const order = form.querySelector('input[name="order"]') as HTMLInputElement;
+    expect(form.querySelector(`label[for="${order.id}"]`)!.textContent).toBe("Bestellnummer");
+    form.dispatchEvent(new Event("submit", { cancelable: true }));
+    await flush();
+    expect(w.shadow.querySelector('[role="status"]')!.textContent).toMatch(/Bestellnummer ein/);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    order.value = "1384";
     form.dispatchEvent(new Event("submit", { cancelable: true }));
     await flush();
     await flush();
@@ -138,6 +148,7 @@ describe("kundchatt-widgeten", () => {
     expect(JSON.parse(init.body)).toMatchObject({
       action: "ticket", conversationId: "c2", name: "Anna", email: "anna@example.com",
       topic: "damage", message: "Rahmen beschädigt", includeTranscript: true, locale: "de", country: "DE",
+      orderNumber: "#1384",
     });
     expect(w.shadow.textContent).toContain("Danke!");
     expect(w.shadow.querySelector("form")).toBeNull();
@@ -225,6 +236,7 @@ describe("kundchatt-widgeten", () => {
       .mockResolvedValueOnce(jsonResponse({ ok: true, delivered: false }));
     const w = W.mount(host, config, { fetch: fetchMock });
     const form = await openCustomForm(w);
+    (form.querySelector('input[name="order"]') as HTMLInputElement).value = "#1400";
     pick(form, Array.from({ length: 6 }, (_, i) => jpeg(`bild${i + 1}.jpg`)));
     expect(form.querySelectorAll(".files li")).toHaveLength(5);
     expect(w.shadow.querySelector('[role="status"]')!.textContent).toMatch(/bis zu 5 Bilder/);
@@ -253,6 +265,111 @@ describe("kundchatt-widgeten", () => {
     pick(form, [jpeg("skiss.jpg")]);
     form.dispatchEvent(new Event("submit", { cancelable: true }));
     await vi.waitFor(() => expect(w.shadow.textContent).toContain("Bilder sind nicht angekommen"));
+  });
+
+  it("ordernumret fylls i från chatten och är frivilligt vid betalning", async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({
+        ok: true, conversationId: "c11",
+        message: { role: "assistant", parts: [{ type: "contact_form", topic: "order_change", summary: "Adresse ändern", orderNumber: "#1402" }] },
+      }))
+      .mockResolvedValueOnce(jsonResponse({
+        ok: true, conversationId: "c11",
+        message: { role: "assistant", parts: [{ type: "contact_form", topic: "payment", summary: "Zahlung" }] },
+      }))
+      .mockResolvedValueOnce(jsonResponse({
+        ok: true, conversationId: "c11",
+        message: { role: "assistant", parts: [{ type: "contact_form", topic: "custom_order", summary: "Schild" }] },
+      }))
+      .mockResolvedValueOnce(jsonResponse({ ok: true, delivered: true }));
+    const w = W.mount(host, config, { fetch: fetchMock });
+    await w.open();
+    await w.send("Ich möchte meine Adresse ändern");
+    await w.send("Frage zur Zahlung");
+    await w.send("Eigenes Schild");
+    await flush();
+    const forms = Array.from(w.shadow.querySelectorAll("form") as NodeListOf<HTMLFormElement>);
+    expect((forms[0].querySelector('input[name="order"]') as HTMLInputElement).value).toBe("#1402");
+    const payOrder = forms[1].querySelector('input[name="order"]') as HTMLInputElement;
+    expect(forms[1].querySelector(`label[for="${payOrder.id}"]`)!.textContent).toBe("Bestellnummer (falls vorhanden)");
+    expect(forms[2].querySelector('input[name="order"]')).toBeNull();
+
+    // Betalning utan ordernummer går att skicka.
+    (forms[1].querySelector('input[name="name"]') as HTMLInputElement).value = "Anna";
+    (forms[1].querySelector('input[name="email"]') as HTMLInputElement).value = "anna@example.com";
+    forms[1].dispatchEvent(new Event("submit", { cancelable: true }));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(4));
+    const sent = JSON.parse(fetchMock.mock.calls[3][1].body);
+    expect(sent.topic).toBe("payment");
+    expect(sent.orderNumber).toBeUndefined();
+  });
+
+  describe("hjälpbubblan", () => {
+    const nudgeConfig = { ...config, nudgeAfter: "45" };
+    afterEach(() => {
+      vi.useRealTimers();
+      sessionStorage.clear();
+      delete (window as unknown as { Shopify?: unknown }).Shopify;
+    });
+
+    it("visas efter 45 sekunder, öppnar chatten och försvinner av sig själv", () => {
+      vi.useFakeTimers();
+      const w = W.mount(host, nudgeConfig, { fetch: fetchMock });
+      vi.advanceTimersByTime(44_000);
+      expect(w.shadow.querySelector(".nudge")).toBeNull();
+      vi.advanceTimersByTime(2_000);
+      const nudge = w.shadow.querySelector(".nudge")!;
+      expect(nudge.textContent).toContain("Brauchst du Hilfe? Frag Anders");
+      // Inget sparas utan samtycke till inställningscookies.
+      expect(sessionStorage.length).toBe(0);
+      (nudge.querySelector(".nt") as HTMLButtonElement).click();
+      expect(w.shadow.querySelector(".nudge")).toBeNull();
+      expect((w.shadow.querySelector(".panel") as HTMLElement).hidden).toBe(false);
+
+      const w2Host = document.createElement("div");
+      document.body.appendChild(w2Host);
+      const w2 = W.mount(w2Host, nudgeConfig, { fetch: fetchMock });
+      vi.advanceTimersByTime(46_000);
+      expect(w2.shadow.querySelector(".nudge")).not.toBeNull();
+      vi.advanceTimersByTime(15_000);
+      expect(w2.shadow.querySelector(".nudge")).toBeNull();
+      w2Host.remove();
+    });
+
+    it("visas inte för den som redan chattat, inte när den är avstängd och bara en gång per besök med samtycke", () => {
+      vi.useFakeTimers();
+      localStorage.setItem("arthena_chat_key", "abcdefghijklmnopqrstuvwx");
+      const chatted = W.mount(host, nudgeConfig, { fetch: fetchMock });
+      vi.advanceTimersByTime(60_000);
+      expect(chatted.shadow.querySelector(".nudge")).toBeNull();
+      localStorage.clear();
+
+      const offHost = document.createElement("div");
+      document.body.appendChild(offHost);
+      const off = W.mount(offHost, { ...nudgeConfig, nudgeAfter: "0" }, { fetch: fetchMock });
+      vi.advanceTimersByTime(60_000);
+      expect(off.shadow.querySelector(".nudge")).toBeNull();
+      offHost.remove();
+
+      (window as unknown as { Shopify: unknown }).Shopify = { customerPrivacy: { preferencesProcessingAllowed: () => true } };
+      const aHost = document.createElement("div");
+      document.body.appendChild(aHost);
+      const a = W.mount(aHost, nudgeConfig, { fetch: fetchMock });
+      vi.advanceTimersByTime(46_000);
+      const nudge = a.shadow.querySelector(".nudge")!;
+      expect(nudge).not.toBeNull();
+      (nudge.querySelector(".nx") as HTMLButtonElement).click();
+      expect(a.shadow.querySelector(".nudge")).toBeNull();
+      expect(sessionStorage.getItem("arthena_chat_nudged")).toBe("1");
+      aHost.remove();
+
+      const bHost = document.createElement("div");
+      document.body.appendChild(bHost);
+      const b = W.mount(bHost, nudgeConfig, { fetch: fetchMock });
+      vi.advanceTimersByTime(60_000);
+      expect(b.shadow.querySelector(".nudge")).toBeNull();
+      bHost.remove();
+    });
   });
 
   it("efter sidbyte kan kunden öppna kundtjänstformuläret igen från historiken", async () => {

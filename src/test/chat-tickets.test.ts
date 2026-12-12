@@ -17,7 +17,10 @@ describe("kundchatt: ärenden", () => {
     const r = checkTicket({ name: "  Anna  Svensson ", email: "anna@example.com", topic: "hack", message: "Hej" });
     expect(r).toEqual({
       ok: true,
-      ticket: { name: "Anna Svensson", email: "anna@example.com", topic: "other", message: "Hej", includeTranscript: true, images: [] },
+      ticket: {
+        name: "Anna Svensson", email: "anna@example.com", topic: "other", message: "Hej",
+        includeTranscript: true, orderNumber: null, images: [],
+      },
     });
     const noChat = checkTicket({ name: "A", email: "a@b.se", topic: "damage", message: "x", includeTranscript: false });
     expect(noChat.ok && noChat.ticket.includeTranscript).toBe(false);
@@ -95,5 +98,23 @@ describe("kundchatt: ärenden", () => {
     if (!check.ok) throw new Error("ogiltigt");
     const mail = ticketEmail(check.ticket, { locale: "sv", country: "SE", page: null, transcript: "" });
     expect(mail.text).toContain("Bilagor: 2 bilder (skiss.jpg, logga.png)");
+  });
+
+  it("ordernumret normaliseras och står i ämnesraden och mejlet", () => {
+    const damage = checkTicket({ name: "Anna", email: "anna@example.com", topic: "damage", message: "Glaset är trasigt.", orderNumber: "Order 1384" });
+    if (!damage.ok) throw new Error("ogiltigt");
+    expect(damage.ticket.orderNumber).toBe("#1384");
+    const mail = ticketEmail(damage.ticket, { locale: "sv", country: "SE", page: null, transcript: "" });
+    expect(mail.subject).toBe("Kundchatten: Skada eller reklamation #1384 – Anna");
+    expect(mail.text).toContain("Order: #1384");
+
+    const noOrder = checkTicket({ name: "Anna", email: "anna@example.com", topic: "damage", message: "Trasig.", orderNumber: "vet ej" });
+    if (!noOrder.ok) throw new Error("ogiltigt");
+    expect(noOrder.ticket.orderNumber).toBeNull();
+    expect(ticketEmail(noOrder.ticket, { locale: "sv", country: "SE", page: null, transcript: "" }).text).toContain("Order: ej angiven");
+
+    const custom = checkTicket({ name: "Anna", email: "anna@example.com", topic: "custom_order", message: "Skylt." });
+    if (!custom.ok) throw new Error("ogiltigt");
+    expect(ticketEmail(custom.ticket, { locale: "sv", country: "SE", page: null, transcript: "" }).text).not.toContain("Order:");
   });
 });

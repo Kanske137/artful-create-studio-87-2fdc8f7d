@@ -165,7 +165,7 @@ type Part =
   | { type: "text"; text: string }
   | { type: "products"; items: ProductCard[] }
   | ReturnType<typeof orderCard>
-  | { type: "contact_form"; topic: string; summary: string };
+  | { type: "contact_form"; topic: string; summary: string; orderNumber?: string };
 
 interface ProductCard {
   handle: string;
@@ -428,10 +428,16 @@ async function ticket(sb: SupabaseClient, visitor: string, body: Record<string, 
   const country = toCountry(String(body.country ?? conv?.country ?? "SE"));
   const mail = ticketEmail(t, { locale, country, page: conv?.page_path ?? null, transcript });
 
-  const { data: row, error } = await sb.from("chat_tickets").insert({
+  const base = {
     conversation_id: conv?.id ?? null, visitor_hash: visitor, locale, country, topic: t.topic,
     name: t.name, email: t.email, message: t.message, transcript: transcript || null,
-  }).select("id").single();
+  };
+  let { data: row, error } = await sb.from("chat_tickets").insert({ ...base, order_number: t.orderNumber })
+    .select("id").single();
+  if (error && /order_number/.test(error.message)) {
+    // Kolumnen saknas tills migrationen 20261212190000 är körd: spara ärendet ändå.
+    ({ data: row, error } = await sb.from("chat_tickets").insert(base).select("id").single());
+  }
   if (error || !row) throw new Error(`ticket insert: ${error?.message ?? "no row"}`);
   if (conv) await sb.from("chat_conversations").update({ escalated: true }).eq("id", conv.id);
 
@@ -599,9 +605,10 @@ async function runTool(
     const topic = ["damage", "custom_order", "order_change", "payment", "other"].includes(String(input.topic))
       ? String(input.topic) : "other";
     const summary = clip(String(input.summary ?? "").trim(), 400);
+    const orderNumber = normalizeOrderNumber(input.order_number);
     return {
       forModel: "Formuläret visas nu för kunden. Avsluta med en kort mening.",
-      part: { type: "contact_form", topic, summary },
+      part: { type: "contact_form", topic, summary, ...(orderNumber ? { orderNumber } : {}) },
       note: `Ärendeformulär öppnat (${topic})`,
     };
   }

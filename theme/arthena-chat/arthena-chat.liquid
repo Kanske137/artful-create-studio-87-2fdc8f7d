@@ -2,6 +2,7 @@
   Kundchatten (Anders, AI-assistent). Källkod: editor-repot
   theme/arthena-chat/arthena-chat.js, backend: edge-funktionen chat.
   Skriptet ritar en liten knapp först när sidan har laddat klart.
+  data-nudge: sekunder på sidan innan bubblan "Behöver du hjälp?" visas (0 stänger av).
 {%- endcomment -%}
 {%- unless request.design_mode -%}
   {%- liquid
@@ -16,6 +17,7 @@
     data-country="{{ localization.country.iso_code }}"
     data-root="{{ routes.root_url }}"
     data-template="{{ template.name }}{% if template.suffix != blank %}.{{ template.suffix }}{% endif %}"
+    data-nudge="45"
     {%- if template.name == 'product' %} data-product="{{ product.handle }}"{% endif %}
     {%- if ac_bottom_mobile != blank %} data-bottom-mobile="{{ ac_bottom_mobile }}"{% endif %}></div>
   <script src="{{ 'arthena-chat.js' | asset_url }}" defer></script>

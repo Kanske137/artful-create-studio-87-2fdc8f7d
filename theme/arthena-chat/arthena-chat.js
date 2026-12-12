@@ -7,7 +7,9 @@
 //
 // Principer:
 // - Laddas efter sidan och ritar bara en liten knapp tills kunden öppnar chatten.
-// - Inget sparas i webbläsaren förrän kunden skickar sitt första meddelande.
+// - Inget sparas i webbläsaren förrän kunden skickar sitt första meddelande. Undantag:
+//   att hjälpbubblan har visats, i sessionStorage och bara om besökaren godkänt
+//   inställningscookies (annars kan bubblan visas en gång per sida).
 // - Allt i Shadow DOM, så temats CSS och chattens CSS påverkar inte varandra.
 // - Länkar i svar tillåts bara som relativa sökvägar i butiken (servern
 //   kontrollerar dem också). Produkter visas som kort från servern.
@@ -39,6 +41,10 @@
       imgMax: "Du kan bifoga högst 5 bilder.", imgTooBig: "En av bilderna är för stor. Välj en mindre bild.",
       imgType: "Det går bara att bifoga bilder (JPG, PNG, WebP eller HEIC).", imgMail: "Bifoga bilderna i mejlet.",
       sentNoImages: "Tack! Vi har fått ditt ärende, men bilderna kom inte med. Skicka dem som svar på vårt mejl.",
+      orderLabel: "Ordernummer", orderOptional: "Ordernummer (om du har ett)",
+      orderHint: "Står i orderbekräftelsen, till exempel #1384.",
+      orderInvalid: "Fyll i ordernumret, till exempel #1384.",
+      nudge: "Behöver du hjälp? Fråga Anders", nudgeClose: "Stäng",
       errRate: "Du har skickat många meddelanden i dag. Försök igen i morgon eller mejla info@arthena.se.",
       errLong: "Meddelandet är för långt. Korta ner det till högst 800 tecken.",
       errDown: "Chatten är inte tillgänglig just nu. Mejla oss på info@arthena.se så hjälper vi dig.",
@@ -69,6 +75,10 @@
       imgMax: "You can attach up to 5 images.", imgTooBig: "One of the images is too large. Please choose a smaller one.",
       imgType: "Only images can be attached (JPG, PNG, WebP or HEIC).", imgMail: "Attach the images to the email.",
       sentNoImages: "Thank you! We've received your request, but the images didn't come through. Please send them in reply to our email.",
+      orderLabel: "Order number", orderOptional: "Order number (if you have one)",
+      orderHint: "It's in your order confirmation, e.g. #1384.",
+      orderInvalid: "Please enter your order number, e.g. #1384.",
+      nudge: "Need help? Ask Anders", nudgeClose: "Close",
       errRate: "You have sent many messages today. Please try again tomorrow or email info@arthena.se.",
       errLong: "Your message is too long. Please keep it under 800 characters.",
       errDown: "The chat isn't available right now. Email us at info@arthena.se and we'll help you.",
@@ -99,6 +109,10 @@
       imgMax: "Du kan vedhæfte op til 5 billeder.", imgTooBig: "Et af billederne er for stort. Vælg et mindre billede.",
       imgType: "Du kan kun vedhæfte billeder (JPG, PNG, WebP eller HEIC).", imgMail: "Vedhæft billederne i e-mailen.",
       sentNoImages: "Tak! Vi har modtaget din henvendelse, men billederne kom ikke med. Send dem som svar på vores e-mail.",
+      orderLabel: "Ordrenummer", orderOptional: "Ordrenummer (hvis du har et)",
+      orderHint: "Det står i ordrebekræftelsen, for eksempel #1384.",
+      orderInvalid: "Udfyld ordrenummeret, for eksempel #1384.",
+      nudge: "Brug for hjælp? Spørg Anders", nudgeClose: "Luk",
       errRate: "Du har sendt mange beskeder i dag. Prøv igen i morgen, eller skriv til info@arthena.se.",
       errLong: "Beskeden er for lang. Gør den kortere end 800 tegn.",
       errDown: "Chatten er ikke tilgængelig lige nu. Skriv til info@arthena.se, så hjælper vi dig.",
@@ -129,6 +143,10 @@
       imgMax: "Voit liittää enintään 5 kuvaa.", imgTooBig: "Yksi kuvista on liian suuri. Valitse pienempi kuva.",
       imgType: "Voit liittää vain kuvia (JPG, PNG, WebP tai HEIC).", imgMail: "Liitä kuvat sähköpostiin.",
       sentNoImages: "Kiitos! Saimme viestisi, mutta kuvat eivät tulleet perille. Lähetä ne vastauksena sähköpostiimme.",
+      orderLabel: "Tilausnumero", orderOptional: "Tilausnumero (jos sinulla on)",
+      orderHint: "Löytyy tilausvahvistuksesta, esimerkiksi #1384.",
+      orderInvalid: "Täytä tilausnumero, esimerkiksi #1384.",
+      nudge: "Tarvitsetko apua? Kysy Andersilta", nudgeClose: "Sulje",
       errRate: "Olet lähettänyt tänään paljon viestejä. Yritä huomenna uudelleen tai kirjoita osoitteeseen info@arthena.se.",
       errLong: "Viesti on liian pitkä. Lyhennä se alle 800 merkkiin.",
       errDown: "Chat ei ole juuri nyt käytettävissä. Kirjoita osoitteeseen info@arthena.se, niin autamme.",
@@ -159,6 +177,10 @@
       imgMax: "Du kannst bis zu 5 Bilder anhängen.", imgTooBig: "Eines der Bilder ist zu groß. Wähl bitte ein kleineres Bild.",
       imgType: "Du kannst nur Bilder anhängen (JPG, PNG, WebP oder HEIC).", imgMail: "Häng die Bilder an die E-Mail an.",
       sentNoImages: "Danke! Wir haben deine Anfrage erhalten, aber die Bilder sind nicht angekommen. Schick sie bitte als Antwort auf unsere E-Mail.",
+      orderLabel: "Bestellnummer", orderOptional: "Bestellnummer (falls vorhanden)",
+      orderHint: "Steht in deiner Bestellbestätigung, zum Beispiel #1384.",
+      orderInvalid: "Bitte gib deine Bestellnummer ein, zum Beispiel #1384.",
+      nudge: "Brauchst du Hilfe? Frag Anders", nudgeClose: "Schließen",
       errRate: "Du hast heute viele Nachrichten gesendet. Versuch es morgen wieder oder schreib an info@arthena.se.",
       errLong: "Die Nachricht ist zu lang. Bitte kürze sie auf höchstens 800 Zeichen.",
       errDown: "Der Chat ist gerade nicht verfügbar. Schreib uns an info@arthena.se, wir helfen dir gern.",
@@ -189,6 +211,10 @@
       imgMax: "Vous pouvez joindre jusqu'à 5 images.", imgTooBig: "L'une des images est trop lourde. Choisissez-en une plus petite.",
       imgType: "Seules les images peuvent être jointes (JPG, PNG, WebP ou HEIC).", imgMail: "Joignez les images à l'e-mail.",
       sentNoImages: "Merci ! Nous avons bien reçu votre demande, mais les images ne sont pas arrivées. Envoyez-les en réponse à notre e-mail.",
+      orderLabel: "Numéro de commande", orderOptional: "Numéro de commande (si vous en avez un)",
+      orderHint: "Il figure dans votre confirmation de commande, par exemple #1384.",
+      orderInvalid: "Veuillez saisir votre numéro de commande, par exemple #1384.",
+      nudge: "Besoin d'aide ? Demandez à Anders", nudgeClose: "Fermer",
       errRate: "Vous avez envoyé beaucoup de messages aujourd'hui. Réessayez demain ou écrivez à info@arthena.se.",
       errLong: "Votre message est trop long. Limitez-le à 800 caractères.",
       errDown: "Le chat n'est pas disponible pour le moment. Écrivez-nous à info@arthena.se, nous vous aiderons.",
@@ -206,6 +232,38 @@
   const MAX_IMAGES = 5;
   const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
   const MAX_IMAGE_SIDE = 2000;
+  // Ärenden om en viss order kräver ordernummer (servern läser samma lista i tickets.ts).
+  const ORDER_TOPICS = ["damage", "order_change"];
+  // Liten bubbla vid den stängda knappen efter en stund på sidan.
+  const NUDGE_STORE = "arthena_chat_nudged";
+  const NUDGE_DEFAULT_SECONDS = 45;
+  const NUDGE_SHOW_MS = 15000;
+
+  /** "1384", "#1384" eller "Order 1384" blir "#1384" (samma regel som servern, _shared/chat/text.ts). */
+  function normalizeOrderNumber(v) {
+    const s = String(v || "").trim();
+    if (s.length > 30) return null;
+    const m = s.match(/(\d{3,7})/);
+    return m ? `#${m[1]}` : null;
+  }
+
+  /** Har besökaren godkänt cookies för inställningar i Shopifys cookiebanner? */
+  function preferencesAllowed() {
+    try {
+      const cp = window.Shopify && window.Shopify.customerPrivacy;
+      return !!(cp && typeof cp.preferencesProcessingAllowed === "function" && cp.preferencesProcessingAllowed());
+    } catch {
+      return false;
+    }
+  }
+
+  function sessionGet(k) {
+    try { return window.sessionStorage.getItem(k); } catch { return null; }
+  }
+
+  function sessionSet(k, v) {
+    try { window.sessionStorage.setItem(k, v); } catch { /* privat läge */ }
+  }
 
   function isImageFile(f) {
     const type = String(f.type || "").toLowerCase();
@@ -329,6 +387,7 @@
   @keyframes ac-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
   @media (max-width: 640px) {
     .launcher { right: 12px; bottom: var(--ac-bottom-m, 12px); width: 46px; height: 46px; }
+    .nudge { right: 66px; bottom: calc(var(--ac-bottom-m, 12px) + 5px); }
     .panel { inset: 0; width: 100%; height: 100%; height: 100dvh; border-radius: 0; border: 0; bottom: 0; right: 0; animation: none; }
     header { padding-top: calc(12px + env(safe-area-inset-top)); }
   }
@@ -402,6 +461,13 @@
   .files li button { border: 0; background: transparent; color: var(--muted); cursor: pointer; width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border-radius: 6px; flex: 0 0 auto; }
   .files li button svg { width: 14px; height: 14px; }
   .btn.sm { padding: 7px 12px; font-size: 12px; }
+  form .hint { font-size: 12px; color: #52525b; margin-top: 4px; }
+  .nudge { position: fixed; right: 72px; bottom: calc(var(--ac-bottom, 16px) + 6px); z-index: 9000; display: flex; align-items: center; gap: 2px;
+    max-width: min(270px, calc(100vw - 96px)); background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .10); padding: 2px 3px 2px 13px; animation: ac-in .25s ease; }
+  .nudge .nt { border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 13px; line-height: 1.3; padding: 8px 2px; text-align: left; }
+  .nudge .nx { border: 0; background: transparent; color: var(--muted); cursor: pointer; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border-radius: 50%; flex: 0 0 auto; }
+  .nudge .nx svg { width: 13px; height: 13px; }
   .composer { border-top: 1px solid var(--line); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #fff; }
   .row { display: flex; gap: 6px; align-items: flex-end; border: 1px solid #e4e4e7; border-radius: 22px; padding: 4px 4px 4px 14px; background: #fff; transition: border-color .15s ease; }
   .row:focus-within { border-color: #a8a29e; }
@@ -412,7 +478,7 @@
   .foot { margin-top: 7px; font-size: 11px; color: #8a8a8a; text-align: center; }
   .foot a { color: inherit; }
   @media (min-width: 641px) { .row textarea, form input[type=text], form input[type=email], form textarea { font-size: 14px; } }
-  @media (prefers-reduced-motion: reduce) { .panel, .list > *, .typing i { animation: none; } .launcher, .card { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .panel, .list > *, .typing i, .nudge { animation: none; } .launcher, .card { transition: none; } }
   `;
 
   const ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
@@ -452,6 +518,41 @@
     launcher.appendChild(dot);
     if (state.key) dot.hidden = false;
     shadow.appendChild(launcher);
+
+    // Bubbla "Behöver du hjälp?" vid den stängda knappen, en gång per sida (per besök om
+    // besökaren godkänt inställningscookies). Visas inte för den som redan har chattat.
+    let nudgeEl = null, nudgeHideTimer = null, nudgeTick = null;
+    function hideNudge() {
+      if (nudgeHideTimer) { clearTimeout(nudgeHideTimer); nudgeHideTimer = null; }
+      if (nudgeEl) { nudgeEl.remove(); nudgeEl = null; }
+    }
+    function showNudge() {
+      if (nudgeEl || state.open || state.key) return;
+      nudgeEl = el("div", { class: "nudge" });
+      const text = el("button", { class: "nt", type: "button" }, t.nudge);
+      const close = el("button", { class: "nx", type: "button", "aria-label": t.nudgeClose });
+      close.innerHTML = ICON_X;
+      text.addEventListener("click", () => { hideNudge(); setOpen(true); });
+      close.addEventListener("click", hideNudge);
+      nudgeEl.append(text, close);
+      shadow.appendChild(nudgeEl);
+      if (preferencesAllowed()) sessionSet(NUDGE_STORE, "1");
+      nudgeHideTimer = setTimeout(hideNudge, NUDGE_SHOW_MS);
+    }
+    function scheduleNudge() {
+      const raw = config.nudgeAfter;
+      const secs = raw == null || raw === "" ? NUDGE_DEFAULT_SECONDS : Number(raw);
+      if (!(secs > 0) || state.key || sessionGet(NUDGE_STORE) === "1") return;
+      // Räknar bara tid då fliken syns.
+      let visibleMs = 0, last = Date.now();
+      nudgeTick = setInterval(() => {
+        const now = Date.now();
+        if (document.visibilityState !== "hidden") visibleMs += now - last;
+        last = now;
+        if (state.open || state.key) { clearInterval(nudgeTick); nudgeTick = null; return; }
+        if (visibleMs >= secs * 1000) { clearInterval(nudgeTick); nudgeTick = null; showNudge(); }
+      }, 1000);
+    }
 
     let panel, list, input, sendBtn, confirmBar;
 
@@ -532,6 +633,10 @@
     }
 
     async function setOpen(open) {
+      if (open) {
+        hideNudge();
+        if (nudgeTick) { clearInterval(nudgeTick); nudgeTick = null; }
+      }
       if (open && !panel) buildPanel();
       state.open = open;
       launcher.setAttribute("aria-expanded", String(open));
@@ -627,6 +732,7 @@
     }
 
     function orderBox(o) {
+      if (o.name) state.lastOrder = String(o.name);
       const box = el("div", { class: "box" });
       box.appendChild(el("h4", {}, `${t.order} ${o.name}`));
       if (o.stage === "cancelled") {
@@ -664,6 +770,16 @@
       };
       const name = field(t.name, "input", { type: "text", name: "name", autocomplete: "name", maxlength: "100" });
       const email = field(t.email, "input", { type: "email", name: "email", autocomplete: "email", maxlength: "200" });
+      // Ordernummer: obligatoriskt vid skada och ändring av order, frivilligt vid betalning.
+      const needsOrder = ORDER_TOPICS.includes(p.topic);
+      let order = null;
+      if (needsOrder || p.topic === "payment") {
+        order = field(needsOrder ? t.orderLabel : t.orderOptional, "input", {
+          type: "text", name: "order", autocomplete: "off", maxlength: "30", placeholder: "#1384",
+        });
+        order.value = p.orderNumber || state.lastOrder || "";
+        form.appendChild(el("div", { class: "hint" }, t.orderHint));
+      }
       const msg = field(t.message, "textarea", { name: "message", maxlength: "2000" });
       msg.value = p.summary || "";
 
@@ -724,6 +840,16 @@
         e.preventDefault();
         const n = name.value.trim(), em = email.value.trim(), m = msg.value.trim();
         if (!n || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) || !m) { status.textContent = t.formInvalid; return; }
+        let orderNo = null;
+        if (order) {
+          orderNo = normalizeOrderNumber(order.value);
+          if ((needsOrder && !orderNo) || (order.value.trim() && !orderNo)) {
+            status.textContent = t.orderInvalid;
+            order.focus();
+            return;
+          }
+          if (orderNo) order.value = orderNo;
+        }
         btn.disabled = true; btn.textContent = t.sending; status.textContent = "";
         const topic = t.topics[p.topic] || t.topics.other;
         let images = [];
@@ -742,6 +868,7 @@
               action: "ticket", key: state.key, conversationId: state.conversationId || "",
               name: n, email: em, topic: p.topic || "other", message: m, includeTranscript: chk.checked,
               locale: config.locale, country: config.country,
+              ...(orderNo ? { orderNumber: orderNo } : {}),
               ...(images.length ? { images } : {}),
             });
             ok = !!(r && r.ok);
@@ -762,7 +889,8 @@
           const body = chk.checked && state.transcript.length
             ? `${m}\n\n--- ${t.subject} ---\n${state.transcript.join("\n")}`
             : m;
-          const mailBody = clipText(`${body}\n\n${t.name}: ${n}\n${t.email}: ${em}`, 1500);
+          const orderLine = orderNo ? `\n${t.orderLabel}: ${orderNo}` : "";
+          const mailBody = clipText(`${body}\n\n${t.name}: ${n}\n${t.email}: ${em}${orderLine}`, 1500);
           const href = `mailto:info@arthena.se?subject=${encodeURIComponent(`${t.subject}: ${topic}`)}&body=${encodeURIComponent(mailBody)}`;
           box.querySelector("a.mail")?.remove();
           box.appendChild(el("a", { class: "btn mail", href }, t.mailApp));
@@ -840,12 +968,14 @@
       state.key = null;
       state.conversationId = null;
       state.transcript = [];
+      state.lastOrder = null;
       dot.hidden = true;
       list.textContent = "";
       greet();
     }
 
     launcher.addEventListener("click", () => setOpen(!state.open));
+    scheduleNudge();
 
     return {
       shadow,
@@ -865,6 +995,7 @@
     const config = {
       endpoint: d.endpoint, locale: d.locale || "sv", country: d.country || "SE",
       root: d.root || "/", product: d.product || null, template: d.template || "",
+      nudgeAfter: d.nudge,
     };
     // Produktsidor med fast köpknapp längst ned: lyft chattknappen på mobil.
     if (d.bottom) host.style.setProperty("--ac-bottom", `${Number(d.bottom) || 16}px`);

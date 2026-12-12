@@ -86,6 +86,7 @@ function TicketCard({ t }: { t: ChatTicket }) {
       <div className="flex items-center gap-2 flex-wrap text-sm">
         <span className="font-medium">{formatTime(t.createdAt)}</span>
         <Badge>{TOPIC[t.topic] ?? t.topic}</Badge>
+        {t.orderNumber && <Badge variant="outline">{t.orderNumber}</Badge>}
         <Badge variant={t.emailStatus === "sent" ? "secondary" : "outline"} title={t.emailError ?? undefined}>
           {MAIL_STATUS[t.emailStatus]}
         </Badge>
