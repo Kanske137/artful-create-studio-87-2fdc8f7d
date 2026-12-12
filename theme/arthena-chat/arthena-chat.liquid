@@ -1,0 +1,22 @@
+{%- comment -%}
+  Kundchatten (Anders, AI-assistent). Källkod: editor-repot
+  theme/arthena-chat/arthena-chat.js, backend: edge-funktionen chat.
+  Skriptet ritar en liten knapp först när sidan har laddat klart.
+{%- endcomment -%}
+{%- unless request.design_mode -%}
+  {%- liquid
+    assign ac_bottom_mobile = ''
+    if template.name == 'product' and template.suffix == 'personlig-karta'
+      assign ac_bottom_mobile = '88'
+    endif
+  -%}
+  <div id="arthena-chat-root"
+    data-endpoint="https://ptzmnusfgdwcqpjpbyco.supabase.co/functions/v1/chat"
+    data-locale="{{ request.locale.iso_code }}"
+    data-country="{{ localization.country.iso_code }}"
+    data-root="{{ routes.root_url }}"
+    data-template="{{ template.name }}{% if template.suffix != blank %}.{{ template.suffix }}{% endif %}"
+    {%- if template.name == 'product' %} data-product="{{ product.handle }}"{% endif %}
+    {%- if ac_bottom_mobile != blank %} data-bottom-mobile="{{ ac_bottom_mobile }}"{% endif %}></div>
+  <script type="module" src="{{ 'arthena-chat.js' | asset_url }}"></script>
+{%- endunless -%}

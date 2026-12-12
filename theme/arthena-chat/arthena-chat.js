@@ -13,13 +13,13 @@
 
 const STRINGS = {
   sv: {
-    launcher: "Öppna chatten", title: "Arthena kundtjänst", subtitle: "AI-assistent",
-    greeting: "Hej! Jag är Arthenas AI-assistent. Jag hjälper dig hitta rätt tavla eller present, svarar på frågor om material, priser och leverans, och kollar status på din order.",
+    launcher: "Chatta med Anders, Arthenas AI-assistent", title: "Anders", subtitle: "AI-assistent på Arthena",
+    greeting: "Hej! Jag heter Anders och är Arthenas AI-assistent, alltså en robot och inte en människa. Jag hjälper dig hitta rätt tavla eller present, svarar på frågor om material, priser och leverans, och kollar status på din order.",
     disclaimer: "Du chattar med en AI. Svaren kan ibland bli fel. Vid viktiga ärenden hjälper vår kundtjänst dig via mejl.",
     chips: ["Hjälp mig hitta en present", "Var är min order?", "Hur lång är leveranstiden?"],
     placeholder: "Skriv ditt meddelande…", send: "Skicka", close: "Stäng chatten", clear: "Rensa chatten",
     clearConfirm: "Vill du rensa chatten? Det går inte att ångra.", clearYes: "Rensa", cancel: "Avbryt",
-    typing: "Skriver…", privacy: "Chatten sparas i 90 dagar.", privacyLink: "Integritetspolicy",
+    typing: "Anders skriver", privacy: "Chatten sparas i 90 dagar.", privacyLink: "Integritetspolicy",
     from: "Från", view: "Visa", order: "Order",
     stages: { received: "Mottagen", production: "I tryck", shipped: "Skickad", delivered: "Levererad", cancelled: "Avbruten" },
     track: "Spåra paketet", trackingNo: "Spårningsnummer",
@@ -33,16 +33,16 @@ const STRINGS = {
     errDown: "Chatten är inte tillgänglig just nu. Mejla oss på info@arthena.se så hjälper vi dig.",
     errNet: "Kunde inte nå chatten. Kontrollera uppkopplingen och försök igen.",
     topics: { damage: "Skada eller reklamation", custom_order: "Skräddarsydd beställning", order_change: "Ändra eller avboka order", payment: "Betalning", other: "Fråga" },
-    subject: "Kundchatten", you: "Kund", bot: "Assistent",
+    subject: "Kundchatten", you: "Kund", bot: "Anders (AI)",
   },
   en: {
-    launcher: "Open chat", title: "Arthena customer service", subtitle: "AI assistant",
-    greeting: "Hi! I'm Arthena's AI assistant. I can help you find the right print or gift, answer questions about materials, prices and delivery, and check the status of your order.",
+    launcher: "Chat with Anders, Arthena's AI assistant", title: "Anders", subtitle: "AI assistant at Arthena",
+    greeting: "Hi! I'm Anders, Arthena's AI assistant, which means a robot and not a human. I can help you find the right print or gift, answer questions about materials, prices and delivery, and check the status of your order.",
     disclaimer: "You are chatting with an AI. Answers can sometimes be wrong. For important matters, our customer service will help you by email.",
     chips: ["Help me find a gift", "Where is my order?", "How long is delivery?"],
     placeholder: "Write your message…", send: "Send", close: "Close chat", clear: "Clear chat",
     clearConfirm: "Clear the chat? This can't be undone.", clearYes: "Clear", cancel: "Cancel",
-    typing: "Typing…", privacy: "Chats are stored for 90 days.", privacyLink: "Privacy policy",
+    typing: "Anders is typing", privacy: "Chats are stored for 90 days.", privacyLink: "Privacy policy",
     from: "From", view: "View", order: "Order",
     stages: { received: "Received", production: "Printing", shipped: "Shipped", delivered: "Delivered", cancelled: "Cancelled" },
     track: "Track parcel", trackingNo: "Tracking number",
@@ -56,16 +56,16 @@ const STRINGS = {
     errDown: "The chat isn't available right now. Email us at info@arthena.se and we'll help you.",
     errNet: "Couldn't reach the chat. Check your connection and try again.",
     topics: { damage: "Damage or complaint", custom_order: "Custom order", order_change: "Change or cancel order", payment: "Payment", other: "Question" },
-    subject: "Customer chat", you: "Customer", bot: "Assistant",
+    subject: "Customer chat", you: "Customer", bot: "Anders (AI)",
   },
   da: {
-    launcher: "Åbn chatten", title: "Arthena kundeservice", subtitle: "AI-assistent",
-    greeting: "Hej! Jeg er Arthenas AI-assistent. Jeg hjælper dig med at finde det rigtige billede eller den rigtige gave, svarer på spørgsmål om materialer, priser og levering og tjekker status på din ordre.",
+    launcher: "Chat med Anders, Arthenas AI-assistent", title: "Anders", subtitle: "AI-assistent hos Arthena",
+    greeting: "Hej! Jeg hedder Anders og er Arthenas AI-assistent, altså en robot og ikke et menneske. Jeg hjælper dig med at finde det rigtige billede eller den rigtige gave, svarer på spørgsmål om materialer, priser og levering og tjekker status på din ordre.",
     disclaimer: "Du chatter med en AI. Svarene kan nogle gange være forkerte. Ved vigtige sager hjælper vores kundeservice dig via e-mail.",
     chips: ["Hjælp mig med at finde en gave", "Hvor er min ordre?", "Hvor lang er leveringstiden?"],
     placeholder: "Skriv din besked…", send: "Send", close: "Luk chatten", clear: "Ryd chatten",
     clearConfirm: "Vil du rydde chatten? Det kan ikke fortrydes.", clearYes: "Ryd", cancel: "Annuller",
-    typing: "Skriver…", privacy: "Chatten gemmes i 90 dage.", privacyLink: "Privatlivspolitik",
+    typing: "Anders skriver", privacy: "Chatten gemmes i 90 dage.", privacyLink: "Privatlivspolitik",
     from: "Fra", view: "Se", order: "Ordre",
     stages: { received: "Modtaget", production: "Trykkes", shipped: "Afsendt", delivered: "Leveret", cancelled: "Annulleret" },
     track: "Følg pakken", trackingNo: "Trackingnummer",
@@ -79,16 +79,16 @@ const STRINGS = {
     errDown: "Chatten er ikke tilgængelig lige nu. Skriv til info@arthena.se, så hjælper vi dig.",
     errNet: "Kunne ikke få forbindelse til chatten. Tjek din forbindelse, og prøv igen.",
     topics: { damage: "Skade eller reklamation", custom_order: "Specialbestilling", order_change: "Ændre eller annullere ordre", payment: "Betaling", other: "Spørgsmål" },
-    subject: "Kundechat", you: "Kunde", bot: "Assistent",
+    subject: "Kundechat", you: "Kunde", bot: "Anders (AI)",
   },
   fi: {
-    launcher: "Avaa chat", title: "Arthena asiakaspalvelu", subtitle: "Tekoälyavustaja",
-    greeting: "Hei! Olen Arthenan tekoälyavustaja. Autan sinua löytämään sopivan taulun tai lahjan, vastaan kysymyksiin materiaaleista, hinnoista ja toimituksesta sekä tarkistan tilauksesi tilan.",
+    launcher: "Keskustele Andersin, Arthenan tekoälyavustajan, kanssa", title: "Anders", subtitle: "Arthenan tekoälyavustaja",
+    greeting: "Hei! Olen Anders, Arthenan tekoälyavustaja, siis robotti enkä ihminen. Autan sinua löytämään sopivan taulun tai lahjan, vastaan kysymyksiin materiaaleista, hinnoista ja toimituksesta sekä tarkistan tilauksesi tilan.",
     disclaimer: "Keskustelet tekoälyn kanssa. Vastaukset voivat joskus olla virheellisiä. Tärkeissä asioissa asiakaspalvelumme auttaa sinua sähköpostitse.",
     chips: ["Auta minua löytämään lahja", "Missä tilaukseni on?", "Kuinka kauan toimitus kestää?"],
     placeholder: "Kirjoita viestisi…", send: "Lähetä", close: "Sulje chat", clear: "Tyhjennä chat",
     clearConfirm: "Haluatko tyhjentää chatin? Tätä ei voi perua.", clearYes: "Tyhjennä", cancel: "Peruuta",
-    typing: "Kirjoittaa…", privacy: "Chat säilytetään 90 päivää.", privacyLink: "Tietosuojakäytäntö",
+    typing: "Anders kirjoittaa", privacy: "Chat säilytetään 90 päivää.", privacyLink: "Tietosuojakäytäntö",
     from: "Alkaen", view: "Näytä", order: "Tilaus",
     stages: { received: "Vastaanotettu", production: "Painossa", shipped: "Lähetetty", delivered: "Toimitettu", cancelled: "Peruttu" },
     track: "Seuraa pakettia", trackingNo: "Seurantanumero",
@@ -102,16 +102,16 @@ const STRINGS = {
     errDown: "Chat ei ole juuri nyt käytettävissä. Kirjoita osoitteeseen info@arthena.se, niin autamme.",
     errNet: "Chattiin ei saatu yhteyttä. Tarkista yhteys ja yritä uudelleen.",
     topics: { damage: "Vaurio tai reklamaatio", custom_order: "Erikoistilaus", order_change: "Tilauksen muutos tai peruutus", payment: "Maksu", other: "Kysymys" },
-    subject: "Asiakaschat", you: "Asiakas", bot: "Avustaja",
+    subject: "Asiakaschat", you: "Asiakas", bot: "Anders (tekoäly)",
   },
   de: {
-    launcher: "Chat öffnen", title: "Arthena Kundenservice", subtitle: "KI-Assistent",
-    greeting: "Hallo! Ich bin der KI-Assistent von Arthena. Ich helfe dir, das passende Bild oder Geschenk zu finden, beantworte Fragen zu Materialien, Preisen und Lieferung und prüfe den Status deiner Bestellung.",
+    launcher: "Mit Anders chatten, dem KI-Assistenten von Arthena", title: "Anders", subtitle: "KI-Assistent bei Arthena",
+    greeting: "Hallo! Ich bin Anders, der KI-Assistent von Arthena, also ein Roboter und kein Mensch. Ich helfe dir, das passende Bild oder Geschenk zu finden, beantworte Fragen zu Materialien, Preisen und Lieferung und prüfe den Status deiner Bestellung.",
     disclaimer: "Du chattest mit einer KI. Antworten können manchmal falsch sein. Bei wichtigen Anliegen hilft dir unser Kundenservice per E-Mail.",
     chips: ["Hilf mir, ein Geschenk zu finden", "Wo ist meine Bestellung?", "Wie lange dauert die Lieferung?"],
     placeholder: "Schreib deine Nachricht…", send: "Senden", close: "Chat schließen", clear: "Chat löschen",
     clearConfirm: "Chat löschen? Das lässt sich nicht rückgängig machen.", clearYes: "Löschen", cancel: "Abbrechen",
-    typing: "Schreibt…", privacy: "Chats werden 90 Tage gespeichert.", privacyLink: "Datenschutzerklärung",
+    typing: "Anders schreibt", privacy: "Chats werden 90 Tage gespeichert.", privacyLink: "Datenschutzerklärung",
     from: "Ab", view: "Ansehen", order: "Bestellung",
     stages: { received: "Eingegangen", production: "Im Druck", shipped: "Versendet", delivered: "Zugestellt", cancelled: "Storniert" },
     track: "Sendung verfolgen", trackingNo: "Sendungsnummer",
@@ -125,16 +125,16 @@ const STRINGS = {
     errDown: "Der Chat ist gerade nicht verfügbar. Schreib uns an info@arthena.se, wir helfen dir gern.",
     errNet: "Der Chat ist nicht erreichbar. Prüf deine Verbindung und versuch es erneut.",
     topics: { damage: "Schaden oder Reklamation", custom_order: "Sonderanfertigung", order_change: "Bestellung ändern oder stornieren", payment: "Zahlung", other: "Frage" },
-    subject: "Kundenchat", you: "Kunde", bot: "Assistent",
+    subject: "Kundenchat", you: "Kunde", bot: "Anders (KI)",
   },
   fr: {
-    launcher: "Ouvrir le chat", title: "Service client Arthena", subtitle: "Assistant IA",
-    greeting: "Bonjour ! Je suis l'assistant IA d'Arthena. Je vous aide à trouver le tableau ou le cadeau idéal, je réponds à vos questions sur les matériaux, les prix et la livraison, et je vérifie le statut de votre commande.",
+    launcher: "Discuter avec Anders, l'assistant IA d'Arthena", title: "Anders", subtitle: "Assistant IA chez Arthena",
+    greeting: "Bonjour ! Je m'appelle Anders, l'assistant IA d'Arthena : un robot, pas un humain. Je vous aide à trouver le tableau ou le cadeau idéal, je réponds à vos questions sur les matériaux, les prix et la livraison, et je vérifie le statut de votre commande.",
     disclaimer: "Vous échangez avec une IA. Les réponses peuvent parfois être erronées. Pour les demandes importantes, notre service client vous aide par e-mail.",
     chips: ["Aidez-moi à trouver un cadeau", "Où est ma commande ?", "Quel est le délai de livraison ?"],
     placeholder: "Écrivez votre message…", send: "Envoyer", close: "Fermer le chat", clear: "Effacer le chat",
     clearConfirm: "Effacer le chat ? Cette action est définitive.", clearYes: "Effacer", cancel: "Annuler",
-    typing: "Rédaction…", privacy: "Les échanges sont conservés 90 jours.", privacyLink: "Politique de confidentialité",
+    typing: "Anders écrit", privacy: "Les échanges sont conservés 90 jours.", privacyLink: "Politique de confidentialité",
     from: "À partir de", view: "Voir", order: "Commande",
     stages: { received: "Reçue", production: "En impression", shipped: "Expédiée", delivered: "Livrée", cancelled: "Annulée" },
     track: "Suivre le colis", trackingNo: "Numéro de suivi",
@@ -148,7 +148,7 @@ const STRINGS = {
     errDown: "Le chat n'est pas disponible pour le moment. Écrivez-nous à info@arthena.se, nous vous aiderons.",
     errNet: "Impossible de joindre le chat. Vérifiez votre connexion et réessayez.",
     topics: { damage: "Dommage ou réclamation", custom_order: "Commande sur mesure", order_change: "Modifier ou annuler une commande", payment: "Paiement", other: "Question" },
-    subject: "Chat client", you: "Client", bot: "Assistant",
+    subject: "Chat client", you: "Client", bot: "Anders (IA)",
   },
 };
 
@@ -207,81 +207,104 @@ function linkify(escapedLine) {
 }
 
 const CSS = `
-:host { all: initial; font-family: inherit; color: #171717; }
+:host { all: initial; font-family: inherit; color: #171717;
+  --ink: #171717; --muted: #6b6b6b; --line: rgba(23, 23, 23, .09); --bubble: #f4f2ee; --soft: #fafaf9; }
 * { box-sizing: border-box; font-family: inherit; }
-.launcher { position: fixed; right: 16px; bottom: var(--ac-bottom, 16px); z-index: 9000; width: 54px; height: 54px; border-radius: 50%;
-  border: 0; background: #171717; color: #fff; cursor: pointer; display: grid; place-items: center;
-  box-shadow: 0 6px 20px rgba(0,0,0,.18); transition: transform .15s ease; padding: 0; }
-.launcher:hover { transform: translateY(-1px); }
+button { font: inherit; }
+.launcher { position: fixed; right: 16px; bottom: var(--ac-bottom, 16px); z-index: 9000; width: 48px; height: 48px; border-radius: 50%;
+  border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; display: grid; place-items: center; padding: 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .08); transition: box-shadow .2s ease, transform .2s ease; }
+.launcher:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, .13); transform: translateY(-1px); }
+.launcher svg { width: 22px; height: 22px; }
+.launcher .x { display: none; }
+.launcher[aria-expanded="true"] .c { display: none; }
+.launcher[aria-expanded="true"] .x { display: block; }
 .launcher:focus-visible, button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
-.launcher svg { width: 24px; height: 24px; }
-.dot { position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: #22c55e; border: 2px solid #171717; }
-.panel { position: fixed; right: 16px; bottom: calc(var(--ac-bottom, 16px) + 66px); z-index: 9001; width: 380px; height: min(640px, calc(100vh - 120px));
-  background: #fff; border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.22); display: flex; flex-direction: column; overflow: hidden; font-size: 14px; line-height: 1.45; }
+.dot { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: #16a34a; border: 2px solid #fff; }
+.panel { position: fixed; right: 16px; bottom: calc(var(--ac-bottom, 16px) + 60px); z-index: 9001; width: 384px; height: min(620px, calc(100vh - 110px));
+  background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 50px rgba(0, 0, 0, .16);
+  display: flex; flex-direction: column; overflow: hidden; font-size: 14px; line-height: 1.5;
+  transform-origin: bottom right; animation: ac-in .18s ease-out; }
 .panel[hidden] { display: none; }
+@keyframes ac-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (max-width: 640px) {
-  .panel { inset: 0; width: 100%; height: 100%; height: 100dvh; border-radius: 0; bottom: 0; right: 0; }
+  .launcher { right: 12px; bottom: var(--ac-bottom-m, 12px); width: 46px; height: 46px; }
+  .panel { inset: 0; width: 100%; height: 100%; height: 100dvh; border-radius: 0; border: 0; bottom: 0; right: 0; animation: none; }
+  header { padding-top: calc(12px + env(safe-area-inset-top)); }
 }
-header { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; border-bottom: 1px solid #eee; }
+header { display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 14px; border-bottom: 1px solid var(--line); background: #fff; }
+.avatar { position: relative; width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; flex: 0 0 auto; }
+.avatar svg { width: 18px; height: 18px; }
+.avatar em { position: absolute; right: -3px; bottom: -3px; font-style: normal; font-size: 9px; font-weight: 700; letter-spacing: .02em;
+  background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 1px 4px; line-height: 1.2; }
 header .t { flex: 1; min-width: 0; }
-header .t b { display: block; font-size: 15px; font-weight: 600; }
-header .t span { font-size: 12px; color: #6b6b6b; }
-.icon { border: 0; background: transparent; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; color: #171717; display: grid; place-items: center; padding: 0; }
-.icon:hover { background: #f4f4f5; }
+header .t b { display: block; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+header .t span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon { border: 0; background: transparent; width: 36px; height: 36px; border-radius: 10px; cursor: pointer; color: var(--ink); display: grid; place-items: center; padding: 0; }
+.icon:hover { background: var(--soft); }
 .icon svg { width: 18px; height: 18px; }
-.confirm { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #fafafa; border-bottom: 1px solid #eee; font-size: 13px; }
+.confirm { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--soft); border-bottom: 1px solid var(--line); font-size: 13px; }
 .confirm[hidden] { display: none; }
 .confirm span { flex: 1; }
-.list { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
-.msg { max-width: 88%; padding: 9px 12px; border-radius: 14px; word-wrap: break-word; }
+.list { flex: 1; overflow-y: auto; padding: 18px 14px; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; scroll-behavior: smooth; }
+.list > * { animation: ac-msg .16s ease-out; }
+@keyframes ac-msg { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.msg { max-width: 86%; padding: 9px 13px; border-radius: 16px; overflow-wrap: anywhere; }
 .msg p { margin: 0 0 6px; } .msg p:last-child { margin: 0; }
-.msg ul { margin: 4px 0; padding-left: 18px; }
-.msg a { color: inherit; text-decoration: underline; }
-.bot { align-self: flex-start; background: #f4f4f5; border-bottom-left-radius: 4px; }
-.user { align-self: flex-end; background: #171717; color: #fff; border-bottom-right-radius: 4px; }
-.note { align-self: stretch; font-size: 12px; color: #6b6b6b; text-align: center; }
-.err { align-self: stretch; font-size: 13px; color: #9f1239; background: #fff1f2; border-radius: 10px; padding: 8px 10px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { border: 1px solid #d4d4d8; background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; color: #171717; }
-.chip:hover { background: #f4f4f5; }
-.typing { align-self: flex-start; font-size: 12px; color: #6b6b6b; padding: 0 4px; }
-.cards { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; align-self: stretch; scroll-snap-type: x mandatory; }
-.card { flex: 0 0 150px; scroll-snap-align: start; border: 1px solid #e4e4e7; border-radius: 12px; overflow: hidden; text-decoration: none; color: #171717; background: #fff; display: flex; flex-direction: column; }
-.card img { width: 100%; aspect-ratio: 1; object-fit: cover; background: #f4f4f5; display: block; }
-.card .ph { width: 100%; aspect-ratio: 1; background: #f4f4f5; }
-.card .b { padding: 8px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
-.card .n { font-size: 13px; font-weight: 600; line-height: 1.3; }
-.card .p { font-size: 12px; color: #52525b; }
-.card .v { margin-top: auto; font-size: 12px; font-weight: 600; text-decoration: underline; padding-top: 4px; }
-.box { align-self: stretch; border: 1px solid #e4e4e7; border-radius: 12px; padding: 12px; background: #fff; }
+.msg ul { margin: 4px 0; padding-left: 18px; } .msg li { margin: 2px 0; }
+.msg a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.bot { align-self: flex-start; background: var(--bubble); border-bottom-left-radius: 6px; }
+.user { align-self: flex-end; background: var(--ink); color: #fff; border-bottom-right-radius: 6px; }
+.note { align-self: stretch; font-size: 11.5px; color: var(--muted); text-align: center; padding: 2px 12px 6px; }
+.err { align-self: stretch; font-size: 13px; color: #9f1239; background: #fff1f2; border-radius: 12px; padding: 9px 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 12px; font-size: 13px; cursor: pointer; color: var(--ink); transition: background .15s ease; }
+.chip:hover { background: var(--soft); }
+.typing { align-self: flex-start; background: var(--bubble); border-radius: 16px; border-bottom-left-radius: 6px; padding: 12px 14px; display: flex; gap: 4px; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: #a8a29e; animation: ac-dot 1.1s infinite ease-in-out; }
+.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes ac-dot { 0%, 80%, 100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-3px); opacity: 1; } }
+.cards { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px; align-self: stretch; scroll-snap-type: x mandatory; }
+.card { flex: 0 0 148px; scroll-snap-align: start; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; text-decoration: none; color: var(--ink);
+  background: #fff; display: flex; flex-direction: column; transition: box-shadow .15s ease, transform .15s ease; }
+.card:hover { box-shadow: 0 6px 16px rgba(0, 0, 0, .08); transform: translateY(-1px); }
+.card img, .card .ph { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: var(--bubble); display: block; }
+.card .b { padding: 9px 10px 10px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.card .n { font-size: 13px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card .p { font-size: 12px; color: var(--muted); }
+.card .v { margin-top: auto; padding-top: 6px; font-size: 12px; font-weight: 600; }
+.box { align-self: stretch; border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: #fff; }
 .box h4 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
-.steps { display: flex; gap: 4px; margin: 6px 0 10px; }
+.steps { display: flex; gap: 4px; margin: 8px 0 12px; }
 .step { flex: 1; text-align: center; font-size: 11px; color: #a1a1aa; }
-.step i { display: block; height: 4px; border-radius: 2px; background: #e4e4e7; margin-bottom: 4px; }
-.step.on { color: #171717; } .step.on i { background: #171717; }
-.btn { display: inline-block; border: 0; background: #171717; color: #fff; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
-.btn[disabled] { opacity: .6; cursor: default; }
-.btn.ghost { background: #fff; color: #171717; border: 1px solid #d4d4d8; }
-.small { font-size: 12px; color: #52525b; }
-form label { display: block; font-size: 12px; color: #52525b; margin: 8px 0 3px; }
-form input[type=text], form input[type=email], form textarea { width: 100%; border: 1px solid #d4d4d8; border-radius: 8px; padding: 8px 10px; font-size: 14px; background: #fff; color: #171717; }
-form textarea { min-height: 90px; resize: vertical; }
-form .chk { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; font-size: 12px; color: #3f3f46; }
+.step i { display: block; height: 4px; border-radius: 2px; background: #e7e5e4; margin-bottom: 5px; }
+.step.on { color: var(--ink); } .step.on i { background: var(--ink); }
+.btn { display: inline-block; border: 0; background: var(--ink); color: #fff; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
+.btn[disabled] { opacity: .5; cursor: default; }
+.btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+.small { font-size: 12px; color: #52525b; margin-top: 6px; }
+form label { display: block; font-size: 12px; color: #52525b; margin: 10px 0 4px; }
+form input[type=text], form input[type=email], form textarea { width: 100%; border: 1px solid #e4e4e7; border-radius: 10px; padding: 9px 11px; font-size: 16px; background: #fff; color: var(--ink); }
+form textarea { min-height: 96px; resize: vertical; }
+form .chk { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0; font-size: 12px; color: #3f3f46; }
 form .chk input { margin-top: 2px; }
-.composer { border-top: 1px solid #eee; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
-.row { display: flex; gap: 8px; align-items: flex-end; }
-.row textarea { flex: 1; resize: none; border: 1px solid #d4d4d8; border-radius: 12px; padding: 9px 12px; font-size: 16px; max-height: 120px; min-height: 42px; color: #171717; background: #fff; }
-@media (min-width: 641px) { .row textarea { font-size: 14px; } }
-.send { width: 42px; height: 42px; border-radius: 12px; border: 0; background: #171717; color: #fff; cursor: pointer; display: grid; place-items: center; padding: 0; flex: 0 0 auto; }
-.send[disabled] { opacity: .5; cursor: default; }
-.send svg { width: 18px; height: 18px; }
-.foot { margin-top: 6px; font-size: 11px; color: #71717a; }
+.composer { border-top: 1px solid var(--line); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #fff; }
+.row { display: flex; gap: 6px; align-items: flex-end; border: 1px solid #e4e4e7; border-radius: 22px; padding: 4px 4px 4px 14px; background: #fff; transition: border-color .15s ease; }
+.row:focus-within { border-color: #a8a29e; }
+.row textarea { flex: 1; resize: none; border: 0; outline: none; padding: 7px 0; font-size: 16px; line-height: 1.4; max-height: 120px; min-height: 22px; color: var(--ink); background: transparent; }
+.send { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; cursor: pointer; display: grid; place-items: center; padding: 0; flex: 0 0 auto; transition: opacity .15s ease; }
+.send[disabled] { opacity: .35; cursor: default; }
+.send svg { width: 16px; height: 16px; }
+.foot { margin-top: 7px; font-size: 11px; color: #8a8a8a; text-align: center; }
 .foot a { color: inherit; }
+@media (min-width: 641px) { .row textarea, form input[type=text], form input[type=email], form textarea { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .panel, .list > *, .typing i { animation: none; } .launcher, .card { transition: none; } }
 `;
 
 const ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
 const ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
+const ICON_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5zM19 15l.9 2.1 2.1.9-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>';
 const ICON_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
 /**
@@ -307,7 +330,7 @@ export function mount(host, config, deps = {}) {
   };
 
   const launcher = el("button", { class: "launcher", type: "button", "aria-label": t.launcher, "aria-expanded": "false" });
-  launcher.innerHTML = ICON_CHAT;
+  launcher.innerHTML = `<span class="c">${ICON_CHAT}</span><span class="x">${ICON_X}</span>`;
   const dot = el("span", { class: "dot", hidden: "" });
   launcher.appendChild(dot);
   if (state.key) dot.hidden = false;
@@ -325,6 +348,8 @@ export function mount(host, config, deps = {}) {
   function buildPanel() {
     panel = el("div", { class: "panel", role: "dialog", "aria-label": t.title, hidden: "" });
     const header = el("header");
+    const avatar = el("div", { class: "avatar", "aria-hidden": "true" });
+    avatar.innerHTML = `${ICON_SPARK}<em>AI</em>`;
     const title = el("div", { class: "t" });
     title.appendChild(el("b", {}, t.title));
     title.appendChild(el("span", {}, t.subtitle));
@@ -332,7 +357,7 @@ export function mount(host, config, deps = {}) {
     clearBtn.innerHTML = ICON_TRASH;
     const closeBtn = el("button", { class: "icon", type: "button", "aria-label": t.close, title: t.close });
     closeBtn.innerHTML = ICON_X;
-    header.append(title, clearBtn, closeBtn);
+    header.append(avatar, title, clearBtn, closeBtn);
 
     confirmBar = el("div", { class: "confirm", hidden: "" });
     const yes = el("button", { class: "btn", type: "button" }, t.clearYes);
@@ -593,7 +618,8 @@ export function mount(host, config, deps = {}) {
     renderMessage("user", [{ type: "text", text }]);
     state.busy = true;
     sendBtn.disabled = true;
-    const typing = el("div", { class: "typing" }, t.typing);
+    const typing = el("div", { class: "typing", role: "status", "aria-label": t.typing });
+    typing.innerHTML = "<i></i><i></i><i></i>";
     list.appendChild(typing);
     scrollDown();
     try {
@@ -658,7 +684,9 @@ export function autoStart() {
     endpoint: d.endpoint, locale: d.locale || "sv", country: d.country || "SE",
     root: d.root || "/", product: d.product || null, template: d.template || "",
   };
+  // Produktsidor med fast köpknapp längst ned: lyft chattknappen på mobil.
   if (d.bottom) host.style.setProperty("--ac-bottom", `${Number(d.bottom) || 16}px`);
+  if (d.bottomMobile) host.style.setProperty("--ac-bottom-m", `${Number(d.bottomMobile) || 12}px`);
   mount(host, config);
 }
 
