@@ -251,7 +251,7 @@
   .confirm[hidden] { display: none; }
   .confirm span { flex: 1; }
   .list { flex: 1; overflow-y: auto; padding: 18px 14px; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; scroll-behavior: smooth; }
-  .list > * { animation: ac-msg .16s ease-out; }
+  .list > * { animation: ac-msg .16s ease-out; flex-shrink: 0; }
   @keyframes ac-msg { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   .msg { max-width: 86%; padding: 9px 13px; border-radius: 16px; overflow-wrap: anywhere; }
   .msg p { margin: 0 0 6px; } .msg p:last-child { margin: 0; }
