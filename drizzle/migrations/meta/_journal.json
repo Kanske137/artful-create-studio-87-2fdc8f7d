@@ -36,6 +36,13 @@
       "when": 1797073885206,
       "tag": "0004_kundchatt_ordernummer",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797075931543,
+      "tag": "0005_kundchatt_avbokning",
+      "breakpoints": true
     }
   ]
 }

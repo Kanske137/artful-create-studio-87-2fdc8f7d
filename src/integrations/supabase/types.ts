@@ -14,6 +14,72 @@ export type Database = {
   }
   public: {
     Tables: {
+      chat_cancellations: {
+        Row: {
+          confirmed_at: string | null
+          conversation_id: string | null
+          created_at: string
+          email_status: string | null
+          error: string | null
+          expires_at: string
+          finished_at: string | null
+          gelato_order_id: string | null
+          gelato_result: string | null
+          gelato_status: string | null
+          id: string
+          order_name: string
+          shopify_order_id: string | null
+          shopify_result: string | null
+          status: string
+          visitor_hash: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          confirmed_at?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          email_status?: string | null
+          error?: string | null
+          expires_at: string
+          finished_at?: string | null
+          gelato_order_id?: string | null
+          gelato_result?: string | null
+          gelato_status?: string | null
+          id?: string
+          order_name: string
+          shopify_order_id?: string | null
+          shopify_result?: string | null
+          status?: string
+          visitor_hash?: string | null
+        }
+        Update: {
+          confirmed_at?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          email_status?: string | null
+          error?: string | null
+          expires_at?: string
+          finished_at?: string | null
+          gelato_order_id?: string | null
+          gelato_result?: string | null
+          gelato_status?: string | null
+          id?: string
+          order_name?: string
+          shopify_order_id?: string | null
+          shopify_result?: string | null
+          status?: string
+          visitor_hash?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_cancellations_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "chat_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_conversations: {
         Row: {
           cache_read_tokens: number
