@@ -24,9 +24,13 @@ import { getShopifyDomain } from "../_shared/shopify-admin.ts";
 interface ShopifyOrder {
   id?: number | string;
   name?: string;
+  created_at?: string | null;
   cancelled_at?: string | null;
   email?: string | null;
 }
+
+/** Spärren behövs bara när avbokningen kommer före betalningen, alltså för nya ordrar. */
+const BLOCK_MAX_AGE_MS = 2 * 86_400_000;
 
 interface Row extends LinkRow {
   id: string;
@@ -59,6 +63,9 @@ async function handle(order: ShopifyOrder) {
     if (plan === "skip") return;
 
     if (plan === "block") {
+      // Gamla ordrar (och Shopifys testaviseringar) har aldrig gått till Gelato: inget att spärra.
+      const created = Date.parse(String(order.created_at ?? ""));
+      if (!(Date.now() - created < BLOCK_MAX_AGE_MS)) return;
       // Betalningen är inte registrerad än: raden blir en spärr för shopify-order-webhook.
       const { error: insErr } = await sb.from("gelato_orders").insert({
         shopify_order_id: shopifyOrderId,
