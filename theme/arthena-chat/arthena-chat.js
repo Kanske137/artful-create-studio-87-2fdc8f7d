@@ -319,6 +319,9 @@
     const fetchFn = deps.fetch || ((...a) => window.fetch(...a));
     const t = strings(config.locale);
     const root = (config.root || "").replace(/\/$/, "");
+    // Teman döljer ofta tomma div:ar (div:empty { display: none }). Innehållet
+    // ligger i Shadow DOM och räknas inte, så behållaren måste tvingas synlig.
+    host.style.setProperty("display", "block", "important");
     const shadow = host.attachShadow({ mode: "open" });
     const style = document.createElement("style");
     style.textContent = CSS;

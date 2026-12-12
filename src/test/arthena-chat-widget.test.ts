@@ -35,6 +35,9 @@ describe("kundchatt-widgeten", () => {
   it("visar bara en diskret knapp tills kunden öppnar, och sparar inget i webbläsaren", async () => {
     const w = W.mount(host, config, { fetch: fetchMock });
     const launcher = w.shadow.querySelector(".launcher")!;
+    // Temats div:empty { display: none } får inte dölja chatten.
+    expect(host.style.getPropertyValue("display")).toBe("block");
+    expect(host.style.getPropertyPriority("display")).toBe("important");
     expect(launcher.getAttribute("aria-label")).toContain("Anders");
     expect(w.shadow.querySelector(".panel")).toBeNull();
 
