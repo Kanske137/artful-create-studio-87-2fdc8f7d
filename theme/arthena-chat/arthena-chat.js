@@ -31,6 +31,7 @@
       attach: "Skicka med chatten, så ser vi vad vi har pratat om", submit: "Skicka", sending: "Skickar…",
       sent: "Tack! Vi svarar via mejl, vanligtvis inom 1–2 arbetsdagar.",
       formError: "Formuläret gick inte att skicka. Mejla oss i stället på info@arthena.se.",
+      mailApp: "Öppna i mejlappen",
       formInvalid: "Fyll i namn, en giltig mejladress och ett meddelande.",
       errRate: "Du har skickat många meddelanden i dag. Försök igen i morgon eller mejla info@arthena.se.",
       errLong: "Meddelandet är för långt. Korta ner det till högst 800 tecken.",
@@ -54,6 +55,7 @@
       attach: "Include the chat so we can see what we talked about", submit: "Send", sending: "Sending…",
       sent: "Thank you! We'll reply by email, usually within 1–2 working days.",
       formError: "The form could not be sent. Please email us at info@arthena.se instead.",
+      mailApp: "Open in your email app",
       formInvalid: "Please enter your name, a valid email address and a message.",
       errRate: "You have sent many messages today. Please try again tomorrow or email info@arthena.se.",
       errLong: "Your message is too long. Please keep it under 800 characters.",
@@ -77,6 +79,7 @@
       attach: "Send chatten med, så vi kan se, hvad vi har talt om", submit: "Send", sending: "Sender…",
       sent: "Tak! Vi svarer via e-mail, normalt inden for 1–2 hverdage.",
       formError: "Formularen kunne ikke sendes. Skriv i stedet til info@arthena.se.",
+      mailApp: "Åbn i din mailapp",
       formInvalid: "Udfyld navn, en gyldig e-mailadresse og en besked.",
       errRate: "Du har sendt mange beskeder i dag. Prøv igen i morgen, eller skriv til info@arthena.se.",
       errLong: "Beskeden er for lang. Gør den kortere end 800 tegn.",
@@ -100,6 +103,7 @@
       attach: "Liitä chat mukaan, niin näemme, mistä puhuimme", submit: "Lähetä", sending: "Lähetetään…",
       sent: "Kiitos! Vastaamme sähköpostitse, yleensä 1–2 arkipäivän kuluessa.",
       formError: "Lomaketta ei voitu lähettää. Kirjoita meille osoitteeseen info@arthena.se.",
+      mailApp: "Avaa sähköpostisovelluksessa",
       formInvalid: "Täytä nimi, kelvollinen sähköpostiosoite ja viesti.",
       errRate: "Olet lähettänyt tänään paljon viestejä. Yritä huomenna uudelleen tai kirjoita osoitteeseen info@arthena.se.",
       errLong: "Viesti on liian pitkä. Lyhennä se alle 800 merkkiin.",
@@ -123,6 +127,7 @@
       attach: "Chat mitsenden, damit wir sehen, worüber wir gesprochen haben", submit: "Senden", sending: "Wird gesendet…",
       sent: "Danke! Wir antworten per E-Mail, meist innerhalb von 1–2 Werktagen.",
       formError: "Das Formular konnte nicht gesendet werden. Schreib uns bitte an info@arthena.se.",
+      mailApp: "In deiner Mail-App öffnen",
       formInvalid: "Bitte gib deinen Namen, eine gültige E-Mail-Adresse und eine Nachricht ein.",
       errRate: "Du hast heute viele Nachrichten gesendet. Versuch es morgen wieder oder schreib an info@arthena.se.",
       errLong: "Die Nachricht ist zu lang. Bitte kürze sie auf höchstens 800 Zeichen.",
@@ -146,6 +151,7 @@
       attach: "Joindre le chat pour que nous voyions notre échange", submit: "Envoyer", sending: "Envoi…",
       sent: "Merci ! Nous vous répondrons par e-mail, généralement sous 1 à 2 jours ouvrés.",
       formError: "Le formulaire n'a pas pu être envoyé. Écrivez-nous plutôt à info@arthena.se.",
+      mailApp: "Ouvrir dans votre messagerie",
       formInvalid: "Veuillez saisir votre nom, une adresse e-mail valide et un message.",
       errRate: "Vous avez envoyé beaucoup de messages aujourd'hui. Réessayez demain ou écrivez à info@arthena.se.",
       errLong: "Votre message est trop long. Limitez-le à 800 caractères.",
@@ -268,7 +274,10 @@
   .typing i { width: 6px; height: 6px; border-radius: 50%; background: #a8a29e; animation: ac-dot 1.1s infinite ease-in-out; }
   .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
   @keyframes ac-dot { 0%, 80%, 100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-3px); opacity: 1; } }
-  .cards { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px; align-self: stretch; scroll-snap-type: x mandatory; }
+  .cards { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px; align-self: stretch; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: #dcd8d2 transparent; }
+  .cards::-webkit-scrollbar { height: 4px; }
+  .cards::-webkit-scrollbar-track { background: transparent; }
+  .cards::-webkit-scrollbar-thumb { background: #dcd8d2; border-radius: 4px; }
   .card { flex: 0 0 148px; scroll-snap-align: start; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; text-decoration: none; color: var(--ink);
     background: #fff; display: flex; flex-direction: column; transition: box-shadow .15s ease, transform .15s ease; }
   .card:hover { box-shadow: 0 6px 16px rgba(0, 0, 0, .08); transform: translateY(-1px); }
@@ -286,6 +295,7 @@
   .btn { display: inline-block; border: 0; background: var(--ink); color: #fff; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
   .btn[disabled] { opacity: .5; cursor: default; }
   .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .btn.mail { margin-top: 8px; }
   .small { font-size: 12px; color: #52525b; margin-top: 6px; }
   form label { display: block; font-size: 12px; color: #52525b; margin: 10px 0 4px; }
   form input[type=text], form input[type=email], form textarea { width: 100%; border: 1px solid #e4e4e7; border-radius: 10px; padding: 9px 11px; font-size: 16px; background: #fff; color: var(--ink); }
@@ -486,6 +496,12 @@
       scrollDown();
     }
 
+    function shortTitle(title) {
+      const full = String(title || "");
+      const head = full.split(/\s[—–]\s/)[0].trim();
+      return head.length >= 4 ? head : full;
+    }
+
     function productCards(items) {
       const row = el("div", { class: "cards" });
       for (const it of items) {
@@ -497,7 +513,7 @@
           a.appendChild(el("div", { class: "ph" }));
         }
         const b = el("div", { class: "b" });
-        b.append(el("span", { class: "n" }, it.title), el("span", { class: "p" }, `${t.from} ${it.price}`), el("span", { class: "v" }, t.view));
+        b.append(el("span", { class: "n", title: it.title || "" }, shortTitle(it.title)), el("span", { class: "p" }, `${t.from} ${it.price}`), el("span", { class: "v" }, t.view));
         a.appendChild(b);
         row.appendChild(a);
       }
@@ -572,9 +588,18 @@
         } else {
           btn.disabled = false; btn.textContent = t.submit;
           status.textContent = t.formError;
+          const mailBody = clipText(`${body}\n\n${t.name}: ${n}\n${t.email}: ${em}`, 1500);
+          const href = `mailto:info@arthena.se?subject=${encodeURIComponent(`${t.subject}: ${topic}`)}&body=${encodeURIComponent(mailBody)}`;
+          const old = box.querySelector("a.mail");
+          if (old) old.remove();
+          box.appendChild(el("a", { class: "btn mail", href }, t.mailApp));
         }
       });
       return box;
+    }
+
+    function clipText(text, max) {
+      return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
     }
 
     async function postContact({ name, email, subject, body }) {

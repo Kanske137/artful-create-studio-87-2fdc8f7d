@@ -4,8 +4,8 @@ import {
 } from "../../supabase/functions/_shared/chat/text.ts";
 import { orderCard, orderStage, verifyOrder } from "../../supabase/functions/_shared/chat/orders.ts";
 import {
-  buildKnowledgeText, formatPriceTable, knowledgeIsStale, occasionName, stripDeliveryClaims,
-  type StoreKnowledge,
+  buildKnowledgeText, formatPriceTable, KNOWLEDGE_VERSION, knowledgeIsStale, occasionName, shippingFor,
+  stripDeliveryClaims, type StoreKnowledge,
 } from "../../supabase/functions/_shared/chat/knowledge.ts";
 import { buildMarketContext, sanitizeReplyLinks } from "../../supabase/functions/_shared/chat/prompt.ts";
 
@@ -69,7 +69,7 @@ describe("kundchatt: orderspårning", () => {
 });
 
 const knowledge: StoreKnowledge = {
-  version: 1,
+  version: KNOWLEDGE_VERSION,
   builtAt: "2026-12-12T08:00:00Z",
   products: [
     {
@@ -84,6 +84,10 @@ const knowledge: StoreKnowledge = {
   articles: [{ handle: "guide", blog: "news", title: "Guide", excerpt: "Så väljer du storlek." }],
   discounts: [{ title: "Köp 2, få 15 %", summary: "15 % rabatt på hela ordern" }],
   titles: { de: { karttavla: "Karte als Poster" } },
+  shipping: {
+    sv: "Sverige: 49 kr. Fri frakt på order över 499 kr. Övriga EU: 59 kr.",
+    de: "Schweden: 49 SEK. Übrige EU: 59 SEK (ca. 5,40 €). Ruf an: 070-123 45 67. Gedruckt bei Gelato.",
+  },
   missing: [],
 };
 
@@ -161,5 +165,23 @@ describe("kundchatt: länkar och sammanhang", () => {
     expect(t).toContain("valuta EUR");
     expect(t).toContain("/de-de/pages/kundtjanst");
     expect(t).toContain("Karte als Poster");
+  });
+
+  it("fraktpolicyn följer kundens språk och land, utan telefon och tryckpartner", () => {
+    const de = shippingFor(knowledge, "de");
+    expect(de).toContain("ca. 5,40 €");
+    expect(de).not.toMatch(/070|gelato/i);
+    expect(shippingFor(knowledge, "fi")).toContain("49 kr");
+    const t = buildMarketContext({
+      locale: "de", country: "DE", currency: "EUR", root: "/de-de", today: "2026-12-12",
+      priceTable: "", localTitles: "", shipping: de,
+    });
+    expect(t).toContain("Fraktpolicy på tyska");
+    expect(t).toContain("raden för övriga EU gäller");
+    const se = buildMarketContext({
+      locale: "sv", country: "SE", currency: "SEK", root: "", today: "2026-12-12",
+      priceTable: "", localTitles: "", shipping: shippingFor(knowledge, "sv"),
+    });
+    expect(se).toContain("raden för Sverige gäller");
   });
 });

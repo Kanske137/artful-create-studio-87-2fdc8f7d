@@ -80,6 +80,24 @@ describe("kundchatt-widgeten", () => {
     expect(w.shadow.querySelector('a[href="/de-de/collections/karttavlor"]')).not.toBeNull();
   });
 
+  it("korten visar produktens namn utan SEO-undertiteln", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({
+      ok: true, conversationId: "c5",
+      message: { role: "assistant", parts: [{ type: "products", items: [
+        { handle: "natten-vi-traffades", title: "Die Nacht, in der wir uns trafen – personalisierte Sternenkarte", image: "", price: "10,95 €", url: "/de-de/products/natten-vi-traffades" },
+        { handle: "ab", title: "AB — kort", image: "", price: "10,95 €", url: "/de-de/products/ab" },
+      ] }] },
+    }));
+    const w = W.mount(host, config, { fetch: fetchMock });
+    await w.open();
+    await w.send("Sternenhimmel");
+    await flush();
+    const names = [...w.shadow.querySelectorAll(".card .n")] as HTMLElement[];
+    expect(names[0].textContent).toBe("Die Nacht, in der wir uns trafen");
+    expect(names[0].getAttribute("title")).toContain("personalisierte Sternenkarte");
+    expect(names[1].textContent).toBe("AB — kort");
+  });
+
   it("visar aldrig farliga länkar eller HTML från svaret", () => {
     const html = W.renderText('<img src=x onerror=alert(1)> [a](javascript:alert(1)) [b](https://evil.example) [c](/pages/kundtjanst)');
     expect(html).not.toContain("<img");
@@ -124,6 +142,35 @@ describe("kundchatt-widgeten", () => {
     expect(sent.get("contact[body]")).toContain("Mein Bild ist kaputt angekommen");
     expect(w.shadow.textContent).toContain("Danke!");
     expect(JSON.parse(fetchMock.mock.calls[2][1].body)).toMatchObject({ action: "escalated", conversationId: "c2" });
+  });
+
+  it("stoppas formuläret (t.ex. robotskydd) kan kunden öppna mejlappen med allt ifyllt", async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({
+        ok: true, conversationId: "c6",
+        message: { role: "assistant", parts: [{ type: "contact_form", topic: "custom_order", summary: "Hochzeitsschild" }] },
+      }))
+      .mockResolvedValueOnce({ ok: true, url: "https://www.arthena.se/challenge", redirected: true, json: async () => ({}) });
+    const w = W.mount(host, config, { fetch: fetchMock });
+    await w.open();
+    await w.send("Ich brauche ein Schild für unsere Hochzeit");
+    await flush();
+    const form = w.shadow.querySelector("form")!;
+    form.querySelector<HTMLInputElement>('input[name="name"]')!.value = "Anna";
+    form.querySelector<HTMLInputElement>('input[name="email"]')!.value = "anna@example.com";
+    form.dispatchEvent(new Event("submit", { cancelable: true }));
+    await flush();
+    await flush();
+
+    expect(w.shadow.querySelector('[role="status"]')!.textContent).toContain("info@arthena.se");
+    const mail = w.shadow.querySelector<HTMLAnchorElement>("a.mail")!;
+    const href = mail.getAttribute("href")!;
+    expect(href.startsWith("mailto:info@arthena.se?subject=")).toBe(true);
+    expect(decodeURIComponent(href)).toContain("Hochzeitsschild");
+    expect(decodeURIComponent(href)).toContain("anna@example.com");
+    expect(mail.textContent).toContain("Mail-App");
+    // Inget ärende markeras som skickat när formuläret stoppades.
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("visar orderstatus med steg och spårningslänk", async () => {

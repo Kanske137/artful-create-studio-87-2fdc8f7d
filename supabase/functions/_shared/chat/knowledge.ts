@@ -1,7 +1,10 @@
 // Kunskapsbasen för kundchatten: datatyper och texten Claude får läsa.
 // Rena funktioner (testas i vitest). Hämtningen från Shopify sker i chat/index.ts.
 
-import { clip, formatMoney, scrubStoreText } from "./text.ts";
+import { clip, formatMoney, scrubStoreText, type ChatLocale } from "./text.ts";
+
+/** Höjs när innehållet ändras, så att funktionen bygger om kunskapsbasen direkt. */
+export const KNOWLEDGE_VERSION = 2;
 
 export interface KProduct {
   handle: string;
@@ -20,7 +23,7 @@ export interface KArticle { handle: string; blog: string; title: string; excerpt
 export interface KDiscount { title: string; summary: string }
 
 export interface StoreKnowledge {
-  version: 1;
+  version: number;
   builtAt: string;
   products: KProduct[];
   collections: KCollection[];
@@ -30,6 +33,8 @@ export interface StoreKnowledge {
   discounts: KDiscount[];
   /** Produktnamn per språk: titles.de["karttavla"] = "Karte als Poster". */
   titles: Record<string, Record<string, string>>;
+  /** Fraktpolicyn per språk (sv, en, de, ...), som text. */
+  shipping?: Partial<Record<ChatLocale, string>>;
   /** Vilka delar som inte gick att läsa in (för felsökning). */
   missing: string[];
 }
@@ -162,4 +167,10 @@ export function knowledgeIsStale(builtAt: string | null | undefined, now = Date.
   if (!builtAt) return true;
   const t = Date.parse(builtAt);
   return !Number.isFinite(t) || now - t > 24 * 60 * 60 * 1000;
+}
+
+/** Fraktpolicyn på kundens språk, annars den svenska. Rensad från telefonnummer och leverantörsnamn. */
+export function shippingFor(k: StoreKnowledge, locale: ChatLocale): string {
+  const text = k.shipping?.[locale] || k.shipping?.sv || "";
+  return text ? clip(scrubStoreText(text), 2000) : "";
 }

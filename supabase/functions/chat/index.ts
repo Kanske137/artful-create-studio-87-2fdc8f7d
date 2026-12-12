@@ -20,7 +20,8 @@ import {
   toChatLocale, toCountry, toRootUrl, type ChatLocale,
 } from "../_shared/chat/text.ts";
 import {
-  buildKnowledgeText, formatLocalTitles, formatPriceTable, knowledgeIsStale, occasionName,
+  buildKnowledgeText, formatLocalTitles, formatPriceTable, KNOWLEDGE_VERSION, knowledgeIsStale, occasionName,
+  shippingFor,
   type KArticle, type KCollection, type KDiscount, type KPage, type KPolicy, type KProduct,
   type PriceVariant, type StoreKnowledge,
 } from "../_shared/chat/knowledge.ts";
@@ -240,7 +241,7 @@ async function send(sb: SupabaseClient, visitor: string, body: Record<string, un
 
   // Underlag till Claude.
   const kn = await getKnowledge(sb);
-  const prices = await getPrices(country);
+  const prices = await getPrices(country, locale);
   const system = [
     { type: "text", text: `${RULES}\n\n# UNDERLAG FRÅN BUTIKEN\n${kn.text}`, cache_control: { type: "ephemeral" } },
     {
@@ -249,6 +250,7 @@ async function send(sb: SupabaseClient, visitor: string, body: Record<string, un
         locale, country, currency: prices.currency, root, pagePath, productHandle,
         today: day, priceTable: formatPriceTable(prices.variants, locale),
         localTitles: formatLocalTitles(kn.k, locale),
+        shipping: shippingFor(kn.k, locale),
       }),
     },
   ];
@@ -476,24 +478,47 @@ async function productCards(handles: string[], c: ToolCtx): Promise<ProductCard[
 
 const priceCache = new Map<string, { at: number; variants: PriceVariant[]; currency: string }>();
 
-async function getPrices(country: string): Promise<{ variants: PriceVariant[]; currency: string }> {
-  const hit = priceCache.get(country);
+/**
+ * Prislistan för kundens land, med kundens språk på materialen och ramarna.
+ * Alternativen läses efter position (Produkttyp, Storlek, Utförande) eftersom
+ * namnen är översatta per marknad ("Storlek" heter "Größe" i Tyskland).
+ */
+async function getPrices(country: string, locale: ChatLocale): Promise<{ variants: PriceVariant[]; currency: string }> {
+  const key = `${country}:${locale}`;
+  const hit = priceCache.get(key);
   if (hit && Date.now() - hit.at < 3600_000) return hit;
-  try {
+  const run = async (language: string | null) => {
     const data = await storefront<any>(
-      `query Prices($country: CountryCode, $handle: String!) @inContext(country: $country, language: SV) {
-        product(handle: $handle) { variants(first: 100) { nodes {
-          availableForSale selectedOptions { name value } price { amount currencyCode } } } } }`,
-      { country, handle: PRICE_PRODUCT },
+      language
+        ? `query Prices($country: CountryCode, $language: LanguageCode, $handle: String!) @inContext(country: $country, language: $language) {
+            product(handle: $handle) { variants(first: 100) { nodes {
+              selectedOptions { value } price { amount currencyCode } } } } }`
+        : `query Prices($country: CountryCode, $handle: String!) @inContext(country: $country) {
+            product(handle: $handle) { variants(first: 100) { nodes {
+              selectedOptions { value } price { amount currencyCode } } } } }`,
+      language ? { country, language, handle: PRICE_PRODUCT } : { country, handle: PRICE_PRODUCT },
     );
     const nodes = data?.product?.variants?.nodes ?? [];
-    const variants: PriceVariant[] = nodes.map((v: any) => ({
-      options: Object.fromEntries(v.selectedOptions.map((o: any) => [o.name, o.value])),
-      amount: v.price.amount,
-      currency: v.price.currencyCode,
-    }));
-    const entry = { at: Date.now(), variants, currency: variants[0]?.currency ?? "SEK" };
-    priceCache.set(country, entry);
+    return nodes.map((v: any): PriceVariant => {
+      const [type, size, finish] = (v.selectedOptions ?? []).map((o: any) => String(o.value ?? ""));
+      return {
+        options: { Produkttyp: type ?? "", Storlek: size ?? "", ...(finish ? { "Utförande": finish } : {}) },
+        amount: v.price.amount,
+        currency: v.price.currencyCode,
+      };
+    });
+  };
+  try {
+    let variants: PriceVariant[] = [];
+    try {
+      variants = await run(LANG_CODE[locale]);
+    } catch (e) {
+      console.warn("[chat] prices with language failed, retrying", (e as Error).message.slice(0, 200));
+    }
+    if (!variants.length) variants = await run(null);
+    if (!variants.length) throw new Error("no price variants");
+    const entry = { at: Date.now(), variants, currency: variants[0].currency };
+    priceCache.set(key, entry);
     return entry;
   } catch (e) {
     console.warn("[chat] prices failed", (e as Error).message.slice(0, 200));
@@ -516,7 +541,7 @@ async function getKnowledge(sb: SupabaseClient): Promise<Knowledge> {
   if (knowledgeMem && Date.now() - knowledgeMem.at < 10 * 60_000) return knowledgeMem;
   const { data } = await sb.from("chat_knowledge").select("content").eq("key", "store").maybeSingle();
   let k = data?.content as StoreKnowledge | undefined;
-  if (!k || k.version !== 1) {
+  if (!k || k.version !== KNOWLEDGE_VERSION) {
     k = await syncKnowledge(sb);
   } else if (knowledgeIsStale(k.builtAt)) {
     background(
@@ -632,23 +657,32 @@ async function syncKnowledge(sb: SupabaseClient): Promise<StoreKnowledge> {
   }, []);
 
   const titles: Record<string, Record<string, string>> = {};
+  const shipping: Partial<Record<ChatLocale, string>> = {};
+  const svShipping = policies.find((p) => p.path.includes("shipping"));
+  if (svShipping) shipping.sv = svShipping.text;
   for (const loc of ["en", "da", "fi", "de", "fr"] as ChatLocale[]) {
-    titles[loc] = await attempt<Record<string, string>>(`titles_${loc}`, async () => {
+    const got = await attempt<{ titles: Record<string, string>; shipping: string }>(`lang_${loc}`, async () => {
       const d = await storefront<any>(
         `query T($language: LanguageCode) @inContext(language: $language) {
-          products(first: 100) { nodes { handle title } } }`,
+          products(first: 100) { nodes { handle title } }
+          shop { shippingPolicy { body } } }`,
         { language: LANG_CODE[loc] },
       );
-      return Object.fromEntries(d.products.nodes.map((p: any) => [p.handle, p.title]));
-    }, {});
+      return {
+        titles: Object.fromEntries(d.products.nodes.map((p: any) => [p.handle, p.title])),
+        shipping: htmlToText(d.shop?.shippingPolicy?.body ?? "", 2000),
+      };
+    }, { titles: {}, shipping: "" });
+    titles[loc] = got.titles;
+    if (got.shipping) shipping[loc] = got.shipping;
   }
 
   if (!products.length) throw new Error("knowledge: no products");
 
   const k: StoreKnowledge = {
-    version: 1,
+    version: KNOWLEDGE_VERSION,
     builtAt: new Date().toISOString(),
-    products, collections, pages, policies, articles, discounts, titles, missing,
+    products, collections, pages, policies, articles, discounts, titles, shipping, missing,
   };
   const { error } = await sb.from("chat_knowledge")
     .upsert({ key: "store", content: k, updated_at: k.builtAt });
