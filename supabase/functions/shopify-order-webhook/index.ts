@@ -3,6 +3,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import GELATO_SKU_MAP_JSON from "../_shared/gelato-sku-map.json" with { type: "json" };
 import { paidVariantMismatch } from "../_shared/variant-guard.ts";
+import { cancelGelatoGroup } from "../_shared/gelato-orders.ts";
+import { sendInternalMail } from "../_shared/internal-mail.ts";
+
+// En order som har avbokats (status "cancelled" i gelato_orders, satt av kundchatten
+// eller shopify-order-cancelled) skickas aldrig till Gelato. Alla uppdateringar nedan
+// lämnar därför avbokade rader orörda.
+const CANCELLED = "cancelled";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -139,7 +146,7 @@ async function processOrder(supabase: any, order: any) {
 
   if (!gelatoKey) {
     await supabase.from("gelato_orders").update({ status: "gelato_failed", error: "GELATO_API_KEY missing" })
-      .eq("shopify_order_id", shopifyOrderId);
+      .eq("shopify_order_id", shopifyOrderId).neq("status", CANCELLED);
     return;
   }
 
@@ -282,7 +289,7 @@ async function processOrder(supabase: any, order: any) {
     const error = `variant_mismatch — ${mismatchErrors.join(" | ")}`;
     console.warn(`[shopify-webhook] order ${shopifyOrderId} → pending_manual: ${error}`);
     await supabase.from("gelato_orders").update({ status: "pending_manual", error })
-      .eq("shopify_order_id", shopifyOrderId);
+      .eq("shopify_order_id", shopifyOrderId).neq("status", CANCELLED);
     if (shopifyDomain && shopifyToken) {
       await fetch(`https://${shopifyDomain}/admin/api/${SHOPIFY_API_VERSION}/graphql.json`, {
         method: "POST",
@@ -319,7 +326,7 @@ async function processOrder(supabase: any, order: any) {
       : [...skuErrors].join(" | ") || "no editor items in order";
     console.warn(`[shopify-webhook] order ${shopifyOrderId} → ${status}: ${error}`);
     await supabase.from("gelato_orders").update({ status, error })
-      .eq("shopify_order_id", shopifyOrderId);
+      .eq("shopify_order_id", shopifyOrderId).neq("status", CANCELLED);
     return;
   }
 
@@ -347,6 +354,14 @@ async function processOrder(supabase: any, order: any) {
 
   const partialErrors = [...printErrors, ...skuErrors];
 
+  // Sista kontroll: har ordern avbokats medan tryckfilerna förbereddes?
+  const { data: current } = await supabase.from("gelato_orders").select("status")
+    .eq("shopify_order_id", shopifyOrderId).maybeSingle();
+  if (current?.status === CANCELLED) {
+    console.log(`[shopify-webhook] order ${shopifyOrderId} avbokad före tryck: skickas inte till Gelato`);
+    return;
+  }
+
   try {
     const res = await fetch("https://order.gelatoapis.com/v4/orders", {
       method: "POST",
@@ -360,7 +375,7 @@ async function processOrder(supabase: any, order: any) {
         status: "gelato_failed",
         error: `${res.status}: ${JSON.stringify(json).slice(0, 800)}`,
         payload: gelatoBody,
-      }).eq("shopify_order_id", shopifyOrderId);
+      }).eq("shopify_order_id", shopifyOrderId).neq("status", CANCELLED);
 
       if (shopifyDomain && shopifyToken) {
         await fetch(`https://${shopifyDomain}/admin/api/${SHOPIFY_API_VERSION}/orders/${shopifyOrderId}.json`, {
@@ -372,16 +387,40 @@ async function processOrder(supabase: any, order: any) {
       return;
     }
     console.log(`[shopify-webhook] Gelato order submitted: ${json.id ?? json.orderId}`);
-    await supabase.from("gelato_orders").update({
+    const gelatoOrderId: string | null = json.id ?? json.orderId ?? null;
+    const { data: saved, error: saveErr } = await supabase.from("gelato_orders").update({
       status: "submitted",
-      gelato_order_id: json.id ?? json.orderId ?? null,
+      gelato_order_id: gelatoOrderId,
       payload: gelatoBody,
       error: partialErrors.length ? partialErrors.join(" | ") : null,
-    }).eq("shopify_order_id", shopifyOrderId);
+    }).eq("shopify_order_id", shopifyOrderId).neq("status", CANCELLED).select("id");
+    if (saveErr) console.error(`[shopify-webhook] order ${shopifyOrderId}: could not save Gelato id: ${saveErr.message}`);
+    // Ingen rad uppdaterad utan fel: kontrollera att det verkligen beror på en avbokning.
+    const cancelledMeanwhile = !saveErr && !saved?.length &&
+      (await supabase.from("gelato_orders").select("status").eq("shopify_order_id", shopifyOrderId).maybeSingle())
+        .data?.status === CANCELLED;
+    if (cancelledMeanwhile) {
+      // Ordern avbokades medan den skickades till Gelato: avboka den där direkt.
+      const g = gelatoOrderId ? await cancelGelatoGroup(gelatoKey, gelatoOrderId) : null;
+      console.warn(`[shopify-webhook] order ${shopifyOrderId} avbokad under överföringen → Gelato ${g?.outcome ?? "inget id"}`);
+      await supabase.from("gelato_orders").update({
+        gelato_order_id: gelatoOrderId,
+        payload: gelatoBody,
+        ...(g?.outcome === "cancelled" || g?.outcome === "already_cancelled" ? { last_status: "canceled" } : {}),
+        error: `avbokad medan ordern skickades till Gelato (Gelato: ${g?.outcome ?? "inget id"})`,
+      }).eq("shopify_order_id", shopifyOrderId);
+      if (g?.outcome !== "cancelled" && g?.outcome !== "already_cancelled") {
+        await sendInternalMail(
+          `ÅTGÄRD: order ${shopifyOrderName || shopifyOrderId} avbokad men skickad till Gelato`,
+          `Order ${shopifyOrderName || shopifyOrderId} avbokades medan den skickades till Gelato, och Gelato-ordern ` +
+            `${gelatoOrderId ?? "(okänt id)"} kunde inte avbokas automatiskt (${g?.outcome ?? "inget id"}). Avboka den i Gelatos panel.`,
+        );
+      }
+    }
   } catch (e) {
     await supabase.from("gelato_orders").update({
       status: "gelato_failed", error: String(e), payload: gelatoBody,
-    }).eq("shopify_order_id", shopifyOrderId);
+    }).eq("shopify_order_id", shopifyOrderId).neq("status", CANCELLED);
   }
 }
 
@@ -413,6 +452,18 @@ Deno.serve(async (req) => {
   );
 
   const shopifyOrderId = String(order.id);
+
+  // Redan avbokad i Shopify: spara raden som spärr och skicka ingenting till tryck.
+  if (order.cancelled_at) {
+    await supabase.from("gelato_orders").insert({
+      shopify_order_id: shopifyOrderId,
+      shopify_order_name: order.name ?? null,
+      status: CANCELLED,
+      error: "avbokad i Shopify innan ordern behandlades",
+    });
+    return new Response("cancelled", { status: 200, headers: corsHeaders });
+  }
+
   const { error: insertErr } = await supabase.from("gelato_orders").insert({
     shopify_order_id: shopifyOrderId,
     shopify_order_name: order.name ?? null,

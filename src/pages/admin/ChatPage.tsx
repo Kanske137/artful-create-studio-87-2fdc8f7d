@@ -10,11 +10,14 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  CANCEL_STATUS,
+  fetchChatCancellations,
   fetchChatConversations,
   fetchChatMessages,
   fetchChatReports,
   fetchChatTickets,
   recentTotals,
+  type ChatCancellation,
   type ChatConversation,
   type ChatMessage,
   type ChatReport,
@@ -162,9 +165,31 @@ function ConversationRow({ c }: { c: ChatConversation }) {
   );
 }
 
+function CancellationCard({ c }: { c: ChatCancellation }) {
+  const attention = c.status === "pending" || c.status === "error" || c.status === "processing";
+  return (
+    <div className="rounded-lg border bg-card p-4 space-y-1.5">
+      <div className="flex items-center gap-2 flex-wrap text-sm">
+        <span className="font-medium">{formatTime(c.createdAt)}</span>
+        <Badge variant="outline">{c.orderName}</Badge>
+        <Badge variant={attention ? "destructive" : c.status === "cancelled" ? "default" : "secondary"}>
+          {CANCEL_STATUS[c.status] ?? c.status}
+        </Badge>
+      </div>
+      <div className="text-xs text-muted-foreground space-y-0.5">
+        {c.gelatoStatus && <div>Gelato när kunden frågade: {c.gelatoStatus}</div>}
+        {c.gelatoResult && <div>Gelato: {c.gelatoResult}</div>}
+        {c.shopifyResult && <div>Shopify: {c.shopifyResult}</div>}
+        {c.error && <div>Fel: {c.error}</div>}
+      </div>
+    </div>
+  );
+}
+
 export default function ChatPage() {
   const [reports, setReports] = useState<ChatReport[]>([]);
   const [tickets, setTickets] = useState<ChatTicket[]>([]);
+  const [cancellations, setCancellations] = useState<ChatCancellation[]>([]);
   const [convs, setConvs] = useState<ChatConversation[]>([]);
   const [kind, setKind] = useState<"daily" | "weekly">("daily");
   const [loading, setLoading] = useState(true);
@@ -179,6 +204,7 @@ export default function ChatPage() {
       setConvs(c);
       // Ärendetabellen kan saknas tills migrationen är körd; resten av sidan ska fungera ändå.
       setTickets(await fetchChatTickets().catch(() => []));
+      setCancellations(await fetchChatCancellations().catch(() => []));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -249,6 +275,17 @@ export default function ChatPage() {
           )}
           <div className="space-y-3">
             {tickets.slice(0, 20).map((t) => <TicketCard key={t.id} t={t} />)}
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">Avbokningar från chatten</h2>
+          <p className="text-sm text-muted-foreground">
+            Kunden avbokar själv en order som inte har gått till tryck. Gelato avbokas först, sedan Shopify med full återbetalning.
+          </p>
+          {!loading && cancellations.length === 0 && <p className="text-sm text-muted-foreground">Inga avbokningar ännu.</p>}
+          <div className="space-y-3">
+            {cancellations.slice(0, 20).map((c) => <CancellationCard key={c.id} c={c} />)}
           </div>
         </section>
 

@@ -13,6 +13,8 @@
 // - Allt i Shadow DOM, så temats CSS och chattens CSS påverkar inte varandra.
 // - Länkar i svar tillåts bara som relativa sökvägar i butiken (servern
 //   kontrollerar dem också). Produkter visas som kort från servern.
+// - Avbokning: Anders kan bara visa en ruta (cancel_offer). Ordern avbokas först när
+//   kunden själv trycker på knappen, och servern kontrollerar då ordern igen.
 
 (function () {
   "use strict";
@@ -45,6 +47,18 @@
       orderHint: "Står i orderbekräftelsen, till exempel #1384.",
       orderInvalid: "Fyll i ordernumret, till exempel #1384.",
       nudge: "Behöver du hjälp? Fråga Anders", nudgeClose: "Stäng",
+      cancelTitle: "Avboka order {name}?",
+      cancelText: "Ordern har inte gått till tryck än och kan avbokas. Du får tillbaka hela beloppet till samma betalsätt. Avbokningen går inte att ångra.",
+      cancelYes: "Ja, avboka ordern", cancelNo: "Nej, behåll den", cancelWorking: "Avbokar…",
+      cancelOutcome: {
+        cancelled: "Order {name} är avbokad. Hela beloppet betalas tillbaka till samma betalsätt, och du får en bekräftelse via mejl.",
+        pending: "Vi har tagit emot din avbokning av order {name}. Kundtjänsten slutför den och mejlar dig.",
+        too_late: "Order {name} hann gå till tryck och kan inte avbokas längre.",
+        already_cancelled: "Order {name} är redan avbokad.",
+        expired: "Tiden för att bekräfta gick ut, och ordern är inte avbokad. Skriv till Anders igen om du vill avboka.",
+        kept: "Okej, order {name} ligger kvar.",
+        error: "Det gick inte att avboka just nu, och ordern är inte avbokad. Försök igen om en stund eller skicka ett ärende till kundtjänsten.",
+      },
       errRate: "Du har skickat många meddelanden i dag. Försök igen i morgon eller mejla info@arthena.se.",
       errLong: "Meddelandet är för långt. Korta ner det till högst 800 tecken.",
       errDown: "Chatten är inte tillgänglig just nu. Mejla oss på info@arthena.se så hjälper vi dig.",
@@ -79,6 +93,18 @@
       orderHint: "It's in your order confirmation, e.g. #1384.",
       orderInvalid: "Please enter your order number, e.g. #1384.",
       nudge: "Need help? Ask Anders", nudgeClose: "Close",
+      cancelTitle: "Cancel order {name}?",
+      cancelText: "Your order hasn't gone to print yet and can be cancelled. You'll get the full amount back to the same payment method. A cancellation can't be undone.",
+      cancelYes: "Yes, cancel the order", cancelNo: "No, keep it", cancelWorking: "Cancelling…",
+      cancelOutcome: {
+        cancelled: "Order {name} is cancelled. The full amount will be refunded to the same payment method, and you'll get a confirmation by email.",
+        pending: "We've received your cancellation of order {name}. Our customer service will complete it and email you.",
+        too_late: "Order {name} has already gone to print and can no longer be cancelled.",
+        already_cancelled: "Order {name} is already cancelled.",
+        expired: "The time to confirm ran out, and the order has not been cancelled. Write to Anders again if you want to cancel.",
+        kept: "OK, order {name} stays as it is.",
+        error: "The order couldn't be cancelled right now and has not been cancelled. Please try again shortly or send a request to customer service.",
+      },
       errRate: "You have sent many messages today. Please try again tomorrow or email info@arthena.se.",
       errLong: "Your message is too long. Please keep it under 800 characters.",
       errDown: "The chat isn't available right now. Email us at info@arthena.se and we'll help you.",
@@ -113,6 +139,18 @@
       orderHint: "Det står i ordrebekræftelsen, for eksempel #1384.",
       orderInvalid: "Udfyld ordrenummeret, for eksempel #1384.",
       nudge: "Brug for hjælp? Spørg Anders", nudgeClose: "Luk",
+      cancelTitle: "Annuller ordre {name}?",
+      cancelText: "Ordren er ikke gået til tryk endnu og kan annulleres. Du får hele beløbet tilbage via samme betalingsmetode. En annullering kan ikke fortrydes.",
+      cancelYes: "Ja, annuller ordren", cancelNo: "Nej, behold den", cancelWorking: "Annullerer…",
+      cancelOutcome: {
+        cancelled: "Ordre {name} er annulleret. Hele beløbet bliver betalt tilbage via samme betalingsmetode, og du får en bekræftelse på e-mail.",
+        pending: "Vi har modtaget din annullering af ordre {name}. Vores kundeservice gør den færdig og skriver til dig på e-mail.",
+        too_late: "Ordre {name} er allerede gået til tryk og kan ikke længere annulleres.",
+        already_cancelled: "Ordre {name} er allerede annulleret.",
+        expired: "Tiden til at bekræfte er gået, og ordren er ikke annulleret. Skriv til Anders igen, hvis du vil annullere.",
+        kept: "Okay, ordre {name} er uændret.",
+        error: "Ordren kunne ikke annulleres lige nu og er ikke annulleret. Prøv igen om lidt, eller send en henvendelse til kundeservice.",
+      },
       errRate: "Du har sendt mange beskeder i dag. Prøv igen i morgen, eller skriv til info@arthena.se.",
       errLong: "Beskeden er for lang. Gør den kortere end 800 tegn.",
       errDown: "Chatten er ikke tilgængelig lige nu. Skriv til info@arthena.se, så hjælper vi dig.",
@@ -147,6 +185,18 @@
       orderHint: "Löytyy tilausvahvistuksesta, esimerkiksi #1384.",
       orderInvalid: "Täytä tilausnumero, esimerkiksi #1384.",
       nudge: "Tarvitsetko apua? Kysy Andersilta", nudgeClose: "Sulje",
+      cancelTitle: "Perutaanko tilaus {name}?",
+      cancelText: "Tilaus ei ole vielä mennyt painoon, joten sen voi perua. Saat koko summan takaisin samalle maksutavalle. Peruutusta ei voi jälkikäteen kumota.",
+      cancelYes: "Kyllä, peru tilaus", cancelNo: "Ei, pidä tilaus", cancelWorking: "Perutaan…",
+      cancelOutcome: {
+        cancelled: "Tilaus {name} on peruttu. Koko summa palautetaan samalle maksutavalle, ja saat vahvistuksen sähköpostiisi.",
+        pending: "Olemme vastaanottaneet tilauksen {name} peruutuksen. Asiakaspalvelumme viimeistelee sen ja ilmoittaa sinulle sähköpostitse.",
+        too_late: "Tilaus {name} on jo mennyt painoon, eikä sitä voi enää perua.",
+        already_cancelled: "Tilaus {name} on jo peruttu.",
+        expired: "Vahvistusaika päättyi, eikä tilausta ole peruttu. Kirjoita Andersille uudelleen, jos haluat perua tilauksen.",
+        kept: "Selvä, tilaus {name} pysyy ennallaan.",
+        error: "Tilausta ei voitu perua juuri nyt, eikä sitä ole peruttu. Yritä hetken päästä uudelleen tai lähetä viesti asiakaspalveluun.",
+      },
       errRate: "Olet lähettänyt tänään paljon viestejä. Yritä huomenna uudelleen tai kirjoita osoitteeseen info@arthena.se.",
       errLong: "Viesti on liian pitkä. Lyhennä se alle 800 merkkiin.",
       errDown: "Chat ei ole juuri nyt käytettävissä. Kirjoita osoitteeseen info@arthena.se, niin autamme.",
@@ -181,6 +231,18 @@
       orderHint: "Steht in deiner Bestellbestätigung, zum Beispiel #1384.",
       orderInvalid: "Bitte gib deine Bestellnummer ein, zum Beispiel #1384.",
       nudge: "Brauchst du Hilfe? Frag Anders", nudgeClose: "Schließen",
+      cancelTitle: "Bestellung {name} stornieren?",
+      cancelText: "Deine Bestellung ist noch nicht im Druck und kann storniert werden. Du bekommst den vollen Betrag über dieselbe Zahlungsart zurück. Eine Stornierung lässt sich nicht rückgängig machen.",
+      cancelYes: "Ja, Bestellung stornieren", cancelNo: "Nein, behalten", cancelWorking: "Wird storniert…",
+      cancelOutcome: {
+        cancelled: "Bestellung {name} ist storniert. Der volle Betrag wird über dieselbe Zahlungsart erstattet, und du bekommst eine Bestätigung per E-Mail.",
+        pending: "Wir haben deine Stornierung der Bestellung {name} erhalten. Unser Kundenservice schließt sie ab und meldet sich per E-Mail.",
+        too_late: "Bestellung {name} ist schon im Druck und kann nicht mehr storniert werden.",
+        already_cancelled: "Bestellung {name} ist bereits storniert.",
+        expired: "Die Zeit zum Bestätigen ist abgelaufen, und die Bestellung ist nicht storniert. Schreib Anders noch einmal, wenn du stornieren möchtest.",
+        kept: "Alles klar, Bestellung {name} bleibt bestehen.",
+        error: "Die Bestellung konnte gerade nicht storniert werden und ist nicht storniert. Versuch es gleich noch einmal oder schick eine Anfrage an den Kundenservice.",
+      },
       errRate: "Du hast heute viele Nachrichten gesendet. Versuch es morgen wieder oder schreib an info@arthena.se.",
       errLong: "Die Nachricht ist zu lang. Bitte kürze sie auf höchstens 800 Zeichen.",
       errDown: "Der Chat ist gerade nicht verfügbar. Schreib uns an info@arthena.se, wir helfen dir gern.",
@@ -215,6 +277,18 @@
       orderHint: "Il figure dans votre confirmation de commande, par exemple #1384.",
       orderInvalid: "Veuillez saisir votre numéro de commande, par exemple #1384.",
       nudge: "Besoin d'aide ? Demandez à Anders", nudgeClose: "Fermer",
+      cancelTitle: "Annuler la commande {name} ?",
+      cancelText: "Votre commande n'est pas encore partie à l'impression et peut être annulée. Le montant total vous sera remboursé sur le même moyen de paiement. Une annulation est définitive.",
+      cancelYes: "Oui, annuler la commande", cancelNo: "Non, la conserver", cancelWorking: "Annulation…",
+      cancelOutcome: {
+        cancelled: "La commande {name} est annulée. Le montant total sera remboursé sur le même moyen de paiement, et vous recevrez une confirmation par e-mail.",
+        pending: "Nous avons bien reçu l'annulation de la commande {name}. Notre service client la finalise et vous écrira par e-mail.",
+        too_late: "La commande {name} est déjà partie à l'impression et ne peut plus être annulée.",
+        already_cancelled: "La commande {name} est déjà annulée.",
+        expired: "Le délai de confirmation a expiré et la commande n'est pas annulée. Écrivez à nouveau à Anders si vous souhaitez annuler.",
+        kept: "Entendu, la commande {name} est maintenue.",
+        error: "La commande n'a pas pu être annulée pour le moment et n'est pas annulée. Réessayez dans un instant ou envoyez une demande au service client.",
+      },
       errRate: "Vous avez envoyé beaucoup de messages aujourd'hui. Réessayez demain ou écrivez à info@arthena.se.",
       errLong: "Votre message est trop long. Limitez-le à 800 caractères.",
       errDown: "Le chat n'est pas disponible pour le moment. Écrivez-nous à info@arthena.se, nous vous aiderons.",
@@ -462,6 +536,9 @@
   .files li button svg { width: 14px; height: 14px; }
   .btn.sm { padding: 7px 12px; font-size: 12px; }
   form .hint { font-size: 12px; color: #52525b; margin-top: 4px; }
+  .box .lead { margin: 0; font-size: 13px; color: #3f3f46; }
+  .box .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .box .actions + .small { margin-top: 8px; }
   .nudge { position: fixed; right: 72px; bottom: calc(var(--ac-bottom, 16px) + 6px); z-index: 9000; display: flex; align-items: center; gap: 2px;
     max-width: min(270px, calc(100vw - 96px)); background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 18px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, .10); padding: 2px 3px 2px 13px; animation: ac-in .25s ease; }
@@ -510,6 +587,8 @@
       key: storageGet(KEY_STORE),
       conversationId: storageGet(CONV_STORE),
       transcript: [],
+      // Avbokningar (id) som redan har ett resultat i chatten.
+      cancelAnswered: new Set(),
     };
 
     const launcher = el("button", { class: "launcher", type: "button", "aria-label": t.launcher, "aria-expanded": "false" });
@@ -677,6 +756,10 @@
         }
         if (r.messages?.length) {
           list.querySelector(".chips")?.remove();
+          // Avbokningar som redan är avgjorda visas bara med sitt resultat.
+          for (const m of r.messages) {
+            for (const p of m.parts || []) if (p.type === "cancel_result" && p.id) state.cancelAnswered.add(p.id);
+          }
           for (const m of r.messages) renderMessage(m.role, m.parts, false);
         }
       } catch { /* tyst, chatten fungerar ändå */ }
@@ -693,6 +776,10 @@
           list.appendChild(productCards(p.items || []));
         } else if (p.type === "order") {
           list.appendChild(orderBox(p));
+        } else if (p.type === "cancel_offer") {
+          if (p.id && !state.cancelAnswered.has(p.id)) list.appendChild(cancelOffer(p));
+        } else if (p.type === "cancel_result") {
+          list.appendChild(cancelResult(p));
         } else if (p.type === "contact_form") {
           if (live) {
             list.appendChild(contactForm(p));
@@ -755,6 +842,82 @@
         box.appendChild(el("div", { class: "small" }, `${t.trackingNo}: ${o.tracking.number}`));
       }
       return box;
+    }
+
+    function fillName(text, name) {
+      return String(text).replace("{name}", String(name || ""));
+    }
+
+    /**
+     * Rutan där kunden själv bekräftar en avbokning (från verktyget cancel_order).
+     * Inget avbokas förrän kunden trycker på knappen; servern kontrollerar ordern igen.
+     */
+    function cancelOffer(p) {
+      const box = el("div", { class: "box" });
+      box.appendChild(el("h4", {}, fillName(t.cancelTitle, p.name)));
+      const expired = !(Date.parse(p.expiresAt) > Date.now());
+      if (expired) {
+        box.appendChild(el("p", { class: "lead" }, fillName(t.cancelOutcome.expired, p.name)));
+        return box;
+      }
+      box.appendChild(el("p", { class: "lead" }, t.cancelText));
+      const actions = el("div", { class: "actions" });
+      const yes = el("button", { class: "btn", type: "button" }, t.cancelYes);
+      const no = el("button", { class: "btn ghost", type: "button" }, t.cancelNo);
+      actions.append(yes, no);
+      box.appendChild(actions);
+      const status = el("div", { class: "small", role: "status" });
+      box.appendChild(status);
+
+      async function decide(decline) {
+        yes.disabled = true;
+        no.disabled = true;
+        status.textContent = decline ? "" : t.cancelWorking;
+        try {
+          const r = await api({
+            action: "cancel", key: state.key, conversationId: state.conversationId, cancellationId: p.id,
+            ...(decline ? { decline: true } : {}),
+          });
+          if (r && r.ok && r.part) {
+            state.cancelAnswered.add(p.id);
+            actions.remove();
+            status.remove();
+            box.after(cancelResult(r.part));
+          } else if (r && r.code === "busy") {
+            status.textContent = t.cancelWorking;
+          } else {
+            yes.disabled = false;
+            no.disabled = false;
+            status.textContent = fillName(t.cancelOutcome.error, p.name);
+          }
+        } catch {
+          yes.disabled = false;
+          no.disabled = false;
+          status.textContent = t.errNet;
+        }
+        scrollDown();
+      }
+      yes.addEventListener("click", () => decide(false));
+      no.addEventListener("click", () => decide(true));
+      return box;
+    }
+
+    /** Resultatet av en avbokning, som ett svar från Anders. */
+    function cancelResult(p) {
+      const outcome = t.cancelOutcome[p.outcome] ? p.outcome : "error";
+      const text = fillName(t.cancelOutcome[outcome], p.name);
+      const wrap = el("div", { class: "msg bot" }, text);
+      state.transcript.push(`${t.bot}: ${text}`);
+      if (outcome !== "error") return wrap;
+      // Gick det inte: erbjud formuläret till kundtjänsten med ordernumret ifyllt.
+      const frag = document.createDocumentFragment();
+      const b = el("button", { class: "btn ghost reopen", type: "button" }, t.formReopen);
+      b.addEventListener("click", () => {
+        b.replaceWith(contactForm({ topic: "order_change", summary: "", orderNumber: p.name }));
+        scrollDown();
+      });
+      frag.append(wrap, b);
+      return frag;
     }
 
     function contactForm(p) {
@@ -969,6 +1132,7 @@
       state.conversationId = null;
       state.transcript = [];
       state.lastOrder = null;
+      state.cancelAnswered = new Set();
       dot.hidden = true;
       list.textContent = "";
       greet();

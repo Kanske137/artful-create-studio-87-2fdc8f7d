@@ -435,4 +435,114 @@ describe("kundchatt-widgeten", () => {
     expect(w.shadow.querySelector(".list")!.textContent).toContain("Hej! Jag heter Anders");
     expect(fetchMock.mock.calls.some((c) => JSON.parse(c[1].body).action === "clear")).toBe(true);
   });
+  describe("avbokning", () => {
+    const sv = { ...config, locale: "sv", root: "/" };
+    const future = () => new Date(Date.now() + 10 * 60_000).toISOString();
+    const offerReply = (expiresAt = future()) => jsonResponse({
+      ok: true, conversationId: "c9",
+      message: { role: "assistant", parts: [
+        { type: "text", text: "Ordern har inte gått till tryck. Bekräfta i rutan." },
+        { type: "cancel_offer", id: "11111111-2222-4333-8444-555555555555", name: "#1384", expiresAt },
+      ] },
+    });
+
+    it("rutan avbokar först när kunden trycker på knappen", async () => {
+      fetchMock
+        .mockResolvedValueOnce(offerReply())
+        .mockResolvedValueOnce(jsonResponse({ ok: true, outcome: "cancelled", part: { type: "cancel_result", id: "11111111-2222-4333-8444-555555555555", name: "#1384", outcome: "cancelled" } }));
+      const w = W.mount(host, sv, { fetch: fetchMock });
+      await w.open();
+      await w.send("Jag vill avboka #1384, anna@example.com");
+      await flush();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const box = [...w.shadow.querySelectorAll(".box")].find((b) => b.textContent!.includes("Avboka order #1384?"))!;
+      expect(box.textContent).toContain("hela beloppet");
+      expect(box.textContent).toContain("går inte att ångra");
+      // Rutan ligger efter Anders text.
+      expect(w.shadow.querySelector(".list")!.lastElementChild).toBe(box);
+
+      const [yes] = [...box.querySelectorAll("button")] as HTMLButtonElement[];
+      expect(yes.textContent).toBe("Ja, avboka ordern");
+      yes.click();
+      await flush();
+      await flush();
+      const body = JSON.parse(fetchMock.mock.calls[1][1].body);
+      expect(body).toMatchObject({ action: "cancel", conversationId: "c9", cancellationId: "11111111-2222-4333-8444-555555555555" });
+      expect(body.decline).toBeUndefined();
+      expect(box.querySelector("button")).toBeNull();
+      expect(w.shadow.querySelector(".list")!.textContent).toContain("Order #1384 är avbokad.");
+    });
+
+    it("Nej behåller ordern och säger det till servern", async () => {
+      fetchMock
+        .mockResolvedValueOnce(offerReply())
+        .mockResolvedValueOnce(jsonResponse({ ok: true, outcome: "kept", part: { type: "cancel_result", id: "11111111-2222-4333-8444-555555555555", name: "#1384", outcome: "kept" } }));
+      const w = W.mount(host, sv, { fetch: fetchMock });
+      await w.open();
+      await w.send("Avboka #1384");
+      await flush();
+      const no = [...w.shadow.querySelectorAll(".box button")].find((b) => b.textContent === "Nej, behåll den") as HTMLButtonElement;
+      no.click();
+      await flush();
+      await flush();
+      expect(JSON.parse(fetchMock.mock.calls[1][1].body).decline).toBe(true);
+      expect(w.shadow.querySelector(".list")!.textContent).toContain("order #1384 ligger kvar");
+    });
+
+    it("fel: ordern är inte avbokad, knapparna går att trycka igen", async () => {
+      fetchMock
+        .mockResolvedValueOnce(offerReply())
+        .mockResolvedValueOnce(jsonResponse({ ok: false, code: "error" }));
+      const w = W.mount(host, sv, { fetch: fetchMock });
+      await w.open();
+      await w.send("Avboka #1384");
+      await flush();
+      const yes = w.shadow.querySelector(".box .actions .btn") as HTMLButtonElement;
+      yes.click();
+      await flush();
+      await flush();
+      expect(yes.disabled).toBe(false);
+      expect(w.shadow.querySelector(".box [role=status]")!.textContent).toContain("inte avbokad");
+    });
+
+    it("för sent och tekniskt fel visas på kundens språk, med formuläret vid fel", async () => {
+      fetchMock
+        .mockResolvedValueOnce(offerReply())
+        .mockResolvedValueOnce(jsonResponse({ ok: true, outcome: "error", part: { type: "cancel_result", id: "11111111-2222-4333-8444-555555555555", name: "#1384", outcome: "error" } }));
+      const w = W.mount(host, config, { fetch: fetchMock });
+      await w.open();
+      await w.send("Bestellung #1384 stornieren");
+      await flush();
+      expect(w.shadow.querySelector(".box h4")!.textContent).toBe("Bestellung #1384 stornieren?");
+      (w.shadow.querySelector(".box .actions .btn") as HTMLButtonElement).click();
+      await flush();
+      await flush();
+      expect(w.shadow.querySelector(".list")!.textContent).toContain("ist nicht storniert");
+      const reopen = w.shadow.querySelector("button.reopen") as HTMLButtonElement;
+      reopen.click();
+      const order = w.shadow.querySelector('form input[name="order"]') as HTMLInputElement;
+      expect(order.value).toBe("#1384");
+    });
+
+    it("efter sidbyte: avgjorda rutor visar bara resultatet och utgångna rutor saknar knappar", async () => {
+      localStorage.setItem("arthena_chat_key", "abcdefghijklmnopqrstuvwx");
+      fetchMock.mockResolvedValueOnce(jsonResponse({
+        ok: true, conversationId: "c9",
+        messages: [
+          { role: "assistant", parts: [{ type: "cancel_offer", id: "aaaaaaaa-2222-4333-8444-555555555555", name: "#1384", expiresAt: future() }] },
+          { role: "assistant", parts: [{ type: "cancel_result", id: "aaaaaaaa-2222-4333-8444-555555555555", name: "#1384", outcome: "too_late" }] },
+          { role: "assistant", parts: [{ type: "cancel_offer", id: "bbbbbbbb-2222-4333-8444-555555555555", name: "#1390", expiresAt: new Date(Date.now() - 1000).toISOString() }] },
+        ],
+      }));
+      const w = W.mount(host, sv, { fetch: fetchMock });
+      await w.open();
+      await flush();
+      const text = w.shadow.querySelector(".list")!.textContent!;
+      expect(text).not.toContain("Avboka order #1384?");
+      expect(text).toContain("Order #1384 hann gå till tryck");
+      expect(text).toContain("Avboka order #1390?");
+      expect(text).toContain("Tiden för att bekräfta gick ut");
+      expect(w.shadow.querySelector(".box .actions")).toBeNull();
+    });
+  });
 });

@@ -28,10 +28,14 @@ describe("admin: kundchatt", () => {
       { type: "products", items: [{ handle: "karttavla" }, { handle: "husposter" }] },
       { type: "order", name: "#1384", stage: "shipped" },
       { type: "contact_form", topic: "damage", summary: "Trasig" },
+      { type: "cancel_offer", id: "x", name: "#1390", expiresAt: "2026-12-12T12:00:00Z" },
+      { type: "cancel_result", id: "x", name: "#1390", outcome: "too_late" },
     ]).map((c) => c.label)).toEqual([
       "Produktkort: karttavla, husposter",
       "Orderstatus #1384: shipped",
       "Kundtjänstformulär (damage)",
+      "Avbokningsruta #1390",
+      "Avbokning #1390: För sent, redan i tryck",
     ]);
     expect(summarizeCards(null)).toEqual([]);
   });

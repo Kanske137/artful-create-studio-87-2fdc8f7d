@@ -112,6 +112,10 @@ export function summarizeCards(cards: unknown): ChatCardSummary[] {
       out.push({ type: "order", label: `Orderstatus ${String(c.name ?? "")}: ${String(c.stage ?? "")}`.trim() });
     } else if (c?.type === "contact_form") {
       out.push({ type: "contact_form", label: `Kundtjänstformulär (${String(c.topic ?? "other")})` });
+    } else if (c?.type === "cancel_offer") {
+      out.push({ type: "cancel_offer", label: `Avbokningsruta ${String(c.name ?? "")}`.trim() });
+    } else if (c?.type === "cancel_result") {
+      out.push({ type: "cancel_result", label: `Avbokning ${String(c.name ?? "")}: ${CANCEL_STATUS[String(c.outcome)] ?? String(c.outcome ?? "")}` });
     }
   }
   return out;
@@ -180,16 +184,21 @@ interface TicketRow {
   order_number?: string | null;
 }
 
-type UntypedQuery = {
-  select: (cols: string) => UntypedQuery;
-  order: (col: string, opts: { ascending: boolean }) => UntypedQuery;
-  limit: (n: number) => Promise<{ data: TicketRow[] | null; error: { message: string } | null }>;
+type UntypedQuery<R> = {
+  select: (cols: string) => UntypedQuery<R>;
+  order: (col: string, opts: { ascending: boolean }) => UntypedQuery<R>;
+  limit: (n: number) => Promise<{ data: R[] | null; error: { message: string } | null }>;
 };
+
+/** Tabeller som ännu inte finns i den genererade Database-typen. */
+function untyped<R>(table: string): UntypedQuery<R> {
+  return (supabase as unknown as { from: (t: string) => UntypedQuery<R> }).from(table);
+}
 
 /** Ärenden från formuläret i chatten (tabellen chat_tickets, migration 20261212170000). */
 export async function fetchChatTickets(limit = 50): Promise<ChatTicket[]> {
   // Tabellen finns ännu inte i den genererade Database-typen, därav den otypade vyn av klienten.
-  const table = (supabase as unknown as { from: (t: string) => UntypedQuery }).from("chat_tickets");
+  const table = untyped<TicketRow>("chat_tickets");
   const { data, error } = await table
     // Alla kolumner, så att sidan fungerar även innan kolumnen order_number finns.
     .select("*")
@@ -212,3 +221,60 @@ export async function fetchChatTickets(limit = 50): Promise<ChatTicket[]> {
   }));
 }
 
+
+/** Svenska namn på avbokningarnas status (tabellen chat_cancellations). */
+export const CANCEL_STATUS: Record<string, string> = {
+  offered: "Erbjuden, inte bekräftad",
+  processing: "Pågår",
+  cancelled: "Avbokad",
+  pending: "Kräver åtgärd",
+  too_late: "För sent, redan i tryck",
+  already_cancelled: "Redan avbokad",
+  expired: "Tiden gick ut",
+  kept: "Kunden behöll ordern",
+  error: "Misslyckades",
+};
+
+export interface ChatCancellation {
+  id: string;
+  createdAt: string;
+  orderName: string;
+  status: string;
+  gelatoStatus: string | null;
+  gelatoResult: string | null;
+  shopifyResult: string | null;
+  error: string | null;
+  emailStatus: string | null;
+}
+
+interface CancellationRow {
+  id: string;
+  created_at: string;
+  order_name: string;
+  status: string;
+  gelato_status: string | null;
+  gelato_result: string | null;
+  shopify_result: string | null;
+  error: string | null;
+  email_status: string | null;
+}
+
+/** Avbokningar i chatten (tabellen chat_cancellations, migration 20261212210000). */
+export async function fetchChatCancellations(limit = 30): Promise<ChatCancellation[]> {
+  const { data, error } = await untyped<CancellationRow>("chat_cancellations")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((c) => ({
+    id: c.id,
+    createdAt: c.created_at,
+    orderName: c.order_name,
+    status: c.status,
+    gelatoStatus: c.gelato_status,
+    gelatoResult: c.gelato_result,
+    shopifyResult: c.shopify_result,
+    error: c.error,
+    emailStatus: c.email_status,
+  }));
+}

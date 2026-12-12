@@ -10,7 +10,11 @@ import { sameEmail } from "./text.ts";
 export type OrderStage = "received" | "production" | "shipped" | "delivered" | "cancelled";
 
 export interface OrderRow {
+  id?: string | null;
   shopify_order_name?: string | null;
+  shopify_order_id?: string | null;
+  shopify_order_gid?: string | null;
+  gelato_order_id?: string | null;
   status?: string | null;
   last_status?: string | null;
   tracking_code?: string | null;

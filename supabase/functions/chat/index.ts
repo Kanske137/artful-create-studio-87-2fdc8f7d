@@ -10,12 +10,22 @@
 //   clear      kunden rensar chatten (kopplas loss från nyckeln, raderas efter 90 dagar)
 //   escalated  kunden har skickat ärendeformuläret (äldre widget)
 //   ticket     ärendeformuläret: sparas och mejlas till kundtjänsten (bilder som bilagor)
+//   cancel     kunden bekräftar (eller avböjer) avbokningen i rutan från cancel_order:
+//              avbokar hos Gelato och sedan i Shopify med full återbetalning
 //
 // Hemligheter: ANTHROPIC_API_KEY (krävs), CHAT_MODEL (valfri, standard Haiku 5.5),
-// SHOPIFY_STOREFRONT_ACCESS_TOKEN (finns), Shopify Admin via _shared/shopify-admin.ts.
+// SHOPIFY_STOREFRONT_ACCESS_TOKEN (finns), Shopify Admin via _shared/shopify-admin.ts,
+// GELATO_API_KEY (finns, för avbokning), RESEND_API_KEY (mejl till kundtjänsten).
 
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
 import { shopifyAdmin, getShopifyDomain } from "../_shared/shopify-admin.ts";
+import { cancelGelatoGroup, checkGelatoGroup, type GroupCancel } from "../_shared/gelato-orders.ts";
+import { mailFrom, mailTo, sendInternalMail } from "../_shared/internal-mail.ts";
+import {
+  CANCEL_OFFER_MINUTES, cancelEmail, cancelNote, cancelPrecheck, cancelToolFacts, confirmOutcome,
+  shouldCancelInShopify,
+  type CancelOfferPart, type CancelOutcome, type CancelResultPart, type CancelToolState, type ShopifyCancel,
+} from "../_shared/chat/cancel.ts";
 import {
   clip, formatMoney, htmlToText, isSafeHandle, normalizeOrderNumber, redactForLog,
   toChatLocale, toCountry, toRootUrl, type ChatLocale,
@@ -148,6 +158,8 @@ Deno.serve(async (req) => {
         return json(await send(sb, visitor, body, req), 200, cors);
       case "ticket":
         return json(await ticket(sb, visitor, body, req), 200, cors);
+      case "cancel":
+        return json(await confirmCancel(sb, visitor, body), 200, cors);
       default:
         return json({ ok: false, code: "bad_action" }, 400, cors);
     }
@@ -165,7 +177,9 @@ type Part =
   | { type: "text"; text: string }
   | { type: "products"; items: ProductCard[] }
   | ReturnType<typeof orderCard>
-  | { type: "contact_form"; topic: string; summary: string; orderNumber?: string };
+  | { type: "contact_form"; topic: string; summary: string; orderNumber?: string }
+  | CancelOfferPart
+  | CancelResultPart;
 
 interface ProductCard {
   handle: string;
@@ -317,6 +331,9 @@ async function send(sb: SupabaseClient, visitor: string, body: Record<string, un
   }
 
   if (!parts.length) parts.push({ type: "text", text: fallbackText(locale) });
+  // Avbokningsrutan (med knapparna) visas sist, efter Anders text.
+  const offers = parts.filter((p) => p.type === "cancel_offer");
+  if (offers.length) parts.splice(0, parts.length, ...parts.filter((p) => p.type !== "cancel_offer"), ...offers);
 
   const visibleText = parts.filter((p) => p.type === "text").map((p) => (p as { text: string }).text).join("\n\n");
   const modelText = [visibleText, ...notes.map((n) => `[${n}]`)].filter(Boolean).join("\n");
@@ -459,8 +476,8 @@ async function sendTicketEmail(
   const key = Deno.env.get("RESEND_API_KEY");
   if (!key) return { status: "skipped", imagesSent: false };
   // Utan verifierad domän får Resends testavsändare bara skicka till kontots egen adress.
-  const from = Deno.env.get("TICKET_FROM") || "Arthena kundchatt <onboarding@resend.dev>";
-  const to = Deno.env.get("TICKET_TO") || "info@arthena.se";
+  const from = mailFrom();
+  const to = mailTo();
   const post = (text: string, withImages: boolean) => fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
@@ -601,6 +618,29 @@ async function runTool(
     return { forModel: orderFactsForModel(card), part: card, note: `Orderstatus ${nameNo}: ${card.stage}`, orderLookup: true };
   }
 
+  if (name === "cancel_order") {
+    const hour = new Date().toISOString().slice(0, 13);
+    if (!(await rateHit(sb, `order:${visitor}:${hour}`, LIMITS.orderLookupsPerHour, 3600))) {
+      return { forModel: "För många orderuppslag den senaste timmen. Erbjud kontaktformuläret.", isError: true, orderLookup: true };
+    }
+    const nameNo = normalizeOrderNumber(input.order_number);
+    const email = String(input.email ?? "").trim();
+    if (!nameNo || !email.includes("@")) {
+      return { forModel: "Ordernummer eller mejl saknas eller ser fel ut. Be kunden om båda.", isError: true, orderLookup: true };
+    }
+    const row = verifyOrder(await findOrder(sb, nameNo), email);
+    if (!row) {
+      return { forModel: `Ingen order hittades med ordernummer ${nameNo} och den mejladressen.`, orderLookup: true, note: `Avbokning ${nameNo}: ingen träff` };
+    }
+    const offer = await offerCancellation(sb, visitor, conversationId, nameNo, row);
+    return {
+      forModel: cancelToolFacts(nameNo, offer.state),
+      ...(offer.part ? { part: offer.part } : {}),
+      note: offer.state === "offered" ? `Avbokningsruta visad för ${nameNo} (inte avbokad än)` : `Avbokning ${nameNo}: ${offer.state}`,
+      orderLookup: true,
+    };
+  }
+
   if (name === "open_contact_form") {
     const topic = ["damage", "custom_order", "order_change", "payment", "other"].includes(String(input.topic))
       ? String(input.topic) : "other";
@@ -617,11 +657,227 @@ async function runTool(
 }
 
 async function findOrder(sb: SupabaseClient, name: string): Promise<OrderRow | null> {
-  const cols = "shopify_order_name, status, last_status, tracking_code, tracking_url, carrier, fulfilled_at, delivered_at, created_at, payload";
+  const cols = "id, shopify_order_name, shopify_order_id, shopify_order_gid, gelato_order_id, status, last_status, " +
+    "tracking_code, tracking_url, carrier, fulfilled_at, delivered_at, created_at, payload";
   const a = await sb.from("gelato_orders").select(cols).eq("shopify_order_name", name).limit(1).maybeSingle();
   if (a.data) return a.data as OrderRow;
   const b = await sb.from("gelato_orders").select(cols).eq("payload->>orderReferenceId", name).limit(1).maybeSingle();
   return (b.data as OrderRow) ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Avbokning: erbjudandet (verktyget cancel_order) och kundens knapptryck (åtgärden cancel).
+// Reglerna finns i _shared/chat/cancel.ts och _shared/gelato-orders.ts.
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function offerCancellation(
+  sb: SupabaseClient,
+  visitor: string,
+  conversationId: string,
+  name: string,
+  row: OrderRow,
+): Promise<{ state: CancelToolState; part?: CancelOfferPart }> {
+  const pre = cancelPrecheck(row);
+  if (pre !== "check_gelato") return { state: pre };
+  const key = Deno.env.get("GELATO_API_KEY");
+  if (!key) {
+    console.warn("[chat] avbokning: GELATO_API_KEY saknas");
+    return { state: "error" };
+  }
+  // Fråga Gelato direkt: vår egen status kan ligga efter.
+  const check = await checkGelatoGroup(key, row.gelato_order_id as string);
+  if (check.verdict === "too_late" || check.verdict === "already_cancelled") return { state: check.verdict };
+  if (check.verdict !== "cancellable") {
+    console.warn(`[chat] avbokning ${name}: gelato ${check.verdict}`, redactForLog(check.detail ?? check.before.join(", ")).slice(0, 200));
+    return { state: check.verdict === "unknown" ? "manual" : "error" };
+  }
+  // Samma webbläsare och order: återanvänd ett erbjudande som fortfarande gäller.
+  const nowIso = new Date().toISOString();
+  const { data: existing } = await sb.from("chat_cancellations").select("id, expires_at")
+    .eq("visitor_hash", visitor).eq("order_name", name).eq("status", "offered").gt("expires_at", nowIso)
+    .order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (existing) {
+    return { state: "offered", part: { type: "cancel_offer", id: existing.id as string, name, expiresAt: existing.expires_at as string } };
+  }
+  const expiresAt = new Date(Date.now() + CANCEL_OFFER_MINUTES * 60_000).toISOString();
+  const { data, error } = await sb.from("chat_cancellations").insert({
+    conversation_id: conversationId, visitor_hash: visitor, order_name: name,
+    shopify_order_id: row.shopify_order_id ?? null, gelato_order_id: row.gelato_order_id,
+    gelato_status: check.before.join(", ").slice(0, 300), status: "offered", expires_at: expiresAt,
+  }).select("id").single();
+  if (error || !data) {
+    console.warn("[chat] avbokning: erbjudandet kunde inte sparas", error?.message);
+    return { state: "error" };
+  }
+  return { state: "offered", part: { type: "cancel_offer", id: data.id as string, name, expiresAt } };
+}
+
+interface OfferRow {
+  id: string;
+  conversation_id: string | null;
+  order_name: string;
+}
+
+async function confirmCancel(sb: SupabaseClient, visitor: string, body: Record<string, unknown>) {
+  const id = String(body.cancellationId ?? "");
+  if (!UUID_RE.test(id)) return { ok: false, code: "bad_request" };
+  const decline = body.decline === true;
+  const nowIso = new Date().toISOString();
+  // Ett erbjudande kan bara användas en gång, av samma webbläsare och inom 15 minuter.
+  const { data: claimed, error } = await sb.from("chat_cancellations")
+    .update({ status: decline ? "kept" : "processing", confirmed_at: nowIso })
+    .eq("id", id).eq("visitor_hash", visitor).eq("status", "offered").gt("expires_at", nowIso)
+    .select("id, conversation_id, order_name").maybeSingle();
+  if (error) throw new Error(`cancel claim: ${error.message}`);
+  if (!claimed) {
+    const { data: row } = await sb.from("chat_cancellations").select("id, conversation_id, order_name, status")
+      .eq("id", id).eq("visitor_hash", visitor).maybeSingle();
+    if (!row) return { ok: false, code: "not_found" };
+    if (row.status === "processing") return { ok: false, code: "busy" };
+    if (row.status === "offered") {
+      // Tiden gick ut innan kunden bekräftade.
+      const { data: expired } = await sb.from("chat_cancellations").update({ status: "expired" })
+        .eq("id", id).eq("status", "offered").select("id").maybeSingle();
+      if (expired) return await finishCancel(sb, row as OfferRow, "expired", {});
+      return { ok: false, code: "busy" };
+    }
+    // Redan avgjord (dubbelklick, flera flikar): samma svar igen.
+    const outcome = row.status as CancelOutcome;
+    return { ok: true, outcome, part: { type: "cancel_result", id, name: row.order_name as string, outcome } };
+  }
+  const offer = claimed as OfferRow;
+  if (decline) return await finishCancel(sb, offer, "kept", {});
+
+  // 1. Gelato först: det är där tryckningen stoppas.
+  const order = await findOrder(sb, offer.order_name);
+  const key = Deno.env.get("GELATO_API_KEY");
+  let gelato: GroupCancel;
+  if (!key || !order?.gelato_order_id) {
+    gelato = {
+      outcome: "error", before: [], cancelled: [],
+      failed: [{ id: order?.gelato_order_id ?? "-", result: "error", status: 0, detail: key ? "ingen Gelato-order" : "GELATO_API_KEY saknas" }],
+    };
+  } else {
+    gelato = await cancelGelatoGroup(key, order.gelato_order_id);
+  }
+  if (order?.id && (gelato.outcome === "cancelled" || gelato.outcome === "already_cancelled")) {
+    await sb.from("gelato_orders").update({ status: "cancelled", last_status: "canceled" }).eq("id", order.id);
+  } else if (order?.id && gelato.outcome === "partial") {
+    await sb.from("gelato_orders").update({ status: "cancel_partial" }).eq("id", order.id);
+  }
+
+  // 2. Shopify: full återbetalning till kundens betalsätt, Shopify mejlar kunden.
+  let shopify: ShopifyCancel = "skipped";
+  let shopifyDetail: string | undefined;
+  const gid = order?.shopify_order_gid || (order?.shopify_order_id ? `gid://shopify/Order/${order.shopify_order_id}` : null);
+  if (shouldCancelInShopify(gelato.outcome)) {
+    if (gid) {
+      const r = await cancelInShopify(gid, `Avbokad av kunden i kundchatten (Gelato: ${gelato.outcome}).`);
+      shopify = r.result;
+      shopifyDetail = r.detail;
+    } else {
+      shopifyDetail = "Shopify-ordern saknas i gelato_orders";
+    }
+  }
+  const outcome = confirmOutcome(gelato.outcome, shopify);
+
+  // 3. Mejl till kundtjänsten (svara-till = kundens mejl).
+  const adminUrl = order?.shopify_order_id ? `https://admin.shopify.com/store/${storeHandle()}/orders/${order.shopify_order_id}` : null;
+  const customerEmail = order?.payload?.shippingAddress?.email ?? null;
+  const mail = cancelEmail({ name: offer.order_name, outcome, gelato, shopify, shopifyDetail, adminUrl });
+  const sent = mail ? await sendInternalMail(mail.subject, mail.text, customerEmail) : { status: "skipped" as const, error: undefined };
+  if (sent.status === "failed") console.warn("[chat] avbokningsmejlet misslyckades", redactForLog(sent.error ?? "").slice(0, 200));
+  if (shopify === "started" && gid) background(verifyShopifyCancel(gid, offer.order_name, adminUrl, customerEmail));
+  console.log(`[chat] avbokning ${offer.order_name}: gelato=${gelato.outcome} shopify=${shopify} → ${outcome}`);
+  return await finishCancel(sb, offer, outcome, { gelato, shopify, shopifyDetail, emailStatus: sent.status });
+}
+
+/** Sparar utfallet och lägger det i chattens historik, så att Anders vet vad som hände. */
+async function finishCancel(
+  sb: SupabaseClient,
+  offer: OfferRow,
+  outcome: CancelOutcome,
+  info: { gelato?: GroupCancel; shopify?: ShopifyCancel; shopifyDetail?: string; emailStatus?: string },
+) {
+  const patch: Record<string, unknown> = { status: outcome, finished_at: new Date().toISOString() };
+  if (info.gelato) {
+    patch.gelato_result = `${info.gelato.outcome}; före: ${info.gelato.before.join(", ") || "okänd"}`.slice(0, 500);
+    patch.error = info.gelato.failed.length ? JSON.stringify(info.gelato.failed).slice(0, 500) : null;
+  }
+  if (info.shopify) patch.shopify_result = `${info.shopify}${info.shopifyDetail ? `: ${info.shopifyDetail}` : ""}`.slice(0, 500);
+  if (info.emailStatus) patch.email_status = info.emailStatus;
+  await sb.from("chat_cancellations").update(patch).eq("id", offer.id);
+
+  const part: CancelResultPart = { type: "cancel_result", id: offer.id, name: offer.order_name, outcome };
+  if (offer.conversation_id) {
+    const note = cancelNote(offer.order_name, outcome);
+    await sb.from("chat_messages").insert({
+      conversation_id: offer.conversation_id, role: "assistant", content: note, cards: [part], api_content: `[${note}]`,
+    });
+    await sb.rpc("chat_conversation_touch", {
+      p_id: offer.conversation_id, p_messages: 1, p_input: 0, p_output: 0, p_cache_read: 0, p_cache_write: 0,
+      p_products: [], p_order_lookups: 0, p_model: MODEL,
+    });
+  }
+  return { ok: true, outcome, part };
+}
+
+const ORDER_CANCELLED_AT = `query($id: ID!) { order(id: $id) { cancelledAt } }`;
+const ORDER_CANCEL = `mutation($orderId: ID!, $staffNote: String) {
+  orderCancel(orderId: $orderId, reason: CUSTOMER, restock: false, notifyCustomer: true,
+    refundMethod: { originalPaymentMethodsRefund: true }, staffNote: $staffNote) {
+    job { id done }
+    orderCancelUserErrors { field message code }
+  }
+}`;
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** null = inte avbokad, sträng = avbokad, undefined = ordern finns inte. */
+async function shopifyCancelledAt(gid: string): Promise<string | null | undefined> {
+  const d = await shopifyAdmin<{ order: { cancelledAt: string | null } | null }>(ORDER_CANCELLED_AT, { id: gid });
+  return d.order ? d.order.cancelledAt : undefined;
+}
+
+async function cancelInShopify(gid: string, staffNote: string): Promise<{ result: ShopifyCancel; detail?: string }> {
+  try {
+    const before = await shopifyCancelledAt(gid);
+    if (before === undefined) return { result: "failed", detail: "ordern finns inte i Shopify" };
+    if (before) return { result: "already" };
+    const r = await shopifyAdmin<{ orderCancel: { orderCancelUserErrors: Array<{ message: string }> } | null }>(
+      ORDER_CANCEL, { orderId: gid, staffNote: staffNote.slice(0, 255) },
+    );
+    const errs = r.orderCancel?.orderCancelUserErrors ?? [];
+    if (errs.length) return { result: "failed", detail: errs.map((e) => e.message).join("; ").slice(0, 300) };
+    // Shopify avbokar i ett jobb; vänta en kort stund på att det blir klart.
+    for (let i = 0; i < 4; i++) {
+      await sleep(1500);
+      if (await shopifyCancelledAt(gid)) return { result: "cancelled" };
+    }
+    return { result: "started" };
+  } catch (e) {
+    return { result: "failed", detail: redactForLog((e as Error).message).slice(0, 300) };
+  }
+}
+
+/** En halv minut senare: blev Shopify-jobbet inte klart mejlas kundtjänsten. */
+async function verifyShopifyCancel(gid: string, name: string, adminUrl: string | null, replyTo: string | null) {
+  await sleep(30_000);
+  try {
+    if (await shopifyCancelledAt(gid)) return;
+  } catch { /* mejla nedan */ }
+  await sendInternalMail(
+    `Kundchatten: ÅTGÄRD – kontrollera avbokningen av order ${name} i Shopify`,
+    `Kunden avbokade order ${name} i kundchatten. Gelato-ordern är avbokad, men ordern var inte avbokad i Shopify efter en halv minut.\n\n` +
+      "Kontrollera ordern i Shopify. Är den inte avbokad: välj Mer åtgärder och Avbryt order, återbetala hela beloppet och låt Shopify mejla kunden." +
+      (adminUrl ? `\n\nOrdern i Shopify: ${adminUrl}` : ""),
+    replyTo,
+  );
+}
+
+function storeHandle(): string {
+  return getShopifyDomain().replace(/\.myshopify\.com$/, "");
 }
 
 // ---------------------------------------------------------------------------

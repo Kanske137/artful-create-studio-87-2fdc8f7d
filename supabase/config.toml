@@ -20,3 +20,8 @@ verify_jwt = false
 # spärrar per webbläsare och IP, längdtak (se functions/chat/index.ts).
 [functions.chat]
 verify_jwt = false
+
+# Shopify-webhooken "Order cancellation" skickar ingen Lovable-JWT. Skydd: Shopifys
+# HMAC-signatur krävs (se functions/shopify-order-cancelled/index.ts).
+[functions.shopify-order-cancelled]
+verify_jwt = false
