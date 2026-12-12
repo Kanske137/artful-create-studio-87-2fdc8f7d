@@ -34,6 +34,11 @@
       mailApp: "Öppna i mejlappen",
       formReopen: "Öppna formuläret till kundtjänst",
       formInvalid: "Fyll i namn, en giltig mejladress och ett meddelande.",
+      addImages: "Bifoga bilder", removeImage: "Ta bort",
+      imagesHint: "Valfritt. Högst 5 bilder, till exempel en skiss eller ett foto.",
+      imgMax: "Du kan bifoga högst 5 bilder.", imgTooBig: "En av bilderna är för stor. Välj en mindre bild.",
+      imgType: "Det går bara att bifoga bilder (JPG, PNG, WebP eller HEIC).", imgMail: "Bifoga bilderna i mejlet.",
+      sentNoImages: "Tack! Vi har fått ditt ärende, men bilderna kom inte med. Skicka dem som svar på vårt mejl.",
       errRate: "Du har skickat många meddelanden i dag. Försök igen i morgon eller mejla info@arthena.se.",
       errLong: "Meddelandet är för långt. Korta ner det till högst 800 tecken.",
       errDown: "Chatten är inte tillgänglig just nu. Mejla oss på info@arthena.se så hjälper vi dig.",
@@ -59,6 +64,11 @@
       mailApp: "Open in your email app",
       formReopen: "Open the customer service form",
       formInvalid: "Please enter your name, a valid email address and a message.",
+      addImages: "Add images", removeImage: "Remove",
+      imagesHint: "Optional. Up to 5 images, such as a sketch or a photo.",
+      imgMax: "You can attach up to 5 images.", imgTooBig: "One of the images is too large. Please choose a smaller one.",
+      imgType: "Only images can be attached (JPG, PNG, WebP or HEIC).", imgMail: "Attach the images to the email.",
+      sentNoImages: "Thank you! We've received your request, but the images didn't come through. Please send them in reply to our email.",
       errRate: "You have sent many messages today. Please try again tomorrow or email info@arthena.se.",
       errLong: "Your message is too long. Please keep it under 800 characters.",
       errDown: "The chat isn't available right now. Email us at info@arthena.se and we'll help you.",
@@ -84,6 +94,11 @@
       mailApp: "Åbn i din mailapp",
       formReopen: "Åbn formularen til kundeservice",
       formInvalid: "Udfyld navn, en gyldig e-mailadresse og en besked.",
+      addImages: "Vedhæft billeder", removeImage: "Fjern",
+      imagesHint: "Valgfrit. Op til 5 billeder, for eksempel en skitse eller et foto.",
+      imgMax: "Du kan vedhæfte op til 5 billeder.", imgTooBig: "Et af billederne er for stort. Vælg et mindre billede.",
+      imgType: "Du kan kun vedhæfte billeder (JPG, PNG, WebP eller HEIC).", imgMail: "Vedhæft billederne i e-mailen.",
+      sentNoImages: "Tak! Vi har modtaget din henvendelse, men billederne kom ikke med. Send dem som svar på vores e-mail.",
       errRate: "Du har sendt mange beskeder i dag. Prøv igen i morgen, eller skriv til info@arthena.se.",
       errLong: "Beskeden er for lang. Gør den kortere end 800 tegn.",
       errDown: "Chatten er ikke tilgængelig lige nu. Skriv til info@arthena.se, så hjælper vi dig.",
@@ -109,6 +124,11 @@
       mailApp: "Avaa sähköpostisovelluksessa",
       formReopen: "Avaa asiakaspalvelun lomake",
       formInvalid: "Täytä nimi, kelvollinen sähköpostiosoite ja viesti.",
+      addImages: "Liitä kuvia", removeImage: "Poista",
+      imagesHint: "Vapaaehtoinen. Enintään 5 kuvaa, esimerkiksi luonnos tai valokuva.",
+      imgMax: "Voit liittää enintään 5 kuvaa.", imgTooBig: "Yksi kuvista on liian suuri. Valitse pienempi kuva.",
+      imgType: "Voit liittää vain kuvia (JPG, PNG, WebP tai HEIC).", imgMail: "Liitä kuvat sähköpostiin.",
+      sentNoImages: "Kiitos! Saimme viestisi, mutta kuvat eivät tulleet perille. Lähetä ne vastauksena sähköpostiimme.",
       errRate: "Olet lähettänyt tänään paljon viestejä. Yritä huomenna uudelleen tai kirjoita osoitteeseen info@arthena.se.",
       errLong: "Viesti on liian pitkä. Lyhennä se alle 800 merkkiin.",
       errDown: "Chat ei ole juuri nyt käytettävissä. Kirjoita osoitteeseen info@arthena.se, niin autamme.",
@@ -134,6 +154,11 @@
       mailApp: "In deiner Mail-App öffnen",
       formReopen: "Formular an den Kundenservice öffnen",
       formInvalid: "Bitte gib deinen Namen, eine gültige E-Mail-Adresse und eine Nachricht ein.",
+      addImages: "Bilder anhängen", removeImage: "Entfernen",
+      imagesHint: "Optional. Bis zu 5 Bilder, zum Beispiel eine Skizze oder ein Foto.",
+      imgMax: "Du kannst bis zu 5 Bilder anhängen.", imgTooBig: "Eines der Bilder ist zu groß. Wähl bitte ein kleineres Bild.",
+      imgType: "Du kannst nur Bilder anhängen (JPG, PNG, WebP oder HEIC).", imgMail: "Häng die Bilder an die E-Mail an.",
+      sentNoImages: "Danke! Wir haben deine Anfrage erhalten, aber die Bilder sind nicht angekommen. Schick sie bitte als Antwort auf unsere E-Mail.",
       errRate: "Du hast heute viele Nachrichten gesendet. Versuch es morgen wieder oder schreib an info@arthena.se.",
       errLong: "Die Nachricht ist zu lang. Bitte kürze sie auf höchstens 800 Zeichen.",
       errDown: "Der Chat ist gerade nicht verfügbar. Schreib uns an info@arthena.se, wir helfen dir gern.",
@@ -159,6 +184,11 @@
       mailApp: "Ouvrir dans votre messagerie",
       formReopen: "Ouvrir le formulaire du service client",
       formInvalid: "Veuillez saisir votre nom, une adresse e-mail valide et un message.",
+      addImages: "Joindre des images", removeImage: "Supprimer",
+      imagesHint: "Facultatif. Jusqu'à 5 images, par exemple un croquis ou une photo.",
+      imgMax: "Vous pouvez joindre jusqu'à 5 images.", imgTooBig: "L'une des images est trop lourde. Choisissez-en une plus petite.",
+      imgType: "Seules les images peuvent être jointes (JPG, PNG, WebP ou HEIC).", imgMail: "Joignez les images à l'e-mail.",
+      sentNoImages: "Merci ! Nous avons bien reçu votre demande, mais les images ne sont pas arrivées. Envoyez-les en réponse à notre e-mail.",
       errRate: "Vous avez envoyé beaucoup de messages aujourd'hui. Réessayez demain ou écrivez à info@arthena.se.",
       errLong: "Votre message est trop long. Limitez-le à 800 caractères.",
       errDown: "Le chat n'est pas disponible pour le moment. Écrivez-nous à info@arthena.se, nous vous aiderons.",
@@ -172,6 +202,60 @@
   const CONV_STORE = "arthena_chat_conv";
   const MAX_CHARS = 800;
   const STAGES = ["received", "production", "shipped", "delivered"];
+  // Bilder i ärendeformuläret (servern har samma gränser i _shared/chat/tickets.ts).
+  const MAX_IMAGES = 5;
+  const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+  const MAX_IMAGE_SIDE = 2000;
+
+  function isImageFile(f) {
+    const type = String(f.type || "").toLowerCase();
+    if (type === "image/svg+xml") return false;
+    if (type.startsWith("image/")) return true;
+    // HEIC-bilder saknar ibland filtyp i webbläsaren.
+    return /\.(jpe?g|png|webp|heic|heif)$/i.test(String(f.name || ""));
+  }
+
+  function toBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).replace(/^data:[^,]*,/, ""));
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(blob);
+    });
+  }
+
+  /**
+   * Förminskar bilden till högst 2000 px och sparar den som JPEG, vilket också tar bort
+   * platsdata i bildfilen. Klarar webbläsaren inte bilden (t.ex. HEIC i Chrome) skickas
+   * originalet om det är högst 4 MB.
+   */
+  async function prepareImage(file) {
+    const base = String(file.name || "").replace(/\.[A-Za-z0-9]{1,5}$/, "") || "bild";
+    try {
+      if (typeof createImageBitmap === "function" && typeof document !== "undefined") {
+        const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+        const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bmp.width, bmp.height));
+        const w = Math.max(1, Math.round(bmp.width * scale));
+        const h = Math.max(1, Math.round(bmp.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(bmp, 0, 0, w, h);
+          if (bmp.close) bmp.close();
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+          if (blob && blob.size > 0 && blob.size <= MAX_IMAGE_BYTES) {
+            return { name: `${base}.jpg`, data: await toBase64(blob) };
+          }
+        }
+      }
+    } catch { /* originalet nedan */ }
+    if (file.size > MAX_IMAGE_BYTES) throw new Error("too_large");
+    return { name: String(file.name || "bild"), data: await toBase64(file) };
+  }
 
   function strings(locale) {
     const l = String(locale || "sv").toLowerCase().slice(0, 2);
@@ -309,6 +393,15 @@
   form textarea { min-height: 96px; resize: vertical; }
   form .chk { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0; font-size: 12px; color: #3f3f46; }
   form .chk input { margin-top: 2px; }
+  .files { margin-top: 10px; }
+  .files .hint { font-size: 12px; color: #52525b; margin-top: 6px; }
+  .files ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .files li { display: flex; align-items: center; gap: 8px; font-size: 12px; background: var(--bubble); border-radius: 8px; padding: 5px 6px 5px 8px; }
+  .files li img { width: 28px; height: 28px; object-fit: cover; border-radius: 4px; flex: 0 0 auto; }
+  .files li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .files li button { border: 0; background: transparent; color: var(--muted); cursor: pointer; width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border-radius: 6px; flex: 0 0 auto; }
+  .files li button svg { width: 14px; height: 14px; }
+  .btn.sm { padding: 7px 12px; font-size: 12px; }
   .composer { border-top: 1px solid var(--line); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #fff; }
   .row { display: flex; gap: 6px; align-items: flex-end; border: 1px solid #e4e4e7; border-radius: 22px; padding: 4px 4px 4px 14px; background: #fff; transition: border-color .15s ease; }
   .row:focus-within { border-color: #a8a29e; }
@@ -573,6 +666,17 @@
       const email = field(t.email, "input", { type: "email", name: "email", autocomplete: "email", maxlength: "200" });
       const msg = field(t.message, "textarea", { name: "message", maxlength: "2000" });
       msg.value = p.summary || "";
+
+      // Bilder (valfritt): förminskas i webbläsaren och följer med ärendet som bilagor i mejlet.
+      const files = [];
+      let thumbUrls = [];
+      const filesWrap = el("div", { class: "files" });
+      const picker = el("input", { type: "file", name: "images", accept: "image/*", multiple: "", hidden: "" });
+      const addBtn = el("button", { class: "btn ghost sm", type: "button" }, t.addImages);
+      const fileList = el("ul");
+      filesWrap.append(picker, addBtn, el("div", { class: "hint" }, t.imagesHint), fileList);
+      form.appendChild(filesWrap);
+
       const chkWrap = el("label", { class: "chk" });
       const chk = el("input", { type: "checkbox", name: "attach", checked: "" });
       chkWrap.append(chk, document.createTextNode(t.attach));
@@ -582,33 +686,79 @@
       form.append(btn, status);
       box.appendChild(form);
 
+      const renderFiles = () => {
+        for (const u of thumbUrls) URL.revokeObjectURL(u);
+        thumbUrls = [];
+        fileList.textContent = "";
+        files.forEach((f, i) => {
+          const li = el("li");
+          if (typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+            const url = URL.createObjectURL(f);
+            thumbUrls.push(url);
+            const th = el("img", { src: url, alt: "" });
+            th.addEventListener("error", () => th.remove());
+            li.appendChild(th);
+          }
+          li.appendChild(el("span", { title: f.name }, f.name));
+          const rm = el("button", { type: "button", "aria-label": `${t.removeImage} ${f.name}` });
+          rm.innerHTML = ICON_X;
+          rm.addEventListener("click", () => { files.splice(i, 1); status.textContent = ""; renderFiles(); });
+          li.appendChild(rm);
+          fileList.appendChild(li);
+        });
+        addBtn.hidden = files.length >= MAX_IMAGES;
+      };
+      addBtn.addEventListener("click", () => picker.click());
+      picker.addEventListener("change", () => {
+        status.textContent = "";
+        for (const f of Array.from(picker.files || [])) {
+          if (!isImageFile(f)) { status.textContent = t.imgType; continue; }
+          if (files.length >= MAX_IMAGES) { status.textContent = t.imgMax; break; }
+          files.push(f);
+        }
+        picker.value = "";
+        renderFiles();
+      });
+
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const n = name.value.trim(), em = email.value.trim(), m = msg.value.trim();
         if (!n || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) || !m) { status.textContent = t.formInvalid; return; }
         btn.disabled = true; btn.textContent = t.sending; status.textContent = "";
         const topic = t.topics[p.topic] || t.topics.other;
+        let images = [];
+        try {
+          images = await Promise.all(files.map((f) => prepareImage(f)));
+        } catch {
+          btn.disabled = false; btn.textContent = t.submit;
+          status.textContent = t.imgTooBig;
+          return;
+        }
         // Ärendet går via chattens server (sparas och mejlas till kundtjänsten).
-        let ok = false;
+        let ok = false, delivered = true, imagesDelivered = true;
         if (state.key) {
           try {
             const r = await api({
               action: "ticket", key: state.key, conversationId: state.conversationId || "",
               name: n, email: em, topic: p.topic || "other", message: m, includeTranscript: chk.checked,
               locale: config.locale, country: config.country,
+              ...(images.length ? { images } : {}),
             });
             ok = !!(r && r.ok);
+            delivered = !(r && r.delivered === false);
+            imagesDelivered = !(r && r.imagesDelivered === false);
           } catch {
             ok = false;
           }
         }
         if (ok) {
+          for (const u of thumbUrls) URL.revokeObjectURL(u);
           form.remove();
           box.querySelector("a.mail")?.remove();
-          box.appendChild(el("div", { class: "small" }, t.sent));
+          box.appendChild(el("div", { class: "small" }, images.length && !(delivered && imagesDelivered) ? t.sentNoImages : t.sent));
         } else {
           btn.disabled = false; btn.textContent = t.submit;
-          status.textContent = t.formError;
+          status.textContent = files.length ? `${t.formError} ${t.imgMail}` : t.formError;
           const body = chk.checked && state.transcript.length
             ? `${m}\n\n--- ${t.subject} ---\n${state.transcript.join("\n")}`
             : m;

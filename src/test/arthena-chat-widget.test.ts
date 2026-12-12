@@ -174,6 +174,87 @@ describe("kundchatt-widgeten", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  async function openCustomForm(w: { open: () => Promise<void>; send: (t: string) => Promise<void>; shadow: ShadowRoot }) {
+    await w.open();
+    await w.send("Ich möchte ein eigenes Hochzeitsschild bestellen");
+    await flush();
+    const form = w.shadow.querySelector("form")!;
+    (form.querySelector('input[name="name"]') as HTMLInputElement).value = "Anna";
+    (form.querySelector('input[name="email"]') as HTMLInputElement).value = "anna@example.com";
+    return form;
+  }
+
+  function pick(form: HTMLFormElement, files: File[]) {
+    const picker = form.querySelector('input[type="file"]') as HTMLInputElement;
+    Object.defineProperty(picker, "files", { value: files, configurable: true });
+    picker.dispatchEvent(new Event("change"));
+  }
+
+  const jpeg = (name: string) => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4])], name, { type: "image/jpeg" });
+
+  it("kunden kan bifoga bilder, som skickas med ärendet", async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({
+        ok: true, conversationId: "c8",
+        message: { role: "assistant", parts: [{ type: "contact_form", topic: "custom_order", summary: "Hochzeitsschild mit unseren Namen" }] },
+      }))
+      .mockResolvedValueOnce(jsonResponse({ ok: true, delivered: true }));
+    const w = W.mount(host, config, { fetch: fetchMock });
+    const form = await openCustomForm(w);
+    expect(form.querySelector(".files button")!.textContent).toBe("Bilder anhängen");
+
+    pick(form, [jpeg("skiss.jpg"), new File(["hej"], "anteckning.txt", { type: "text/plain" })]);
+    expect(Array.from(form.querySelectorAll(".files li span")).map((s) => s.textContent)).toEqual(["skiss.jpg"]);
+    expect(w.shadow.querySelector('[role="status"]')!.textContent).toMatch(/nur Bilder/);
+
+    form.dispatchEvent(new Event("submit", { cancelable: true }));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const sent = JSON.parse(fetchMock.mock.calls[1][1].body);
+    expect(sent).toMatchObject({ action: "ticket", topic: "custom_order", message: "Hochzeitsschild mit unseren Namen" });
+    expect(sent.images).toEqual([{ name: "skiss.jpg", data: btoa(String.fromCharCode(0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4)) }]);
+    await vi.waitFor(() => expect(w.shadow.textContent).toContain("Danke!"));
+    expect(w.shadow.textContent).not.toContain("nicht angekommen");
+  });
+
+  it("högst 5 bilder, och kom bilderna inte fram får kunden veta det", async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({
+        ok: true, conversationId: "c9",
+        message: { role: "assistant", parts: [{ type: "contact_form", topic: "damage", summary: "Glas gesprungen" }] },
+      }))
+      .mockResolvedValueOnce(jsonResponse({ ok: true, delivered: false }));
+    const w = W.mount(host, config, { fetch: fetchMock });
+    const form = await openCustomForm(w);
+    pick(form, Array.from({ length: 6 }, (_, i) => jpeg(`bild${i + 1}.jpg`)));
+    expect(form.querySelectorAll(".files li")).toHaveLength(5);
+    expect(w.shadow.querySelector('[role="status"]')!.textContent).toMatch(/bis zu 5 Bilder/);
+    expect((form.querySelector(".files > button") as HTMLButtonElement).hidden).toBe(true);
+
+    // Ta bort en bild.
+    (form.querySelector(".files li button") as HTMLButtonElement).click();
+    expect(form.querySelectorAll(".files li")).toHaveLength(4);
+    expect((form.querySelector(".files > button") as HTMLButtonElement).hidden).toBe(false);
+
+    form.dispatchEvent(new Event("submit", { cancelable: true }));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).images).toHaveLength(4);
+    await vi.waitFor(() => expect(w.shadow.textContent).toContain("Bilder sind nicht angekommen"));
+  });
+
+  it("skickades ärendet utan bilagorna får kunden skicka bilderna som svar", async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({
+        ok: true, conversationId: "c10",
+        message: { role: "assistant", parts: [{ type: "contact_form", topic: "custom_order", summary: "Skylt" }] },
+      }))
+      .mockResolvedValueOnce(jsonResponse({ ok: true, delivered: true, imagesDelivered: false }));
+    const w = W.mount(host, config, { fetch: fetchMock });
+    const form = await openCustomForm(w);
+    pick(form, [jpeg("skiss.jpg")]);
+    form.dispatchEvent(new Event("submit", { cancelable: true }));
+    await vi.waitFor(() => expect(w.shadow.textContent).toContain("Bilder sind nicht angekommen"));
+  });
+
   it("efter sidbyte kan kunden öppna kundtjänstformuläret igen från historiken", async () => {
     localStorage.setItem("arthena_chat_key", "abcdefghijklmnopqrstuvwx");
     fetchMock.mockResolvedValueOnce(jsonResponse({

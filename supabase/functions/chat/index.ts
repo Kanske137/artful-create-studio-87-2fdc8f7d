@@ -9,7 +9,7 @@
 //   send       kundens meddelande → Claudes svar (text, produktkort, orderkort, formulär)
 //   clear      kunden rensar chatten (kopplas loss från nyckeln, raderas efter 90 dagar)
 //   escalated  kunden har skickat ärendeformuläret (äldre widget)
-//   ticket     ärendeformuläret: sparas och mejlas till kundtjänsten
+//   ticket     ärendeformuläret: sparas och mejlas till kundtjänsten (bilder som bilagor)
 //
 // Hemligheter: ANTHROPIC_API_KEY (krävs), CHAT_MODEL (valfri, standard Haiku 5.5),
 // SHOPIFY_STOREFRONT_ACCESS_TOKEN (finns), Shopify Admin via _shared/shopify-admin.ts.
@@ -31,7 +31,7 @@ import {
 } from "../_shared/chat/prompt.ts";
 import { orderCard, orderFactsForModel, verifyOrder, type OrderRow } from "../_shared/chat/orders.ts";
 import {
-  checkTicket, ticketEmail, ticketTranscript, type TicketEmail, type TranscriptLine,
+  checkTicket, ticketEmail, ticketTranscript, type TicketEmail, type TicketImage, type TranscriptLine,
 } from "../_shared/chat/tickets.ts";
 import {
   duePeriods, REPORT_PROMPT, reportStats, reportTranscript,
@@ -47,6 +47,7 @@ const MAX_TOOL_ROUNDS = 4;
 const LIMITS = { visitorPerDay: 40, ipPerDay: 150, orderLookupsPerHour: 6, ticketsPerDay: 5, ticketsPerIpPerDay: 20 };
 /** Tak för svaret inklusive Claudes tänkande (Haiku 5.5 tänker som standard och det räknas in). */
 const MAX_OUTPUT_TOKENS = 4096;
+const MAX_BODY_BYTES = 17 * 1024 * 1024;
 const LANG_CODE: Record<ChatLocale, string> = { sv: "SV", en: "EN", da: "DA", fi: "FI", de: "DE", fr: "FR" };
 const PRICE_PRODUCT = "designa-din-egen-tavla";
 
@@ -110,6 +111,11 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ ok: false, code: "method" }, 405, cors);
   if (origin && !ALLOWED_ORIGINS.some((r) => r.test(origin))) {
     return json({ ok: false, code: "origin" }, 403, cors);
+  }
+
+  // Ärenden kan ha upp till 5 bilder (högst 12 MB totalt, ca 16 MB som base64).
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) {
+    return json({ ok: false, code: "too_large" }, 413, cors);
   }
 
   let body: Record<string, unknown>;
@@ -395,7 +401,7 @@ async function callClaudeText(system: string, user: string, maxTokens: number): 
 
 async function ticket(sb: SupabaseClient, visitor: string, body: Record<string, unknown>, req: Request) {
   const check = checkTicket(body);
-  if (!check.ok) return { ok: false, code: "invalid" };
+  if (!check.ok) return { ok: false, code: check.code };
   const t = check.ticket;
   const day = new Date().toISOString().slice(0, 10);
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
@@ -429,31 +435,47 @@ async function ticket(sb: SupabaseClient, visitor: string, body: Record<string, 
   if (error || !row) throw new Error(`ticket insert: ${error?.message ?? "no row"}`);
   if (conv) await sb.from("chat_conversations").update({ escalated: true }).eq("id", conv.id);
 
-  const sent = await sendTicketEmail(mail, t.email);
+  const sent = await sendTicketEmail(mail, t.email, t.images);
   await sb.from("chat_tickets").update({ email_status: sent.status, email_error: sent.error ?? null }).eq("id", row.id);
   if (sent.status === "failed") console.warn("[chat] ticket mail failed", redactForLog(sent.error ?? "").slice(0, 200));
-  return { ok: true, delivered: sent.status === "sent" };
+  return {
+    ok: true,
+    delivered: sent.status === "sent",
+    ...(t.images.length ? { imagesDelivered: sent.imagesSent } : {}),
+  };
 }
 
 async function sendTicketEmail(
   mail: TicketEmail,
   replyTo: string,
-): Promise<{ status: "sent" | "failed" | "skipped"; error?: string }> {
+  images: TicketImage[] = [],
+): Promise<{ status: "sent" | "failed" | "skipped"; imagesSent: boolean; error?: string }> {
   const key = Deno.env.get("RESEND_API_KEY");
-  if (!key) return { status: "skipped" };
+  if (!key) return { status: "skipped", imagesSent: false };
   // Utan verifierad domän får Resends testavsändare bara skicka till kontots egen adress.
   const from = Deno.env.get("TICKET_FROM") || "Arthena kundchatt <onboarding@resend.dev>";
   const to = Deno.env.get("TICKET_TO") || "info@arthena.se";
+  const post = (text: string, withImages: boolean) => fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      from, to: [to], reply_to: replyTo, subject: mail.subject, text,
+      // Resend läser bildtypen från filändelsen, som följer den riktiga bildtypen.
+      ...(withImages ? { attachments: images.map((i) => ({ filename: i.filename, content: i.base64 })) } : {}),
+    }),
+  });
   try {
-    const r = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-      body: JSON.stringify({ from, to: [to], reply_to: replyTo, subject: mail.subject, text: mail.text }),
-    });
-    if (!r.ok) return { status: "failed", error: `${r.status}: ${(await r.text()).slice(0, 200)}` };
-    return { status: "sent" };
+    const r = await post(mail.text, images.length > 0);
+    if (r.ok) return { status: "sent", imagesSent: images.length > 0 };
+    const error = `${r.status}: ${(await r.text()).slice(0, 200)}`;
+    if (!images.length) return { status: "failed", imagesSent: false, error };
+    // Gick det inte med bilagorna: skicka ärendet ändå, utan bilder.
+    const note = "\n\nOBS: Bilderna kunde inte skickas med. Be kunden skicka dem som svar på ditt mejl.";
+    const r2 = await post(mail.text + note, false);
+    if (r2.ok) return { status: "sent", imagesSent: false, error: `bilagor: ${error}` };
+    return { status: "failed", imagesSent: false, error };
   } catch (e) {
-    return { status: "failed", error: (e as Error).message.slice(0, 200) };
+    return { status: "failed", imagesSent: false, error: (e as Error).message.slice(0, 200) };
   }
 }
 
