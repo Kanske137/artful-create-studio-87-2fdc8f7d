@@ -18,7 +18,7 @@
   const STRINGS = {
     sv: {
       launcher: "Chatta med Anders, Arthenas AI-assistent", title: "Anders", subtitle: "AI-assistent på Arthena",
-      greeting: "Hej! Jag heter Anders och är Arthenas AI-assistent, alltså en robot och inte en människa. Jag hjälper dig hitta rätt tavla eller present, svarar på frågor om material, priser och leverans, och kollar status på din order.",
+      greeting: "Hej! Jag heter Anders och är Arthenas AI-assistent. Jag hjälper dig hitta rätt tavla eller present, svarar på frågor om material, priser och leverans, och kollar status på din order.",
       disclaimer: "Du chattar med en AI. Svaren kan ibland bli fel. Vid viktiga ärenden hjälper vår kundtjänst dig via mejl.",
       chips: ["Hjälp mig hitta en present", "Var är min order?", "Hur lång är leveranstiden?"],
       placeholder: "Skriv ditt meddelande…", send: "Skicka", close: "Stäng chatten", clear: "Rensa chatten",
@@ -43,7 +43,7 @@
     },
     en: {
       launcher: "Chat with Anders, Arthena's AI assistant", title: "Anders", subtitle: "AI assistant at Arthena",
-      greeting: "Hi! I'm Anders, Arthena's AI assistant, which means a robot and not a human. I can help you find the right print or gift, answer questions about materials, prices and delivery, and check the status of your order.",
+      greeting: "Hi! I'm Anders, Arthena's AI assistant. I can help you find the right print or gift, answer questions about materials, prices and delivery, and check the status of your order.",
       disclaimer: "You are chatting with an AI. Answers can sometimes be wrong. For important matters, our customer service will help you by email.",
       chips: ["Help me find a gift", "Where is my order?", "How long is delivery?"],
       placeholder: "Write your message…", send: "Send", close: "Close chat", clear: "Clear chat",
@@ -68,7 +68,7 @@
     },
     da: {
       launcher: "Chat med Anders, Arthenas AI-assistent", title: "Anders", subtitle: "AI-assistent hos Arthena",
-      greeting: "Hej! Jeg hedder Anders og er Arthenas AI-assistent, altså en robot og ikke et menneske. Jeg hjælper dig med at finde det rigtige billede eller den rigtige gave, svarer på spørgsmål om materialer, priser og levering og tjekker status på din ordre.",
+      greeting: "Hej! Jeg hedder Anders og er Arthenas AI-assistent. Jeg hjælper dig med at finde det rigtige billede eller den rigtige gave, svarer på spørgsmål om materialer, priser og levering og tjekker status på din ordre.",
       disclaimer: "Du chatter med en AI. Svarene kan nogle gange være forkerte. Ved vigtige sager hjælper vores kundeservice dig via e-mail.",
       chips: ["Hjælp mig med at finde en gave", "Hvor er min ordre?", "Hvor lang er leveringstiden?"],
       placeholder: "Skriv din besked…", send: "Send", close: "Luk chatten", clear: "Ryd chatten",
@@ -93,7 +93,7 @@
     },
     fi: {
       launcher: "Keskustele Andersin, Arthenan tekoälyavustajan, kanssa", title: "Anders", subtitle: "Arthenan tekoälyavustaja",
-      greeting: "Hei! Olen Anders, Arthenan tekoälyavustaja, siis robotti enkä ihminen. Autan sinua löytämään sopivan taulun tai lahjan, vastaan kysymyksiin materiaaleista, hinnoista ja toimituksesta sekä tarkistan tilauksesi tilan.",
+      greeting: "Hei! Olen Anders, Arthenan tekoälyavustaja. Autan sinua löytämään sopivan taulun tai lahjan, vastaan kysymyksiin materiaaleista, hinnoista ja toimituksesta sekä tarkistan tilauksesi tilan.",
       disclaimer: "Keskustelet tekoälyn kanssa. Vastaukset voivat joskus olla virheellisiä. Tärkeissä asioissa asiakaspalvelumme auttaa sinua sähköpostitse.",
       chips: ["Auta minua löytämään lahja", "Missä tilaukseni on?", "Kuinka kauan toimitus kestää?"],
       placeholder: "Kirjoita viestisi…", send: "Lähetä", close: "Sulje chat", clear: "Tyhjennä chat",
@@ -118,7 +118,7 @@
     },
     de: {
       launcher: "Mit Anders chatten, dem KI-Assistenten von Arthena", title: "Anders", subtitle: "KI-Assistent bei Arthena",
-      greeting: "Hallo! Ich bin Anders, der KI-Assistent von Arthena, also ein Roboter und kein Mensch. Ich helfe dir, das passende Bild oder Geschenk zu finden, beantworte Fragen zu Materialien, Preisen und Lieferung und prüfe den Status deiner Bestellung.",
+      greeting: "Hallo! Ich bin Anders, der KI-Assistent von Arthena. Ich helfe dir, das passende Bild oder Geschenk zu finden, beantworte Fragen zu Materialien, Preisen und Lieferung und prüfe den Status deiner Bestellung.",
       disclaimer: "Du chattest mit einer KI. Antworten können manchmal falsch sein. Bei wichtigen Anliegen hilft dir unser Kundenservice per E-Mail.",
       chips: ["Hilf mir, ein Geschenk zu finden", "Wo ist meine Bestellung?", "Wie lange dauert die Lieferung?"],
       placeholder: "Schreib deine Nachricht…", send: "Senden", close: "Chat schließen", clear: "Chat löschen",
@@ -143,7 +143,7 @@
     },
     fr: {
       launcher: "Discuter avec Anders, l'assistant IA d'Arthena", title: "Anders", subtitle: "Assistant IA chez Arthena",
-      greeting: "Bonjour ! Je m'appelle Anders, l'assistant IA d'Arthena : un robot, pas un humain. Je vous aide à trouver le tableau ou le cadeau idéal, je réponds à vos questions sur les matériaux, les prix et la livraison, et je vérifie le statut de votre commande.",
+      greeting: "Bonjour ! Je m'appelle Anders, l'assistant IA d'Arthena. Je vous aide à trouver le tableau ou le cadeau idéal, je réponds à vos questions sur les matériaux, les prix et la livraison, et je vérifie le statut de votre commande.",
       disclaimer: "Vous échangez avec une IA. Les réponses peuvent parfois être erronées. Pour les demandes importantes, notre service client vous aide par e-mail.",
       chips: ["Aidez-moi à trouver un cadeau", "Où est ma commande ?", "Quel est le délai de livraison ?"],
       placeholder: "Écrivez votre message…", send: "Envoyer", close: "Fermer le chat", clear: "Effacer le chat",
