@@ -32,6 +32,7 @@
       sent: "Tack! Vi svarar via mejl, vanligtvis inom 1–2 arbetsdagar.",
       formError: "Formuläret gick inte att skicka. Mejla oss i stället på info@arthena.se.",
       mailApp: "Öppna i mejlappen",
+      formReopen: "Öppna formuläret till kundtjänst",
       formInvalid: "Fyll i namn, en giltig mejladress och ett meddelande.",
       errRate: "Du har skickat många meddelanden i dag. Försök igen i morgon eller mejla info@arthena.se.",
       errLong: "Meddelandet är för långt. Korta ner det till högst 800 tecken.",
@@ -56,6 +57,7 @@
       sent: "Thank you! We'll reply by email, usually within 1–2 working days.",
       formError: "The form could not be sent. Please email us at info@arthena.se instead.",
       mailApp: "Open in your email app",
+      formReopen: "Open the customer service form",
       formInvalid: "Please enter your name, a valid email address and a message.",
       errRate: "You have sent many messages today. Please try again tomorrow or email info@arthena.se.",
       errLong: "Your message is too long. Please keep it under 800 characters.",
@@ -80,6 +82,7 @@
       sent: "Tak! Vi svarer via e-mail, normalt inden for 1–2 hverdage.",
       formError: "Formularen kunne ikke sendes. Skriv i stedet til info@arthena.se.",
       mailApp: "Åbn i din mailapp",
+      formReopen: "Åbn formularen til kundeservice",
       formInvalid: "Udfyld navn, en gyldig e-mailadresse og en besked.",
       errRate: "Du har sendt mange beskeder i dag. Prøv igen i morgen, eller skriv til info@arthena.se.",
       errLong: "Beskeden er for lang. Gør den kortere end 800 tegn.",
@@ -104,6 +107,7 @@
       sent: "Kiitos! Vastaamme sähköpostitse, yleensä 1–2 arkipäivän kuluessa.",
       formError: "Lomaketta ei voitu lähettää. Kirjoita meille osoitteeseen info@arthena.se.",
       mailApp: "Avaa sähköpostisovelluksessa",
+      formReopen: "Avaa asiakaspalvelun lomake",
       formInvalid: "Täytä nimi, kelvollinen sähköpostiosoite ja viesti.",
       errRate: "Olet lähettänyt tänään paljon viestejä. Yritä huomenna uudelleen tai kirjoita osoitteeseen info@arthena.se.",
       errLong: "Viesti on liian pitkä. Lyhennä se alle 800 merkkiin.",
@@ -128,6 +132,7 @@
       sent: "Danke! Wir antworten per E-Mail, meist innerhalb von 1–2 Werktagen.",
       formError: "Das Formular konnte nicht gesendet werden. Schreib uns bitte an info@arthena.se.",
       mailApp: "In deiner Mail-App öffnen",
+      formReopen: "Formular an den Kundenservice öffnen",
       formInvalid: "Bitte gib deinen Namen, eine gültige E-Mail-Adresse und eine Nachricht ein.",
       errRate: "Du hast heute viele Nachrichten gesendet. Versuch es morgen wieder oder schreib an info@arthena.se.",
       errLong: "Die Nachricht ist zu lang. Bitte kürze sie auf höchstens 800 Zeichen.",
@@ -152,6 +157,7 @@
       sent: "Merci ! Nous vous répondrons par e-mail, généralement sous 1 à 2 jours ouvrés.",
       formError: "Le formulaire n'a pas pu être envoyé. Écrivez-nous plutôt à info@arthena.se.",
       mailApp: "Ouvrir dans votre messagerie",
+      formReopen: "Ouvrir le formulaire du service client",
       formInvalid: "Veuillez saisir votre nom, une adresse e-mail valide et un message.",
       errRate: "Vous avez envoyé beaucoup de messages aujourd'hui. Réessayez demain ou écrivez à info@arthena.se.",
       errLong: "Votre message est trop long. Limitez-le à 800 caractères.",
@@ -296,6 +302,7 @@
   .btn[disabled] { opacity: .5; cursor: default; }
   .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
   .btn.mail { margin-top: 8px; }
+  .btn.reopen { align-self: flex-start; }
   .small { font-size: 12px; color: #52525b; margin-top: 6px; }
   form label { display: block; font-size: 12px; color: #52525b; margin: 10px 0 4px; }
   form input[type=text], form input[type=email], form textarea { width: 100%; border: 1px solid #e4e4e7; border-radius: 10px; padding: 9px 11px; font-size: 16px; background: #fff; color: var(--ink); }
@@ -489,8 +496,14 @@
         } else if (p.type === "order") {
           list.appendChild(orderBox(p));
         } else if (p.type === "contact_form") {
-          if (live) list.appendChild(contactForm(p));
-          else list.appendChild(el("div", { class: "note" }, t.formTitle));
+          if (live) {
+            list.appendChild(contactForm(p));
+          } else {
+            // Efter sidbyte visas formuläret som en knapp, så att kunden kan fylla i det om det inte blev skickat.
+            const b = el("button", { class: "btn ghost reopen", type: "button" }, t.formReopen);
+            b.addEventListener("click", () => { b.replaceWith(contactForm(p)); scrollDown(); });
+            list.appendChild(b);
+          }
         }
       }
       scrollDown();

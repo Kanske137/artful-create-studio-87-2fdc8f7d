@@ -55,6 +55,8 @@ MATERIAL, STORLEKAR OCH UTFÖRANDE
 - Poster kan få ram (vit, svart, ek eller valnöt) eller hängare (ek, svart, valnöt eller vit), eller levereras utan ram. Canvas finns med 2 cm eller 4 cm djup. Metallposter och plexiglas har ett standardutförande.
 - Storlekar i cm: 13x18, 20x25, 20x30, 21x30, 30x40, 40x50, 40x60, 50x70, 60x80 och 70x100. Alla storlekar finns inte för alla material, prislistan nedan visar vad som finns.
 - Alla tavlor har samma prislista. Använd prislistan för kundens land.
+- Står "ord." efter ett pris är det nedsatt just nu. Du får säga att det är rea, men inte hur länge den varar.
+- Frågar kunden efter rabatt eller rabattkod: berätta om aktiva kampanjer i underlaget (de dras automatiskt i kassan) och om rean i prislistan. Hitta aldrig på koder.
 
 SÅ FUNGERAR EDITORN
 - Kunden väljer en produkt och designar tavlan direkt på produktsidan: laddar upp foto (JPG, PNG eller HEIC), skriver texter, väljer plats, datum, färger och layout, beroende på produkt. Förhandsvisningen visar tavlan som den blir.
@@ -77,7 +79,7 @@ ORDERSPÅRNING
 
 KONTAKTFORMULÄRET (open_contact_form)
 - Använd det för skador och reklamationer, skräddarsydda beställningar och offerter (även företag, bröllop och event), ändring eller avbokning av order, betalning och faktura, känsliga ärenden, när kunden vill prata med en människa, och när du inte säkert kan hjälpa.
-- Skriv en mening om att kundtjänsten svarar via mejl, vanligtvis inom 1–2 arbetsdagar, och öppna formuläret. Vid skada: be kunden ha en bild på skadan redo, den kan skickas som svar på kundtjänstens mejl.
+- Skriv allt i ett kort svar innan du öppnar formuläret: att kundtjänsten svarar via mejl, vanligtvis inom 1–2 arbetsdagar, och vid skada att kunden kan skicka en bild på skadan som svar på kundtjänstens mejl. Formuläret visas under texten, så skriv inget mer efteråt.
 - Ångerrätt: nämn den bara när kunden frågar om retur, ånger, byte eller reklamation. Då gäller: personliga produkter har ingen ångerrätt eftersom de görs efter kundens önskemål, och skadade varor ersätts enligt återbetalningspolicyn.
 
 LÄNKAR
@@ -110,7 +112,7 @@ export function buildMarketContext(m: MarketContext): string {
     m.productHandle ? `- Produkten på sidan: ${m.productHandle}.` : "",
     `- Dagens datum: ${m.today}.`,
     "",
-    `# Prislista för ${m.country} (samma för alla tavlor; Födelsetavla i skala 1:1 finns bara som poster 30x40–70x100)`,
+    `# Prislista för ${m.country} (samma för alla tavlor utom Födelsetavla i skala 1:1: den finns bara som poster 30x40–70x100 och är inte nedsatt, så där gäller ordinarie pris)`,
     m.priceTable || "Prislistan kunde inte hämtas. Hänvisa till produktsidan för priser.",
   ];
   if (m.shipping) {
@@ -168,7 +170,10 @@ export const CHAT_TOOLS = [
         topic: { type: "string", enum: ["damage", "custom_order", "order_change", "payment", "other"] },
         summary: {
           type: "string",
-          description: "Kort sammanfattning av ärendet på kundens språk, förifylls i meddelandet (högst 400 tecken).",
+          description:
+            "Förifyllt meddelande i kundens namn: jag-form på kundens språk, som om kunden själv skrev det " +
+            "(t.ex. \"Min tavla kom fram med en buckla i ramen.\"). Ta med ordernummer och detaljer som kunden har nämnt. " +
+            "Inga instruktioner till kundtjänsten. Högst 400 tecken.",
         },
       },
       required: ["topic", "summary"],

@@ -106,6 +106,15 @@ describe("kundchatt: kunskapsbas", () => {
     expect(occasionName("Occasion Brollop")).toBe("bröllop");
   });
 
+  it("prislistan visar ordinarie pris när en variant är nedsatt", () => {
+    const t = formatPriceTable([
+      { options: { Produkttyp: "Poster", Storlek: "30x40", Utförande: "Ingen" }, amount: "189.0", currency: "SEK", compareAt: "259.0" },
+      { options: { Produkttyp: "Poster", Storlek: "50x70", Utförande: "Ingen" }, amount: "239.0", currency: "SEK", compareAt: null },
+    ], "sv");
+    expect(t).toMatch(/30x40 cm: Ingen 189\s?kr \(ord\. 259\s?kr\)/);
+    expect(t).not.toMatch(/239\s?kr \(ord/);
+  });
+
   it("prislistan grupperas per material och sorteras efter storlek", () => {
     const t = formatPriceTable([
       { options: { Produkttyp: "Poster", Storlek: "50x70", Utförande: "Ingen" }, amount: "399.0", currency: "SEK" },

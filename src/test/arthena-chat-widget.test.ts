@@ -173,6 +173,29 @@ describe("kundchatt-widgeten", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("efter sidbyte kan kunden öppna kundtjänstformuläret igen från historiken", async () => {
+    localStorage.setItem("arthena_chat_key", "abcdefghijklmnopqrstuvwx");
+    fetchMock.mockResolvedValueOnce(jsonResponse({
+      ok: true, conversationId: "c7",
+      messages: [
+        { role: "user", parts: [{ type: "text", text: "Rahmen kaputt" }] },
+        { role: "assistant", parts: [
+          { type: "text", text: "Das tut mir leid." },
+          { type: "contact_form", topic: "damage", summary: "Mein Rahmen ist kaputt." },
+        ] },
+      ],
+    }));
+    const w = W.mount(host, config, { fetch: fetchMock });
+    await w.open();
+    await flush();
+    expect(w.shadow.querySelector("form")).toBeNull();
+    const btn = w.shadow.querySelector<HTMLButtonElement>("button.reopen")!;
+    expect(btn.textContent).toContain("Kundenservice");
+    btn.click();
+    expect(w.shadow.querySelector<HTMLTextAreaElement>("form textarea")!.value).toBe("Mein Rahmen ist kaputt.");
+    expect(w.shadow.querySelector("button.reopen")).toBeNull();
+  });
+
   it("visar orderstatus med steg och spårningslänk", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({
       ok: true, conversationId: "c3",

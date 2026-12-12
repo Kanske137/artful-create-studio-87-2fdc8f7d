@@ -43,6 +43,8 @@ export interface PriceVariant {
   options: Record<string, string>;
   amount: string | number;
   currency: string;
+  /** Ordinarie pris när varianten är nedsatt (Shopifys jämförpris). */
+  compareAt?: string | number | null;
 }
 
 /** Hela kunskapsbasen som en text på svenska. Samma för alla kunder (cachas). */
@@ -110,7 +112,8 @@ export function formatPriceTable(variants: PriceVariant[], locale: string): stri
     const sizes = byType.get(type)!;
     if (!sizes.has(size)) sizes.set(size, []);
     const label = finish && finish !== "Standard" ? `${finish} ` : "";
-    sizes.get(size)!.push(`${label}${formatMoney(v.amount, v.currency, locale)}`.trim());
+    const ord = Number(v.compareAt) > Number(v.amount) ? ` (ord. ${formatMoney(v.compareAt!, v.currency, locale)})` : "";
+    sizes.get(size)!.push(`${label}${formatMoney(v.amount, v.currency, locale)}${ord}`.trim());
   }
   const lines: string[] = [];
   for (const [type, sizes] of byType) {

@@ -290,6 +290,10 @@ async function send(sb: SupabaseClient, visitor: string, body: Record<string, un
       }
     }
     if (res.stop_reason !== "tool_use" || !toolResults.length) break;
+    // Formuläret behöver ingen följdtext: har Claude redan skrivit något stannar vi här (snabbare, billigare).
+    const tools = blocks.filter((b) => b.type === "tool_use").map((b) => String(b.name));
+    const wroteText = blocks.some((b) => b.type === "text" && typeof b.text === "string" && b.text.trim());
+    if (wroteText && tools.every((n) => n === "open_contact_form")) break;
     messages.push({ role: "assistant", content: blocks });
     messages.push({ role: "user", content: toolResults });
   }
@@ -492,10 +496,10 @@ async function getPrices(country: string, locale: ChatLocale): Promise<{ variant
       language
         ? `query Prices($country: CountryCode, $language: LanguageCode, $handle: String!) @inContext(country: $country, language: $language) {
             product(handle: $handle) { variants(first: 100) { nodes {
-              selectedOptions { value } price { amount currencyCode } } } } }`
+              selectedOptions { value } price { amount currencyCode } compareAtPrice { amount } } } } }`
         : `query Prices($country: CountryCode, $handle: String!) @inContext(country: $country) {
             product(handle: $handle) { variants(first: 100) { nodes {
-              selectedOptions { value } price { amount currencyCode } } } } }`,
+              selectedOptions { value } price { amount currencyCode } compareAtPrice { amount } } } } }`,
       language ? { country, language, handle: PRICE_PRODUCT } : { country, handle: PRICE_PRODUCT },
     );
     const nodes = data?.product?.variants?.nodes ?? [];
@@ -505,6 +509,7 @@ async function getPrices(country: string, locale: ChatLocale): Promise<{ variant
         options: { Produkttyp: type ?? "", Storlek: size ?? "", ...(finish ? { "Utförande": finish } : {}) },
         amount: v.price.amount,
         currency: v.price.currencyCode,
+        compareAt: v.compareAtPrice?.amount ?? null,
       };
     });
   };
