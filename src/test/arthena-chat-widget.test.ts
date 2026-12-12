@@ -74,7 +74,7 @@ describe("kundchatt-widgeten", () => {
     expect(localStorage.getItem("arthena_chat_key")).toBe(body.key);
     expect(localStorage.getItem("arthena_chat_conv")).toBe("c1");
 
-    const card = w.shadow.querySelector<HTMLAnchorElement>("a.card")!;
+    const card = w.shadow.querySelector("a.card")!;
     expect(card.getAttribute("href")).toBe("/de-de/products/karttavla");
     expect(card.textContent).toContain("Ab 24,95 €");
     expect(w.shadow.querySelector('a[href="/de-de/collections/karttavlor"]')).not.toBeNull();
@@ -120,9 +120,9 @@ describe("kundchatt-widgeten", () => {
     await flush();
 
     const form = w.shadow.querySelector("form")!;
-    const name = form.querySelector<HTMLInputElement>('input[name="name"]')!;
-    const email = form.querySelector<HTMLInputElement>('input[name="email"]')!;
-    expect(form.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("Rahmen beschädigt");
+    const name = form.querySelector('input[name="name"]')!;
+    const email = form.querySelector('input[name="email"]')!;
+    expect(form.querySelector("textarea")!.value).toBe("Rahmen beschädigt");
 
     form.dispatchEvent(new Event("submit", { cancelable: true }));
     await flush();
@@ -156,14 +156,14 @@ describe("kundchatt-widgeten", () => {
     await w.send("Ich brauche ein Schild für unsere Hochzeit");
     await flush();
     const form = w.shadow.querySelector("form")!;
-    form.querySelector<HTMLInputElement>('input[name="name"]')!.value = "Anna";
-    form.querySelector<HTMLInputElement>('input[name="email"]')!.value = "anna@example.com";
+    form.querySelector('input[name="name"]')!.value = "Anna";
+    form.querySelector('input[name="email"]')!.value = "anna@example.com";
     form.dispatchEvent(new Event("submit", { cancelable: true }));
     await flush();
     await flush();
 
     expect(w.shadow.querySelector('[role="status"]')!.textContent).toContain("info@arthena.se");
-    const mail = w.shadow.querySelector<HTMLAnchorElement>("a.mail")!;
+    const mail = w.shadow.querySelector("a.mail")!;
     const href = mail.getAttribute("href")!;
     expect(href.startsWith("mailto:info@arthena.se?subject=")).toBe(true);
     expect(decodeURIComponent(href)).toContain("Hochzeitsschild");
@@ -189,10 +189,10 @@ describe("kundchatt-widgeten", () => {
     await w.open();
     await flush();
     expect(w.shadow.querySelector("form")).toBeNull();
-    const btn = w.shadow.querySelector<HTMLButtonElement>("button.reopen")!;
+    const btn = w.shadow.querySelector("button.reopen")!;
     expect(btn.textContent).toContain("Kundenservice");
     btn.click();
-    expect(w.shadow.querySelector<HTMLTextAreaElement>("form textarea")!.value).toBe("Mein Rahmen ist kaputt.");
+    expect(w.shadow.querySelector("form textarea")!.value).toBe("Mein Rahmen ist kaputt.");
     expect(w.shadow.querySelector("button.reopen")).toBeNull();
   });
 
@@ -210,7 +210,7 @@ describe("kundchatt-widgeten", () => {
     await flush();
     const on = [...w.shadow.querySelectorAll(".step.on")].map((s) => s.textContent);
     expect(on).toEqual(["Eingegangen", "Im Druck", "Versendet"]);
-    const track = w.shadow.querySelector<HTMLAnchorElement>('a.btn[target="_blank"]')!;
+    const track = w.shadow.querySelector('a.btn[target="_blank"]')!;
     expect(track.href).toBe("https://track.example/1");
     expect(track.rel).toContain("noopener");
   });

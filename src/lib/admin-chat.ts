@@ -1,0 +1,150 @@
+// Dataåtkomst för adminsidan Kundchatt (Anders). Läser rapporter, samtal och
+// meddelanden via den inloggade admin-sessionen; RLS-läspolicys på databasnivå
+// kräver admin-e-posten (migration 20261212150000_kundchatt_admin.sql), så
+// alla andra får tomt svar.
+import { supabase } from "@/integrations/supabase/client";
+
+/** Samma form som ReportStats i supabase/functions/_shared/chat/reports.ts. */
+export interface ChatReportStats {
+  conversations: number;
+  customerMessages: number;
+  orderLookups: number;
+  escalations: number;
+  locales: Record<string, number>;
+  countries: Record<string, number>;
+  topProducts: Array<[string, number]>;
+  tokens: { input: number; output: number; cacheRead: number; cacheWrite: number };
+}
+
+export interface ChatReport {
+  id: string;
+  kind: "daily" | "weekly";
+  periodStart: string;
+  periodEnd: string;
+  stats: ChatReportStats;
+  report: string;
+}
+
+export interface ChatConversation {
+  id: string;
+  startedAt: string;
+  lastMessageAt: string;
+  locale: string;
+  country: string | null;
+  pagePath: string | null;
+  messageCount: number;
+  productsShown: string[];
+  orderLookups: number;
+  escalated: boolean;
+  cleared: boolean;
+  tokens: number;
+}
+
+export interface ChatCardSummary {
+  type: string;
+  label: string;
+}
+
+export interface ChatMessage {
+  id: number;
+  role: "user" | "assistant";
+  content: string;
+  createdAt: string;
+  cards: ChatCardSummary[];
+}
+
+const EMPTY_STATS: ChatReportStats = {
+  conversations: 0, customerMessages: 0, orderLookups: 0, escalations: 0,
+  locales: {}, countries: {}, topProducts: [], tokens: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+};
+
+export async function fetchChatReports(limit = 40): Promise<ChatReport[]> {
+  const { data, error } = await supabase
+    .from("chat_reports")
+    .select("id, kind, period_start, period_end, stats, report")
+    .order("period_start", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((r) => ({
+    id: r.id,
+    kind: r.kind === "weekly" ? "weekly" : "daily",
+    periodStart: r.period_start,
+    periodEnd: r.period_end,
+    stats: { ...EMPTY_STATS, ...((r.stats ?? {}) as Partial<ChatReportStats>) },
+    report: r.report ?? "",
+  }));
+}
+
+export async function fetchChatConversations(days = 30, limit = 300): Promise<ChatConversation[]> {
+  const since = new Date(Date.now() - days * 86_400_000).toISOString();
+  const { data, error } = await supabase
+    .from("chat_conversations")
+    .select("id, started_at, last_message_at, locale, country, page_path, message_count, products_shown, order_lookups, escalated, cleared_at, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens")
+    .gte("last_message_at", since)
+    .order("last_message_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((c) => ({
+    id: c.id,
+    startedAt: c.started_at,
+    lastMessageAt: c.last_message_at,
+    locale: c.locale,
+    country: c.country,
+    pagePath: c.page_path,
+    messageCount: c.message_count,
+    productsShown: c.products_shown ?? [],
+    orderLookups: c.order_lookups,
+    escalated: c.escalated,
+    cleared: !!c.cleared_at,
+    tokens: c.input_tokens + c.output_tokens + c.cache_read_tokens + c.cache_write_tokens,
+  }));
+}
+
+/** Kort beskrivning av korten och formulären som visades med ett svar. */
+export function summarizeCards(cards: unknown): ChatCardSummary[] {
+  if (!Array.isArray(cards)) return [];
+  const out: ChatCardSummary[] = [];
+  for (const c of cards as Array<Record<string, unknown>>) {
+    if (c?.type === "products" && Array.isArray(c.items)) {
+      const names = (c.items as Array<Record<string, unknown>>).map((i) => String(i.handle ?? i.title ?? "")).filter(Boolean);
+      out.push({ type: "products", label: `Produktkort: ${names.join(", ")}` });
+    } else if (c?.type === "order") {
+      out.push({ type: "order", label: `Orderstatus ${String(c.name ?? "")}: ${String(c.stage ?? "")}`.trim() });
+    } else if (c?.type === "contact_form") {
+      out.push({ type: "contact_form", label: `Kundtjänstformulär (${String(c.topic ?? "other")})` });
+    }
+  }
+  return out;
+}
+
+export async function fetchChatMessages(conversationId: string): Promise<ChatMessage[]> {
+  const { data, error } = await supabase
+    .from("chat_messages")
+    .select("id, role, content, cards, created_at")
+    .eq("conversation_id", conversationId)
+    .order("id", { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((m) => ({
+    id: m.id,
+    role: m.role === "user" ? "user" : "assistant",
+    content: m.content,
+    createdAt: m.created_at,
+    cards: summarizeCards(m.cards),
+  }));
+}
+
+/** Siffror för samtal som hade aktivitet de senaste `days` dagarna. */
+export function recentTotals(convs: ChatConversation[], days: number, now = Date.now()) {
+  const since = now - days * 86_400_000;
+  const list = convs.filter((c) => new Date(c.lastMessageAt).getTime() >= since);
+  const locales: Record<string, number> = {};
+  for (const c of list) locales[c.locale] = (locales[c.locale] ?? 0) + 1;
+  return {
+    conversations: list.length,
+    customerMessages: list.reduce((s, c) => s + Math.ceil(c.messageCount / 2), 0),
+    orderLookups: list.reduce((s, c) => s + c.orderLookups, 0),
+    escalations: list.filter((c) => c.escalated).length,
+    tokens: list.reduce((s, c) => s + c.tokens, 0),
+    locales: Object.entries(locales).sort((a, b) => b[1] - a[1]),
+  };
+}

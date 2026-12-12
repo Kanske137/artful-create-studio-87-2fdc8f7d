@@ -29,6 +29,10 @@ import {
   buildMarketContext, CHAT_TOOLS, RULES, sanitizeReplyLinks, type LinkIndex,
 } from "../_shared/chat/prompt.ts";
 import { orderCard, orderFactsForModel, verifyOrder, type OrderRow } from "../_shared/chat/orders.ts";
+import {
+  duePeriods, REPORT_PROMPT, reportStats, reportTranscript,
+  type ConvRow, type MsgRow, type ReportPeriod,
+} from "../_shared/chat/reports.ts";
 
 const MODEL = Deno.env.get("CHAT_MODEL") || "claude-haiku-5-5";
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
@@ -315,6 +319,11 @@ async function send(sb: SupabaseClient, visitor: string, body: Record<string, un
     p_order_lookups: orderLookups, p_model: MODEL,
   });
 
+  // Gårdagens (och på måndagar förra veckans) rapport byggs i bakgrunden om den saknas.
+  background(
+    maybeBuildReports(sb).catch((e) => console.warn("[chat] report failed", redactForLog((e as Error).message).slice(0, 200))),
+  );
+
   return { ok: true, conversationId, message: { role: "assistant", parts } };
 }
 
@@ -347,6 +356,81 @@ async function callClaude(system: unknown, messages: unknown) {
     throw new Error(`anthropic ${r.status}: ${t.slice(0, 300)}`);
   }
   return await r.json();
+}
+
+/** Ett vanligt textsvar från Claude, utan verktyg (används för rapporterna). */
+async function callClaudeText(system: string, user: string, maxTokens: number): Promise<string> {
+  const key = Deno.env.get("ANTHROPIC_API_KEY");
+  if (!key) throw new Error("no_api_key");
+  const r = await fetch(ANTHROPIC_URL, {
+    method: "POST",
+    headers: {
+      "x-api-key": key,
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] }),
+  });
+  if (!r.ok) {
+    const t = await r.text();
+    throw new Error(`anthropic ${r.status}: ${t.slice(0, 300)}`);
+  }
+  const j = await r.json();
+  return ((j.content ?? []) as Array<{ type: string; text?: string }>)
+    .filter((b) => b.type === "text" && b.text)
+    .map((b) => b.text)
+    .join("\n");
+}
+
+// ---------------------------------------------------------------------------
+// Rapporter (dagliga och veckovisa), läses på adminsidan /admin/kundchatt
+
+let reportsCheckedFor = "";
+
+async function maybeBuildReports(sb: SupabaseClient) {
+  const due = duePeriods(new Date());
+  const tag = due.map((p) => `${p.kind}:${p.start.toISOString()}`).join("|");
+  if (reportsCheckedFor === tag) return;
+  reportsCheckedFor = tag;
+  for (const p of due) {
+    const { data } = await sb.from("chat_reports").select("id")
+      .eq("kind", p.kind).eq("period_start", p.start.toISOString()).maybeSingle();
+    if (data) continue;
+    // En instans bygger rapporten; dubbletter stoppas också av unique (kind, period_start).
+    if (!(await rateHit(sb, `report:${p.kind}:${p.start.toISOString()}`, 1, 2 * 86400))) continue;
+    await buildReport(sb, p);
+  }
+}
+
+async function buildReport(sb: SupabaseClient, p: ReportPeriod) {
+  const startIso = p.start.toISOString();
+  const endIso = p.end.toISOString();
+  const { data: msgData, error } = await sb.from("chat_messages")
+    .select("conversation_id, role, content")
+    .gte("created_at", startIso).lt("created_at", endIso)
+    .order("conversation_id").order("id")
+    .limit(1000);
+  if (error) throw new Error(`report messages: ${error.message}`);
+  const msgs = (msgData ?? []) as MsgRow[];
+  const ids = [...new Set(msgs.map((m) => m.conversation_id))];
+  let convs: ConvRow[] = [];
+  for (let i = 0; i < ids.length; i += 150) {
+    const { data } = await sb.from("chat_conversations")
+      .select("id, locale, country, products_shown, order_lookups, escalated, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens")
+      .in("id", ids.slice(i, i + 150));
+    convs = convs.concat((data ?? []) as ConvRow[]);
+  }
+  const stats = reportStats(convs, msgs);
+  let report = "Inga chattar under perioden.";
+  if (stats.customerMessages > 0) {
+    const text = await callClaudeText(REPORT_PROMPT, `Period: ${p.label}\n\n${reportTranscript(msgs)}`, 900);
+    report = text.trim() || "Sammanfattningen kunde inte skapas.";
+  }
+  const { error: saveError } = await sb.from("chat_reports").upsert(
+    { kind: p.kind, period_start: startIso, period_end: endIso, stats, report },
+    { onConflict: "kind,period_start", ignoreDuplicates: true },
+  );
+  if (saveError) throw new Error(`report save: ${saveError.message}`);
 }
 
 // ---------------------------------------------------------------------------

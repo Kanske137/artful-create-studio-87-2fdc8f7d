@@ -654,6 +654,12 @@ export default function AnalyticsPage() {
             <Button variant="outline" asChild>
               <Link to="/">Mallar</Link>
             </Button>
+            <Button variant="outline" asChild>
+              <Link to="/admin/kundchatt">
+                <Bot className="h-4 w-4 mr-2" />
+                Kundchatt
+              </Link>
+            </Button>
             <Button variant="outline" onClick={() => void load()} disabled={loading}>
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             </Button>
