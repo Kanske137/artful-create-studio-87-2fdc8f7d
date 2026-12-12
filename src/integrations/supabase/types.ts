@@ -183,6 +183,63 @@ export type Database = {
         }
         Relationships: []
       }
+      chat_tickets: {
+        Row: {
+          conversation_id: string | null
+          country: string | null
+          created_at: string
+          email: string
+          email_error: string | null
+          email_status: string
+          id: string
+          locale: string | null
+          message: string
+          name: string
+          topic: string
+          transcript: string | null
+          visitor_hash: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id?: string | null
+          country?: string | null
+          created_at?: string
+          email: string
+          email_error?: string | null
+          email_status?: string
+          id?: string
+          locale?: string | null
+          message: string
+          name: string
+          topic?: string
+          transcript?: string | null
+          visitor_hash?: string | null
+        }
+        Update: {
+          conversation_id?: string | null
+          country?: string | null
+          created_at?: string
+          email?: string
+          email_error?: string | null
+          email_status?: string
+          id?: string
+          locale?: string | null
+          message?: string
+          name?: string
+          topic?: string
+          transcript?: string | null
+          visitor_hash?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_tickets_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "chat_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       editor_events: {
         Row: {
           design_id: string | null
