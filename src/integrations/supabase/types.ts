@@ -14,22 +14,192 @@ export type Database = {
   }
   public: {
     Tables: {
+      chat_conversations: {
+        Row: {
+          cache_read_tokens: number
+          cache_write_tokens: number
+          cleared_at: string | null
+          country: string | null
+          escalated: boolean
+          id: string
+          input_tokens: number
+          last_message_at: string
+          locale: string
+          message_count: number
+          model: string | null
+          order_lookups: number
+          output_tokens: number
+          page_path: string | null
+          products_shown: string[]
+          started_at: string
+          visitor_hash: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cache_read_tokens?: number
+          cache_write_tokens?: number
+          cleared_at?: string | null
+          country?: string | null
+          escalated?: boolean
+          id?: string
+          input_tokens?: number
+          last_message_at?: string
+          locale?: string
+          message_count?: number
+          model?: string | null
+          order_lookups?: number
+          output_tokens?: number
+          page_path?: string | null
+          products_shown?: string[]
+          started_at?: string
+          visitor_hash?: string | null
+        }
+        Update: {
+          cache_read_tokens?: number
+          cache_write_tokens?: number
+          cleared_at?: string | null
+          country?: string | null
+          escalated?: boolean
+          id?: string
+          input_tokens?: number
+          last_message_at?: string
+          locale?: string
+          message_count?: number
+          model?: string | null
+          order_lookups?: number
+          output_tokens?: number
+          page_path?: string | null
+          products_shown?: string[]
+          started_at?: string
+          visitor_hash?: string | null
+        }
+        Relationships: []
+      }
+      chat_knowledge: {
+        Row: {
+          content: NonNullable<Json>
+          key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: NonNullable<Json>
+          key: string
+          updated_at?: string
+        }
+        Update: {
+          content?: NonNullable<Json>
+          key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      chat_messages: {
+        Row: {
+          api_content: Json | null
+          cards: Json | null
+          content: string
+          conversation_id: string
+          created_at: string
+          id: number
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          api_content?: Json | null
+          cards?: Json | null
+          content?: string
+          conversation_id: string
+          created_at?: string
+          id?: never
+          role: string
+        }
+        Update: {
+          api_content?: Json | null
+          cards?: Json | null
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: never
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "chat_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_rate: {
+        Row: {
+          bucket: string
+          count: number
+          expires_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          count?: number
+          expires_at: string
+        }
+        Update: {
+          bucket?: string
+          count?: number
+          expires_at?: string
+        }
+        Relationships: []
+      }
+      chat_reports: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          period_end: string
+          period_start: string
+          report: string
+          stats: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          period_end: string
+          period_start: string
+          report?: string
+          stats?: NonNullable<Json>
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          period_end?: string
+          period_start?: string
+          report?: string
+          stats?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       editor_events: {
         Row: {
           design_id: string | null
           handle: string | null
           id: number
-          payload: Json
+          payload: NonNullable<Json>
           product_type: string | null
           session_key: string
           ts: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           design_id?: string | null
           handle?: string | null
           id?: never
-          payload?: Json
+          payload?: NonNullable<Json>
           product_type?: string | null
           session_key: string
           ts?: string
@@ -39,7 +209,7 @@ export type Database = {
           design_id?: string | null
           handle?: string | null
           id?: never
-          payload?: Json
+          payload?: NonNullable<Json>
           product_type?: string | null
           session_key?: string
           ts?: string
@@ -61,6 +231,7 @@ export type Database = {
           locale: string | null
           session_key: string
         }
+        ComputedFields: never
         Insert: {
           country?: string | null
           created_at?: string
@@ -110,6 +281,7 @@ export type Database = {
           tracking_url: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           carrier?: string | null
           created_at?: string
@@ -163,6 +335,7 @@ export type Database = {
           rating: string
           session_key: string | null
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -206,6 +379,7 @@ export type Database = {
           style_label: string | null
           subject_kind: string | null
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -254,48 +428,49 @@ export type Database = {
           created_at: string
           description_html: string | null
           enabled_product_types: string[]
-          gelato_sku_map: Json
+          gelato_sku_map: NonNullable<Json>
           id: string
           is_consolidated: boolean
           is_freeform: boolean
-          layouts: Json
-          map_styles: Json
+          layouts: NonNullable<Json>
+          map_styles: NonNullable<Json>
           product_type: string
           sales_channels: string[]
           seo_description: string | null
           seo_title: string | null
           shopify_handle: string
-          sizes: Json
+          sizes: NonNullable<Json>
           status: string
           tags: string[]
-          template: Json
+          template: NonNullable<Json>
           template_slug: string | null
-          text_config: Json
+          text_config: NonNullable<Json>
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_gid?: string | null
           created_at?: string
           description_html?: string | null
           enabled_product_types?: string[]
-          gelato_sku_map?: Json
+          gelato_sku_map?: NonNullable<Json>
           id?: string
           is_consolidated?: boolean
           is_freeform?: boolean
-          layouts?: Json
-          map_styles?: Json
+          layouts?: NonNullable<Json>
+          map_styles?: NonNullable<Json>
           product_type: string
           sales_channels?: string[]
           seo_description?: string | null
           seo_title?: string | null
           shopify_handle: string
-          sizes?: Json
+          sizes?: NonNullable<Json>
           status?: string
           tags?: string[]
-          template?: Json
+          template?: NonNullable<Json>
           template_slug?: string | null
-          text_config?: Json
+          text_config?: NonNullable<Json>
           title: string
           updated_at?: string
         }
@@ -304,23 +479,23 @@ export type Database = {
           created_at?: string
           description_html?: string | null
           enabled_product_types?: string[]
-          gelato_sku_map?: Json
+          gelato_sku_map?: NonNullable<Json>
           id?: string
           is_consolidated?: boolean
           is_freeform?: boolean
-          layouts?: Json
-          map_styles?: Json
+          layouts?: NonNullable<Json>
+          map_styles?: NonNullable<Json>
           product_type?: string
           sales_channels?: string[]
           seo_description?: string | null
           seo_title?: string | null
           shopify_handle?: string
-          sizes?: Json
+          sizes?: NonNullable<Json>
           status?: string
           tags?: string[]
-          template?: Json
+          template?: NonNullable<Json>
           template_slug?: string | null
-          text_config?: Json
+          text_config?: NonNullable<Json>
           title?: string
           updated_at?: string
         }
@@ -328,19 +503,20 @@ export type Database = {
       }
       reference_face_boxes: {
         Row: {
-          boxes: Json
+          boxes: NonNullable<Json>
           detected_at: string
           provider: string | null
           reference_url: string
         }
+        ComputedFields: never
         Insert: {
-          boxes: Json
+          boxes: NonNullable<Json>
           detected_at?: string
           provider?: string | null
           reference_url: string
         }
         Update: {
-          boxes?: Json
+          boxes?: NonNullable<Json>
           detected_at?: string
           provider?: string | null
           reference_url?: string
@@ -356,6 +532,7 @@ export type Database = {
           shop_domain: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_token: string
           id?: string
@@ -379,16 +556,17 @@ export type Database = {
           created_at: string
           id: string
           last_synced_at: string | null
-          last_synced_payload: Json
+          last_synced_payload: NonNullable<Json>
           product_config_id: string
           shopify_product_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           last_synced_at?: string | null
-          last_synced_payload?: Json
+          last_synced_payload?: NonNullable<Json>
           product_config_id: string
           shopify_product_id?: string | null
           updated_at?: string
@@ -397,7 +575,7 @@ export type Database = {
           created_at?: string
           id?: string
           last_synced_at?: string | null
-          last_synced_payload?: Json
+          last_synced_payload?: NonNullable<Json>
           product_config_id?: string
           shopify_product_id?: string | null
           updated_at?: string
@@ -423,6 +601,7 @@ export type Database = {
           shopify_synced_at: string | null
           source_session_key: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -450,7 +629,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      sync_last_seen: { Args: never; Returns: undefined }
+      chat_conversation_touch: {
+        Args: {
+          p_cache_read: number
+          p_cache_write: number
+          p_id: string
+          p_input: number
+          p_messages: number
+          p_model: string
+          p_order_lookups: number
+          p_output: number
+          p_products: string[]
+        }
+        Returns: undefined
+      }
+      chat_rate_hit: {
+        Args: { p_bucket: string; p_max: number; p_ttl_seconds: number }
+        Returns: boolean
+      }
+      sync_last_seen: { Args: Record<PropertyKey, never>; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
