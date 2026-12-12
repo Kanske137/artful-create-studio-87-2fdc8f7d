@@ -588,23 +588,33 @@
         if (!n || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) || !m) { status.textContent = t.formInvalid; return; }
         btn.disabled = true; btn.textContent = t.sending; status.textContent = "";
         const topic = t.topics[p.topic] || t.topics.other;
-        const body = chk.checked && state.transcript.length
-          ? `${m}\n\n--- ${t.subject} ---\n${state.transcript.join("\n")}`
-          : m;
-        const ok = await postContact({ name: n, email: em, subject: `${t.subject}: ${topic}`, body });
+        // Ärendet går via chattens server (sparas och mejlas till kundtjänsten).
+        let ok = false;
+        if (state.key) {
+          try {
+            const r = await api({
+              action: "ticket", key: state.key, conversationId: state.conversationId || "",
+              name: n, email: em, topic: p.topic || "other", message: m, includeTranscript: chk.checked,
+              locale: config.locale, country: config.country,
+            });
+            ok = !!(r && r.ok);
+          } catch {
+            ok = false;
+          }
+        }
         if (ok) {
           form.remove();
+          box.querySelector("a.mail")?.remove();
           box.appendChild(el("div", { class: "small" }, t.sent));
-          if (state.key && state.conversationId) {
-            api({ action: "escalated", key: state.key, conversationId: state.conversationId }).catch(() => {});
-          }
         } else {
           btn.disabled = false; btn.textContent = t.submit;
           status.textContent = t.formError;
+          const body = chk.checked && state.transcript.length
+            ? `${m}\n\n--- ${t.subject} ---\n${state.transcript.join("\n")}`
+            : m;
           const mailBody = clipText(`${body}\n\n${t.name}: ${n}\n${t.email}: ${em}`, 1500);
           const href = `mailto:info@arthena.se?subject=${encodeURIComponent(`${t.subject}: ${topic}`)}&body=${encodeURIComponent(mailBody)}`;
-          const old = box.querySelector("a.mail");
-          if (old) old.remove();
+          box.querySelector("a.mail")?.remove();
           box.appendChild(el("a", { class: "btn mail", href }, t.mailApp));
         }
       });
@@ -613,29 +623,6 @@
 
     function clipText(text, max) {
       return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
-    }
-
-    async function postContact({ name, email, subject, body }) {
-      try {
-        const fd = new URLSearchParams();
-        fd.set("form_type", "contact");
-        fd.set("utf8", "✓");
-        fd.set(`contact[${t.name}]`, name);
-        fd.set("contact[email]", email);
-        fd.set(`contact[${t.subject}]`, subject);
-        fd.set("contact[body]", body);
-        const res = await fetchFn(`${root}/contact`, {
-          method: "POST",
-          headers: { "content-type": "application/x-www-form-urlencoded" },
-          body: fd.toString(),
-          credentials: "same-origin",
-          redirect: "follow",
-        });
-        const url = String(res.url || "");
-        return res.ok && !/challenge/.test(url) && /contact_posted=true/.test(url);
-      } catch {
-        return false;
-      }
     }
 
     function showError(code) {

@@ -106,14 +106,13 @@ describe("kundchatt-widgeten", () => {
     expect(html).toContain('<a href="/pages/kundtjanst">c</a>');
   });
 
-  it("ärendeformuläret skickas via butikens kontaktformulär", async () => {
+  it("ärendeformuläret skickas till chattens server med namn, mejl och ärendetyp", async () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse({
         ok: true, conversationId: "c2",
         message: { role: "assistant", parts: [{ type: "contact_form", topic: "damage", summary: "Rahmen beschädigt" }] },
       }))
-      .mockResolvedValueOnce({ ok: true, url: "https://www.arthena.se/de-de/contact?contact_posted=true", redirected: true, json: async () => ({}) })
-      .mockResolvedValueOnce(jsonResponse({ ok: true }));
+      .mockResolvedValueOnce(jsonResponse({ ok: true, delivered: true }));
     const w = W.mount(host, config, { fetch: fetchMock });
     await w.open();
     await w.send("Mein Bild ist kaputt angekommen");
@@ -135,22 +134,24 @@ describe("kundchatt-widgeten", () => {
     await flush();
 
     const [url, init] = fetchMock.mock.calls[1];
-    expect(url).toBe("/de-de/contact");
-    const sent = new URLSearchParams(init.body);
-    expect(sent.get("form_type")).toBe("contact");
-    expect(sent.get("contact[email]")).toBe("anna@example.com");
-    expect(sent.get("contact[body]")).toContain("Mein Bild ist kaputt angekommen");
+    expect(url).toBe(config.endpoint);
+    expect(JSON.parse(init.body)).toMatchObject({
+      action: "ticket", conversationId: "c2", name: "Anna", email: "anna@example.com",
+      topic: "damage", message: "Rahmen beschädigt", includeTranscript: true, locale: "de", country: "DE",
+    });
     expect(w.shadow.textContent).toContain("Danke!");
-    expect(JSON.parse(fetchMock.mock.calls[2][1].body)).toMatchObject({ action: "escalated", conversationId: "c2" });
+    expect(w.shadow.querySelector("form")).toBeNull();
+    // Shopifys kontaktformulär används inte (robotskyddet stoppar det).
+    expect(fetchMock.mock.calls.some(([u]) => String(u).includes("/contact"))).toBe(false);
   });
 
-  it("stoppas formuläret (t.ex. robotskydd) kan kunden öppna mejlappen med allt ifyllt", async () => {
+  it("går ärendet inte att skicka kan kunden öppna mejlappen med allt ifyllt", async () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse({
         ok: true, conversationId: "c6",
         message: { role: "assistant", parts: [{ type: "contact_form", topic: "custom_order", summary: "Hochzeitsschild" }] },
       }))
-      .mockResolvedValueOnce({ ok: true, url: "https://www.arthena.se/challenge", redirected: true, json: async () => ({}) });
+      .mockResolvedValueOnce(jsonResponse({ ok: false, code: "rate_limited" }));
     const w = W.mount(host, config, { fetch: fetchMock });
     await w.open();
     await w.send("Ich brauche ein Schild für unsere Hochzeit");

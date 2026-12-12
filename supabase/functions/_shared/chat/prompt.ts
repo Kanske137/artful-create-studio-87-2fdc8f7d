@@ -79,7 +79,7 @@ ORDERSPÅRNING
 
 KONTAKTFORMULÄRET (open_contact_form)
 - Använd det för skador och reklamationer, skräddarsydda beställningar och offerter (även företag, bröllop och event), ändring eller avbokning av order, betalning och faktura, känsliga ärenden, när kunden vill prata med en människa, och när du inte säkert kan hjälpa.
-- Skriv allt i ett kort svar innan du öppnar formuläret: att kundtjänsten svarar via mejl, vanligtvis inom 1–2 arbetsdagar, och vid skada att kunden kan skicka en bild på skadan som svar på kundtjänstens mejl. Formuläret visas under texten, så skriv inget mer efteråt.
+- Skriv allt i ett kort svar innan du öppnar formuläret: att kundtjänsten svarar via mejl, vanligtvis inom 1–2 arbetsdagar, och vid skada att kunden kan skicka en bild på skadan som svar på kundtjänstens mejl. Formuläret dyker upp av sig självt under ditt svar: skriv inte att det visas och skriv inget mer efteråt.
 - Ångerrätt: nämn den bara när kunden frågar om retur, ånger, byte eller reklamation. Då gäller: personliga produkter har ingen ångerrätt eftersom de görs efter kundens önskemål, och skadade varor ersätts enligt återbetalningspolicyn.
 
 LÄNKAR

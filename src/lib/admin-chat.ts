@@ -148,3 +148,62 @@ export function recentTotals(convs: ChatConversation[], days: number, now = Date
     locales: Object.entries(locales).sort((a, b) => b[1] - a[1]),
   };
 }
+
+export interface ChatTicket {
+  id: string;
+  createdAt: string;
+  topic: string;
+  name: string;
+  email: string;
+  message: string;
+  transcript: string | null;
+  locale: string | null;
+  country: string | null;
+  emailStatus: "pending" | "sent" | "failed" | "skipped";
+  emailError: string | null;
+}
+
+interface TicketRow {
+  id: string;
+  created_at: string;
+  topic: string;
+  name: string;
+  email: string;
+  message: string;
+  transcript: string | null;
+  locale: string | null;
+  country: string | null;
+  email_status: string;
+  email_error: string | null;
+}
+
+type UntypedQuery = {
+  select: (cols: string) => UntypedQuery;
+  order: (col: string, opts: { ascending: boolean }) => UntypedQuery;
+  limit: (n: number) => Promise<{ data: TicketRow[] | null; error: { message: string } | null }>;
+};
+
+/** Ärenden från formuläret i chatten (tabellen chat_tickets, migration 20261212170000). */
+export async function fetchChatTickets(limit = 50): Promise<ChatTicket[]> {
+  // Tabellen finns ännu inte i den genererade Database-typen, därav den otypade vyn av klienten.
+  const table = (supabase as unknown as { from: (t: string) => UntypedQuery }).from("chat_tickets");
+  const { data, error } = await table
+    .select("id, created_at, topic, name, email, message, transcript, locale, country, email_status, email_error")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((t) => ({
+    id: t.id,
+    createdAt: t.created_at,
+    topic: t.topic,
+    name: t.name,
+    email: t.email,
+    message: t.message,
+    transcript: t.transcript,
+    locale: t.locale,
+    country: t.country,
+    emailStatus: (["pending", "sent", "failed", "skipped"].includes(t.email_status) ? t.email_status : "pending") as ChatTicket["emailStatus"],
+    emailError: t.email_error,
+  }));
+}
+

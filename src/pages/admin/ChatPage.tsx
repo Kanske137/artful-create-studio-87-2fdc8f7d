@@ -13,10 +13,12 @@ import {
   fetchChatConversations,
   fetchChatMessages,
   fetchChatReports,
+  fetchChatTickets,
   recentTotals,
   type ChatConversation,
   type ChatMessage,
   type ChatReport,
+  type ChatTicket,
 } from "@/lib/admin-chat";
 
 const LANGUAGE: Record<string, string> = { sv: "svenska", en: "engelska", da: "danska", fi: "finska", de: "tyska", fr: "franska" };
@@ -58,6 +60,49 @@ function ReportCard({ r }: { r: ChatReport }) {
         </div>
       )}
       <p className="text-sm whitespace-pre-wrap leading-relaxed">{r.report}</p>
+    </div>
+  );
+}
+
+const TOPIC: Record<string, string> = {
+  damage: "Skada eller reklamation",
+  custom_order: "Skräddarsydd beställning",
+  order_change: "Ändra eller avboka order",
+  payment: "Betalning",
+  other: "Fråga",
+};
+
+const MAIL_STATUS: Record<ChatTicket["emailStatus"], string> = {
+  sent: "Mejlat till info@",
+  skipped: "Inte mejlat (Resend saknas)",
+  failed: "Mejlet misslyckades",
+  pending: "Skickas",
+};
+
+function TicketCard({ t }: { t: ChatTicket }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="rounded-lg border bg-card p-4 space-y-2">
+      <div className="flex items-center gap-2 flex-wrap text-sm">
+        <span className="font-medium">{formatTime(t.createdAt)}</span>
+        <Badge>{TOPIC[t.topic] ?? t.topic}</Badge>
+        <Badge variant={t.emailStatus === "sent" ? "secondary" : "outline"} title={t.emailError ?? undefined}>
+          {MAIL_STATUS[t.emailStatus]}
+        </Badge>
+        {t.locale && <Badge variant="outline">{t.locale}{t.country ? ` · ${t.country}` : ""}</Badge>}
+      </div>
+      <div className="text-sm">
+        {t.name} · <a className="underline" href={`mailto:${t.email}`}>{t.email}</a>
+      </div>
+      <p className="text-sm whitespace-pre-wrap">{t.message}</p>
+      {t.transcript && (
+        <div>
+          <button type="button" className="text-xs text-muted-foreground underline" onClick={() => setOpen(!open)}>
+            {open ? "Dölj chatten" : "Visa chatten"}
+          </button>
+          {open && <pre className="mt-2 text-xs whitespace-pre-wrap bg-muted rounded-md p-3">{t.transcript}</pre>}
+        </div>
+      )}
     </div>
   );
 }
@@ -118,6 +163,7 @@ function ConversationRow({ c }: { c: ChatConversation }) {
 
 export default function ChatPage() {
   const [reports, setReports] = useState<ChatReport[]>([]);
+  const [tickets, setTickets] = useState<ChatTicket[]>([]);
   const [convs, setConvs] = useState<ChatConversation[]>([]);
   const [kind, setKind] = useState<"daily" | "weekly">("daily");
   const [loading, setLoading] = useState(true);
@@ -130,6 +176,8 @@ export default function ChatPage() {
       const [r, c] = await Promise.all([fetchChatReports(), fetchChatConversations()]);
       setReports(r);
       setConvs(c);
+      // Ärendetabellen kan saknas tills migrationen är körd; resten av sidan ska fungera ändå.
+      setTickets(await fetchChatTickets().catch(() => []));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -192,6 +240,16 @@ export default function ChatPage() {
             </div>
           ))}
         </div>
+
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">Ärenden från chatten</h2>
+          {!loading && tickets.length === 0 && (
+            <p className="text-sm text-muted-foreground">Inga ärenden ännu. De mejlas också till info@arthena.se när Resend är inkopplat.</p>
+          )}
+          <div className="space-y-3">
+            {tickets.slice(0, 20).map((t) => <TicketCard key={t.id} t={t} />)}
+          </div>
+        </section>
 
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">

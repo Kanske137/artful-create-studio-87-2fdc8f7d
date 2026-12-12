@@ -8,7 +8,8 @@
 //   history    senaste konversationen för webbläsarens nyckel
 //   send       kundens meddelande → Claudes svar (text, produktkort, orderkort, formulär)
 //   clear      kunden rensar chatten (kopplas loss från nyckeln, raderas efter 90 dagar)
-//   escalated  kunden har skickat ärendeformuläret
+//   escalated  kunden har skickat ärendeformuläret (äldre widget)
+//   ticket     ärendeformuläret: sparas och mejlas till kundtjänsten
 //
 // Hemligheter: ANTHROPIC_API_KEY (krävs), CHAT_MODEL (valfri, standard Haiku 5.5),
 // SHOPIFY_STOREFRONT_ACCESS_TOKEN (finns), Shopify Admin via _shared/shopify-admin.ts.
@@ -30,6 +31,9 @@ import {
 } from "../_shared/chat/prompt.ts";
 import { orderCard, orderFactsForModel, verifyOrder, type OrderRow } from "../_shared/chat/orders.ts";
 import {
+  checkTicket, ticketEmail, ticketTranscript, type TicketEmail, type TranscriptLine,
+} from "../_shared/chat/tickets.ts";
+import {
   duePeriods, REPORT_PROMPT, reportStats, reportTranscript,
   type ConvRow, type MsgRow, type ReportPeriod,
 } from "../_shared/chat/reports.ts";
@@ -40,7 +44,9 @@ const SF_VERSION = "2025-07";
 const MAX_MESSAGE_CHARS = 800;
 const MAX_HISTORY = 16;
 const MAX_TOOL_ROUNDS = 4;
-const LIMITS = { visitorPerDay: 40, ipPerDay: 150, orderLookupsPerHour: 6 };
+const LIMITS = { visitorPerDay: 40, ipPerDay: 150, orderLookupsPerHour: 6, ticketsPerDay: 5, ticketsPerIpPerDay: 20 };
+/** Tak för svaret inklusive Claudes tänkande (Haiku 5.5 tänker som standard och det räknas in). */
+const MAX_OUTPUT_TOKENS = 4096;
 const LANG_CODE: Record<ChatLocale, string> = { sv: "SV", en: "EN", da: "DA", fi: "FI", de: "DE", fr: "FR" };
 const PRICE_PRODUCT = "designa-din-egen-tavla";
 
@@ -134,6 +140,8 @@ Deno.serve(async (req) => {
         return json({ ok: true }, 200, cors);
       case "send":
         return json(await send(sb, visitor, body, req), 200, cors);
+      case "ticket":
+        return json(await ticket(sb, visitor, body, req), 200, cors);
       default:
         return json({ ok: false, code: "bad_action" }, 400, cors);
     }
@@ -349,7 +357,7 @@ async function callClaude(system: unknown, messages: unknown) {
       "anthropic-version": "2023-06-01",
       "content-type": "application/json",
     },
-    body: JSON.stringify({ model: MODEL, max_tokens: 700, system, tools: CHAT_TOOLS, messages }),
+    body: JSON.stringify({ model: MODEL, max_tokens: MAX_OUTPUT_TOKENS, system, tools: CHAT_TOOLS, messages }),
   });
   if (!r.ok) {
     const t = await r.text();
@@ -380,6 +388,73 @@ async function callClaudeText(system: string, user: string, maxTokens: number): 
     .filter((b) => b.type === "text" && b.text)
     .map((b) => b.text)
     .join("\n");
+}
+
+// ---------------------------------------------------------------------------
+// Ärenden: formuläret i chatten. Sparas alltid; mejlas när RESEND_API_KEY finns.
+
+async function ticket(sb: SupabaseClient, visitor: string, body: Record<string, unknown>, req: Request) {
+  const check = checkTicket(body);
+  if (!check.ok) return { ok: false, code: "invalid" };
+  const t = check.ticket;
+  const day = new Date().toISOString().slice(0, 10);
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  const ipHash = (await sha256(`${ip}:${day}`)).slice(0, 24);
+  if (!(await rateHit(sb, `ticket:${visitor}:${day}`, LIMITS.ticketsPerDay, 86400)) ||
+      !(await rateHit(sb, `ticket-ip:${ipHash}`, LIMITS.ticketsPerIpPerDay, 86400))) {
+    return { ok: false, code: "rate_limited" };
+  }
+
+  // Bara kundens eget samtal följer med.
+  let conv: { id: string; locale: string | null; country: string | null; page_path: string | null } | null = null;
+  if (typeof body.conversationId === "string" && body.conversationId) {
+    const { data } = await sb.from("chat_conversations").select("id, locale, country, page_path")
+      .eq("id", body.conversationId).eq("visitor_hash", visitor).maybeSingle();
+    conv = data ?? null;
+  }
+  let transcript = "";
+  if (conv && t.includeTranscript) {
+    const { data } = await sb.from("chat_messages").select("role, content")
+      .eq("conversation_id", conv.id).order("id", { ascending: true }).limit(60);
+    transcript = ticketTranscript((data ?? []) as TranscriptLine[]);
+  }
+  const locale = toChatLocale(String(body.locale ?? conv?.locale ?? "sv"));
+  const country = toCountry(String(body.country ?? conv?.country ?? "SE"));
+  const mail = ticketEmail(t, { locale, country, page: conv?.page_path ?? null, transcript });
+
+  const { data: row, error } = await sb.from("chat_tickets").insert({
+    conversation_id: conv?.id ?? null, visitor_hash: visitor, locale, country, topic: t.topic,
+    name: t.name, email: t.email, message: t.message, transcript: transcript || null,
+  }).select("id").single();
+  if (error || !row) throw new Error(`ticket insert: ${error?.message ?? "no row"}`);
+  if (conv) await sb.from("chat_conversations").update({ escalated: true }).eq("id", conv.id);
+
+  const sent = await sendTicketEmail(mail, t.email);
+  await sb.from("chat_tickets").update({ email_status: sent.status, email_error: sent.error ?? null }).eq("id", row.id);
+  if (sent.status === "failed") console.warn("[chat] ticket mail failed", redactForLog(sent.error ?? "").slice(0, 200));
+  return { ok: true, delivered: sent.status === "sent" };
+}
+
+async function sendTicketEmail(
+  mail: TicketEmail,
+  replyTo: string,
+): Promise<{ status: "sent" | "failed" | "skipped"; error?: string }> {
+  const key = Deno.env.get("RESEND_API_KEY");
+  if (!key) return { status: "skipped" };
+  // Utan verifierad domän får Resends testavsändare bara skicka till kontots egen adress.
+  const from = Deno.env.get("TICKET_FROM") || "Arthena kundchatt <onboarding@resend.dev>";
+  const to = Deno.env.get("TICKET_TO") || "info@arthena.se";
+  try {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({ from, to: [to], reply_to: replyTo, subject: mail.subject, text: mail.text }),
+    });
+    if (!r.ok) return { status: "failed", error: `${r.status}: ${(await r.text()).slice(0, 200)}` };
+    return { status: "sent" };
+  } catch (e) {
+    return { status: "failed", error: (e as Error).message.slice(0, 200) };
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -423,7 +498,7 @@ async function buildReport(sb: SupabaseClient, p: ReportPeriod) {
   const stats = reportStats(convs, msgs);
   let report = "Inga chattar under perioden.";
   if (stats.customerMessages > 0) {
-    const text = await callClaudeText(REPORT_PROMPT, `Period: ${p.label}\n\n${reportTranscript(msgs)}`, 900);
+    const text = await callClaudeText(REPORT_PROMPT, `Period: ${p.label}\n\n${reportTranscript(msgs)}`, MAX_OUTPUT_TOKENS);
     report = text.trim() || "Sammanfattningen kunde inte skapas.";
   }
   const { error: saveError } = await sb.from("chat_reports").upsert(
