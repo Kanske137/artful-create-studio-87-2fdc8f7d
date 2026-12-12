@@ -195,6 +195,7 @@ export type Database = {
           locale: string | null
           message: string
           name: string
+          order_number: string | null
           topic: string
           transcript: string | null
           visitor_hash: string | null
@@ -211,6 +212,7 @@ export type Database = {
           locale?: string | null
           message: string
           name: string
+          order_number?: string | null
           topic?: string
           transcript?: string | null
           visitor_hash?: string | null
@@ -226,6 +228,7 @@ export type Database = {
           locale?: string | null
           message?: string
           name?: string
+          order_number?: string | null
           topic?: string
           transcript?: string | null
           visitor_hash?: string | null

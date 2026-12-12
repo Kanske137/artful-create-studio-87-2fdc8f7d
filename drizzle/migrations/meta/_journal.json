@@ -29,6 +29,13 @@
       "when": 1797069367120,
       "tag": "0003_kundchatt_arenden",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797073885206,
+      "tag": "0004_kundchatt_ordernummer",
+      "breakpoints": true
     }
   ]
 }
