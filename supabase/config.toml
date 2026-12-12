@@ -15,3 +15,8 @@ verify_jwt = false
 # Temporär engångs-reveal — auth via x-reveal-token-header.
 [functions.reveal-gelato-secret]
 verify_jwt = false
+
+# Kundchatten anropas från butikens sidor utan inloggning. Skydd: origins,
+# spärrar per webbläsare och IP, längdtak (se functions/chat/index.ts).
+[functions.chat]
+verify_jwt = false
