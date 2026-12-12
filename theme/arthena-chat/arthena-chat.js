@@ -691,10 +691,12 @@ export function autoStart() {
 }
 
 if (typeof window !== "undefined" && !window.__arthenaChatTest) {
-  const start = () => {
-    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
-    idle(() => autoStart());
-  };
-  if (document.readyState === "complete") start();
-  else window.addEventListener("load", start, { once: true });
+  // Vänta inte på sidans load-händelse (den kan dröja länge av externa skript).
+  // Starta när webbläsaren har en ledig stund, men senast efter 2 sekunder.
+  const idle = (fn) => (window.requestIdleCallback
+    ? window.requestIdleCallback(fn, { timeout: 2000 })
+    : setTimeout(fn, 300));
+  const start = () => idle(() => autoStart());
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
 }
