@@ -18,5 +18,5 @@
     data-template="{{ template.name }}{% if template.suffix != blank %}.{{ template.suffix }}{% endif %}"
     {%- if template.name == 'product' %} data-product="{{ product.handle }}"{% endif %}
     {%- if ac_bottom_mobile != blank %} data-bottom-mobile="{{ ac_bottom_mobile }}"{% endif %}></div>
-  <script type="module" src="{{ 'arthena-chat.js' | asset_url }}"></script>
+  <script src="{{ 'arthena-chat.js' | asset_url }}" defer></script>
 {%- endunless -%}

@@ -3,11 +3,13 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 // Widgeten startar sig själv på riktiga sidor; i testerna monteras den manuellt.
 (window as unknown as { __arthenaChatTest: boolean }).__arthenaChatTest = true;
 
-type Widget = typeof import("../../theme/arthena-chat/arthena-chat.js");
-let W: Widget;
+// Widgeten är ett vanligt skript som lägger sina funktioner på window.ArthenaChat.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let W: any;
 
 beforeAll(async () => {
-  W = await import("../../theme/arthena-chat/arthena-chat.js");
+  await import("../../theme/arthena-chat/arthena-chat.js");
+  W = (window as unknown as { ArthenaChat: unknown }).ArthenaChat;
 });
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
