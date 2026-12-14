@@ -210,10 +210,20 @@ export function buildEffectiveTextWithSpans(
 
   const isLinked = !!d.linkedMapLayerId || /\[\[(city|country|coords?|date)\]\]/.test(d.text ?? "");
   if (!isLinked) {
-    // Non-linked: override is just the customer's free text. Keep admin spans
-    // only if they still fit inside the new length.
+    // Non-linked: override is just the customer's free text. A span that
+    // styled the whole default text styles the whole customer text: without
+    // this, a text longer than the default lost its bold/italic/font after the
+    // default's length (e.g. "VÅR SOMMA" bold + "R I SKÅNE" regular, both in
+    // the preview and in the print file). The same happened in translated
+    // templates, whose whole-text spans end at the translated default's length.
+    // Other spans keep their positions and are clipped to the new length.
+    const autoLength = auto.text.length;
     const spans = (d.spans ?? [])
-      .map((s) => ({ ...s, end: Math.min(s.end, overrideText.length), start: Math.min(s.start, overrideText.length) }))
+      .map((s) =>
+        s.start <= 0 && s.end >= autoLength
+          ? { ...s, start: 0, end: overrideText.length }
+          : { ...s, end: Math.min(s.end, overrideText.length), start: Math.min(s.start, overrideText.length) },
+      )
       .filter((s) => s.end > s.start);
     return { text: overrideText, spans: spans.length ? spans : undefined };
   }
