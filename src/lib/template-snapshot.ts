@@ -36,6 +36,7 @@ import {
   type LinkedPlace,
 } from "./text-typography";
 import { iconSvgString } from "./map-icon-catalog";
+import { canvasSpacing } from "./canvas-letter-spacing";
 import { renderStarmap } from "./starmap-render";
 import { applyFlowLayout } from "./flow-layout";
 import { wrapPieceLines } from "./text-wrap";
@@ -521,10 +522,9 @@ function drawTextLayer(
   }
 
   ctx.save();
-  const spacingSupported = "letterSpacing" in ctx;
-  if (spacingSupported && letterPx !== 0) {
-    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${letterPx.toFixed(2)}px`;
-  }
+  // Native canvas letter-spacing, or by hand where the canvas lacks it
+  // (iOS 18.3 and older), so the print matches the editor's CSS spacing.
+  const spacing = canvasSpacing(ctx, letterPx);
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
 
@@ -540,7 +540,7 @@ function drawTextLayer(
     lines,
     (p, s) => {
       setPieceFont(p);
-      return ctx.measureText(s).width;
+      return spacing.width(s);
     },
     rect.w,
   );
@@ -553,7 +553,7 @@ function drawTextLayer(
     let w = 0;
     for (const p of pieces) {
       setPieceFont(p);
-      w += ctx.measureText(p.text).width;
+      w += spacing.width(p.text);
     }
     return { h: Math.round(maxPx * lineMul), w };
   });
@@ -612,8 +612,8 @@ function drawTextLayer(
     for (const p of pieces) {
       setPieceFont(p);
       ctx.fillStyle = p.color;
-      ctx.fillText(p.text, x, midY);
-      const w = ctx.measureText(p.text).width;
+      spacing.fill(p.text, x, midY);
+      const w = spacing.width(p.text);
       if (p.underline) {
         ctx.save();
         ctx.strokeStyle = p.color;
