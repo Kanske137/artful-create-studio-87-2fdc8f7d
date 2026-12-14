@@ -8,6 +8,7 @@ import { applyContentVariant } from "@/lib/template-schema";
 import { MapLayerInstance } from "./layers/MapLayerInstance";
 import { ImageLayerView, LineLayerView, MarginLayerView } from "./layers/StaticLayers";
 import { TextLayerView } from "./layers/TextLayerView";
+import { safeRectFor } from "@/lib/text-fit";
 import { substituteTokensWithSpans, buildEffectiveTextWithSpans } from "@/lib/text-typography";
 import { ShapeLayerView } from "./layers/ShapeLayerView";
 import StarmapLayerView from "./layers/StarmapLayerView";
@@ -624,6 +625,31 @@ export function MapPreview({
   // of whether layers are anchored to front or full-area.
   const frontMarkerInsetX = wrapCm > 0 ? wrapCm / editorW : 0;
   const frontMarkerInsetY = wrapCm > 0 ? wrapCm / editorH : 0;
+  // Säker yta för text: framsidan minus marginal mot kanten (samma regel som
+  // tryckfilen, se text-fit.ts). Ges till TextLayerView relativt lagrets ruta.
+  const textSafeRect =
+    frameOuter.w > 0 && frameOuter.h > 0 && frontW > 0
+      ? safeRectFor(
+          {
+            x: frontMarkerInsetX * frameOuter.w,
+            y: frontMarkerInsetY * frameOuter.h,
+            w: frameOuter.w * (1 - 2 * frontMarkerInsetX),
+            h: frameOuter.h * (1 - 2 * frontMarkerInsetY),
+          },
+          (frameOuter.w * (1 - 2 * frontMarkerInsetX)) / (frontW * 10),
+        )
+      : null;
+  const textBoxProps = (r: { left: number; top: number; width: number; height: number }) => {
+    if (!(frameOuter.w > 0 && frameOuter.h > 0)) return {};
+    const bx = (r.left / 100) * frameOuter.w;
+    const by = (r.top / 100) * frameOuter.h;
+    return {
+      boxPx: { w: (r.width / 100) * frameOuter.w, h: (r.height / 100) * frameOuter.h },
+      safePx: textSafeRect
+        ? { x: textSafeRect.x - bx, y: textSafeRect.y - by, w: textSafeRect.w, h: textSafeRect.h }
+        : null,
+    };
+  };
   const frontZoneStyle: React.CSSProperties = {
     position: "absolute",
     left: `${frontMarkerInsetX * 100}%`,
@@ -1004,6 +1030,7 @@ export function MapPreview({
                     effectiveSpans={[]}
                     canvasShortPx={frontShortPx}
                     layerHeightPx={mirrorHeightPx}
+                    {...textBoxProps(rect)}
                   />
                 </div>
               );
@@ -1051,6 +1078,7 @@ export function MapPreview({
                   canvasShortPx={frontShortPx}
                   layerHeightPx={layerHeightPx}
                   effectiveFontSizePt={tv?.fontSizePt ?? undefined}
+                  {...textBoxProps(rect)}
                 />
                 {moveHandle}
                 {resizeHandle}

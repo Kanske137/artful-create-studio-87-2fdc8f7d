@@ -64,10 +64,12 @@ function fitPx(
   maxW: number,
 ): number {
   let px = basePx;
-  for (let i = 0; i < 12; i++) {
+  if (maxW <= 0) return px;
+  for (let i = 0; i < 8; i++) {
     ctx.font = fontCss(px, family, weight);
-    if (spacedWidth(ctx, text, spacingEm * px) <= maxW) return px;
-    px *= 0.9;
+    const w = spacedWidth(ctx, text, spacingEm * px);
+    if (w <= maxW) return px;
+    px *= (maxW / w) * 0.995;
   }
   return px;
 }
@@ -102,6 +104,10 @@ export function drawRaceStats(
     const packed = d.align === "end" ? "end" : "start";
     let valuePx = Math.min(valuePx0, rect.h * 0.62);
     let labelPx = Math.min(labelPx0, valuePx * 0.6);
+    // Etikett + lucka + värde ska rymmas i rutans höjd.
+    const hK = Math.min(1, rect.h / (labelPx * 1.55 + valuePx));
+    valuePx *= hK;
+    labelPx *= hK;
     const widths = (vp: number, lp: number) => {
       ctx.font = fontCss(vp, d.valueFont, 600);
       const vw = items.map((it) => spacedWidth(ctx, it.value, 0));
@@ -112,8 +118,8 @@ export function drawRaceStats(
     let gap = valuePx * 1.6;
     let w = widths(valuePx, labelPx);
     let total = w.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
-    if (total > rect.w) {
-      const k = rect.w / total;
+    for (let i = 0; i < 4 && total > rect.w; i++) {
+      const k = (rect.w / total) * 0.995;
       valuePx *= k;
       labelPx *= k;
       gap *= k;
@@ -149,7 +155,14 @@ export function drawRaceStats(
     for (const it of items) {
       valuePx = Math.min(valuePx, fitPx(ctx, it.value, valuePx0, d.valueFont, 600, 0, colW - 2 * pad));
     }
-    const labelPx = Math.min(labelPx0, valuePx * 0.6);
+    let labelPx = Math.min(labelPx0, valuePx * 0.6);
+    for (const it of items) {
+      labelPx = Math.min(labelPx, fitPx(ctx, it.label, labelPx, d.labelFont, 500, spacing, colW - 2 * pad));
+    }
+    // Etikett + lucka + värde ska rymmas i rutans höjd.
+    const hK = Math.min(1, rect.h / (labelPx * 1.7 + valuePx));
+    valuePx *= hK;
+    labelPx *= hK;
     const gap = labelPx * 0.7;
     const blockH = labelPx + gap + valuePx;
     const top = rect.y + Math.max(0, (rect.h - blockH) / 2);
@@ -175,7 +188,13 @@ export function drawRaceStats(
     for (const it of items) {
       valuePx = Math.min(valuePx, fitPx(ctx, it.value, valuePx, d.valueFont, 600, 0, rect.w * 0.6));
     }
-    const labelPx = Math.min(labelPx0, valuePx * 0.6);
+    let labelPx = Math.min(labelPx0, valuePx * 0.6);
+    ctx.font = fontCss(valuePx, d.valueFont, 600);
+    const valueW = items.map((it) => spacedWidth(ctx, it.value, 0));
+    const colGap = Math.min(valuePx * 0.4, rect.w * 0.05);
+    items.forEach((it, i) => {
+      labelPx = Math.min(labelPx, fitPx(ctx, it.label, labelPx, d.labelFont, 500, spacing, rect.w - valueW[i]! - colGap));
+    });
     items.forEach((it, i) => {
       const baseline = rect.y + rowH * i + rowH / 2 + valuePx * 0.35;
       ctx.fillStyle = labelColor;

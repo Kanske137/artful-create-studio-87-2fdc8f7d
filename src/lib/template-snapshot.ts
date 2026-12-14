@@ -25,9 +25,10 @@ import { getActiveMarginInsetsPct, expandRectForRemovedMargin } from "./layer-ut
 import { isAiPhotoOriginal } from "./ai-photo-original";
 import {
   buildEffectiveTextWithSpans,
+  cssFontFor,
+  decorationDefaults,
   displayText,
-  fitWidthScale,
-  piecesByLine,
+  mmToPx,
   resolveFontPx,
   resolveLineHeight,
   resolveLetterSpacingEm,
@@ -35,11 +36,11 @@ import {
   applyChosenFont,
   type LinkedPlace,
 } from "./text-typography";
+import { designTextFor, layoutTextLayer, safeRectFor, segmentsToLines } from "./text-fit";
 import { iconSvgString } from "./map-icon-catalog";
 import { canvasSpacing } from "./canvas-letter-spacing";
 import { renderStarmap } from "./starmap-render";
 import { applyFlowLayout } from "./flow-layout";
-import { wrapPieceLines } from "./text-wrap";
 import { mapPrintView, mapReferencePxPerCm, withDevicePixelRatio, type MapPrintView, type PxRect } from "./map-print-view";
 import { applyRouteToMap, isRouteLayerId, overlayAvoidPct, paddedBounds, routeFitPaddingPx, type RouteRenderOptions, routeMapStyleId, usableBounds, waitForRouteRendered } from "./race/route-map";
 import { elevationSeries } from "./race/geo";
@@ -448,6 +449,7 @@ function drawTextLayer(
   canvasShortPx: number,
   liveFontSizePt: number | null = null,
   liveSpans?: TextSpan[],
+  safe: PxRect | null = null,
 ): void {
   const d = layer.defaults;
   // Caller resolverar effektiv text via buildEffectiveTextWithSpans, så
@@ -473,144 +475,70 @@ function drawTextLayer(
     typeof liveFontSizePt === "number" && liveFontSizePt > 0
       ? resolveFontPx({ fontSizePt: liveFontSizePt }, canvasShortPx)
       : resolveFontPx(d, canvasShortPx, rect.h);
-  const lineMul = resolveLineHeight(d);
-
-  // Segmentera texten med spans (samma helper som editorn) och bryt i rader.
-  const segments = applyChosenFont(resolveSpans(text, liveSpans ?? d.spans), liveFont, d.font);
-
-  // Krymp till bredd (fitWidth): samma beräkning som editorns TextLayerView.
-  let fit = 1;
-  if (d.fitWidth) {
-    const prevSpacing = (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing;
-    if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
-    fit = fitWidthScale(
-      piecesByLine(segments, unscaledPx, canvasShortPx, liveFont || d.font),
-      unscaledPx,
-      resolveLetterSpacingEm(d),
-      rect.w,
-      (str, cssFont) => {
-        ctx.font = cssFont;
-        return ctx.measureText(str).width;
-      },
-    );
-    if ("letterSpacing" in ctx && prevSpacing !== undefined) {
-      (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = prevSpacing;
-    }
-  }
-  const basePx = unscaledPx * fit;
-  // Letter-spacing: samma semantik som DOM (em × CONTAINERNS fontstorlek,
-  // ärvd som längd av alla segment).
-  const letterPx = resolveLetterSpacingEm(d) * basePx;
-
-  type Piece = { text: string; px: number; font: string; color: string; bold: boolean; italic: boolean; underline: boolean };
-  let lines: Piece[][] = [[]];
-  for (const s of segments) {
-    const px = s.fontSizePt ? resolveFontPx({ fontSizePt: s.fontSizePt }, canvasShortPx) * fit : basePx;
-    const style: Omit<Piece, "text"> = {
-      px,
-      font: s.font || liveFont || d.font,
-      color: s.color || d.color,
-      bold: !!s.bold,
-      italic: !!s.italic,
-      underline: !!s.underline,
-    };
-    const parts = s.text.split("\n");
-    parts.forEach((part, i) => {
-      if (i > 0) lines.push([]);
-      if (part.length > 0) lines[lines.length - 1].push({ text: part, ...style });
-    });
-  }
+  const font = liveFont || d.font;
+  const toLines = (t: string, spans: TextSpan[] | undefined) =>
+    segmentsToLines(applyChosenFont(resolveSpans(t, spans), liveFont, d.font), unscaledPx, canvasShortPx, font, d.color);
+  const design = designTextFor(d);
+  const dec = decorationDefaults(d.decoration);
 
   ctx.save();
-  // Native canvas letter-spacing, or by hand where the canvas lacks it
-  // (iOS 18.3 and older), so the print matches the editor's CSS spacing.
-  const spacing = canvasSpacing(ctx, letterPx);
-  ctx.textBaseline = "middle";
-  ctx.textAlign = "left";
-
-  const setPieceFont = (p: Piece) => {
-    ctx.font = `${p.italic ? "italic " : ""}${p.bold ? 700 : 400} ${Math.round(p.px)}px "${p.font}", Inter, sans-serif`;
+  // Mätningen görs utan teckenspärrning; layouten lägger till den själv.
+  if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
+  const measure = (str: string, cssFont: string) => {
+    ctx.font = cssFont;
+    return ctx.measureText(str).width;
   };
-
-  // Automatisk radbrytning som i editorn (pre-wrap) — annars blir en rubrik
-  // som visas på två rader en enda rad i tryckfilen, utanför sin ruta.
-  // Bryts mot hela rutans bredd: något generösare än editorn (som har 4 px
-  // inre marginal), så en rad som får plats i editorn bryts aldrig här.
-  lines = wrapPieceLines(
-    lines,
-    (p, s) => {
-      setPieceFont(p);
-      return spacing.width(s);
-    },
-    rect.w,
-  );
-
-  // Radmått: DOM-paritet — containerns fontstorlek ger en STRUT per rad
-  // (line-height × basPx gäller även rader med enbart mindre segment),
-  // precis som editorns block-layout. Bredd mäts med letter-spacing aktiv.
-  const measured = lines.map((pieces) => {
-    const maxPx = pieces.length ? Math.max(basePx, ...pieces.map((p) => p.px)) : basePx;
-    let w = 0;
-    for (const p of pieces) {
-      setPieceFont(p);
-      w += spacing.width(p.text);
-    }
-    return { h: Math.round(maxPx * lineMul), w };
+  // Samma layout som editorn (TextLayerView): texten bryts och krymps tills
+  // den ryms i rutan och aldrig hamnar utanför den säkra ytan.
+  const layout = layoutTextLayer({
+    lines: toLines(text, liveSpans ?? d.spans),
+    designLines: toLines(displayText(d, design.text), design.spans),
+    basePx: unscaledPx,
+    letterSpacingEm: resolveLetterSpacingEm(d),
+    lineHeight: resolveLineHeight(d),
+    fitWidth: !!d.fitWidth,
+    align: d.align === "left" ? "left" : d.align === "right" ? "right" : "center",
+    valign: d.valign === "top" ? "top" : d.valign === "bottom" ? "bottom" : "middle",
+    box: rect,
+    safe,
+    decoration: dec
+      ? {
+          kind: dec.kind === "box" ? "box" : "side-rules",
+          padPx: mmToPx(dec.paddingMm ?? 2, canvasShortPx),
+          thickPx: Math.max(1, mmToPx(dec.thicknessMm, canvasShortPx)),
+          ruleLenPx: dec.ruleLengthMm ? mmToPx(dec.ruleLengthMm, canvasShortPx) : null,
+        }
+      : null,
+    measure,
   });
-  const totalH = measured.reduce((a, m) => a + m.h, 0);
-  const widest = Math.max(0, ...measured.map((m) => m.w));
 
-  // ---- Decoration (box / side-rules) — mot uppmätt textbbox ----
-  const dec = d.decoration && d.decoration.kind !== "none" ? d.decoration : null;
-  if (dec) {
-    const mmToPxL = (mm: number) => (mm / 210) * canvasShortPx;
-    const padPx = mmToPxL(dec.paddingMm ?? 2);
-    const thickPx = Math.max(1, mmToPxL(dec.thicknessMm));
-    const cx = rect.x + rect.w / 2;
-    const cy = rect.y + rect.h / 2;
-    if (dec.kind === "box") {
-      ctx.save();
-      ctx.strokeStyle = dec.color;
-      ctx.lineWidth = thickPx;
-      ctx.strokeRect(cx - widest / 2 - padPx, cy - totalH / 2 - padPx, widest + 2 * padPx, totalH + 2 * padPx);
-      ctx.restore();
-    } else if (dec.kind === "side-rules") {
-      ctx.save();
-      ctx.fillStyle = dec.color;
-      const ruleLenPx = dec.ruleLengthMm ? mmToPxL(dec.ruleLengthMm) : null;
-      const textLeft = cx - widest / 2;
-      const textRight = cx + widest / 2;
-      const yMid = cy - thickPx / 2;
-      if (ruleLenPx) {
-        ctx.fillRect(textLeft - padPx - ruleLenPx, yMid, ruleLenPx, thickPx);
-        ctx.fillRect(textRight + padPx, yMid, ruleLenPx, thickPx);
-      } else {
-        const leftEnd = textLeft - padPx;
-        const rightStart = textRight + padPx;
-        if (leftEnd > rect.x) ctx.fillRect(rect.x, yMid, leftEnd - rect.x, thickPx);
-        if (rect.x + rect.w > rightStart) ctx.fillRect(rightStart, yMid, rect.x + rect.w - rightStart, thickPx);
-      }
-      ctx.restore();
-    }
+  // ---- Dekoration (ram / sidlinjer) runt texten ----
+  if (dec && layout.frame) {
+    const thick = Math.max(1, mmToPx(dec.thicknessMm, canvasShortPx));
+    ctx.save();
+    ctx.strokeStyle = dec.color;
+    ctx.lineWidth = thick;
+    ctx.strokeRect(layout.frame.x + thick / 2, layout.frame.y + thick / 2, layout.frame.w - thick, layout.frame.h - thick);
+    ctx.restore();
+  }
+  if (dec && layout.rules.length) {
+    ctx.save();
+    ctx.fillStyle = dec.color;
+    for (const r of layout.rules) ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.restore();
   }
 
-  // ---- Rita raderna: segment vänster→höger från justerad startpunkt ----
-  // Lodrät placering: mitten (standard), eller topp/botten (d.valign).
-  let y =
-    d.valign === "top"
-      ? rect.y
-      : d.valign === "bottom"
-        ? rect.y + rect.h - totalH
-        : rect.y + rect.h / 2 - totalH / 2;
-  lines.forEach((pieces, i) => {
-    const m = measured[i];
-    const midY = y + m.h / 2;
-    let x =
-      d.align === "left" ? rect.x :
-      d.align === "right" ? rect.x + rect.w - m.w :
-      rect.x + rect.w / 2 - m.w / 2;
-    for (const p of pieces) {
-      setPieceFont(p);
+  // ---- Raderna ----
+  // Native canvas letter-spacing, or by hand where the canvas lacks it
+  // (iOS 18.3 and older), so the print matches the editor's CSS spacing.
+  const spacing = canvasSpacing(ctx, layout.letterPx);
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  for (const line of layout.lines) {
+    const midY = line.y + line.height / 2;
+    let x = line.x;
+    for (const p of line.pieces) {
+      ctx.font = cssFontFor(p);
       ctx.fillStyle = p.color;
       spacing.fill(p.text, x, midY);
       const w = spacing.width(p.text);
@@ -626,10 +554,26 @@ function drawTextLayer(
       }
       x += w;
     }
-    y += m.h;
-  });
+  }
   ctx.restore();
   ctx.globalCompositeOperation = prevComposite;
+}
+
+/**
+ * Rita ett lager klippt till sin ruta. Editorn ritar lopp- och låtlagren i en
+ * egen kanvas lika stor som rutan, så tryckfilen klipper likadant — inget som
+ * syns utanför rutan i tryck men inte i editorn.
+ */
+function drawClipped(ctx: CanvasRenderingContext2D, rect: PxRect, draw: () => void): void {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(rect.x, rect.y, rect.w, rect.h);
+  ctx.clip();
+  try {
+    draw();
+  } finally {
+    ctx.restore();
+  }
 }
 
 /** Se till att textlagrets typsnitt (inkl. fet/kursiv från spans) är laddat
@@ -973,6 +917,11 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
   const wrapPxExtra = offsetPx;
   // Sann framsidezon (för margin-lagret, oavsett koordinatyta).
   const trueFrontPx = Math.round(extraCm * PX_PER_CM * scale);
+  // Säker yta för text: den sanna framsidan minus marginal mot kanten.
+  const safeTextRect = safeRectFor(
+    { x: trueFrontPx, y: trueFrontPx, w: w - 2 * trueFrontPx, h: h - 2 * trueFrontPx },
+    pxPerMm,
+  );
 
   const out = document.createElement("canvas");
   out.width = w;
@@ -1150,7 +1099,7 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
             : srcLayer && srcLayer.type === "text"
               ? srcLayer.defaults.text
               : "";
-        drawTextLayer(ctx, rect, layer, mirrored, layer.defaults.font, Math.min(frontPxW, frontPxH), null, []);
+        drawTextLayer(ctx, rect, layer, mirrored, layer.defaults.font, Math.min(frontPxW, frontPxH), null, [], safeTextRect);
         continue;
       }
       const font = tv ? tv.font : isLive ? input.liveTextFont : layer.defaults.font;
@@ -1179,7 +1128,7 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
       }
       const { text, spans } = buildEffectiveTextWithSpans(layer.defaults, place, overrideText);
       await ensureTextFonts(font, spans ?? layer.defaults.spans);
-      drawTextLayer(ctx, rect, layer, text, font, Math.min(frontPxW, frontPxH), tv?.fontSizePt ?? null, spans);
+      drawTextLayer(ctx, rect, layer, text, font, Math.min(frontPxW, frontPxH), tv?.fontSizePt ?? null, spans, safeTextRect);
     } else if (layer.type === "image") {
       try {
         // Inget vattenmärke på statiska bildlager — mallgrafik utan AI.
@@ -1304,14 +1253,14 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
         const routeMap = layers.find((x) => x.type === "map" && x.defaults.routeStyle);
         const baseColor =
           routeMap && routeMap.type === "map" ? routeMap.defaults.routeStyle!.color : "#FC4C02";
-        drawElevationProfile(
+        drawClipped(ctx, rect, () => drawElevationProfile(
           ctx,
           rect,
           elevationSeries(r.coords, r.ele),
           layer.defaults,
           input.race?.routeColor ?? baseColor,
           Math.min(frontPxW, frontPxH),
-        );
+        ));
       }
     } else if (layer.type === "splits") {
       const sp = input.race?.splits;
@@ -1324,7 +1273,9 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
         } catch {
           /* fallback-font */
         }
-        drawSplits(ctx, rect, sp, layer.defaults, input.race?.routeColor ?? baseColor, Math.min(frontPxW, frontPxH));
+        drawClipped(ctx, rect, () =>
+          drawSplits(ctx, rect, sp, layer.defaults, input.race?.routeColor ?? baseColor, Math.min(frontPxW, frontPxH)),
+        );
       }
     } else if (layer.type === "baby") {
       // Födelsetavla: samma ritning som editorns BabyLayerView, över hela
@@ -1361,24 +1312,23 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
           /* fallback-font */
         }
       }
-      drawWaveform(ctx, rect, samples, layer.defaults, Math.min(frontPxW, frontPxH), {
-        durationSec: song?.durationSec ?? null,
-      });
+      drawClipped(ctx, rect, () =>
+        drawWaveform(ctx, rect, samples, layer.defaults, Math.min(frontPxW, frontPxH), {
+          durationSec: song?.durationSec ?? null,
+        }),
+      );
     } else if (layer.type === "lyrics") {
       const text = input.song?.lyricsText?.trim() ? input.song.lyricsText : input.songPlaceholderLyrics ?? "";
       if (text.trim() || layer.defaults.discColor || layer.defaults.holeColor) {
         await ensureLyricsFont(layer.defaults);
-        drawLyrics(ctx, rect, text, layer.defaults, Math.min(frontPxW, frontPxH));
+        drawClipped(ctx, rect, () => drawLyrics(ctx, rect, text, layer.defaults, Math.min(frontPxW, frontPxH)));
       }
     } else if (layer.type === "raceStats") {
       if (input.race) {
         await ensureRaceStatsFonts(layer.defaults);
-        drawRaceStats(
-          ctx,
-          rect,
-          raceStatItems(layer.defaults.items, input.race),
-          layer.defaults,
-          Math.min(frontPxW, frontPxH),
+        const items = raceStatItems(layer.defaults.items, input.race);
+        drawClipped(ctx, rect, () =>
+          drawRaceStats(ctx, rect, items, layer.defaults, Math.min(frontPxW, frontPxH)),
         );
       }
     } else if (layer.type === "margin") {

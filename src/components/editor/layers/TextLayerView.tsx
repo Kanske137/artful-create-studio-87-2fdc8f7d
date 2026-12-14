@@ -1,7 +1,12 @@
 // Renders a text layer in the customer/admin editor preview.
 // Uses pt-based font sizing (A4 reference), supports rich-text spans,
 // linked-token placeholders, multiline (\n), and decoration ("box" /
-// "side-rules" — auto-fits to text bbox, not the layer rect).
+// "side-rules" — fitted to the text, not the layer rect).
+//
+// The layout (line breaks, size, position) comes from layoutTextLayer in
+// src/lib/text-fit.ts — the SAME function the print file uses — so the preview
+// shows exactly what gets printed: text is wrapped and shrunk until it fits its
+// box and never leaves the safe print area (rule from 14 Dec 2026).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { TemplateLayer } from "@/lib/template-schema";
 import type { TextSpan } from "@/lib/template-schema";
@@ -9,13 +14,13 @@ import {
   resolveFontPx,
   resolveLineHeight,
   resolveLetterSpacingEm,
-  resolveSpans, applyChosenFont,
+  resolveSpans,
+  applyChosenFont,
   decorationDefaults,
   mmToPx,
   displayText,
-  fitWidthScale,
-  piecesByLine,
 } from "@/lib/text-typography";
+import { designTextFor, layoutTextLayer, segmentsToLines, type Rect } from "@/lib/text-fit";
 
 let measureCtx: CanvasRenderingContext2D | null = null;
 function measureText(text: string, cssFont: string): number {
@@ -26,12 +31,12 @@ function measureText(text: string, cssFont: string): number {
   return measureCtx.measureText(text).width;
 }
 
-/** Räknar upp när webbtypsnitt har laddats, så att mätningen för
- *  krympning till bredd görs om med rätt typsnitt. */
-function useFontsVersion(enabled: boolean): number {
+/** Räknar upp när webbtypsnitt har laddats, så att mätningen görs om med
+ *  rätt typsnitt. */
+function useFontsVersion(): number {
   const [v, setV] = useState(0);
   useEffect(() => {
-    if (!enabled || typeof document === "undefined" || !document.fonts) return;
+    if (typeof document === "undefined" || !document.fonts) return;
     let alive = true;
     const bump = () => {
       if (alive) setV((x) => x + 1);
@@ -42,25 +47,26 @@ function useFontsVersion(enabled: boolean): number {
       alive = false;
       document.fonts.removeEventListener?.("loadingdone", bump);
     };
-  }, [enabled]);
+  }, []);
   return v;
 }
 
-/** Lagrets bredd i px (för krympning till bredd). */
-function useBoxWidth(enabled: boolean) {
+/** Lagrets storlek i px, när föräldern inte skickar den. */
+function useBoxSize(enabled: boolean) {
   const ref = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(0);
+  const [size, setSize] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
     if (!enabled) return;
     const el = ref.current;
     if (!el) return;
-    setW(el.clientWidth);
+    const read = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    read();
     if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => setW(el.clientWidth));
+    const ro = new ResizeObserver(read);
     ro.observe(el);
     return () => ro.disconnect();
   }, [enabled]);
-  return { ref, width: w };
+  return { ref, size };
 }
 
 type TextLayer = Extract<TemplateLayer, { type: "text" }>;
@@ -79,6 +85,11 @@ interface Props {
   layerHeightPx: number;
   /** Customer-overridden font size in pt (Skapa själv). Wins over defaults. */
   effectiveFontSizePt?: number;
+  /** The layer box in px (width/height). Measured from the DOM when omitted. */
+  boxPx?: { w: number; h: number };
+  /** Safe print area in px, relative to the layer box's top-left corner.
+   *  Text never extends outside it. Omitted ⇒ only the box limits the text. */
+  safePx?: Rect | null;
 }
 
 export function TextLayerView({
@@ -89,172 +100,137 @@ export function TextLayerView({
   canvasShortPx,
   layerHeightPx,
   effectiveFontSizePt,
+  boxPx,
+  safePx,
 }: Props) {
   const d = layer.defaults;
-  const fitEnabled = !!d.fitWidth;
-  const box = useBoxWidth(fitEnabled);
-  const fontsVersion = useFontsVersion(fitEnabled);
+  const measured = useBoxSize(!boxPx);
+  const fontsVersion = useFontsVersion();
+  const boxW = boxPx?.w ?? measured.size.w;
+  const boxH = boxPx?.h ?? measured.size.h;
   const unscaledPx =
     typeof effectiveFontSizePt === "number" && effectiveFontSizePt > 0
       ? resolveFontPx({ fontSizePt: effectiveFontSizePt }, canvasShortPx)
       : resolveFontPx(d, canvasShortPx, layerHeightPx);
-  const lineH = resolveLineHeight(d);
-  const letterSp = resolveLetterSpacingEm(d);
   const dec = decorationDefaults(d.decoration);
+  const font = effectiveFont || d.font;
 
   // Versaler ändrar bara visningen (samma som tryckfilen).
   const shownText = displayText(d, effectiveText);
-  const segments = applyChosenFont(resolveSpans(shownText, effectiveSpans ?? d.spans), effectiveFont, d.font);
-  // Krymp till bredd: samma beräkning som tryckfilen (template-snapshot).
-  const fit = useMemo(
-    () =>
-      fitEnabled && box.width > 0
-        ? fitWidthScale(
-            piecesByLine(segments, unscaledPx, canvasShortPx, effectiveFont),
-            unscaledPx,
-            letterSp,
-            box.width,
-            measureText,
-          )
-        : 1,
+  const layout = useMemo(
+    () => {
+      if (!(boxW > 0 && boxH > 0)) return null;
+      const toLines = (t: string, spans: TextSpan[] | undefined) =>
+        segmentsToLines(applyChosenFont(resolveSpans(t, spans), effectiveFont, d.font), unscaledPx, canvasShortPx, font, d.color);
+      const design = designTextFor(d);
+      return layoutTextLayer({
+        lines: toLines(shownText, effectiveSpans ?? d.spans),
+        designLines: toLines(displayText(d, design.text), design.spans),
+        basePx: unscaledPx,
+        letterSpacingEm: resolveLetterSpacingEm(d),
+        lineHeight: resolveLineHeight(d),
+        fitWidth: !!d.fitWidth,
+        align: d.align === "left" ? "left" : d.align === "right" ? "right" : "center",
+        valign: d.valign === "top" ? "top" : d.valign === "bottom" ? "bottom" : "middle",
+        box: { x: 0, y: 0, w: boxW, h: boxH },
+        safe: safePx ?? null,
+        decoration: dec
+          ? {
+              kind: dec.kind === "box" ? "box" : "side-rules",
+              padPx: mmToPx(dec.paddingMm ?? 2, canvasShortPx),
+              thickPx: Math.max(1, mmToPx(dec.thicknessMm, canvasShortPx)),
+              ruleLenPx: dec.ruleLengthMm ? mmToPx(dec.ruleLengthMm, canvasShortPx) : null,
+            }
+          : null,
+        measure: measureText,
+      });
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [fitEnabled, box.width, shownText, effectiveFont, unscaledPx, letterSp, canvasShortPx, fontsVersion, effectiveSpans, d.spans],
+    [
+      boxW,
+      boxH,
+      shownText,
+      effectiveSpans,
+      effectiveFont,
+      unscaledPx,
+      canvasShortPx,
+      fontsVersion,
+      d,
+      safePx?.x,
+      safePx?.y,
+      safePx?.w,
+      safePx?.h,
+    ],
   );
-  const fontPx = unscaledPx * fit;
-  const padPx = dec ? mmToPx(dec.paddingMm, canvasShortPx) : 0;
-  const thickPx = dec ? Math.max(1, mmToPx(dec.thicknessMm, canvasShortPx)) : 0;
-
-  const justify =
-    d.align === "left" ? "flex-start" : d.align === "right" ? "flex-end" : "center";
-  // Lodrät placering (d.valign) — samma som tryckfilen.
-  const alignV = d.valign === "top" ? "flex-start" : d.valign === "bottom" ? "flex-end" : "center";
-
-  const renderText = (
-    <span
-      style={{
-        whiteSpace: "pre-wrap",
-        wordBreak: "break-word",
-        textAlign: d.align,
-        display: "block",
-      }}
-    >
-      {segments.map((s, i) => {
-        const segFontPx = s.fontSizePt
-          ? resolveFontPx({ fontSizePt: s.fontSizePt }, canvasShortPx) * fit
-          : undefined;
-        return (
-          <span
-            key={i}
-            style={{
-              fontFamily: `"${s.font || effectiveFont}", system-ui, sans-serif`,
-              fontSize: segFontPx ? `${segFontPx}px` : undefined,
-              color: s.color || undefined,
-              fontWeight: s.bold ? 700 : undefined,
-              fontStyle: s.italic ? "italic" : undefined,
-              textDecoration: s.underline ? "underline" : undefined,
-            }}
-          >
-            {s.text}
-          </span>
-        );
-      })}
-    </span>
-  );
-
-  // No decoration → simple flexbox alignment in the layer rect.
-  if (!dec) {
-    return (
-      <div
-        ref={box.ref}
-        className="absolute inset-0 flex items-center"
-        style={{
-          alignItems: alignV,
-          background: d.backgroundColor || "transparent",
-          justifyContent: justify,
-          fontFamily: `"${effectiveFont}", system-ui, sans-serif`,
-          color: d.color,
-          fontSize: `${fontPx}px`,
-          lineHeight: lineH,
-          letterSpacing: `${letterSp}em`,
-          padding: "0 4px",
-          pointerEvents: "none",
-          // multiply låter underliggande tyg/skuggor lysa igenom (tröjnummer).
-          mixBlendMode: d.blendMode === "multiply" ? "multiply" : undefined,
-        }}
-      >
-        <span style={{ width: "100%" }}>{renderText}</span>
-      </div>
-    );
-  }
-
-  // "box": border around a fit-to-content wrapper.
-  if (dec.kind === "box") {
-    return (
-      <div
-        className="absolute inset-0 flex items-center"
-        style={{
-          alignItems: alignV,
-          background: d.backgroundColor || "transparent",
-          justifyContent: justify,
-          pointerEvents: "none",
-          padding: "0 4px",
-        }}
-      >
-        <span
-          style={{
-            display: "inline-block",
-            border: `${thickPx}px solid ${dec.color}`,
-            padding: `${padPx}px ${padPx * 1.4}px`,
-            fontFamily: `"${effectiveFont}", system-ui, sans-serif`,
-            color: d.color,
-            fontSize: `${fontPx}px`,
-            lineHeight: lineH,
-            letterSpacing: `${letterSp}em`,
-            maxWidth: "100%",
-          }}
-        >
-          {renderText}
-        </span>
-      </div>
-    );
-  }
-
-  // "side-rules": [— text —]. Two horizontal rules flank the text content.
-  // When `ruleLengthMm` is set, each rule has a fixed length in mm and the
-  // text-wrapper expands the middle (rules get pushed outward as text grows).
-  // Otherwise rules expand elastically to fill the layer width.
-  const ruleLenPx = dec.ruleLengthMm ? mmToPx(dec.ruleLengthMm, canvasShortPx) : null;
-  const ruleStyle: React.CSSProperties = ruleLenPx
-    ? { width: `${ruleLenPx}px`, height: `${thickPx}px`, background: dec.color, flex: "0 0 auto" }
-    : { flex: 1, height: `${thickPx}px`, background: dec.color, minWidth: 0 };
 
   return (
     <div
-      className="absolute inset-0 flex items-center"
+      ref={measured.ref}
+      className="absolute inset-0"
       style={{
-        alignItems: alignV,
-        background: d.backgroundColor || "transparent",
-        justifyContent: ruleLenPx ? "center" : justify,
         pointerEvents: "none",
-        gap: `${padPx}px`,
-        padding: "0 4px",
+        background: d.backgroundColor || "transparent",
+        // multiply låter underliggande tyg/skuggor lysa igenom (tröjnummer).
+        mixBlendMode: d.blendMode === "multiply" ? "multiply" : undefined,
       }}
     >
-      <span style={ruleStyle} />
-      <span
-        style={{
-          fontFamily: `"${effectiveFont}", system-ui, sans-serif`,
-          color: d.color,
-          fontSize: `${fontPx}px`,
-          lineHeight: lineH,
-          letterSpacing: `${letterSp}em`,
-          flex: "0 0 auto",
-          whiteSpace: "pre-wrap",
-        }}
-      >
-        {renderText}
-      </span>
-      <span style={ruleStyle} />
+      {layout && dec && layout.frame && (
+        <div
+          style={{
+            position: "absolute",
+            left: layout.frame.x,
+            top: layout.frame.y,
+            width: layout.frame.w,
+            height: layout.frame.h,
+            border: `${Math.max(1, mmToPx(dec.thicknessMm, canvasShortPx))}px solid ${dec.color}`,
+            boxSizing: "border-box",
+          }}
+        />
+      )}
+      {layout &&
+        dec &&
+        layout.rules.map((r, i) => (
+          <div
+            key={`rule-${i}`}
+            style={{ position: "absolute", left: r.x, top: r.y, width: r.w, height: r.h, background: dec.color }}
+          />
+        ))}
+      {layout &&
+        layout.lines.map((line, i) => (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: line.x,
+              top: line.y,
+              height: line.height,
+              lineHeight: `${line.height}px`,
+              whiteSpace: "pre",
+              fontFamily: `"${font}", Inter, sans-serif`,
+              fontSize: `${layout.fontPx}px`,
+              letterSpacing: `${layout.letterPx}px`,
+              color: d.color,
+            }}
+          >
+            {line.pieces.length === 0
+              ? "​"
+              : line.pieces.map((p, j) => (
+                  <span
+                    key={j}
+                    style={{
+                      fontFamily: `"${p.font}", Inter, sans-serif`,
+                      fontSize: `${p.px}px`,
+                      color: p.color,
+                      fontWeight: p.bold ? 700 : 400,
+                      fontStyle: p.italic ? "italic" : "normal",
+                      textDecoration: p.underline ? "underline" : undefined,
+                    }}
+                  >
+                    {p.text}
+                  </span>
+                ))}
+          </div>
+        ))}
     </div>
   );
 }
