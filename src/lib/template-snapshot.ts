@@ -1105,6 +1105,7 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
       const isLive = layer.id === liveTextId;
       const visible = tv ? tv.visible : isLive ? input.liveTextVisible : true;
       if (!visible) continue;
+      if (layer.defaults.inputOnly) continue;
       // Spegellager: rita källagrets effektiva text i egen stil (bröstnummer).
       if (layer.defaults.mirrorTextLayerId) {
         const srcLv = input.layerValues?.[layer.defaults.mirrorTextLayerId];

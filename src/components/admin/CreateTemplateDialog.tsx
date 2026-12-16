@@ -26,9 +26,10 @@ import type { ProductType } from "@/lib/product-config";
 import { applyRaceSeed } from "@/lib/race/seed-template";
 import { applySongSeed } from "@/lib/song/seed-template";
 import { applyBirthSeed } from "@/lib/birth/seed-template";
+import { applyChemLoveSeed, applyPeriodicSeed } from "@/lib/elements/seed-template";
 import { applySportSeed, sportMaxChars, SPORT_PRESET_META, type SportSeedKey } from "@/lib/sport/seed-templates";
 
-type Preset = "empty" | "race" | "song" | "birth" | SportSeedKey;
+type Preset = "empty" | "race" | "song" | "birth" | "periodic" | "chemlove" | SportSeedKey;
 
 const isSportPreset = (p: Preset): p is SportSeedKey => p in SPORT_PRESET_META;
 
@@ -164,13 +165,24 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
           ? applySongSeed(buildSeedTemplate(kinds))
           : preset === "birth"
           ? applyBirthSeed(buildSeedTemplate(kinds))
+          : preset === "periodic"
+          ? applyPeriodicSeed(buildSeedTemplate(kinds))
+          : preset === "chemlove"
+          ? applyChemLoveSeed(buildSeedTemplate(kinds))
           : isSportPreset(preset)
           ? applySportSeed(buildSeedTemplate(kinds), preset)
           : buildSeedTemplate(kinds);
     const baseTextConfig = {
       fonts: ["Inter", "Playfair Display"],
       // Låttitlar är ofta längre än 24 tecken.
-      maxChars: isSportPreset(preset) ? sportMaxChars(preset) : preset === "song" ? 60 : 24,
+      // Familj och par skriver flera namn med årtal, ett per rad.
+      maxChars: isSportPreset(preset)
+        ? sportMaxChars(preset)
+        : preset === "song"
+          ? 60
+          : preset === "periodic" || preset === "chemlove"
+            ? 90
+            : 24,
       defaultFont: "Inter",
     } as unknown as never;
     const baseStyles = ["light-v11", "dark-v11", "outdoors-v12", "satellite-v9"] as unknown as never;
@@ -261,6 +273,8 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
                 { id: "race", label: "Löpartavla", hint: "Rutt, höjdprofil, statistik" },
                 { id: "song", label: "Låttavla (Vår låt)", hint: "Låtsök, ljudvåg och låttext" },
                 { id: "birth", label: "Födelsetavla (1:1)", hint: "Barnet i verklig storlek, 30×40–70×100" },
+                { id: "periodic", label: "Periodiska systemet", hint: "Hela systemet, namnet, familjen" },
+                { id: "chemlove", label: "Vi har kemi", hint: "Paret som grundämnen, jubileum" },
                 ...(Object.keys(SPORT_PRESET_META) as SportSeedKey[]).map((k) => ({
                   id: k,
                   label: SPORT_PRESET_META[k].label,
@@ -274,6 +288,8 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
                     setPreset(p.id);
                     if (isSportPreset(p.id) && !title.trim()) setTitle(SPORT_PRESET_META[p.id].title);
                     if (p.id === "song" && !title.trim()) setTitle("Vår låt");
+                    if (p.id === "periodic" && !title.trim()) setTitle("Periodiska systemet med namn");
+                    if (p.id === "chemlove" && !title.trim()) setTitle("Vi har kemi");
                     if (p.id === "birth") {
                       if (!title.trim()) setTitle("Födelsetavla");
                       // Version 1 är poster; övriga material kan kryssas i igen.

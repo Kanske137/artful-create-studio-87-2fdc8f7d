@@ -312,6 +312,9 @@ export const textDefaultsSchema = z.object({
   // bröstnummer som följer kundens stora nummertext). Spegeln ska vara
   // content-låst — den läser källan vid render och har inget eget värde.
   mirrorTextLayerId: z.string().optional(),
+  // Fält utan egen ritning: kunden skriver här, men texten visas bara genom
+  // ett annat lager (t.ex. grundämnesrutorna). Ritas aldrig i tryck eller vy.
+  inputOnly: z.boolean().optional(),
   // When set, this text auto-updates to match the selected place of the
   // referenced map layer (city/country/coords). Customer manual edits override
   // the auto-text until the field is cleared.

@@ -1030,6 +1030,7 @@ export function MapPreview({
             const tv = v && v.kind === "text" ? v : null;
             if (tv && !tv.visible) return null;
             const d = l.defaults;
+            if (d.inputOnly) return null;
             // Spegellager: renderar källagrets effektiva text i EGEN stil
             // (t.ex. bröstnummer som följer kundens stora nummertext).
             if (d.mirrorTextLayerId) {
