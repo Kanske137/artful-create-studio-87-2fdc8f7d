@@ -9,6 +9,8 @@
 //
 // Each layer renders a TYPE-SPECIFIC mini preview (real Mapbox tile, real
 // text with chosen font, etc.) so the admin sees what the customer will see.
+import { ElementsLayerView } from "@/components/editor/layers/ElementsLayerView";
+import { elementsSourceText } from "@/lib/elements/render-elements";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Rnd } from "react-rnd";
 import type { Aspect, TemplateLayer } from "@/lib/template-schema";
@@ -187,6 +189,15 @@ export default function LayerCanvas({
         return <WaveformView layer={layer} song={SAMPLE_SONG} canvasShortPx={Math.min(size.w, size.h)} />;
       case "lyrics":
         return <LyricsView layer={layer} text={SAMPLE_LYRICS} canvasShortPx={Math.min(size.w, size.h)} />;
+      case "elements":
+        return (
+          <ElementsLayerView
+            layer={layer}
+            text={elementsSourceText(layer, layers)}
+            lang="sv"
+            canvasShortPx={Math.min(size.w, size.h)}
+          />
+        );
       case "baby":
         // Exempelbarnet på 50 cm, på en 50 cm bred tavla i dukens proportioner.
         return (

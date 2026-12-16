@@ -566,6 +566,7 @@ export default function EditorPage() {
     );
     const baseTemplateInput = {
       template: printableTemplate,
+      locale: i18n.language,
       orientation,
       productType: config?.product_type,
       layoutId,

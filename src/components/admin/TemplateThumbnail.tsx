@@ -7,6 +7,8 @@
 //   • `fill`: component takes the full size of its parent (use with a
 //     wrapper that sets `aspect-ratio`). `width`/`height` then act only as
 //     resolution hints for Mapbox/text scaling (default 240×320).
+import { ElementsLayerView } from "@/components/editor/layers/ElementsLayerView";
+import { elementsSourceText } from "@/lib/elements/render-elements";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { studBackgroundCss } from "@/lib/acrylic-stud";
@@ -189,6 +191,18 @@ export default function TemplateThumbnail({
                 frontHcm={birthFrontHcm}
                 bg={layout.background.color}
                 sky={birthSkyFor(layer, layers)}
+              />
+            </div>
+          );
+        }
+        if (layer.type === "elements") {
+          return (
+            <div key={layer.id} style={style}>
+              <ElementsLayerView
+                layer={layer}
+                text={elementsSourceText(layer, layers)}
+                lang="sv"
+                canvasShortPx={Math.min(width, height)}
               />
             </div>
           );

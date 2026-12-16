@@ -572,6 +572,53 @@ export const babyDefaultsSchema = z.object({
 });
 export type BabyDefaults = z.infer<typeof babyDefaultsSchema>;
 
+/** Periodiska systemet: grundämnesrutor. Texten hämtas från ett textlager
+ *  (kundens namn), så kunden skriver i ett vanligt textfält. Lägen:
+ *  - table: hela systemet, namnets grundämnen markerade
+ *  - spell: namnet stavat med grundämnen; bokstäver utan grundämne blir egna rutor
+ *  - single: ett stort grundämne (atomnummer, namn eller t.ex. "Silverbröllop")
+ *  - custom: varje rad blir ett eget grundämne ("Akram 1990-05-12"), familj och par
+ *  - numbers: talen i texten som grundämnen (datum: 14.02.2027 ⇒ Si He Ca Co) */
+export const elementsDefaultsSchema = z.object({
+  mode: z.enum(["table", "spell", "single", "custom", "numbers"]).default("table"),
+  /** Textlager vars text stavas eller markeras. Utelämnat ⇒ placeholder. */
+  sourceTextLayerId: z.string().optional(),
+  /** Text när källan saknas eller är tom (även i mallbyggaren). */
+  placeholder: z.string().optional(),
+  /** Grundämnesnamnens språk. "auto" ⇒ butikens språk. */
+  nameLang: z.enum(["auto", "sv", "en", "da", "fi", "de", "fr"]).default("auto"),
+  /** classic: färg per kategori · tone: en ton · outline: bara kontur. */
+  theme: z.enum(["classic", "tone", "outline"]).default("classic"),
+  font: z.string().min(1),
+  /** Text och konturer. */
+  inkColor: hexColorSchema,
+  /** Markerade rutor (namnets grundämnen, ensamt grundämne). */
+  accentColor: hexColorSchema,
+  /** Text på markerade rutor. */
+  accentInkColor: hexColorSchema,
+  /** Omarkerade rutor i temat tone. */
+  mutedColor: hexColorSchema.optional(),
+  /** Visa namn och atomvikt när rutan är minst så här stor på tavlan (mm). */
+  detailMinMm: z.number().min(4).max(80).default(14),
+  /** Mellanrum mellan rutor, andel av rutans sida. */
+  gapPct: z.number().min(0).max(40).default(8),
+  /** Hörnradie, andel av rutans sida. */
+  radiusPct: z.number().min(0).max(50).default(10),
+  /** spell: bokstäver utan grundämne ritas som ruta, som bokstav eller inte alls. */
+  unmatched: z.enum(["tile", "letter", "skip"]).default("tile"),
+  /** spell: högst så många rader. */
+  maxRows: z.number().int().min(1).max(4).default(3),
+  /** spell: vilken av uppdelningarna med lika många träffar (0 = bästa). */
+  choice: z.number().int().min(0).max(999).default(0),
+  /** table: platshållarrutor 57–71 och 89–103 i grupp 3. */
+  showPlaceholders: z.boolean().default(true),
+  /** custom: talet i rutan — ålder, födelsedag, födelseår eller ordning. */
+  customNumber: z.enum(["age", "day", "year", "order"]).default("age"),
+  /** custom: tecken mellan rutorna (par). */
+  separator: z.enum(["none", "plus", "heart"]).default("none"),
+});
+export type ElementsDefaults = z.infer<typeof elementsDefaultsSchema>;
+
 // ---------- flödesgrupper (valfria fält utan hål) ----------
 // En lodrät stapel av lager inom ett område. Dolda (eller borttagna) lager
 // hoppas över och lagren under flyttar upp; `grow`-lager (t.ex. kartan) tar
@@ -673,6 +720,10 @@ export const babyLayerSchema = layerBase.extend({
   type: z.literal("baby"),
   defaults: babyDefaultsSchema,
 });
+export const elementsLayerSchema = layerBase.extend({
+  type: z.literal("elements"),
+  defaults: elementsDefaultsSchema,
+});
 
 export const layerSchema = z.discriminatedUnion("type", [
   mapLayerSchema,
@@ -690,6 +741,7 @@ export const layerSchema = z.discriminatedUnion("type", [
   waveformLayerSchema,
   lyricsLayerSchema,
   babyLayerSchema,
+  elementsLayerSchema,
 ]);
 export type TemplateLayer = z.infer<typeof layerSchema>;
 export type LayerType = TemplateLayer["type"];

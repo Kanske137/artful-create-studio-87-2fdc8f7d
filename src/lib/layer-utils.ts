@@ -588,6 +588,40 @@ export function createLayer(type: LayerType, existing: TemplateLayer[]): Templat
         // Vågen följer vald låt; kunden byter stil via stilraden.
         locks: defaultLocks({ content: true, visibility: true }),
       };
+    case "elements": {
+      const source = existing.find((l) => l.type === "text");
+      return {
+        ...base,
+        xPct: 8,
+        yPct: 20,
+        wPct: 84,
+        hPct: 52,
+        type: "elements",
+        name: `Grundämnen ${countOfType(existing, "elements") + 1}`,
+        defaults: {
+          mode: "table",
+          sourceTextLayerId: source?.id,
+          placeholder: "Kristina",
+          nameLang: "auto",
+          theme: "classic",
+          font: "Montserrat",
+          inkColor: "#1A1A1A",
+          accentColor: "#1F3A5F",
+          accentInkColor: "#FFFFFF",
+          detailMinMm: 14,
+          gapPct: 8,
+          radiusPct: 10,
+          unmatched: "tile",
+          maxRows: 3,
+          choice: 0,
+          showPlaceholders: true,
+          customNumber: "age",
+          separator: "none",
+        },
+        // Ritas från ett textlager; kunden skriver i textfältet.
+        locks: defaultLocks({ content: true, visibility: true }),
+      };
+    }
     case "lyrics":
       return {
         ...base,

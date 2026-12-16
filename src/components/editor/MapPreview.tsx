@@ -17,6 +17,9 @@ import { useRaceStore, raceLocaleFor } from "@/stores/raceStore";
 import { LyricsView, WaveformView } from "./layers/SongLayerViews";
 import { songRenderInput, useSongStore } from "@/stores/songStore";
 import { BabyLayerView } from "./layers/BabyLayerView";
+import { ElementsLayerView } from "./layers/ElementsLayerView";
+import { elementsSourceText } from "@/lib/elements/render-elements";
+import { elementLangFor } from "@/lib/elements/spell";
 import { birthSkyFor } from "@/lib/birth/layout";
 import { birthRenderInput, useBirthStore } from "@/stores/birthStore";
 import { elevationSeries } from "@/lib/race/geo";
@@ -1244,6 +1247,20 @@ export function MapPreview({
             return (
               <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
                 <LyricsView layer={l} text={text} canvasShortPx={frontShortPx} />
+              </div>
+            );
+          }
+
+          if (l.type === "elements") {
+            return (
+              <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
+                <ElementsLayerView
+                  layer={l}
+                  text={elementsSourceText(l, layers, layerValues)}
+                  lang={elementLangFor(i18n.language)}
+                  canvasShortPx={frontShortPx}
+                  physShortMm={Math.min(frontW, frontH) * 10}
+                />
               </div>
             );
           }

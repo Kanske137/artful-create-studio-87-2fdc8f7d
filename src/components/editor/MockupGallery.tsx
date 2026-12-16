@@ -97,6 +97,7 @@ export function MockupGallery() {
         const isRace = !!template.productOptions.raceOptions?.enabled;
         const isBirth = !!template.productOptions.birthOptions?.enabled;
         const newSnapshot = await renderTemplateSnapshot({
+          locale: i18n.language,
           // Dolda lager med i mockuperna var en bugg — samma underlag som trycket.
           template: buildPrintableTemplate(template, config.product_type, layoutId, orientation, hiddenLayerIds, {
             route: raceRoute,

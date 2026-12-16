@@ -24,6 +24,7 @@ import {
   AudioWaveform,
   Baby,
   type LucideIcon,
+  Grid3x3,
 } from "lucide-react";
 import {
   DndContext,
@@ -102,6 +103,7 @@ const LAYER_TYPE_ICON: Record<TemplateLayer["type"], LucideIcon> = {
   waveform: AudioWaveform,
   lyrics: Type,
   baby: Baby,
+  elements: Grid3x3,
 };
 
 const MAX_LAYERS = 12;

@@ -47,6 +47,8 @@ import { elevationSeries } from "./race/geo";
 import { raceFieldText, raceStatItems } from "./race/derive";
 import { drawElevationProfile } from "./race/render-elevation";
 import { drawRaceStats, ensureRaceStatsFonts } from "./race/render-stats";
+import { drawElements, elementsSourceText, ensureElementsFonts } from "./elements/render-elements";
+import { elementLangFor } from "./elements/spell";
 import { drawSplits } from "./race/render-splits";
 import type { Bounds, RaceRenderInput, RaceRoute } from "./race/types";
 import { drawWaveform } from "./song/render-waveform";
@@ -88,6 +90,8 @@ export interface TemplateSnapshotInput {
   // Per-layer values keyed by layer id. When provided, these override the
   // legacy live* fields. Falls back to layer.defaults when missing.
   layerValues?: Record<string, LayerValue>;
+  /** Butikens språk (grundämnesnamn, datum). Utelämnat ⇒ svenska. */
+  locale?: string;
 
   /** Customer-driven rect overrides (size slider / drag) keyed by layer id. */
   layerTransforms?: Record<string, { xPct?: number; yPct?: number; wPct?: number; hPct?: number }>;
@@ -1335,6 +1339,19 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
         await ensureLyricsFont(layer.defaults);
         drawClipped(ctx, rect, () => drawLyrics(ctx, rect, text, layer.defaults, Math.min(frontPxW, frontPxH)));
       }
+    } else if (layer.type === "elements") {
+      // Periodiska systemet: samma ritning som editorns ElementsLayerView.
+      const text = elementsSourceText(layer, layers, input.layerValues);
+      await ensureElementsFonts(layer.defaults);
+      drawClipped(ctx, rect, () =>
+        drawElements(
+          ctx,
+          rect,
+          layer.defaults,
+          { text, lang: elementLangFor(input.locale ?? "sv"), physShortMm: Math.min(frontWcm, frontHcm) * 10 },
+          Math.min(frontPxW, frontPxH),
+        ),
+      );
     } else if (layer.type === "raceStats") {
       if (input.race) {
         await ensureRaceStatsFonts(layer.defaults);
