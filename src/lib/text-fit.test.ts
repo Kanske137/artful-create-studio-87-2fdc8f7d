@@ -3,7 +3,14 @@
 // ruta 94–96 % ned på tavlan; en lång text bröts till två rader och den andra
 // raden hamnade under tavlans kant.
 import { describe, expect, it } from "vitest";
-import { layoutTextLayer, safeRectFor, type FitPiece, type Rect, type TextLayoutInput } from "./text-fit";
+import {
+  layoutTextLayer,
+  safeRectFor,
+  withinMargin,
+  type FitPiece,
+  type Rect,
+  type TextLayoutInput,
+} from "./text-fit";
 
 /** Enkel mätning: varje tecken är 0,5 em brett. */
 const measure = (text: string, cssFont: string) => {
@@ -135,5 +142,21 @@ describe("layoutTextLayer", () => {
     );
     expect(out.frame).not.toBeNull();
     expect(inside(out.frame!, safe)).toBe(true);
+  });
+
+  // Fallet live 16 dec: med vit marginal (ritas överst) täcktes underrubrikens
+  // nedre halva i Krämvit liggande, fast texten låg inom tavlans säkra yta.
+  it("håller texten ovanför den vita marginalen", () => {
+    // Marginal 5 % av kortsidan (750 px) ≈ 38 px; 2 px per mm ⇒ 3 px luft.
+    const thick = Math.round(0.05 * 750);
+    const marginSafe = withinMargin(safe, front, thick, 2);
+    expect(marginSafe.y + marginSafe.h).toBeCloseTo(750 - thick - 3, 5);
+    const out = layoutTextLayer(input({ lines: lines("En söndag för länge seda", 20), safe: marginSafe }));
+    expect(inside(out.block, marginSafe)).toBe(true);
+    expect(out.block.y + out.block.h).toBeLessThanOrEqual(750 - thick);
+  });
+
+  it("ändrar inget när marginalen saknas eller är noll", () => {
+    expect(withinMargin(safe, front, 0, 2)).toEqual(safe);
   });
 });

@@ -8,7 +8,7 @@ import { applyContentVariant } from "@/lib/template-schema";
 import { MapLayerInstance } from "./layers/MapLayerInstance";
 import { ImageLayerView, LineLayerView, MarginLayerView } from "./layers/StaticLayers";
 import { TextLayerView } from "./layers/TextLayerView";
-import { safeRectFor } from "@/lib/text-fit";
+import { safeRectFor, withinMargin } from "@/lib/text-fit";
 import { substituteTokensWithSpans, buildEffectiveTextWithSpans } from "@/lib/text-typography";
 import { ShapeLayerView } from "./layers/ShapeLayerView";
 import StarmapLayerView from "./layers/StarmapLayerView";
@@ -627,7 +627,7 @@ export function MapPreview({
   const frontMarkerInsetY = wrapCm > 0 ? wrapCm / editorH : 0;
   // Säker yta för text: framsidan minus marginal mot kanten (samma regel som
   // tryckfilen, se text-fit.ts). Ges till TextLayerView relativt lagrets ruta.
-  const textSafeRect =
+  const baseTextSafeRect =
     frameOuter.w > 0 && frameOuter.h > 0 && frontW > 0
       ? safeRectFor(
           {
@@ -639,6 +639,24 @@ export function MapPreview({
           (frameOuter.w * (1 - 2 * frontMarkerInsetX)) / (frontW * 10),
         )
       : null;
+  // Vit marginal ligger överst (zIndex 40) – text får inte hamna under den.
+  // Samma regel som tryckfilen (withinMargin i text-fit.ts).
+  const visibleMargin = layers.find((l) => l.type === "margin") as
+    | Extract<TemplateLayer, { type: "margin" }>
+    | undefined;
+  const textSafeRect = (() => {
+    if (!baseTextSafeRect || !visibleMargin) return baseTextSafeRect;
+    const mr = layerToEditorRect(visibleMargin);
+    const box = {
+      x: (mr.left / 100) * frameOuter.w,
+      y: (mr.top / 100) * frameOuter.h,
+      w: (mr.width / 100) * frameOuter.w,
+      h: (mr.height / 100) * frameOuter.h,
+    };
+    const thick = (visibleMargin.defaults.thicknessPct / 100) * Math.min(box.w, box.h);
+    const pxPerMm = (frameOuter.w * (1 - 2 * frontMarkerInsetX)) / (frontW * 10);
+    return withinMargin(baseTextSafeRect, box, thick, pxPerMm);
+  })();
   const textBoxProps = (r: { left: number; top: number; width: number; height: number }) => {
     if (!(frameOuter.w > 0 && frameOuter.h > 0)) return {};
     const bx = (r.left / 100) * frameOuter.w;

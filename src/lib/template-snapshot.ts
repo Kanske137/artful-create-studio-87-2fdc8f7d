@@ -36,7 +36,7 @@ import {
   applyChosenFont,
   type LinkedPlace,
 } from "./text-typography";
-import { designTextFor, layoutTextLayer, safeRectFor, segmentsToLines } from "./text-fit";
+import { designTextFor, layoutTextLayer, safeRectFor, segmentsToLines, withinMargin } from "./text-fit";
 import { iconSvgString } from "./map-icon-catalog";
 import { canvasSpacing } from "./canvas-letter-spacing";
 import { renderStarmap } from "./starmap-render";
@@ -918,7 +918,7 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
   // Sann framsidezon (för margin-lagret, oavsett koordinatyta).
   const trueFrontPx = Math.round(extraCm * PX_PER_CM * scale);
   // Säker yta för text: den sanna framsidan minus marginal mot kanten.
-  const safeTextRect = safeRectFor(
+  let safeTextRect = safeRectFor(
     { x: trueFrontPx, y: trueFrontPx, w: w - 2 * trueFrontPx, h: h - 2 * trueFrontPx },
     pxPerMm,
   );
@@ -987,6 +987,18 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
   const layers = activeVariant
     ? layersBase.map((l) => applyContentVariant(l, activeVariant) as typeof l)
     : layersBase;
+  // Vit marginal ritas överst (se drawMarginLayer) – text får inte hamna under den.
+  const visibleMargin = layers.find((l) => l.type === "margin") as
+    | Extract<TemplateLayer, { type: "margin" }>
+    | undefined;
+  if (visibleMargin) {
+    const marginBox = { x: trueFrontPx, y: trueFrontPx, w: w - 2 * trueFrontPx, h: h - 2 * trueFrontPx };
+    const thick = Math.max(
+      1,
+      Math.round((visibleMargin.defaults.thicknessPct / 100) * Math.min(marginBox.w, marginBox.h)),
+    );
+    safeTextRect = withinMargin(safeTextRect, marginBox, thick, pxPerMm);
+  }
 
   // First map / text layer — used when no `layerValues` is provided so legacy
   // callers (cart pipeline) still produce the same output.

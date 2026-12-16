@@ -363,3 +363,26 @@ export function safeRectFor(front: Rect, pxPerMm: number): Rect {
   const my = Math.min(m, front.h / 4);
   return { x: front.x + mx, y: front.y + my, w: front.w - 2 * mx, h: front.h - 2 * my };
 }
+
+/** Luft mellan text och den vita marginalens innerkant (mm). */
+export const MARGIN_TEXT_GAP_MM = 1.5;
+
+/**
+ * Säker yta när mallens vita marginal syns. Marginalen ritas alltid överst,
+ * både i editorn och i tryckfilen, så text som hamnar under den döljs.
+ * Ytan blir därför den vanliga säkra ytan begränsad till insidan av
+ * marginalen, med lite luft mot dess innerkant.
+ *  - marginBox: marginallagrets ruta (framsidan)
+ *  - thickPx: marginalens tjocklek i px (thicknessPct av kortsidan)
+ */
+export function withinMargin(safe: Rect, marginBox: Rect, thickPx: number, pxPerMm: number): Rect {
+  if (!(thickPx > 0)) return safe;
+  const cap = Math.min(marginBox.w, marginBox.h) * 0.4;
+  const inset = Math.min(cap, thickPx + MARGIN_TEXT_GAP_MM * Math.max(0, pxPerMm));
+  const x0 = Math.max(safe.x, marginBox.x + inset);
+  const y0 = Math.max(safe.y, marginBox.y + inset);
+  const x1 = Math.min(safe.x + safe.w, marginBox.x + marginBox.w - inset);
+  const y1 = Math.min(safe.y + safe.h, marginBox.y + marginBox.h - inset);
+  if (x1 <= x0 || y1 <= y0) return safe;
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
