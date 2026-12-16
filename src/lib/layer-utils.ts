@@ -617,6 +617,12 @@ export function createLayer(type: LayerType, existing: TemplateLayer[]): Templat
           showPlaceholders: true,
           customNumber: "age",
           separator: "none",
+          tileStyle: "flat",
+          foil: "gold",
+          showShells: false,
+          symbolWeight: 700,
+          captionStyle: "names",
+          letterSpacingEm: 0.08,
         },
         // Ritas från ett textlager; kunden skriver i textfältet.
         locks: defaultLocks({ content: true, visibility: true }),

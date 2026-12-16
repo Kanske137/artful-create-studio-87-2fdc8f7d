@@ -36,7 +36,20 @@ export type Tile =
   /** Eget grundämne: en person i familje- eller parläget. */
   | { kind: "custom"; symbol: string; number: string; name: string; caption: string }
   | { kind: "placeholder"; label: string; category: ElementCategory }
-  | { kind: "sign"; sign: "+" | "♥" };
+  | { kind: "sign"; sign: "+" | "♥" }
+  /** Atommodell (Bohr) för ett grundämne; utan grundämne ritas bokstaven i kärnan. */
+  | { kind: "atom"; el: ElementData | null; letter: string }
+  /** En person som atom i molekylläget. */
+  | { kind: "person"; symbol: string; name: string; caption: string; electrons: number };
+
+export interface Bond {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  /** 1 = enkel, 2 = dubbel bindning. */
+  order: 1 | 2;
+}
 
 export interface PlacedTile {
   tile: Tile;
@@ -281,7 +294,8 @@ function splitBalanced(groups: Tile[][], rows: number, unitsOf: (line: Tile[][])
 export function layoutElements(rect: Rect, d: ElementsDefaults, input: ElementsDrawInput): PlacedTile[] {
   const lang = d.nameLang === "auto" ? input.lang : d.nameLang;
   const text = input.text ?? "";
-  const accentAll = d.theme !== "classic";
+  // Klassisk och vintage färgar rutorna per kategori; tone och outline i accentfärg.
+  const accentAll = d.theme === "tone" || d.theme === "outline";
 
   if (d.mode === "table") {
     const spelled = spellWithElements(text, { choice: d.choice });
@@ -323,6 +337,17 @@ export function layoutElements(rect: Rect, d: ElementsDefaults, input: ElementsD
     return layoutRows(rect, groups, d, 0);
   }
 
+  if (d.mode === "atoms") {
+    const spelledA = spellWithElements(text, { choice: d.choice });
+    // Varje atom är en egen grupp, så att de kan fördelas på flera rader och bli stora.
+    const groupsA: Tile[][] = [];
+    for (const t of spelledA.tokens) {
+      if (t.kind === "element") groupsA.push([{ kind: "atom", el: t.element, letter: t.text }]);
+      else if (t.kind === "letter" && d.unmatched !== "skip") groupsA.push([{ kind: "atom", el: null, letter: t.text }]);
+    }
+    return layoutRows(rect, groupsA, { ...d, gapPct: Math.max(d.gapPct, 4) }, 0.08);
+  }
+
   // spell
   const spelled = spellWithElements(text, { choice: d.choice });
   const groups: Tile[][] = [[]];
@@ -332,6 +357,95 @@ export function layoutElements(rect: Rect, d: ElementsDefaults, input: ElementsD
     else if (d.unmatched !== "skip") groups[groups.length - 1].push({ kind: "letter", letter: t.text });
   }
   return layoutRows(rect, groups, d, 0.5);
+}
+
+// ---------------------------------------------------------------- molekyl
+
+export interface MoleculeLayout {
+  atoms: PlacedTile[];
+  bonds: Bond[];
+  /** Hjärtat mellan två personer (parläget). */
+  heart: { x: number; y: number; s: number } | null;
+  /** Parläget: banor som överlappar i stället för bindningsstreck. */
+  pair: boolean;
+}
+
+/**
+ * En person per rad som atomer. Två personer: överlappande banor med ett
+ * hjärta. Fler: de två första överst med dubbelbindning, övriga på raden
+ * under, bundna till mitten av föräldrarnas bindning.
+ */
+export function layoutMolecule(rect: Rect, d: ElementsDefaults, input: ElementsDrawInput): MoleculeLayout {
+  const lang = d.nameLang === "auto" ? input.lang : d.nameLang;
+  const today = input.today ?? new Date();
+  const people = parseCustomLines(input.text ?? "").slice(0, 8);
+  const toTile = (p: CustomPerson): Tile => ({
+    kind: "person",
+    symbol: p.symbol,
+    name: p.name,
+    caption: p.date ? formatPersonDate(p.date, lang) : p.number !== null ? String(p.number) : "",
+    electrons: Math.max(1, Math.min(12, Array.from(p.name).filter((c) => /\p{L}/u.test(c)).length)),
+  });
+  void today;
+  const empty: MoleculeLayout = { atoms: [], bonds: [], heart: null, pair: false };
+  if (!people.length) return empty;
+
+  if (people.length === 1) {
+    const s = Math.min(rect.w, rect.h);
+    return { ...empty, atoms: [{ tile: toTile(people[0]), x: rect.x + (rect.w - s) / 2, y: rect.y + (rect.h - s) / 2, s }] };
+  }
+
+  if (people.length === 2) {
+    // Två atomer vars yttre banor överlappar; cellen = atom + etikett under.
+    const s = Math.min(rect.h, rect.w / 1.62);
+    const gap = s * 0.62;
+    const cx = rect.x + rect.w / 2;
+    const y = rect.y + (rect.h - s) / 2;
+    return {
+      atoms: [
+        { tile: toTile(people[0]), x: cx - gap / 2 - s / 2, y, s },
+        { tile: toTile(people[1]), x: cx + gap / 2 - s / 2, y, s },
+      ],
+      bonds: [],
+      heart: { x: cx, y: y + s * 0.42, s: s * 0.16 },
+      pair: true,
+    };
+  }
+
+  const parents = people.slice(0, 2);
+  const kids = people.slice(2);
+  // Cellstorlek så att både föräldrarad och barnrad får plats.
+  const cols = Math.max(2, kids.length);
+  const s = Math.min(rect.w / (cols * 1.15), rect.h / 2.35);
+  const rowGap = s * 0.35;
+  const top = rect.y + (rect.h - (2 * s + rowGap)) / 2;
+  const cx = rect.x + rect.w / 2;
+  const parentGap = s * 1.25;
+  const pTiles: PlacedTile[] = [
+    { tile: toTile(parents[0]), x: cx - parentGap / 2 - s / 2, y: top, s },
+    { tile: toTile(parents[1]), x: cx + parentGap / 2 - s / 2, y: top, s },
+  ];
+  const kidY = top + s + rowGap;
+  const kidPitch = Math.min(s * 1.15, rect.w / Math.max(1, kids.length));
+  const kidX0 = cx - (kids.length * kidPitch) / 2 + (kidPitch - s) / 2;
+  const kTiles: PlacedTile[] = kids.map((k, i) => ({ tile: toTile(k), x: kidX0 + i * kidPitch, y: kidY, s }));
+
+  // Kärnornas mittpunkter (atomen ritas i cellens övre del).
+  const core = (t: PlacedTile) => ({ x: t.x + t.s / 2, y: t.y + t.s * 0.42 });
+  const r = (t: PlacedTile) => t.s * 0.2;
+  const a = core(pTiles[0]);
+  const b = core(pTiles[1]);
+  const bonds: Bond[] = [{ x1: a.x + r(pTiles[0]), y1: a.y, x2: b.x - r(pTiles[1]), y2: b.y, order: 2 }];
+  const jx = (a.x + b.x) / 2;
+  const jy = a.y + s * 0.02;
+  for (const k of kTiles) {
+    const c = core(k);
+    const dx = c.x - jx;
+    const dy = c.y - jy;
+    const len = Math.hypot(dx, dy) || 1;
+    bonds.push({ x1: jx, y1: jy + s * 0.06, x2: c.x - (dx / len) * r(k), y2: c.y - (dy / len) * r(k), order: 1 });
+  }
+  return { atoms: [...pTiles, ...kTiles], bonds, heart: null, pair: false };
 }
 
 // ---------------------------------------------------------------- ritning
@@ -350,6 +464,28 @@ const CATEGORY_FILL: Record<ElementCategory, string> = {
   unknown: "#E4E4E4",
 };
 
+// Antika skolplanschfärger: ockra, rost, petrol, oliv, skiffer, plommon.
+const VINTAGE_FILL: Record<ElementCategory, string> = {
+  alkali: "#D9A38C",
+  alkaline: "#DDBB86",
+  transition: "#E6D3A6",
+  post: "#B9C29A",
+  metalloid: "#A9C3B6",
+  nonmetal: "#A8BCCB",
+  halogen: "#BBB0C9",
+  noble: "#CFA9B5",
+  lanthanide: "#D8BBAA",
+  actinide: "#C9B99F",
+  unknown: "#D6CDBE",
+};
+
+const FOILS: Record<ElementsDefaults["foil"], { stops: string[]; ink: string; edge: string }> = {
+  gold: { stops: ["#8E6A1F", "#C99A3A", "#F6E7A8", "#D4AC52", "#9C7424"], ink: "#3B2A0C", edge: "#7A5B19" },
+  silver: { stops: ["#6F757B", "#A9AFB5", "#EEF1F4", "#B7BCC2", "#7D838A"], ink: "#262A2F", edge: "#5E646A" },
+  copper: { stops: ["#7A4024", "#B46A43", "#F1C3A0", "#C77B4F", "#8A4B2A"], ink: "#3A1C0E", edge: "#6A3519" },
+  rose: { stops: ["#8F5E5E", "#C48E8B", "#F6DCD8", "#D4A3A0", "#9E6B6B"], ink: "#3D2424", edge: "#7E4F4F" },
+};
+
 function withAlpha(hex: string, a: number): string {
   const h = hex.replace("#", "");
   const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6);
@@ -357,42 +493,84 @@ function withAlpha(hex: string, a: number): string {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 }
 
+type Paint = string | CanvasGradient;
+
 interface TileStyle {
-  fill: string | null;
+  fill: Paint | null;
   stroke: string | null;
   ink: string;
   dashed: boolean;
+  /** Boktryck: en tunn linje innanför kanten. */
+  innerRule: string | null;
 }
 
-function styleFor(tile: Tile, d: ElementsDefaults): TileStyle {
+function foilGradient(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, metal: ElementsDefaults["foil"]): CanvasGradient {
+  const g = ctx.createLinearGradient(x, y, x + s, y + s);
+  const stops = FOILS[metal].stops;
+  stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c));
+  return g;
+}
+
+/** Roll: accent (markerat/eget/ensamt), vanligt grundämne, bokstav, platshållare. */
+function styleFor(ctx: CanvasRenderingContext2D, placed: PlacedTile, d: ElementsDefaults): TileStyle {
+  const { tile, x, y, s } = placed;
   const ink = d.inkColor;
-  switch (tile.kind) {
-    case "sign":
-      return { fill: null, stroke: null, ink: d.accentColor, dashed: false };
-    case "placeholder":
-      return {
-        fill: d.theme === "classic" ? withAlpha(CATEGORY_FILL[tile.category], 0.6) : null,
-        stroke: withAlpha(ink, 0.3),
-        ink: withAlpha(ink, 0.75),
-        dashed: true,
-      };
-    case "letter":
-      // Bokstav utan grundämne: samma ruta i en ljus ton av accentfärgen, så
-      // att den ser avsiktlig ut bredvid de riktiga grundämnena.
-      return {
-        fill: withAlpha(d.accentColor, 0.14),
-        stroke: withAlpha(d.accentColor, 0.45),
-        ink: d.accentColor,
-        dashed: false,
-      };
-    case "custom":
-      return { fill: d.accentColor, stroke: null, ink: d.accentInkColor, dashed: false };
-    case "element":
-      if (tile.highlight) return { fill: d.accentColor, stroke: null, ink: d.accentInkColor, dashed: false };
-      if (d.theme === "classic") return { fill: CATEGORY_FILL[tile.el.category], stroke: null, ink, dashed: false };
-      if (d.theme === "tone") return { fill: d.mutedColor ?? withAlpha(ink, 0.08), stroke: null, ink, dashed: false };
-      return { fill: null, stroke: withAlpha(ink, 0.55), ink, dashed: false };
+  const press = d.tileStyle === "letterpress";
+  const accentRole =
+    tile.kind === "custom" || tile.kind === "person" || (tile.kind === "element" && tile.highlight);
+  if (tile.kind === "sign") return { fill: null, stroke: null, ink: d.accentColor, dashed: false, innerRule: null };
+  if (tile.kind === "placeholder") {
+    return {
+      fill:
+        d.theme === "classic"
+          ? withAlpha(CATEGORY_FILL[tile.category], 0.6)
+          : d.theme === "vintage"
+            ? withAlpha(VINTAGE_FILL[tile.category], 0.6)
+            : null,
+      stroke: withAlpha(ink, 0.3),
+      ink: withAlpha(ink, 0.75),
+      dashed: true,
+      innerRule: null,
+    };
   }
+  if (tile.kind === "letter") {
+    return {
+      fill: withAlpha(d.accentColor, 0.14),
+      stroke: withAlpha(d.accentColor, 0.45),
+      ink: d.accentColor,
+      dashed: false,
+      innerRule: press ? withAlpha(d.accentColor, 0.45) : null,
+    };
+  }
+  if (accentRole) {
+    if (d.tileStyle === "foil") {
+      const f = FOILS[d.foil];
+      return { fill: foilGradient(ctx, x, y, s, d.foil), stroke: f.edge, ink: f.ink, dashed: false, innerRule: withAlpha(f.edge, 0.55) };
+    }
+    return {
+      fill: d.accentColor,
+      stroke: press ? withAlpha(d.accentInkColor, 0.85) : null,
+      ink: d.accentInkColor,
+      dashed: false,
+      innerRule: press ? withAlpha(d.accentInkColor, 0.5) : null,
+    };
+  }
+  const el = tile.kind === "element" ? tile.el : null;
+  const fill =
+    d.theme === "classic" && el
+      ? CATEGORY_FILL[el.category]
+      : d.theme === "vintage" && el
+        ? VINTAGE_FILL[el.category]
+        : d.theme === "tone"
+          ? d.mutedColor ?? withAlpha(ink, 0.08)
+          : null;
+  return {
+    fill,
+    stroke: fill && !press ? null : withAlpha(ink, press ? 0.85 : 0.55),
+    ink,
+    dashed: false,
+    innerRule: press ? withAlpha(ink, 0.45) : null,
+  };
 }
 
 function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
@@ -440,6 +618,32 @@ function detailFor(s: number, canvasShortPx: number, physShortMm: number, d: Ele
   return 0;
 }
 
+function drawTileFrame(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, d: ElementsDefaults, st: TileStyle): void {
+  const radius = (d.radiusPct / 100) * s;
+  roundRectPath(ctx, x, y, s, s, radius);
+  if (st.fill) {
+    ctx.fillStyle = st.fill;
+    ctx.fill();
+  }
+  if (st.stroke) {
+    ctx.save();
+    ctx.lineWidth = Math.max(1, s * (d.tileStyle === "letterpress" ? 0.022 : 0.018));
+    ctx.strokeStyle = st.stroke;
+    if (st.dashed) ctx.setLineDash([s * 0.06, s * 0.05]);
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (st.innerRule) {
+    const inset = s * 0.065;
+    roundRectPath(ctx, x + inset, y + inset, s - 2 * inset, s - 2 * inset, Math.max(0, radius - inset));
+    ctx.save();
+    ctx.lineWidth = Math.max(0.6, s * 0.008);
+    ctx.strokeStyle = st.innerRule;
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
 function drawTile(
   ctx: CanvasRenderingContext2D,
   placed: PlacedTile,
@@ -448,25 +652,17 @@ function drawTile(
   detail: 0 | 1 | 2,
 ): void {
   const { tile, x, y, s } = placed;
-  const st = styleFor(tile, d);
+  if (tile.kind === "atom" || tile.kind === "person") {
+    drawAtom(ctx, placed, d, lang);
+    return;
+  }
+  const st = styleFor(ctx, placed, d);
   const cx = x + s / 2;
   const fam = d.font;
+  const lab = d.labelFont ?? d.font;
+  const symW = d.symbolWeight;
 
-  if (tile.kind !== "sign") {
-    roundRectPath(ctx, x, y, s, s, (d.radiusPct / 100) * s);
-    if (st.fill) {
-      ctx.fillStyle = st.fill;
-      ctx.fill();
-    }
-    if (st.stroke) {
-      ctx.save();
-      ctx.lineWidth = Math.max(1, s * 0.018);
-      ctx.strokeStyle = st.stroke;
-      if (st.dashed) ctx.setLineDash([s * 0.06, s * 0.05]);
-      ctx.stroke();
-      ctx.restore();
-    }
-  }
+  if (tile.kind !== "sign") drawTileFrame(ctx, x, y, s, d, st);
 
   ctx.fillStyle = st.ink;
   ctx.textAlign = "center";
@@ -478,11 +674,11 @@ function drawTile(
     return;
   }
   if (tile.kind === "placeholder") {
-    fitText(ctx, tile.label, cx, y + s * 0.58, s * 0.2, s * 0.08, s * 0.86, 500, fam);
+    fitText(ctx, tile.label, cx, y + s * 0.58, s * 0.2, s * 0.08, s * 0.86, 500, lab);
     return;
   }
   if (tile.kind === "letter") {
-    ctx.font = font(700, s * (detail === 2 ? 0.4 : 0.46), fam);
+    ctx.font = font(symW, s * (detail === 2 ? 0.4 : 0.46), fam);
     ctx.fillText(tile.letter.toLocaleUpperCase(lang), cx, y + s * (detail === 2 ? 0.62 : 0.68));
     return;
   }
@@ -491,33 +687,215 @@ function drawTile(
   const number = tile.kind === "element" ? String(tile.el.z) : tile.number;
   const name = tile.kind === "element" ? elementName(tile.el, lang) : tile.name;
   const caption = tile.kind === "element" ? formatWeight(tile.el, lang) : tile.caption;
+  const shells = tile.kind === "element" && d.showShells && detail === 2 ? tile.el.shells : null;
+  const symCx = shells ? x + s * 0.46 : cx;
 
   if (detail === 0) {
-    fitText(ctx, symbol, cx, y + s * 0.68, s * 0.48, s * 0.2, s * 0.9, 700, fam);
+    fitText(ctx, symbol, cx, y + s * 0.68, s * 0.48, s * 0.2, s * 0.9, symW, fam);
     return;
   }
   if (detail === 1) {
     ctx.textAlign = "left";
-    ctx.font = font(500, s * 0.2, fam);
+    ctx.font = font(500, s * 0.2, lab);
     ctx.fillText(number, x + s * 0.1, y + s * 0.27);
     ctx.textAlign = "center";
-    fitText(ctx, symbol, cx, y + s * 0.78, s * 0.42, s * 0.2, s * 0.88, 700, fam);
+    fitText(ctx, symbol, cx, y + s * 0.78, s * 0.42, s * 0.2, s * 0.88, symW, fam);
     return;
   }
   ctx.textAlign = "left";
-  ctx.font = font(500, s * 0.13, fam);
-  ctx.fillText(number, x + s * 0.09, y + s * 0.2);
+  ctx.font = font(500, s * 0.13, lab);
+  ctx.fillText(number, x + s * 0.1, y + s * 0.21);
   ctx.textAlign = "center";
-  fitText(ctx, symbol, cx, y + s * 0.58, s * 0.36, s * 0.16, s * 0.88, 700, fam);
-  fitText(ctx, name, cx, y + s * 0.76, s * 0.115, s * 0.06, s * 0.86, 400, fam);
-  if (caption) fitText(ctx, caption, cx, y + s * 0.9, s * 0.1, s * 0.06, s * 0.86, 400, fam);
+  fitText(ctx, symbol, symCx, y + s * 0.58, s * 0.36, s * 0.16, s * (shells ? 0.7 : 0.88), symW, fam);
+  fitText(ctx, name, cx, y + s * 0.76, s * 0.11, s * 0.06, s * 0.84, 400, lab);
+  if (caption) fitText(ctx, caption, cx, y + s * 0.9, s * 0.095, s * 0.06, s * 0.84, 400, lab);
+  if (shells) {
+    ctx.textAlign = "right";
+    const step = Math.min(s * 0.085, (s * 0.46) / shells.length);
+    ctx.font = font(400, step * 0.95, lab);
+    shells.forEach((n, i) => ctx.fillText(String(n), x + s * 0.92, y + s * 0.2 + step * (i + 1)));
+  }
 }
 
-/** Ladda typsnittet i de vikter rutorna använder innan ritning. */
+/** Atommodell: kärna med symbol och elektroner på cirkulära banor. Cellen är
+ *  kvadratisk; atomen ligger i övre delen och namnet under. */
+function drawAtom(ctx: CanvasRenderingContext2D, placed: PlacedTile, d: ElementsDefaults, lang: ElementLang): void {
+  const { tile, x, y, s } = placed;
+  if (tile.kind !== "atom" && tile.kind !== "person") return;
+  const fam = d.font;
+  const lab = d.labelFont ?? d.font;
+  const line = d.lineColor ?? d.inkColor;
+  const cx = x + s / 2;
+  const cy = y + s * 0.42;
+  const rMax = s * 0.38;
+  const r0 = s * (tile.kind === "person" ? 0.13 : 0.1);
+  const shells =
+    tile.kind === "atom"
+      ? tile.el
+        ? tile.el.shells
+        : [1]
+      : tile.electrons > 2
+        ? [2, tile.electrons - 2]
+        : [tile.electrons];
+  const n = shells.length;
+  const step = (rMax - r0 * 1.45) / Math.max(1, n);
+  const dot = Math.max(1, s * 0.011);
+
+  ctx.save();
+  shells.forEach((count, i) => {
+    const r = r0 * 1.45 + step * (i + 1);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.lineWidth = Math.max(0.6, s * 0.0045);
+    ctx.strokeStyle = withAlpha(line, tile.kind === "atom" && !tile.el ? 0.35 : 0.75);
+    if (tile.kind === "atom" && !tile.el) ctx.setLineDash([s * 0.02, s * 0.02]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const offset = -Math.PI / 2 + i * 0.55;
+    ctx.fillStyle = d.accentColor;
+    for (let k = 0; k < count; k++) {
+      const a = offset + (k / count) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, dot, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
+  // Kärnan
+  ctx.beginPath();
+  ctx.arc(cx, cy, r0, 0, Math.PI * 2);
+  if (d.tileStyle === "foil") ctx.fillStyle = foilGradient(ctx, cx - r0, cy - r0, r0 * 2, d.foil);
+  else ctx.fillStyle = tile.kind === "atom" && !tile.el ? withAlpha(d.accentColor, 0.14) : d.accentColor;
+  ctx.fill();
+  const coreInk =
+    d.tileStyle === "foil" ? FOILS[d.foil].ink : tile.kind === "atom" && !tile.el ? d.accentColor : d.accentInkColor;
+  ctx.fillStyle = coreInk;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  const symbol = tile.kind === "atom" ? (tile.el ? tile.el.symbol : tile.letter.toLocaleUpperCase(lang)) : tile.symbol;
+  fitText(ctx, symbol, cx, cy + r0 * 0.36, r0 * 1.05, r0 * 0.5, r0 * 1.6, d.symbolWeight, fam);
+
+  // Etiketter under atomen
+  ctx.fillStyle = d.inkColor;
+  if (tile.kind === "atom") {
+    const label = tile.el ? elementName(tile.el, lang) : tile.letter.toLocaleUpperCase(lang);
+    fitText(ctx, label, cx, y + s * 0.9, s * 0.085, s * 0.05, s * 0.92, 500, lab);
+    if (tile.el) {
+      ctx.fillStyle = withAlpha(d.inkColor, 0.7);
+      fitText(ctx, tile.el.shells.join(" · "), cx, y + s * 0.985, s * 0.06, s * 0.04, s * 0.92, 400, lab);
+    }
+  } else {
+    fitText(ctx, tile.name, cx, y + s * 0.9, s * 0.1, s * 0.05, s * 0.95, 500, lab);
+    if (tile.caption) {
+      ctx.fillStyle = withAlpha(d.inkColor, 0.7);
+      fitText(ctx, tile.caption, cx, y + s * 0.99, s * 0.065, s * 0.04, s * 0.95, 400, lab);
+    }
+  }
+  ctx.restore();
+}
+
+function drawHeart(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number, color: string): void {
+  const w = size;
+  const h = size * 0.9;
+  ctx.save();
+  ctx.translate(cx, cy - h * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(0, h * 0.3);
+  ctx.bezierCurveTo(0, 0, -w * 0.5, 0, -w * 0.5, h * 0.3);
+  ctx.bezierCurveTo(-w * 0.5, h * 0.6, 0, h * 0.78, 0, h);
+  ctx.bezierCurveTo(0, h * 0.78, w * 0.5, h * 0.6, w * 0.5, h * 0.3);
+  ctx.bezierCurveTo(w * 0.5, 0, 0, 0, 0, h * 0.3);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawBonds(ctx: CanvasRenderingContext2D, bonds: Bond[], s: number, d: ElementsDefaults): void {
+  const line = d.lineColor ?? d.inkColor;
+  ctx.save();
+  ctx.strokeStyle = withAlpha(line, 0.8);
+  ctx.lineWidth = Math.max(0.8, s * 0.008);
+  ctx.lineCap = "round";
+  for (const b of bonds) {
+    if (b.order === 1) {
+      ctx.beginPath();
+      ctx.moveTo(b.x1, b.y1);
+      ctx.lineTo(b.x2, b.y2);
+      ctx.stroke();
+      continue;
+    }
+    const len = Math.hypot(b.x2 - b.x1, b.y2 - b.y1) || 1;
+    const nx = (-(b.y2 - b.y1) / len) * s * 0.022;
+    const ny = ((b.x2 - b.x1) / len) * s * 0.022;
+    for (const sign of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(b.x1 + nx * sign, b.y1 + ny * sign);
+      ctx.lineTo(b.x2 + nx * sign, b.y2 + ny * sign);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+const PROTONS: Record<ElementLang, string> = {
+  sv: "protoner",
+  en: "protons",
+  da: "protoner",
+  fi: "protonia",
+  de: "Protonen",
+  fr: "protons",
+};
+
+/** Textraden i caption-läget, härledd ur namnet. Tom när inget grundämne hittas. */
+export function captionText(text: string, style: ElementsDefaults["captionStyle"], lang: ElementLang, choice = 0): string {
+  const spelled = spellWithElements(text, { choice });
+  const els = spelled.tokens.filter((t): t is Extract<typeof t, { kind: "element" }> => t.kind === "element");
+  if (!els.length) return "";
+  if (style === "names") return els.map((t) => elementName(t.element, lang)).join(" · ");
+  if (style === "symbols") return els.map((t) => t.element.symbol).join(" · ");
+  if (style === "protons") {
+    const sum = els.reduce((a, t) => a + t.element.z, 0);
+    return `${els.map((t) => t.element.z).join(" + ")} = ${sum} ${PROTONS[lang]}`;
+  }
+  const parts = spelled.tokens
+    .filter((t) => t.kind !== "space")
+    .map((t) => (t.kind === "element" ? t.element.symbol : t.kind === "letter" ? t.text.toLocaleUpperCase(lang) : ""));
+  return `${parts.join(" + ")} → ${text.trim()}`;
+}
+
+function drawCaption(ctx: CanvasRenderingContext2D, rect: Rect, d: ElementsDefaults, input: ElementsDrawInput): void {
+  const lang = d.nameLang === "auto" ? input.lang : d.nameLang;
+  const line = captionText(input.text ?? "", d.captionStyle, lang, d.choice);
+  if (!line) return;
+  const lab = d.labelFont ?? d.font;
+  let px = rect.h * 0.62;
+  const spacing = () => px * d.letterSpacingEm;
+  const width = () => {
+    ctx.font = font(400, px, lab);
+    return ctx.measureText(line).width + spacing() * Math.max(0, Array.from(line).length - 1);
+  };
+  while (px > 3 && width() > rect.w) px *= 0.94;
+  ctx.fillStyle = d.inkColor;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.font = font(400, px, lab);
+  let x = rect.x + (rect.w - width()) / 2;
+  const y = rect.y + rect.h / 2;
+  for (const ch of Array.from(line)) {
+    ctx.fillText(ch, x, y);
+    x += ctx.measureText(ch).width + spacing();
+  }
+}
+
+/** Ladda typsnitten i de vikter lagret använder innan ritning. */
 export async function ensureElementsFonts(d: ElementsDefaults): Promise<void> {
   if (typeof document === "undefined" || !document.fonts) return;
+  const families = Array.from(new Set([d.font, d.labelFont].filter(Boolean) as string[]));
   try {
-    await Promise.all([400, 500, 700].map((w) => document.fonts.load(font(w, 24, d.font))));
+    await Promise.all(
+      families.flatMap((f) => [400, 500, d.symbolWeight].map((w) => document.fonts.load(font(w, 24, f)))),
+    );
   } catch {
     /* reservtypsnitt hellre än krasch */
   }
@@ -535,10 +913,23 @@ export function drawElements(
   canvasShortPx: number,
 ): void {
   const lang = d.nameLang === "auto" ? input.lang : d.nameLang;
-  const placed = layoutElements(rect, d, input);
-  if (!placed.length) return;
-  const phys = input.physShortMm ?? 300;
   ctx.save();
+  if (d.mode === "caption") {
+    drawCaption(ctx, rect, d, input);
+    ctx.restore();
+    return;
+  }
+  if (d.mode === "molecule") {
+    const m = layoutMolecule(rect, d, input);
+    const s = m.atoms[0]?.s ?? 0;
+    if (!m.pair) drawBonds(ctx, m.bonds, s, d);
+    for (const a of m.atoms) drawAtom(ctx, a, d, lang);
+    if (m.heart) drawHeart(ctx, m.heart.x, m.heart.y, m.heart.s, d.accentColor);
+    ctx.restore();
+    return;
+  }
+  const placed = layoutElements(rect, d, input);
+  const phys = input.physShortMm ?? 300;
   for (const p of placed) {
     const detail = d.mode === "single" ? 2 : detailFor(p.s, canvasShortPx, phys, d);
     drawTile(ctx, p, d, lang, detail);

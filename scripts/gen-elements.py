@@ -12,6 +12,7 @@ import json
 import math
 from pathlib import Path
 
+from mendeleev import element as md_element
 from mendeleev.fetch import fetch_table
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -92,6 +93,7 @@ def main():
             "row": row,
             "col": col,
         }
+        item["shells"] = list(md_element(z).ec.electrons_per_shell().values())
         if z in BRACKET:
             item["massNumber"] = CONVENTIONAL_MASS.get(z) or most_stable_mass_number(iso, z, e.atomic_weight)
         out.append(item)
@@ -120,6 +122,8 @@ def main():
         "  row: number;",
         "  /** Kolumn 1–18. */",
         "  col: number;",
+        "  /** Elektroner per skal, inifrån och ut (K, L, M …). */",
+        "  shells: number[];",
         "}",
         "",
         "export const ELEMENTS: readonly ElementData[] = [",

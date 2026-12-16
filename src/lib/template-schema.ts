@@ -581,9 +581,14 @@ export type BabyDefaults = z.infer<typeof babyDefaultsSchema>;
  *  - spell: namnet stavat med grundämnen; bokstäver utan grundämne blir egna rutor
  *  - single: ett stort grundämne (atomnummer, namn eller t.ex. "Silverbröllop")
  *  - custom: varje rad blir ett eget grundämne ("Akram 1990-05-12"), familj och par
- *  - numbers: talen i texten som grundämnen (datum: 14.02.2027 ⇒ Si He Ca Co) */
+ *  - numbers: talen i texten som grundämnen (datum: 14.02.2027 ⇒ Si He Ca Co)
+ *  - atoms: namnets grundämnen som atommodeller (Bohr) med elektronskal
+ *  - molecule: en person per rad som atomer i en molekyl; två personer binds
+ *    ihop med överlappande banor och ett hjärta
+ *  - caption: en textrad härledd ur namnet (grundämnenas namn, symboler,
+ *    reaktionsformel eller protonsumma) */
 export const elementsDefaultsSchema = z.object({
-  mode: z.enum(["table", "spell", "single", "custom", "numbers"]).default("table"),
+  mode: z.enum(["table", "spell", "single", "custom", "numbers", "atoms", "molecule", "caption"]).default("table"),
   /** Textlager vars text stavas eller markeras. Utelämnat ⇒ placeholder. */
   sourceTextLayerId: z.string().optional(),
   /** Text när källan saknas eller är tom (även i mallbyggaren). */
@@ -591,7 +596,7 @@ export const elementsDefaultsSchema = z.object({
   /** Grundämnesnamnens språk. "auto" ⇒ butikens språk. */
   nameLang: z.enum(["auto", "sv", "en", "da", "fi", "de", "fr"]).default("auto"),
   /** classic: färg per kategori · tone: en ton · outline: bara kontur. */
-  theme: z.enum(["classic", "tone", "outline"]).default("classic"),
+  theme: z.enum(["classic", "vintage", "tone", "outline"]).default("classic"),
   font: z.string().min(1),
   /** Text och konturer. */
   inkColor: hexColorSchema,
@@ -619,6 +624,23 @@ export const elementsDefaultsSchema = z.object({
   customNumber: z.enum(["age", "day", "year", "order"]).default("age"),
   /** custom: tecken mellan rutorna (par). */
   separator: z.enum(["none", "plus", "heart"]).default("none"),
+  /** Rutornas utförande: platt färg, boktryck (dubbla linjer) eller folie (metallglans). */
+  tileStyle: z.enum(["flat", "letterpress", "foil"]).default("flat"),
+  /** Folie: metallens färg. */
+  foil: z.enum(["gold", "silver", "copper", "rose"]).default("gold"),
+  /** Elektronskalen (2 · 8 · 18 …) längs rutans högerkant, som i riktiga tabeller. */
+  showShells: z.boolean().default(false),
+  /** Typsnitt för nummer, namn och små texter. Utelämnat ⇒ samma som font. */
+  labelFont: z.string().optional(),
+  /** Symbolens vikt (300 tunn … 700 fet). */
+  symbolWeight: z.number().int().min(100).max(900).default(700),
+  /** atoms/molecule: linjefärg för banor och bindningar. Utelämnad ⇒ inkColor. */
+  lineColor: hexColorSchema.optional(),
+  /** caption: raden under motivet — namnen, symbolerna, en "reaktionsformel"
+   *  (Kr + I + S → Kristina) eller summan av protonerna. */
+  captionStyle: z.enum(["names", "symbols", "equation", "protons"]).default("names"),
+  /** caption: bokstavsavstånd (em). */
+  letterSpacingEm: z.number().min(0).max(1).default(0.08),
 });
 export type ElementsDefaults = z.infer<typeof elementsDefaultsSchema>;
 
