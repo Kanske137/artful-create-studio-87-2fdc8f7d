@@ -22,3 +22,11 @@ Tavla med födelseblommor (produkt 11117314343258, handle fodelseblommor), dubbl
 - build_pl.py: fasta priser i DK, FI, DE och FR (variants.txt, priser från faktaplansch/prices.tsv).
 - build_tr.py <locale>: översättningar med digester från Shopify (digests hämtas med translatableResourcesByIds).
 - mockup_blommor.py: produktbilderna från tryckrenderarens bilder (SEED_HIRES=1).
+
+## landskapsblommor-tavla/
+Tavla med landskapsblomma (produkt 11117429490010, handle landskapsblommor-tavla), dubblerad från Faktaplanschen 17 dec 2026.
+- content.py: titel, SEO, intro, beskrivning (alla 25 landskap med blomma) och fem FAQ på sv, en, da, fi, de och fr. Landskapen, blommorna, djuren och fåglarna från editorns landskap.ts (dumpad till landskap.json).
+- build_payloads.py faq | update <produkt-gid> <FAQ-gid x5>: FAQ-metaobjekt och productUpdate (texter, metafält, kollektioner, bilder från grenen product-images-landskap). Taggen inflyttning ger den smarta kollektionen Inflyttningspresenter.
+- build_pl.py: fasta priser i DK, FI, DE och FR (variants.txt, priser från faktaplansch/prices.tsv).
+- build_tr.py <locale>: översättningar med digester från Shopify (digests hämtas med translatableResourcesByIds).
+- mockup_landskap.py: produktbilderna från tryckrenderarens bilder (SEED_HIRES=1) och planschen med alla 25 landskap.

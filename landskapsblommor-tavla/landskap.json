@@ -1,0 +1,752 @@
+[
+ {
+  "id": "blekinge",
+  "name": "Blekinge",
+  "flower": "ek",
+  "latin": "Quercus robur",
+  "flowerNames": {
+   "sv": "Ek",
+   "en": "Pedunculate oak",
+   "da": "Stilk-eg",
+   "fi": "Metsätammi",
+   "de": "Stieleiche",
+   "fr": "Chêne pédonculé"
+  },
+  "animal": {
+   "sv": "Ekoxe",
+   "en": "Stag beetle",
+   "da": "Eghjort",
+   "fi": "Tammihärkä",
+   "de": "Hirschkäfer",
+   "fr": "Lucane cerf-volant"
+  },
+  "bird": {
+   "sv": "Nötväcka",
+   "en": "Nuthatch",
+   "da": "Spætmejse",
+   "fi": "Pähkinänakkeli",
+   "de": "Kleiber",
+   "fr": "Sittelle torchepot"
+  }
+ },
+ {
+  "id": "bohuslan",
+  "name": "Bohuslän",
+  "flower": "vildkaprifol",
+  "latin": "Lonicera periclymenum",
+  "flowerNames": {
+   "sv": "Vildkaprifol",
+   "en": "Honeysuckle",
+   "da": "Almindelig gedeblad",
+   "fi": "Kuusama",
+   "de": "Wald-Geißblatt",
+   "fr": "Chèvrefeuille des bois"
+  },
+  "animal": {
+   "sv": "Knubbsäl",
+   "en": "Harbour seal",
+   "da": "Spættet sæl",
+   "fi": "Kirjohylje",
+   "de": "Seehund",
+   "fr": "Phoque veau-marin"
+  },
+  "bird": {
+   "sv": "Strandskata",
+   "en": "Oystercatcher",
+   "da": "Strandskade",
+   "fi": "Meriharakka",
+   "de": "Austernfischer",
+   "fr": "Huîtrier pie"
+  }
+ },
+ {
+  "id": "dalarna",
+  "name": "Dalarna",
+  "flower": "blaklocka",
+  "latin": "Campanula rotundifolia",
+  "flowerNames": {
+   "sv": "Blåklocka",
+   "en": "Harebell",
+   "da": "Liden klokke",
+   "fi": "Kissankello",
+   "de": "Rundblättrige Glockenblume",
+   "fr": "Campanule à feuilles rondes"
+  },
+  "animal": {
+   "sv": "Berguv",
+   "en": "Eagle owl",
+   "da": "Stor hornugle",
+   "fi": "Huuhkaja",
+   "de": "Uhu",
+   "fr": "Grand-duc d'Europe"
+  },
+  "bird": {
+   "sv": "Berguv",
+   "en": "Eagle owl",
+   "da": "Stor hornugle",
+   "fi": "Huuhkaja",
+   "de": "Uhu",
+   "fr": "Grand-duc d'Europe"
+  }
+ },
+ {
+  "id": "dalsland",
+  "name": "Dalsland",
+  "flower": "forgatmigej",
+  "latin": "Myosotis scorpioides",
+  "flowerNames": {
+   "sv": "Förgätmigej",
+   "en": "Water forget-me-not",
+   "da": "Eng-forglemmigej",
+   "fi": "Luhtalemmikki",
+   "de": "Sumpf-Vergissmeinnicht",
+   "fr": "Myosotis des marais"
+  },
+  "animal": {
+   "sv": "Korp",
+   "en": "Raven",
+   "da": "Ravn",
+   "fi": "Korppi",
+   "de": "Kolkrabe",
+   "fr": "Grand corbeau"
+  },
+  "bird": {
+   "sv": "Korp",
+   "en": "Raven",
+   "da": "Ravn",
+   "fi": "Korppi",
+   "de": "Kolkrabe",
+   "fr": "Grand corbeau"
+  }
+ },
+ {
+  "id": "gotland",
+  "name": "Gotland",
+  "flower": "murgrona",
+  "latin": "Hedera helix",
+  "flowerNames": {
+   "sv": "Murgröna",
+   "en": "Ivy",
+   "da": "Almindelig vedbend",
+   "fi": "Muratti",
+   "de": "Gemeiner Efeu",
+   "fr": "Lierre grimpant"
+  },
+  "animal": {
+   "sv": "Igelkott",
+   "en": "Hedgehog",
+   "da": "Pindsvin",
+   "fi": "Siili",
+   "de": "Igel",
+   "fr": "Hérisson"
+  },
+  "bird": {
+   "sv": "Halsbandsflugsnappare",
+   "en": "Collared flycatcher",
+   "da": "Hvidhalset fluesnapper",
+   "fi": "Sepelsieppo",
+   "de": "Halsbandschnäpper",
+   "fr": "Gobemouche à collier"
+  }
+ },
+ {
+  "id": "gastrikland",
+  "name": "Gästrikland",
+  "flower": "liljekonvalj",
+  "latin": "Convallaria majalis",
+  "flowerNames": {
+   "sv": "Liljekonvalj",
+   "en": "Lily of the valley",
+   "da": "Liljekonval",
+   "fi": "Kielo",
+   "de": "Maiglöckchen",
+   "fr": "Muguet"
+  },
+  "animal": {
+   "sv": "Tjäder",
+   "en": "Capercaillie",
+   "da": "Tjur",
+   "fi": "Metso",
+   "de": "Auerhuhn",
+   "fr": "Grand tétras"
+  },
+  "bird": {
+   "sv": "Storlom",
+   "en": "Black-throated diver",
+   "da": "Sortstrubet lom",
+   "fi": "Kuikka",
+   "de": "Prachttaucher",
+   "fr": "Plongeon arctique"
+  }
+ },
+ {
+  "id": "halland",
+  "name": "Halland",
+  "flower": "harginst",
+  "latin": "Genista pilosa",
+  "flowerNames": {
+   "sv": "Hårginst",
+   "en": "Hairy greenweed",
+   "da": "Håret visse",
+   "fi": "Genista pilosa",
+   "de": "Behaarter Ginster",
+   "fr": "Genêt poilu"
+  },
+  "animal": {
+   "sv": "Lax",
+   "en": "Atlantic salmon",
+   "da": "Laks",
+   "fi": "Lohi",
+   "de": "Lachs",
+   "fr": "Saumon atlantique"
+  },
+  "bird": {
+   "sv": "Pilgrimsfalk",
+   "en": "Peregrine falcon",
+   "da": "Vandrefalk",
+   "fi": "Muuttohaukka",
+   "de": "Wanderfalke",
+   "fr": "Faucon pèlerin"
+  }
+ },
+ {
+  "id": "halsingland",
+  "name": "Hälsingland",
+  "flower": "lin",
+  "latin": "Linum usitatissimum",
+  "flowerNames": {
+   "sv": "Lin",
+   "en": "Flax",
+   "da": "Hør",
+   "fi": "Pellava",
+   "de": "Saat-Lein",
+   "fr": "Lin cultivé"
+  },
+  "animal": {
+   "sv": "Lodjur",
+   "en": "Lynx",
+   "da": "Los",
+   "fi": "Ilves",
+   "de": "Luchs",
+   "fr": "Lynx boréal"
+  },
+  "bird": {
+   "sv": "Slaguggla",
+   "en": "Ural owl",
+   "da": "Slagugle",
+   "fi": "Viirupöllö",
+   "de": "Habichtskauz",
+   "fr": "Chouette de l'Oural"
+  }
+ },
+ {
+  "id": "harjedalen",
+  "name": "Härjedalen",
+  "flower": "mosippa",
+  "latin": "Pulsatilla vernalis",
+  "flowerNames": {
+   "sv": "Mosippa",
+   "en": "Spring pasqueflower",
+   "da": "Vår-kobjælde",
+   "fi": "Kangasvuokko",
+   "de": "Frühlings-Kuhschelle",
+   "fr": "Pulsatille printanière"
+  },
+  "animal": {
+   "sv": "Brunbjörn",
+   "en": "Brown bear",
+   "da": "Brun bjørn",
+   "fi": "Karhu",
+   "de": "Braunbär",
+   "fr": "Ours brun"
+  },
+  "bird": {
+   "sv": "Kungsörn",
+   "en": "Golden eagle",
+   "da": "Kongeørn",
+   "fi": "Maakotka",
+   "de": "Steinadler",
+   "fr": "Aigle royal"
+  }
+ },
+ {
+  "id": "jamtland",
+  "name": "Jämtland",
+  "flower": "brunkulla",
+  "latin": "Gymnadenia nigra",
+  "flowerNames": {
+   "sv": "Brunkulla",
+   "en": "Black vanilla orchid",
+   "da": "Gymnadenia nigra",
+   "fi": "Gymnadenia nigra",
+   "de": "Schwarzes Kohlröschen",
+   "fr": "Nigritelle noire"
+  },
+  "animal": {
+   "sv": "Älg",
+   "en": "Moose",
+   "da": "Elg",
+   "fi": "Hirvi",
+   "de": "Elch",
+   "fr": "Élan"
+  },
+  "bird": {
+   "sv": "Hökuggla",
+   "en": "Northern hawk-owl",
+   "da": "Høgeugle",
+   "fi": "Hiiripöllö",
+   "de": "Sperbereule",
+   "fr": "Chouette épervière"
+  }
+ },
+ {
+  "id": "lappland",
+  "name": "Lappland",
+  "flower": "fjallsippa",
+  "latin": "Dryas octopetala",
+  "flowerNames": {
+   "sv": "Fjällsippa",
+   "en": "Mountain avens",
+   "da": "Rypelyng",
+   "fi": "Lapinvuokko",
+   "de": "Weiße Silberwurz",
+   "fr": "Dryade à huit pétales"
+  },
+  "animal": {
+   "sv": "Fjällräv",
+   "en": "Arctic fox",
+   "da": "Polarræv",
+   "fi": "Naali",
+   "de": "Polarfuchs",
+   "fr": "Renard polaire"
+  },
+  "bird": {
+   "sv": "Blåhake",
+   "en": "Bluethroat",
+   "da": "Blåhals",
+   "fi": "Sinirinta",
+   "de": "Blaukehlchen",
+   "fr": "Gorgebleue à miroir"
+  }
+ },
+ {
+  "id": "medelpad",
+  "name": "Medelpad",
+  "flower": "gran",
+  "latin": "Picea abies",
+  "flowerNames": {
+   "sv": "Gran",
+   "en": "Norway spruce",
+   "da": "Rødgran",
+   "fi": "Metsäkuusi",
+   "de": "Gemeine Fichte",
+   "fr": "Épicéa commun"
+  },
+  "animal": {
+   "sv": "Skogshare",
+   "en": "Mountain hare",
+   "da": "Snehare",
+   "fi": "Metsäjänis",
+   "de": "Schneehase",
+   "fr": "Lièvre variable"
+  },
+  "bird": {
+   "sv": "Mindre korsnäbb",
+   "en": "Common crossbill",
+   "da": "Lille korsnæb",
+   "fi": "Pikkukäpylintu",
+   "de": "Fichtenkreuzschnabel",
+   "fr": "Bec-croisé des sapins"
+  }
+ },
+ {
+  "id": "norrbotten",
+  "name": "Norrbotten",
+  "flower": "akerbar",
+  "latin": "Rubus arcticus",
+  "flowerNames": {
+   "sv": "Åkerbär",
+   "en": "Arctic raspberry",
+   "da": "Agerbær",
+   "fi": "Mesimarja",
+   "de": "Arktische Himbeere",
+   "fr": "Ronce arctique"
+  },
+  "animal": {
+   "sv": "Lavskrika",
+   "en": "Siberian jay",
+   "da": "Lavskrige",
+   "fi": "Kuukkeli",
+   "de": "Unglückshäher",
+   "fr": "Mésangeai imitateur"
+  },
+  "bird": {
+   "sv": "Sångsvan",
+   "en": "Whooper swan",
+   "da": "Sangsvane",
+   "fi": "Laulujoutsen",
+   "de": "Singschwan",
+   "fr": "Cygne chanteur"
+  }
+ },
+ {
+  "id": "narke",
+  "name": "Närke",
+  "flower": "gullviva",
+  "latin": "Primula veris",
+  "flowerNames": {
+   "sv": "Gullviva",
+   "en": "Cowslip",
+   "da": "Hulkravet kodriver",
+   "fi": "Kevätesikko",
+   "de": "Echte Schlüsselblume",
+   "fr": "Primevère officinale"
+  },
+  "animal": {
+   "sv": "Hasselmus",
+   "en": "Hazel dormouse",
+   "da": "Hasselmus",
+   "fi": "Pähkinähiiri",
+   "de": "Haselmaus",
+   "fr": "Muscardin"
+  },
+  "bird": {
+   "sv": "Gulsparv",
+   "en": "Yellowhammer",
+   "da": "Gulspurv",
+   "fi": "Keltasirkku",
+   "de": "Goldammer",
+   "fr": "Bruant jaune"
+  }
+ },
+ {
+  "id": "skane",
+  "name": "Skåne",
+  "flower": "prastkrage",
+  "latin": "Leucanthemum vulgare",
+  "flowerNames": {
+   "sv": "Prästkrage",
+   "en": "Oxeye daisy",
+   "da": "Hvid okseøje",
+   "fi": "Päivänkakkara",
+   "de": "Wiesen-Margerite",
+   "fr": "Marguerite commune"
+  },
+  "animal": {
+   "sv": "Kronhjort",
+   "en": "Red deer",
+   "da": "Krondyr",
+   "fi": "Saksanhirvi",
+   "de": "Rothirsch",
+   "fr": "Cerf élaphe"
+  },
+  "bird": {
+   "sv": "Röd glada",
+   "en": "Red kite",
+   "da": "Rød glente",
+   "fi": "Isohaarahaukka",
+   "de": "Rotmilan",
+   "fr": "Milan royal"
+  }
+ },
+ {
+  "id": "smaland",
+  "name": "Småland",
+  "flower": "linnea",
+  "latin": "Linnaea borealis",
+  "flowerNames": {
+   "sv": "Linnea",
+   "en": "Twinflower",
+   "da": "Linnæa",
+   "fi": "Vanamo",
+   "de": "Moosglöckchen",
+   "fr": "Linnée boréale"
+  },
+  "animal": {
+   "sv": "Utter",
+   "en": "Otter",
+   "da": "Odder",
+   "fi": "Saukko",
+   "de": "Fischotter",
+   "fr": "Loutre d'Europe"
+  },
+  "bird": {
+   "sv": "Taltrast",
+   "en": "Song thrush",
+   "da": "Sangdrossel",
+   "fi": "Laulurastas",
+   "de": "Singdrossel",
+   "fr": "Grive musicienne"
+  }
+ },
+ {
+  "id": "sodermanland",
+  "name": "Södermanland",
+  "flower": "naeckros",
+  "latin": "Nymphaea alba",
+  "flowerNames": {
+   "sv": "Vit näckros",
+   "en": "White water lily",
+   "da": "Hvid åkande",
+   "fi": "Valkolumme",
+   "de": "Weiße Seerose",
+   "fr": "Nénuphar blanc"
+  },
+  "animal": {
+   "sv": "Fiskgjuse",
+   "en": "Osprey",
+   "da": "Fiskeørn",
+   "fi": "Sääksi",
+   "de": "Fischadler",
+   "fr": "Balbuzard pêcheur"
+  },
+  "bird": {
+   "sv": "Fiskgjuse",
+   "en": "Osprey",
+   "da": "Fiskeørn",
+   "fi": "Sääksi",
+   "de": "Fischadler",
+   "fr": "Balbuzard pêcheur"
+  }
+ },
+ {
+  "id": "uppland",
+  "name": "Uppland",
+  "flower": "kungsangslilja",
+  "latin": "Fritillaria meleagris",
+  "flowerNames": {
+   "sv": "Kungsängslilja",
+   "en": "Snake's head fritillary",
+   "da": "Vibeæg",
+   "fi": "Kirjopikarililja",
+   "de": "Schachbrettblume",
+   "fr": "Fritillaire pintade"
+  },
+  "animal": {
+   "sv": "Havsörn",
+   "en": "White-tailed eagle",
+   "da": "Havørn",
+   "fi": "Merikotka",
+   "de": "Seeadler",
+   "fr": "Pygargue à queue blanche"
+  },
+  "bird": {
+   "sv": "Havsörn",
+   "en": "White-tailed eagle",
+   "da": "Havørn",
+   "fi": "Merikotka",
+   "de": "Seeadler",
+   "fr": "Pygargue à queue blanche"
+  }
+ },
+ {
+  "id": "varmland",
+  "name": "Värmland",
+  "flower": "skogsstjarna",
+  "latin": "Trientalis europaea",
+  "flowerNames": {
+   "sv": "Skogsstjärna",
+   "en": "Chickweed wintergreen",
+   "da": "Skovstjerne",
+   "fi": "Metsätähti",
+   "de": "Siebenstern",
+   "fr": "Trientale d'Europe"
+  },
+  "animal": {
+   "sv": "Varg",
+   "en": "Wolf",
+   "da": "Ulv",
+   "fi": "Susi",
+   "de": "Wolf",
+   "fr": "Loup gris"
+  },
+  "bird": {
+   "sv": "Smålom",
+   "en": "Red-throated diver",
+   "da": "Rødstrubet lom",
+   "fi": "Kaakkuri",
+   "de": "Sterntaucher",
+   "fr": "Plongeon catmarin"
+  }
+ },
+ {
+  "id": "vasterbotten",
+  "name": "Västerbotten",
+  "flower": "kungkarlsspira",
+  "latin": "Pedicularis sceptrum-carolinum",
+  "flowerNames": {
+   "sv": "Kung Karls spira",
+   "en": "Moor-king",
+   "da": "Pedicularis sceptrum-carolinum",
+   "fi": "Kuninkaanvaleka",
+   "de": "Karlszepter",
+   "fr": "Pedicularis sceptrum-carolinum"
+  },
+  "animal": {
+   "sv": "Storspov",
+   "en": "Curlew",
+   "da": "Storspove",
+   "fi": "Kuovi",
+   "de": "Großer Brachvogel",
+   "fr": "Courlis cendré"
+  },
+  "bird": {
+   "sv": "Blå kärrhök",
+   "en": "Hen harrier",
+   "da": "Blå kærhøg",
+   "fi": "Sinisuohaukka",
+   "de": "Kornweihe",
+   "fr": "Busard Saint-Martin"
+  }
+ },
+ {
+  "id": "vastergotland",
+  "name": "Västergötland",
+  "flower": "ljung",
+  "latin": "Calluna vulgaris",
+  "flowerNames": {
+   "sv": "Ljung",
+   "en": "Heather",
+   "da": "Hedelyng",
+   "fi": "Kanerva",
+   "de": "Besenheide",
+   "fr": "Callune"
+  },
+  "animal": {
+   "sv": "Trana",
+   "en": "Common crane",
+   "da": "Trane",
+   "fi": "Kurki",
+   "de": "Kranich",
+   "fr": "Grue cendrée"
+  },
+  "bird": {
+   "sv": "Trana",
+   "en": "Common crane",
+   "da": "Trane",
+   "fi": "Kurki",
+   "de": "Kranich",
+   "fr": "Grue cendrée"
+  }
+ },
+ {
+  "id": "vastmanland",
+  "name": "Västmanland",
+  "flower": "mistel",
+  "latin": "Viscum album",
+  "flowerNames": {
+   "sv": "Mistel",
+   "en": "Mistletoe",
+   "da": "Mistelten",
+   "fi": "Misteli",
+   "de": "Laubholz-Mistel",
+   "fr": "Gui"
+  },
+  "animal": {
+   "sv": "Rådjur",
+   "en": "Roe deer",
+   "da": "Rådyr",
+   "fi": "Metsäkauris",
+   "de": "Reh",
+   "fr": "Chevreuil"
+  },
+  "bird": {
+   "sv": "Tofsmes",
+   "en": "Crested tit",
+   "da": "Topmejse",
+   "fi": "Töyhtötiainen",
+   "de": "Haubenmeise",
+   "fr": "Mésange huppée"
+  }
+ },
+ {
+  "id": "angermanland",
+  "name": "Ångermanland",
+  "flower": "styvmorsviol",
+  "latin": "Viola tricolor",
+  "flowerNames": {
+   "sv": "Styvmorsviol",
+   "en": "Wild pansy",
+   "da": "Almindelig stedmoderblomst",
+   "fi": "Keto-orvokki",
+   "de": "Wildes Stiefmütterchen",
+   "fr": "Pensée sauvage"
+  },
+  "animal": {
+   "sv": "Bäver",
+   "en": "Beaver",
+   "da": "Bæver",
+   "fi": "Majava",
+   "de": "Biber",
+   "fr": "Castor"
+  },
+  "bird": {
+   "sv": "Gråspett",
+   "en": "Grey-headed woodpecker",
+   "da": "Gråspætte",
+   "fi": "Harmaapäätikka",
+   "de": "Grauspecht",
+   "fr": "Pic cendré"
+  }
+ },
+ {
+  "id": "oland",
+  "name": "Öland",
+  "flower": "solvanda",
+  "latin": "Helianthemum oelandicum",
+  "flowerNames": {
+   "sv": "Ölandssolvända",
+   "en": "Hoary rock-rose",
+   "da": "Helianthemum oelandicum",
+   "fi": "Helianthemum oelandicum",
+   "de": "Öland-Sonnenröschen",
+   "fr": "Hélianthème d'Öland"
+  },
+  "animal": {
+   "sv": "Näktergal",
+   "en": "Thrush nightingale",
+   "da": "Nattergal",
+   "fi": "Satakieli",
+   "de": "Sprosser",
+   "fr": "Rossignol progné"
+  },
+  "bird": {
+   "sv": "Näktergal",
+   "en": "Thrush nightingale",
+   "da": "Nattergal",
+   "fi": "Satakieli",
+   "de": "Sprosser",
+   "fr": "Rossignol progné"
+  }
+ },
+ {
+  "id": "ostergotland",
+  "name": "Östergötland",
+  "flower": "blaklint",
+  "latin": "Centaurea cyanus",
+  "flowerNames": {
+   "sv": "Blåklint",
+   "en": "Cornflower",
+   "da": "Kornblomst",
+   "fi": "Ruiskaunokki",
+   "de": "Kornblume",
+   "fr": "Bleuet"
+  },
+  "animal": {
+   "sv": "Knölsvan",
+   "en": "Mute swan",
+   "da": "Knopsvane",
+   "fi": "Kyhmyjoutsen",
+   "de": "Höckerschwan",
+   "fr": "Cygne tuberculé"
+  },
+  "bird": {
+   "sv": "Knölsvan",
+   "en": "Mute swan",
+   "da": "Knopsvane",
+   "fi": "Kyhmyjoutsen",
+   "de": "Höckerschwan",
+   "fr": "Cygne tuberculé"
+  }
+ }
+]
