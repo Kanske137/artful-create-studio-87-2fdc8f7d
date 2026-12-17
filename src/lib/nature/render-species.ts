@@ -782,9 +782,29 @@ function drawArch(ctx: Ctx, r: Rect, d: SpeciesDefaults, s: Species, o: SpeciesR
         ? { x: x + w * 0.1, y: y + h * 0.38, w: w * 0.8, h: h * 0.42 }
         : s.group === "insect"
           ? { x: x + w * 0.14, y: y + h * 0.3, w: w * 0.72, h: h * 0.5 }
-          : { x: x + w * 0.1, y: y + h * 0.36, w: w * 0.8, h: h * 0.56 };
-  const valign = s.group === "fish" || s.group === "insect" ? "middle" : "bottom";
-  drawFigure(ctx, s, placeFigure(s, box, d.mode, "main", { valign }), fs, "main");
+          : s.group === "bird"
+            ? // Kvisten går tvärs över valvet som en gren.
+              { x, y: y + h * 0.3, w, h: h * 0.42 }
+            : { x: x + w * 0.1, y: y + h * 0.36, w: w * 0.8, h: h * 0.56 };
+  const valign = s.group === "fish" || s.group === "insect" || s.group === "bird" ? "middle" : "bottom";
+  const place = placeFigure(s, box, d.mode, "main", { valign });
+  if (s.group === "bird") {
+    // Grenen fågeln sitter på går från kant till kant i valvet.
+    ctx.save();
+    ctx.strokeStyle = "#6B5A4C";
+    ctx.lineWidth = Math.max(1, fs.scale * 3.4 * Math.max(0.6, Math.min(1.6, place.unit / (270 * fs.scale))));
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const px = x + (i / 24) * w;
+      const py = place.origin.y + Math.sin(i / 3) * place.unit * 0.012;
+      if (i) ctx.lineTo(px, py);
+      else ctx.moveTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  drawFigure(ctx, s, place, fs, "main");
   ctx.restore();
   ctx.save();
   ctx.strokeStyle = d.border;
