@@ -7,7 +7,7 @@ PRODUCT_TYPE = {
     "en": "Personal poster", "da": "Personlig plakat", "fi": "Personoitu juliste",
     "de": "Personalisiertes Poster", "fr": "Affiche personnalisée",
 }
-MONTHS = json.load(open("os.path.join(os.path.dirname(__file__), "months.json")"))
+MONTHS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "months.json"), encoding="utf-8"))
 FLOWERS = {
     "sv": ["Snödroppe", "Viol", "Påsklilja", "Tusensköna", "Liljekonvalj", "Ros", "Riddarsporre", "Vallmo", "Aster", "Ringblomma", "Krysantemum", "Järnek"],
     "en": ["Snowdrop", "Violet", "Daffodil", "Daisy", "Lily of the valley", "Rose", "Larkspur", "Poppy", "Aster", "Marigold", "Chrysanthemum", "Holly"],
