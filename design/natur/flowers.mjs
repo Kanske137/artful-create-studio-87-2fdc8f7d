@@ -827,6 +827,297 @@ export const SPECIES = {
   },
 };
 
+// ------------------------------------------------------------ landskapsblommor
+Object.assign(SPECIES, {
+  // ---------- Närke: gullviva (Primula veris)
+  gullviva(ctx, spec, st) {
+    const seed = spec.seed ?? 131;
+    const R = spec.size;
+    const ls = spec.leafScale ?? 1;
+    const curve = stemCurve(spec.base, spec.head, spec.bend ?? 0.06);
+    const d = sub(spec.head, spec.base);
+    const dir = norm(d);
+    // Bladrosett: skrynkliga, avlånga blad
+    for (const [da, k] of [[-0.95, 0.9], [0.85, 0.95], [-0.45, 1.05], [0.4, 1.0]]) {
+      const a = ang(dir) + da;
+      const L = R * 1.5 * k * ls, Wd = R * 0.62 * k * ls;
+      const pts = smoothNoise(petal(L, Wd, { tip: "blunt", belly: 0.62, baseW: 0.05 }), 1.2 * st.scale, seed + da * 9);
+      const w = place(pts, spec.base, a);
+      shape(ctx, w, "#8DAA72", st, seed + da * 13, { base: spec.base, baseR: L * 0.6, baseAlpha: 0.3, edge: 4 });
+      ink(ctx, place([V(0, 0), V(L * 0.9, 0)], spec.base, a), st, seed + da, { w: 0.6, alpha: 0.7 });
+      for (let k2 = 1; k2 <= 5; k2++) {
+        for (const sd of [-1, 1]) {
+          const v = place([V(L * (0.12 + k2 * 0.14), 0), V(L * (0.2 + k2 * 0.14), sd * Wd * 0.34)], spec.base, a);
+          ink(ctx, v, st, seed + k2 * 3 + sd + da, { w: 0.4, alpha: 0.5 });
+        }
+      }
+    }
+    stem(ctx, curve, 3.2 * st.scale, "#9BB37E", st, seed + 3);
+    // Blomflock: blommorna hänger åt ena sidan från stjälkens topp
+    const s = spec.flip ? -1 : 1;
+    const top = spec.head;
+    const n = 9;
+    for (let i = 0; i < n; i++) {
+      const a = ang(dir) + Math.PI / 2 * s + (i / (n - 1) - 0.5) * 1.7 * s + 0.55 * s;
+      const pl = R * (0.5 + (i % 3) * 0.14);
+      const end = add(top, rot(V(pl, 0), a));
+      ink(ctx, cubicPts(top, add(top, rot(V(pl * 0.4, -R * 0.1), a)), end, end, 6), st, seed + i, { w: 0.6 });
+      // Foderblad (grön tub) och gul krona i spetsen
+      const fa = a + 0.7 * s;
+      const calyx = place(petal(R * 0.34, R * 0.19, { tip: "blunt", belly: 0.6, baseW: 0.25 }), end, fa);
+      shape(ctx, calyx, "#CFDCA0", st, seed + i * 7, { edge: 2, inkW: 0.7 });
+      const tip = add(end, rot(V(R * 0.32, 0), fa));
+      for (let k = -2; k <= 2; k++) {
+        const lobe = place(petal(R * 0.27, R * 0.24, { tip: "notch", belly: 0.62 }), tip, fa + k * 0.5);
+        shape(ctx, lobe, "#F3C431", st, seed + i * 11 + k, { edge: 2, inkW: 0.6, base: tip, baseR: R * 0.24, baseAlpha: 0.35 });
+      }
+      dots(ctx, tip, R * 0.05, 3, "#E07B28", st, seed + i * 5, 1.3);
+    }
+  },
+
+  // ---------- Uppland: kungsängslilja (Fritillaria meleagris)
+  kungsangslilja(ctx, spec, st) {
+    const seed = spec.seed ?? 141;
+    const R = spec.size;
+    const ls = spec.leafScale ?? 1;
+    const s = spec.flip ? -1 : 1;
+    const d = sub(spec.head, spec.base);
+    const dir = norm(d);
+    const top = spec.head;
+    const curve = stemCurve(spec.base, top, spec.bend ?? 0.05);
+    // Smala, grågröna blad längs stjälken
+    for (const [t, side] of [[0.32, -1], [0.5, 1], [0.66, -1]]) {
+      leaf(ctx, curve.at(t), ang(curve.tan(t)) + side * 0.35, R * 1.25 * ls, R * 0.12 * ls, "#9AAE98", st, seed + t * 40, { veins: false, belly: 0.4 });
+    }
+    // Stjälken böjer över så att klockan hänger
+    const hookEnd = add(top, add(mul(perp(dir), s * R * 0.35), mul(dir, -R * 0.05)));
+    const arc = cubicPts(top, add(top, mul(dir, R * 0.3)), add(hookEnd, mul(dir, R * 0.3)), hookEnd, 10);
+    const full = { pts: [...curve.pts, ...arc.slice(1)] };
+    full.tan = (t) => {
+      const i = Math.min(full.pts.length - 2, Math.max(0, Math.floor(t * (full.pts.length - 1))));
+      return norm(sub(full.pts[i + 1], full.pts[i]));
+    };
+    stem(ctx, full, 2.6 * st.scale, "#93A88F", st, seed + 3, { taper: 0.25 });
+    // Klockan: kantig axel, hänger nedåt
+    const c = add(hookEnd, V(0, R * 0.78));
+    const bw = R * 0.5, bh = R * 0.82;
+    // Breda axlar upptill, raka sidor som smalnar lite mot mynningen, tre spetsar
+    const outline = [
+      ...cubicPts(V(c.x - bw * 0.18, c.y - bh * 0.95), V(c.x - bw * 1.08, c.y - bh * 0.92), V(c.x - bw * 0.98, c.y + bh * 0.25), V(c.x - bw * 0.78, c.y + bh * 0.72), 14),
+      V(c.x - bw * 0.5, c.y + bh * 0.62), V(c.x - bw * 0.25, c.y + bh * 0.8), V(c.x, c.y + bh * 0.66), V(c.x + bw * 0.25, c.y + bh * 0.8), V(c.x + bw * 0.5, c.y + bh * 0.62),
+      ...cubicPts(V(c.x + bw * 0.78, c.y + bh * 0.72), V(c.x + bw * 0.98, c.y + bh * 0.25), V(c.x + bw * 1.08, c.y - bh * 0.92), V(c.x + bw * 0.18, c.y - bh * 0.95), 14),
+    ];
+    wash(ctx, outline, "#A3759F", st, seed + 5, { base: V(c.x + bw * 0.45, c.y + bh * 0.2), baseR: R * 1.0, baseAlpha: 0.4, edge: 4 });
+    // Schackrutor: rutnät som följer klockans form, varannan ruta mörk
+    if (st.mode !== "line") {
+      ctx.save();
+      pathOf(ctx, outline);
+      ctx.clip();
+      ctx.globalCompositeOperation = "multiply";
+      const rows = 10, cols = 7;
+      for (let i = 0; i < rows; i++) {
+        for (let j = 0; j < cols; j++) {
+          if ((i + j) % 2) continue;
+          const y0 = c.y - bh * 0.95 + (i / rows) * bh * 1.75;
+          const y1 = y0 + bh * 1.75 / rows;
+          const wAt = (y) => bw * (0.35 + 0.7 * Math.sin(Math.min(1, (y - (c.y - bh)) / (bh * 1.6)) * Math.PI * 0.75));
+          const xa0 = c.x - wAt(y0) + (j / cols) * 2 * wAt(y0), xa1 = c.x - wAt(y0) + ((j + 1) / cols) * 2 * wAt(y0);
+          const xb0 = c.x - wAt(y1) + (j / cols) * 2 * wAt(y1), xb1 = c.x - wAt(y1) + ((j + 1) / cols) * 2 * wAt(y1);
+          ctx.beginPath();
+          ctx.moveTo(xa0, y0);
+          ctx.lineTo(xa1, y0);
+          ctx.lineTo(xb1, y1);
+          ctx.lineTo(xb0, y1);
+          ctx.closePath();
+          ctx.fillStyle = rgba(col(st, "#5B2F5E"), 0.3);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+    ink(ctx, outline, st, seed + 6, { closed: true, w: 0.95 });
+    // Mittnerver
+    for (const k of [-0.35, 0.1, 0.5]) {
+      ink(ctx, [V(c.x + k * bw * 0.5, c.y - bh * 0.85), V(c.x + k * bw * 0.9, c.y + bh * 0.66)], st, seed + k * 10, { w: 0.45, alpha: 0.5 });
+    }
+  },
+
+  // ---------- Skåne: prästkrage (Leucanthemum vulgare)
+  prastkrage(ctx, spec, st) {
+    const seed = spec.seed ?? 151;
+    const R = spec.size;
+    const curve = standardStem(ctx, spec, st, C.stem, 3.2);
+    for (const [t, side] of [[0.25, -1], [0.45, 1], [0.62, -1]]) {
+      leaf(ctx, curve.at(t), ang(curve.tan(t)) + side * 0.55, R * 0.85 * (spec.leafScale ?? 1), R * 0.2 * (spec.leafScale ?? 1), C.leaf, st, seed + t * 50, { serrate: 2.4, belly: 0.55, sideVeins: false });
+    }
+    rayHead(ctx, spec.head, R, st, seed, {
+      n: 21, w: 0.24, disc: 0.27, squash: 0.74,
+      tilt: headTilt(curve) + (spec.tilt ?? 0),
+      color: () => C.white, center: "#F0C43C", tip: "notch", baseAlpha: 0.15, grain: false,
+    });
+  },
+
+  // ---------- Dalarna: blåklocka (Campanula rotundifolia)
+  blaklocka(ctx, spec, st) {
+    const seed = spec.seed ?? 161;
+    const R = spec.size;
+    const s = spec.flip ? -1 : 1;
+    const curve = stemCurve(spec.base, spec.head, spec.bend ?? 0.1);
+    ink(ctx, curve.pts, st, seed + 1, { w: 1.3, color: st.mode === "line" ? undefined : col(st, "#6F8A60") });
+    for (const [t, side] of [[0.22, 1], [0.38, -1], [0.52, 1]]) {
+      leaf(ctx, curve.at(t), ang(curve.tan(t)) + side * 0.4, R * 0.9 * (spec.leafScale ?? 1), R * 0.08, C.leaf, st, seed + t * 30, { veins: false });
+    }
+    // Tre klockor på tunna skaft, den översta störst
+    const bells = [[1.0, 0, 1.0], [0.72, s, 0.82], [0.58, -s, 0.7]];
+    bells.forEach(([t, side, k], i) => {
+      const at = curve.at(t);
+      const tn = curve.tan(t);
+      const end = i === 0 ? add(at, mul(perp(tn), s * R * 0.25)) : add(at, add(mul(perp(tn), side * R * 0.55), mul(tn, R * 0.2)));
+      ink(ctx, cubicPts(at, add(at, mul(tn, R * 0.25)), add(end, V(0, -R * 0.15)), end, 6), st, seed + i * 3, { w: 0.7 });
+      campanulaBell(ctx, add(end, V(0, R * 0.42 * k)), R * 0.5 * k, st, seed + i * 19, (side || s) * 0.25);
+    });
+  },
+
+  // ---------- Östergötland: blåklint (Centaurea cyanus)
+  blaklint(ctx, spec, st) {
+    const seed = spec.seed ?? 171;
+    const R = spec.size;
+    const curve = standardStem(ctx, spec, st, "#93A88F", 2.8);
+    for (const [t, side] of [[0.3, 1], [0.52, -1], [0.7, 1]]) {
+      leaf(ctx, curve.at(t), ang(curve.tan(t)) + side * 0.45, R * 1.1 * (spec.leafScale ?? 1), R * 0.12 * (spec.leafScale ?? 1), "#9AAE98", st, seed + t * 40, { veins: false });
+    }
+    const c = spec.head;
+    const tilt = headTilt(curve);
+    // Holk: fjällig knopp under blomman
+    const inv = place(petal(R * 0.55, R * 0.5, { tip: "round", belly: 0.5, baseW: 0.3 }), add(c, rot(V(0, R * 0.55), tilt)), tilt - Math.PI / 2);
+    shape(ctx, inv, "#A9B98F", st, seed + 2, { edge: 2 });
+    for (let k = 0; k < 4; k++) {
+      const y = R * (0.2 + k * 0.1);
+      const arc = [];
+      for (let i = 0; i <= 8; i++) arc.push(add(c, rot(V(-R * 0.22 + (i / 8) * R * 0.44, R * 0.55 - y + Math.sin((i / 8) * Math.PI) * R * 0.05), tilt)));
+      ink(ctx, arc, st, seed + k * 7, { w: 0.5, alpha: 0.7 });
+    }
+    // Trattformade småblommor runt kanten, flikiga i spetsen
+    const n = 11;
+    for (let i = 0; i < n; i++) {
+      const a = tilt - Math.PI / 2 + (i / (n - 1) - 0.5) * 2.6;
+      const base = add(c, rot(V(0, R * 0.05), tilt));
+      const L = R * (0.78 + (i % 2) * 0.12);
+      const pts = petal(L, R * 0.34, { tip: "fringe", belly: 0.85, baseW: 0.08 });
+      const w = place(pts, base, a);
+      shape(ctx, w, "#3E6FC4", st, seed + i * 13, { base, baseR: R * 0.5, baseAlpha: 0.35, edge: 3, inkW: 0.75 });
+    }
+    const mid = ellipsePts(add(c, rot(V(0, -R * 0.05), tilt)), R * 0.2, R * 0.13, tilt);
+    shape(ctx, mid, "#384B8C", st, seed + 9, { edge: 2 });
+    dots(ctx, add(c, rot(V(0, -R * 0.08), tilt)), R * 0.14, 10, "#1F2A55", st, seed + 10, 1);
+  },
+
+  // ---------- Småland: linnea (Linnaea borealis)
+  linnea(ctx, spec, st) {
+    const seed = spec.seed ?? 181;
+    const R = spec.size;
+    const ls = spec.leafScale ?? 1;
+    const d = sub(spec.head, spec.base);
+    const dir = norm(d);
+    // Krypande ranka med små runda blad i par
+    const runner = cubicPts(add(spec.base, V(-R * 1.4, R * 0.1)), add(spec.base, V(-R * 0.6, -R * 0.15)), add(spec.base, V(R * 0.6, R * 0.1)), add(spec.base, V(R * 1.4, -R * 0.05)), 20);
+    ink(ctx, runner, st, seed, { w: 1.0, color: st.mode === "line" ? undefined : col(st, "#7B6A52") });
+    for (let i = 1; i < 10; i++) {
+      const p = runner[i * 2];
+      for (const sd of [-1, 1]) {
+        const lf = ellipsePts(add(p, V(sd * R * 0.13, -R * 0.14 * (i % 2 ? 1 : 0.55))), R * 0.2 * ls, R * 0.15 * ls, sd * 0.5);
+        shape(ctx, lf, "#6F9466", st, seed + i * 7 + sd, { edge: 2, inkW: 0.6 });
+      }
+    }
+    // Upprätt skaft som delar sig i två nickande klockor
+    const fork = add(spec.base, mul(d, 0.7));
+    const curve = stemCurve(spec.base, fork, spec.bend ?? 0.05);
+    ink(ctx, curve.pts, st, seed + 2, { w: 1.0 });
+    for (const sd of [-1, 1]) {
+      const end = add(fork, add(mul(perp(dir), sd * R * 0.42), mul(dir, R * 0.18)));
+      ink(ctx, cubicPts(fork, add(fork, mul(dir, R * 0.2)), add(end, mul(dir, R * 0.12)), end, 8), st, seed + 3 + sd, { w: 0.7 });
+      const bc = add(end, V(sd * R * 0.05, R * 0.42));
+      const pts = [];
+      for (let i = 0; i <= 12; i++) {
+        const t = Math.PI + (i / 12) * Math.PI;
+        pts.push(V(bc.x + Math.cos(t) * R * 0.2, bc.y + Math.sin(t) * R * 0.3));
+      }
+      pts.push(V(bc.x + R * 0.3, bc.y + R * 0.27), V(bc.x + R * 0.11, bc.y + R * 0.21), V(bc.x, bc.y + R * 0.32), V(bc.x - R * 0.11, bc.y + R * 0.21), V(bc.x - R * 0.3, bc.y + R * 0.27));
+      shape(ctx, pts, "#EFA9BA", st, seed + 5 + sd, { edge: 3, inkW: 0.7, base: V(bc.x, bc.y + R * 0.15), baseR: R * 0.3, baseAlpha: 0.4 });
+    }
+  },
+
+  // ---------- Lappland: fjällsippa (Dryas octopetala)
+  fjallsippa(ctx, spec, st) {
+    const seed = spec.seed ?? 191;
+    const R = spec.size;
+    const ls = spec.leafScale ?? 1;
+    const curve = standardStem(ctx, spec, st, "#8C9A7A", 2.6);
+    // Små naggade blad vid basen
+    for (const [da, k] of [[-1.1, 1], [1.0, 0.95], [-0.5, 0.85], [0.55, 0.9]]) {
+      const a = ang(sub(spec.head, spec.base)) + da;
+      let pts = petal(R * 0.9 * k * ls, R * 0.34 * k * ls, { tip: "blunt", belly: 0.55, baseW: 0.06 });
+      pts = serrate(pts, 1.6 * st.scale, 2);
+      shape(ctx, place(pts, spec.base, a), "#55704E", st, seed + da * 11, { edge: 3, base: spec.base, baseR: R * 0.6 });
+    }
+    rayHead(ctx, spec.head, R, st, seed, {
+      n: 8, w: 0.55, disc: 0.3, squash: 0.8,
+      tilt: headTilt(curve) + (spec.tilt ?? 0),
+      color: () => C.white, center: "#E9C24A", tip: "round", baseAlpha: 0.12, grain: false,
+    });
+  },
+
+  // ---------- Värmland: skogsstjärna (Trientalis europaea)
+  skogsstjarna(ctx, spec, st) {
+    const seed = spec.seed ?? 201;
+    const R = spec.size;
+    const ls = spec.leafScale ?? 1;
+    const d = sub(spec.head, spec.base);
+    const dir = norm(d);
+    const whorl = add(spec.base, mul(d, 0.62));
+    const curve = stemCurve(spec.base, whorl, spec.bend ?? 0.04);
+    ink(ctx, curve.pts, st, seed + 1, { w: 1.1 });
+    // Bladkrans
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.3;
+      const L = R * (1.05 + (i % 2) * 0.15) * ls;
+      const pts = petal(L, L * 0.48, { tip: "point", belly: 0.68, baseW: 0.05 }).map((p) => rot(p, a)).map((p) => add(whorl, V(p.x, p.y * 0.42)));
+      shape(ctx, pts, i % 2 ? "#7FA06E" : "#6F9462", st, seed + i * 9, { base: whorl, baseR: L * 0.6, baseAlpha: 0.3, edge: 3 });
+    }
+    // En eller två vita stjärnor på tunna skaft
+    const flowers = [[0, 1], [0.5, 0.82]];
+    flowers.forEach(([off, k], i) => {
+      const fc = add(spec.head, V(off * R * (spec.flip ? -1 : 1), off * R * 0.5));
+      ink(ctx, cubicPts(whorl, add(whorl, mul(dir, R * 0.3)), add(fc, V(0, R * 0.3)), fc, 8), st, seed + i, { w: 0.6 });
+      const r = R * 0.5 * k;
+      for (let j = 0; j < 7; j++) {
+        const a = (j / 7) * Math.PI * 2 - Math.PI / 2;
+        const pts = place(petal(r, r * 0.55, { tip: "point", belly: 0.55, baseW: 0.15 }), fc, a);
+        shape(ctx, pts, C.white, st, seed + i * 31 + j, { edge: 2, inkW: 0.7, grain: false, base: fc, baseR: r * 0.6, baseAlpha: 0.15 });
+      }
+      dots(ctx, fc, r * 0.18, 7, "#C9A43A", st, seed + i * 3, 1.1);
+    });
+  },
+});
+
+/** Blåklockans klocka: öppen klocka med fem spetsiga flikar som hänger nedåt. */
+function campanulaBell(ctx, c, r, st, seed, lean = 0) {
+  const pts = [];
+  const top = V(c.x, c.y - r * 0.9);
+  pts.push(...cubicPts(top, V(c.x - r * 0.55, c.y - r * 0.9), V(c.x - r * 0.75, c.y + r * 0.1), V(c.x - r * 1.0, c.y + r * 0.72), 10));
+  // Fem flikar längs mynningen
+  const n = 5;
+  for (let i = 0; i < n; i++) {
+    const x0 = c.x - r * 1.0 + (i / n) * r * 2.0;
+    const x1 = c.x - r * 1.0 + ((i + 1) / n) * r * 2.0;
+    pts.push(V((x0 + x1) / 2, c.y + r * 0.95), V(x1, c.y + r * 0.72));
+  }
+  pts.push(...cubicPts(V(c.x + r * 1.0, c.y + r * 0.72), V(c.x + r * 0.75, c.y + r * 0.1), V(c.x + r * 0.55, c.y - r * 0.9), top, 10).slice(1));
+  const rp = pts.map((p) => add(c, rot(sub(p, c), lean)));
+  shape(ctx, rp, "#6E86D4", st, seed, { base: add(c, rot(V(0, -r * 0.7), lean)), baseR: r * 1.3, baseAlpha: 0.35, edge: 4, inkW: 0.8 });
+  for (const k of [-0.5, 0, 0.5]) ink(ctx, [add(c, rot(V(k * r * 0.3, -r * 0.75), lean)), add(c, rot(V(k * r * 0.85, r * 0.7), lean))], st, seed + k * 10, { w: 0.4, alpha: 0.45 });
+}
+
 /** Liljekonvaljens klocka (hänger nedåt): rund kupol som vidgar sig mot en
  *  kant med sex små utåtböjda flikar. c = klockans mitt, r = halva bredden. */
 function bell(ctx, c, r, st, seed, small) {
