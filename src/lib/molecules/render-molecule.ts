@@ -55,7 +55,10 @@ interface Placed {
 }
 
 function graphOf(mol: MoleculeData, mode: MolStyle["mode"], rotate = 0): MolGraph {
-  const g = mode === "ballstick" && mol.full ? mol.full : mol.skeletal;
+  // Vatten och andra molekyler med en enda tung atom ritas med vätena utsatta
+  // (H–O–H), annars blir strukturformeln bara en ensam etikett.
+  const useFull = (mode === "ballstick" || mol.skeletal.atoms.length === 1) && mol.full;
+  const g = useFull ? mol.full! : mol.skeletal;
   if (!rotate) return g;
   const a = (rotate * Math.PI) / 180;
   const c = Math.cos(a);
@@ -99,34 +102,79 @@ export function moleculeSpan(mol: MoleculeData, mode: MolStyle["mode"] = "skelet
   return { w: b.x1 - b.x0 + 1.2, h: b.y1 - b.y0 + 1.2 };
 }
 
-/** Ritar molekylen centrerad och så stor som möjligt i box. Returnerar
+/** Etikettens text (OH, H₂N …) och om vätet står till vänster om grundämnet. */
+function labelOf(g: MolGraph, i: number, mode: MolStyle["mode"]): { label: string | null; hLeft: boolean } {
+  const atom = g.atoms[i]!;
+  const showLabel = mode === "skeletal" && (atom.el !== "C" || atom.q !== 0 || g.atoms.length === 1);
+  if (!showLabel) return { label: null, hLeft: false };
+  const nb = neighbors(g, i);
+  const dx = nb.reduce((sum, j) => sum + (g.atoms[j]!.x - atom.x), 0);
+  const hLeft = nb.length > 0 && dx > 0.2;
+  const hs = atom.h > 0 ? (atom.h > 1 ? `H${SUB[atom.h]}` : "H") : "";
+  let label = hLeft && hs ? `${hs}${atom.el}` : `${atom.el}${hs}`;
+  if (atom.q) label += atom.q > 0 ? "⁺" : "⁻";
+  return { label, hLeft };
+}
+
+/** Etiketternas storlek i bindningslängder och luft runt det som ritas. */
+const LABEL_SIZE = 0.42;
+const LABEL_HALF_H = 0.3;
+const EDGE = 0.12;
+const MAX_BOND_SHORT = 0.25;
+
+/** Ritar molekylen centrerad och så stor som möjligt i box. Etiketter och kulor
+ *  räknas med, så att inget hamnar utanför rutan (och tryckfilen). Returnerar
  *  bindningslängden i px och ritad ruta. */
 export function drawMolecule(ctx: Ctx, mol: MoleculeData, box: Box, s: MolStyle): { bond: number; drawn: Box } {
   const g = graphOf(mol, s.mode, s.rotate);
   const bb = bounds(g);
   const pad = s.mode === "ballstick" ? 0.7 : 0.6;
-  const spanW = bb.x1 - bb.x0 + pad * 2;
-  const spanH = bb.y1 - bb.y0 + pad * 2;
-  const bond = Math.min(box.w / spanW, box.h / spanH, s.maxBond ?? Infinity);
+  const labels = g.atoms.map((_, i) => labelOf(g, i, s.mode));
+
+  // Ritad yta i bindningslängder: atomerna med marginal, men aldrig mindre än
+  // etiketterna (mätta i labelFont) eller kulorna.
+  let x0 = bb.x0 - pad;
+  let x1 = bb.x1 + pad;
+  let y0 = bb.y0 - pad;
+  let y1 = bb.y1 + pad;
+  ctx.save();
+  ctx.font = `${s.labelWeight ?? 500} 100px "${s.labelFont}"`;
+  const k = LABEL_SIZE / 100;
+  g.atoms.forEach((atom, i) => {
+    let left = 0;
+    let right = 0;
+    let half = 0;
+    if (s.mode === "ballstick") {
+      left = right = half = (atom.el === "H" ? 0.2 : 0.3) + 0.03;
+    } else {
+      const { label, hLeft } = labels[i]!;
+      if (!label) return;
+      const elW = ctx.measureText(atom.el).width * k;
+      const rest = hLeft ? label.slice(0, label.length - atom.el.length) : label.slice(atom.el.length);
+      const restW = rest ? ctx.measureText(rest).width * k : 0;
+      left = elW / 2 + (hLeft ? restW : 0);
+      right = elW / 2 + (hLeft ? 0 : restW);
+      half = LABEL_HALF_H;
+    }
+    x0 = Math.min(x0, atom.x - left - EDGE);
+    x1 = Math.max(x1, atom.x + right + EDGE);
+    y0 = Math.min(y0, atom.y - half - EDGE);
+    y1 = Math.max(y1, atom.y + half + EDGE);
+  });
+  ctx.restore();
+
+  // Små molekyler (vatten) blir inte större än de vanliga: högst en fjärdedel
+  // av rutans kortsida per bindning om stilen inte säger annat.
+  const bond = Math.min(box.w / (x1 - x0), box.h / (y1 - y0), s.maxBond ?? MAX_BOND_SHORT * Math.min(box.w, box.h));
   const cx = box.x + box.w / 2;
   const cy = box.y + box.h / 2;
-  const mx = (bb.x0 + bb.x1) / 2;
-  const my = (bb.y0 + bb.y1) / 2;
+  const mx = (x0 + x1) / 2;
+  const my = (y0 + y1) / 2;
   const P = (a: MolAtom) => ({ x: cx + (a.x - mx) * bond, y: cy + (a.y - my) * bond });
 
   const placed: Placed[] = g.atoms.map((atom, i) => {
     const p = P(atom);
-    const showLabel = s.mode === "skeletal" && (atom.el !== "C" || atom.q !== 0 || g.atoms.length === 1);
-    let label: string | null = null;
-    let hLeft = false;
-    if (showLabel) {
-      const nb = neighbors(g, i);
-      const dx = nb.reduce((sum, j) => sum + (g.atoms[j]!.x - atom.x), 0);
-      hLeft = nb.length > 0 && dx > 0.2;
-      const hs = atom.h > 0 ? (atom.h > 1 ? `H${SUB[atom.h]}` : "H") : "";
-      label = hLeft && hs ? `${hs}${atom.el}` : `${atom.el}${hs}`;
-      if (atom.q) label += atom.q > 0 ? "⁺" : "⁻";
-    }
+    const { label, hLeft } = labels[i]!;
     const gap = label ? 0.3 : 0;
     return { x: p.x, y: p.y, atom, label, hLeft, gap };
   });
@@ -214,7 +262,7 @@ export function drawMolecule(ctx: Ctx, mol: MoleculeData, box: Box, s: MolStyle)
       }
     }
   } else {
-    const size = bond * 0.42;
+    const size = bond * LABEL_SIZE;
     ctx.textBaseline = "middle";
     for (const a of placed) {
       if (!a.label) continue;
@@ -241,9 +289,7 @@ export function drawMolecule(ctx: Ctx, mol: MoleculeData, box: Box, s: MolStyle)
     }
   }
   ctx.restore();
-  const w = (bb.x1 - bb.x0) * bond;
-  const h = (bb.y1 - bb.y0) * bond;
-  return { bond, drawn: { x: cx - w / 2, y: cy - h / 2, w, h } };
+  return { bond, drawn: { x: cx + (x0 - mx) * bond, y: cy + (y0 - my) * bond, w: (x1 - x0) * bond, h: (y1 - y0) * bond } };
 }
 
 // ------------------------------------------------------------ atomen
