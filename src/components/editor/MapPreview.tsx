@@ -18,6 +18,8 @@ import { LyricsView, WaveformView } from "./layers/SongLayerViews";
 import { songRenderInput, useSongStore } from "@/stores/songStore";
 import { BabyLayerView } from "./layers/BabyLayerView";
 import { ElementsLayerView } from "./layers/ElementsLayerView";
+import { KidsLayerView } from "./layers/KidsLayerView";
+import { applyKidsChoices, kidsLangOf, kidsSourceTexts } from "@/lib/kids/render-kids";
 import { BackdropLayerView } from "./layers/BackdropLayerView";
 import { elementsSourceText } from "@/lib/elements/render-elements";
 import { elementLangFor } from "@/lib/elements/spell";
@@ -445,9 +447,11 @@ export function MapPreview({
     .filter(notHidden)
     .filter((l) => !raceInactive.has(l.id))
     .map(withVariant);
+  // Barntavlor: kundens djur, mönster och färg (och textfärger som följer färgen).
+  const visibleWithKids = applyKidsChoices(visibleLayers, layerValues);
   const layers = [
-    ...visibleLayers.filter((l) => l.type !== "margin"),
-    ...visibleLayers.filter((l) => l.type === "margin"),
+    ...visibleWithKids.filter((l) => l.type !== "margin"),
+    ...visibleWithKids.filter((l) => l.type === "margin"),
   ];
 
   useEffect(() => {
@@ -1269,6 +1273,21 @@ export function MapPreview({
                   text={elementsSourceText(l, layers, layerValues)}
                   lang={elementLangFor(i18n.language)}
                   canvasShortPx={frontShortPx}
+                  physShortMm={Math.min(frontW, frontH) * 10}
+                />
+              </div>
+            );
+          }
+
+          if (l.type === "kids") {
+            const src = kidsSourceTexts(l, layers, layerValues);
+            return (
+              <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
+                <KidsLayerView
+                  layer={l}
+                  name={src.name}
+                  list={src.list}
+                  lang={kidsLangOf(l.defaults, i18n.language)}
                   physShortMm={Math.min(frontW, frontH) * 10}
                 />
               </div>

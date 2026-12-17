@@ -60,7 +60,8 @@
     "birthChildren": "Baby",
     "birthLook": "Aussehen",
     "birthOutfit": "Kleidung",
-    "birthPose": "Pose"
+    "birthPose": "Pose",
+    "kids": "Tier & Farbe"
   },
   "format": {
     "backgroundColor": "Hintergrundfarbe",
@@ -707,5 +708,38 @@
     "original": "Originalfoto",
     "preHint": "Mit Originalfoto wird dein Bild so gedruckt, wie es ist, ohne KI. Möchtest du einen Kunststil, kannst du ihn jetzt oder später wählen.",
     "preHintChosen": "Der Stil wird automatisch erstellt, sobald du dein Foto hochgeladen hast."
+  },
+  "kids": {
+    "animal": "Tier",
+    "pattern": "Muster",
+    "color": "Farbe",
+    "animals": {
+      "nalle": "Teddy",
+      "kanin": "Hase",
+      "rav": "Fuchs",
+      "uggla": "Eule",
+      "igelkott": "Igel",
+      "elefant": "Elefant",
+      "lejon": "Löwe",
+      "giraff": "Giraffe",
+      "val": "Wal",
+      "dinosaurie": "Dinosaurier"
+    },
+    "patterns": {
+      "solid": "Einfarbig",
+      "stripes": "Gestreift",
+      "dots": "Gepunktet",
+      "flowers": "Geblümt",
+      "watercolor": "Aquarell",
+      "balloon": "Ballon"
+    },
+    "palettes": {
+      "salvia": "Salbei",
+      "sand": "Sand",
+      "dimbla": "Nebelblau",
+      "rosa": "Rosa",
+      "ockra": "Ocker",
+      "neutral": "Neutral"
+    }
   }
 }

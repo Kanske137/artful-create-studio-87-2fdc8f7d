@@ -60,7 +60,8 @@
     "birthChildren": "Vauva",
     "birthLook": "Ulkonäkö",
     "birthOutfit": "Vaatteet",
-    "birthPose": "Asento"
+    "birthPose": "Asento",
+    "kids": "Eläin & väri"
   },
   "format": {
     "backgroundColor": "Taustaväri",
@@ -707,5 +708,38 @@
     "original": "Alkuperäinen kuva",
     "preHint": "Alkuperäinen kuva tulostetaan sellaisenaan, ilman tekoälyä. Jos haluat taidetyylin, voit valita sen nyt tai myöhemmin.",
     "preHintChosen": "Tyyli luodaan automaattisesti, kun olet ladannut kuvasi."
+  },
+  "kids": {
+    "animal": "Eläin",
+    "pattern": "Kuvio",
+    "color": "Väri",
+    "animals": {
+      "nalle": "Nalle",
+      "kanin": "Pupu",
+      "rav": "Kettu",
+      "uggla": "Pöllö",
+      "igelkott": "Siili",
+      "elefant": "Norsu",
+      "lejon": "Leijona",
+      "giraff": "Kirahvi",
+      "val": "Valas",
+      "dinosaurie": "Dinosaurus"
+    },
+    "patterns": {
+      "solid": "Yksivärinen",
+      "stripes": "Raidallinen",
+      "dots": "Pilkullinen",
+      "flowers": "Kukallinen",
+      "watercolor": "Vesiväri",
+      "balloon": "Ilmapallo"
+    },
+    "palettes": {
+      "salvia": "Salvia",
+      "sand": "Hiekka",
+      "dimbla": "Utusininen",
+      "rosa": "Roosa",
+      "ockra": "Okra",
+      "neutral": "Neutraali"
+    }
   }
 }

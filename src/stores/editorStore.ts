@@ -1,3 +1,4 @@
+import type { KidsAnimal, KidsPaletteId, KidsPattern } from "@/lib/kids/ids";
 import { create } from "zustand";
 import type { Orientation, ProductConfig } from "@/lib/product-config";
 import { getEffectiveSizes } from "@/lib/product-config";
@@ -158,12 +159,22 @@ export interface StarmapLayerValue {
   showGrid: boolean;
 }
 
+/** Barntavlor: kundens val av djur, mönster och färg på barnlagret.
+ *  Utelämnat fält ⇒ mallens val. */
+export interface KidsLayerValue {
+  kind: "kids";
+  palette?: KidsPaletteId;
+  pattern?: KidsPattern;
+  animal?: KidsAnimal;
+}
+
 export type LayerValue =
   | MapLayerValue
   | TextLayerValue
   | PhotoLayerValue
   | AiPhotoLayerValue
-  | StarmapLayerValue;
+  | StarmapLayerValue
+  | KidsLayerValue;
 
 /** Per-aiPhoto-layer customer state. The customer's selfie/pet photo lives
  *  here keyed by layer id, so multiple aiPhoto layers in one template are
@@ -380,6 +391,8 @@ export interface EditorState {
   setLayerPhotoShape: (id: string, s: PhotoShape) => void;
   setLayerPhotoOffset: (id: string, x: number, y: number) => void;
   setLayerPhotoZoom: (id: string, zoom: number) => void;
+  /** Barntavlor: kundens val av djur, mönster eller färg på barnlagret. */
+  setKidsChoice: (id: string, patch: Partial<Omit<KidsLayerValue, "kind">>) => void;
 
   // ---------- map icons (customer-placeable) ----------
   /** Transient: when set, clicking on a map layer drops this icon at the
@@ -1222,6 +1235,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       const fresh = layerValues[newId];
       const newLayer = nextLayersById[newId];
       const prevLayer = prevLayersById[oldId];
+      if (oldVal.kind === "kids") {
+        // Barntavlor: kundens djur, mönster och färg följer med till stilar
+        // som också har ett barnlager med samma id.
+        if (newLayer?.type === "kids") layerValues[newId] = oldVal;
+        continue;
+      }
       if (!fresh || !newLayer || fresh.kind !== oldVal.kind) continue;
       if (oldVal.kind === "map" && fresh.kind === "map" && newLayer.type === "map" && prevLayer?.type === "map") {
         const locks = newLayer.locks;
@@ -1811,6 +1830,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setLayerPhotoZoom: (id, zoom) => {
     const z = Math.max(1, Math.min(5, zoom));
     updatePhoto(set, get, id, { zoom: z });
+  },
+  setKidsChoice: (id, patch) => {
+    const state = get();
+    const prev = state.layerValues[id];
+    const base: KidsLayerValue = prev && prev.kind === "kids" ? prev : { kind: "kids" };
+    set({ layerValues: { ...state.layerValues, [id]: { ...base, ...patch } } });
   },
 
   // ---------- legacy globals → operate on first layer ----------

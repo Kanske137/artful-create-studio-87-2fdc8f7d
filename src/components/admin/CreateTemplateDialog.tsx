@@ -27,9 +27,10 @@ import { applyRaceSeed } from "@/lib/race/seed-template";
 import { applySongSeed } from "@/lib/song/seed-template";
 import { applyBirthSeed } from "@/lib/birth/seed-template";
 import { applyChemLoveSeed, applyPeriodicSeed } from "@/lib/elements/seed-template";
+import { applyAbcSeed, applyLetterPosterSeed, applyNameBoardSeed } from "@/lib/kids/seed-template";
 import { applySportSeed, sportMaxChars, SPORT_PRESET_META, type SportSeedKey } from "@/lib/sport/seed-templates";
 
-type Preset = "empty" | "race" | "song" | "birth" | "periodic" | "chemlove" | SportSeedKey;
+type Preset = "empty" | "race" | "song" | "birth" | "periodic" | "chemlove" | "kidsLetter" | "kidsName" | "kidsAbc" | SportSeedKey;
 
 const isSportPreset = (p: Preset): p is SportSeedKey => p in SPORT_PRESET_META;
 
@@ -169,6 +170,12 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
           ? applyPeriodicSeed(buildSeedTemplate(kinds))
           : preset === "chemlove"
           ? applyChemLoveSeed(buildSeedTemplate(kinds))
+          : preset === "kidsLetter"
+          ? applyLetterPosterSeed(buildSeedTemplate(kinds))
+          : preset === "kidsName"
+          ? applyNameBoardSeed(buildSeedTemplate(kinds))
+          : preset === "kidsAbc"
+          ? applyAbcSeed(buildSeedTemplate(kinds))
           : isSportPreset(preset)
           ? applySportSeed(buildSeedTemplate(kinds), preset)
           : buildSeedTemplate(kinds);
@@ -182,7 +189,9 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
           ? 60
           : preset === "periodic" || preset === "chemlove"
             ? 90
-            : 24,
+            : preset === "kidsLetter" || preset === "kidsName" || preset === "kidsAbc"
+              ? 120
+              : 24,
       defaultFont: "Inter",
     } as unknown as never;
     const baseStyles = ["light-v11", "dark-v11", "outdoors-v12", "satellite-v9"] as unknown as never;
@@ -275,6 +284,9 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
                 { id: "birth", label: "Födelsetavla (1:1)", hint: "Barnet i verklig storlek, 30×40–70×100" },
                 { id: "periodic", label: "Periodiska systemet", hint: "Hela systemet, namnet, familjen" },
                 { id: "chemlove", label: "Vi har kemi", hint: "Paret som grundämnen, jubileum" },
+                { id: "kidsLetter", label: "Bokstavsposter med djur", hint: "Barnets bokstav, djur, sex stilar" },
+                { id: "kidsName", label: "Namntavla med djur", hint: "Namnet, egenskaper, syskon" },
+                { id: "kidsAbc", label: "ABC-tavla med namn", hint: "Alfabetet med namnet markerat" },
                 ...(Object.keys(SPORT_PRESET_META) as SportSeedKey[]).map((k) => ({
                   id: k,
                   label: SPORT_PRESET_META[k].label,
@@ -290,6 +302,9 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
                     if (p.id === "song" && !title.trim()) setTitle("Vår låt");
                     if (p.id === "periodic" && !title.trim()) setTitle("Periodiska systemet med namn");
                     if (p.id === "chemlove" && !title.trim()) setTitle("Vi har kemi");
+                    if (p.id === "kidsLetter" && !title.trim()) setTitle("Bokstavsposter med djur");
+                    if (p.id === "kidsName" && !title.trim()) setTitle("Namntavla med djur");
+                    if (p.id === "kidsAbc" && !title.trim()) setTitle("ABC-tavla med namn");
                     if (p.id === "birth") {
                       if (!title.trim()) setTitle("Födelsetavla");
                       // Version 1 är poster; övriga material kan kryssas i igen.

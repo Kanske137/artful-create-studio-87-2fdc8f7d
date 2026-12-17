@@ -60,7 +60,8 @@
     "birthChildren": "Baby",
     "birthLook": "Look",
     "birthOutfit": "Clothes",
-    "birthPose": "Pose"
+    "birthPose": "Pose",
+    "kids": "Animal & colour"
   },
   "format": {
     "backgroundColor": "Background colour",
@@ -707,5 +708,38 @@
     "original": "Original photo",
     "preHint": "With Original photo, your picture is printed as it is, without AI. Want an art style? Choose one now or later.",
     "preHintChosen": "The style is created automatically once you have uploaded your photo."
+  },
+  "kids": {
+    "animal": "Animal",
+    "pattern": "Pattern",
+    "color": "Colour",
+    "animals": {
+      "nalle": "Teddy",
+      "kanin": "Bunny",
+      "rav": "Fox",
+      "uggla": "Owl",
+      "igelkott": "Hedgehog",
+      "elefant": "Elephant",
+      "lejon": "Lion",
+      "giraff": "Giraffe",
+      "val": "Whale",
+      "dinosaurie": "Dinosaur"
+    },
+    "patterns": {
+      "solid": "Plain",
+      "stripes": "Striped",
+      "dots": "Dotted",
+      "flowers": "Floral",
+      "watercolor": "Watercolour",
+      "balloon": "Balloon"
+    },
+    "palettes": {
+      "salvia": "Sage",
+      "sand": "Sand",
+      "dimbla": "Mist blue",
+      "rosa": "Rose",
+      "ockra": "Ochre",
+      "neutral": "Neutral"
+    }
   }
 }

@@ -5,6 +5,7 @@
 // design canvas. Marginal/line thickness is in millimetres so the print-file
 // pipeline can convert them via PX_PER_CM.
 import { z } from "zod";
+import { KIDS_ANIMAL_IDS, KIDS_DESIGN_IDS, KIDS_PALETTE_IDS, KIDS_PATTERN_IDS } from "./kids/ids";
 
 // ---------- shared ----------
 export const orientationSchema = z.enum(["portrait", "landscape"]);
@@ -338,6 +339,9 @@ export const textDefaultsSchema = z.object({
    *  den är tom) eller raden "Ritad i skala 1:1" (mallens text; kunden slår på
    *  den i panelen). Visas inte i textpanelen. */
   birthField: z.enum(["names", "details", "custom", "scale"]).optional(),
+  /** Barntavlor: textfärgen följer kundens färgval på barnlagret (bläck,
+   *  dämpat bläck eller accent). Utan val behåller texten mallens färg. */
+  kidsInk: z.enum(["ink", "soft", "accent"]).optional(),
   /** Lodrät placering i lagret. Utelämnad ⇒ mitten (tidigare beteende).
    *  "top" behövs för rubriker vars radantal varierar (ett eller två rader). */
   valign: z.enum(["top", "middle", "bottom"]).optional(),
@@ -661,6 +665,28 @@ export const backdropDefaultsSchema = z.object({
 });
 export type BackdropDefaults = z.infer<typeof backdropDefaultsSchema>;
 
+/** Barntavlor (bokstavslagret): ett av tio barnmotiv med designade
+ *  bokstäver, djur och detaljer, ritat i kod. Bokstäverna hämtas från ett
+ *  textlager (namnet); ett andra textlager ger syskonrader, egna egenskaper
+ *  eller hälsningen. Kunden väljer djur, mönster och färg i kundpanelen. */
+export const kidsDefaultsSchema = z.object({
+  design: z.enum(KIDS_DESIGN_IDS).default("meadow"),
+  /** Textlager med namnet (bokstäverna). */
+  sourceTextLayerId: z.string().optional(),
+  /** Textlager med syskonrader, egna egenskaper eller hälsningen. */
+  listTextLayerId: z.string().optional(),
+  /** Namn när källan saknas eller är tom. */
+  placeholder: z.string().optional(),
+  palette: z.enum(KIDS_PALETTE_IDS).default("salvia"),
+  pattern: z.enum(KIDS_PATTERN_IDS).default("flowers"),
+  animal: z.enum(KIDS_ANIMAL_IDS).default("nalle"),
+  /** Alfabetet (ABC-motiven). "auto" ⇒ butikens språk. */
+  alphabetLang: z.enum(["auto", "sv", "da", "fi", "en", "de", "fr"]).default("auto"),
+  /** Kunden får välja djur, mönster och färg. */
+  customerChoices: z.boolean().default(true),
+});
+export type KidsDefaults = z.infer<typeof kidsDefaultsSchema>;
+
 // ---------- flödesgrupper (valfria fält utan hål) ----------
 // En lodrät stapel av lager inom ett område. Dolda (eller borttagna) lager
 // hoppas över och lagren under flyttar upp; `grow`-lager (t.ex. kartan) tar
@@ -770,6 +796,10 @@ export const backdropLayerSchema = layerBase.extend({
   type: z.literal("backdrop"),
   defaults: backdropDefaultsSchema,
 });
+export const kidsLayerSchema = layerBase.extend({
+  type: z.literal("kids"),
+  defaults: kidsDefaultsSchema,
+});
 
 export const layerSchema = z.discriminatedUnion("type", [
   mapLayerSchema,
@@ -789,6 +819,7 @@ export const layerSchema = z.discriminatedUnion("type", [
   babyLayerSchema,
   elementsLayerSchema,
   backdropLayerSchema,
+  kidsLayerSchema,
 ]);
 export type TemplateLayer = z.infer<typeof layerSchema>;
 export type LayerType = TemplateLayer["type"];

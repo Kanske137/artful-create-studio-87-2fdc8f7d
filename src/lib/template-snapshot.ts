@@ -49,6 +49,7 @@ import { drawElevationProfile } from "./race/render-elevation";
 import { drawRaceStats, ensureRaceStatsFonts } from "./race/render-stats";
 import { drawElements, elementsSourceText, ensureElementsFonts } from "./elements/render-elements";
 import { elementLangFor } from "./elements/spell";
+import { applyKidsChoices, drawKids, ensureKidsFonts, kidsLangOf, kidsSourceTexts } from "./kids/render-kids";
 import { drawBackdrop } from "./elements/render-backdrop";
 import { drawSplits } from "./race/render-splits";
 import type { Bounds, RaceRenderInput, RaceRoute } from "./race/types";
@@ -989,9 +990,11 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
       (input.template.contentVariants ?? []).find((v) => v.id === input.contentVariantId)) ||
     null;
   const layersBase = marginEnabled ? allLayers : allLayers.filter((l) => l.type !== "margin");
-  const layers = activeVariant
-    ? layersBase.map((l) => applyContentVariant(l, activeVariant) as typeof l)
-    : layersBase;
+  // Barntavlor: kundens djur, mönster och färg (och textfärger som följer färgen).
+  const layers = applyKidsChoices(
+    activeVariant ? layersBase.map((l) => applyContentVariant(l, activeVariant) as typeof l) : layersBase,
+    input.layerValues,
+  );
   // Vit marginal ritas överst (se drawMarginLayer) – text får inte hamna under den.
   const visibleMargin = layers.find((l) => l.type === "margin") as
     | Extract<TemplateLayer, { type: "margin" }>
@@ -1038,7 +1041,10 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
     const BLEED_EPS = 0.5;
     const bleedEligible =
       layer.type === "map" || layer.type === "image" ||
-      layer.type === "photo" || layer.type === "aiPhoto";
+      layer.type === "photo" || layer.type === "aiPhoto" ||
+      // Barnmotivets bakgrund och kullar fyller utfallet och canvasens kant;
+      // själva motivet placeras efter framsidan (frontRect).
+      layer.type === "kids";
     // Lagrets egen yta före utfallsförlängningen — motsvarar editorns ruta.
     const frontRect: PxRect = { ...rect };
     if (wrapPxExtra > 0 && bleedEligible) {
@@ -1344,6 +1350,24 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
     } else if (layer.type === "backdrop") {
       drawClipped(ctx, rect, () =>
         drawBackdrop(ctx, rect, layer.defaults, Math.min(frontPxW, frontPxH), Math.min(frontWcm, frontHcm) * 10),
+      );
+    } else if (layer.type === "kids") {
+      // Barntavlor: samma ritning som editorns KidsLayerView.
+      const src = kidsSourceTexts(layer, layers, input.layerValues);
+      await ensureKidsFonts();
+      drawClipped(ctx, rect, () =>
+        drawKids(
+          ctx,
+          frontRect,
+          layer.defaults,
+          {
+            name: src.name,
+            list: src.list,
+            lang: kidsLangOf(layer.defaults, input.locale ?? "sv"),
+            physShortMm: Math.min(frontWcm, frontHcm) * 10,
+          },
+          rect,
+        ),
       );
     } else if (layer.type === "elements") {
       // Periodiska systemet: samma ritning som editorns ElementsLayerView.

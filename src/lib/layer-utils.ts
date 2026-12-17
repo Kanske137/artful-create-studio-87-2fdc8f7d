@@ -601,6 +601,31 @@ export function createLayer(type: LayerType, existing: TemplateLayer[]): Templat
         defaults: { kind: "paper", color: "#5E4B37", opacity: 0.5 },
         locks: defaultLocks({ content: true }),
       };
+    case "kids": {
+      const source = existing.find((l) => l.type === "text");
+      return {
+        ...base,
+        xPct: 0,
+        yPct: 0,
+        wPct: 100,
+        hPct: 100,
+        zIndex: 0,
+        type: "kids",
+        name: `Barnmotiv ${countOfType(existing, "kids") + 1}`,
+        defaults: {
+          design: "meadow",
+          sourceTextLayerId: source?.id,
+          placeholder: "Elsa",
+          palette: "salvia",
+          pattern: "flowers",
+          animal: "nalle",
+          alphabetLang: "auto",
+          customerChoices: true,
+        },
+        // Ritas från namnfältet; kunden väljer djur, mönster och färg i panelen.
+        locks: defaultLocks({ content: true, visibility: true }),
+      };
+    }
     case "elements": {
       const source = existing.find((l) => l.type === "text");
       return {

@@ -60,7 +60,8 @@
     "birthChildren": "Barn",
     "birthLook": "Udseende",
     "birthOutfit": "Tøj",
-    "birthPose": "Stilling"
+    "birthPose": "Stilling",
+    "kids": "Dyr & farve"
   },
   "format": {
     "backgroundColor": "Baggrundsfarve",
@@ -707,5 +708,38 @@
     "original": "Originalfoto",
     "preHint": "Med Originalfoto trykkes dit billede, som det er, uden AI. Vil du have en kunststil, kan du vælge den nu eller senere.",
     "preHintChosen": "Stilen skabes automatisk, når du har uploadet dit foto."
+  },
+  "kids": {
+    "animal": "Dyr",
+    "pattern": "Mønster",
+    "color": "Farve",
+    "animals": {
+      "nalle": "Bamse",
+      "kanin": "Kanin",
+      "rav": "Ræv",
+      "uggla": "Ugle",
+      "igelkott": "Pindsvin",
+      "elefant": "Elefant",
+      "lejon": "Løve",
+      "giraff": "Giraf",
+      "val": "Hval",
+      "dinosaurie": "Dinosaur"
+    },
+    "patterns": {
+      "solid": "Ensfarvet",
+      "stripes": "Stribet",
+      "dots": "Prikket",
+      "flowers": "Blomstret",
+      "watercolor": "Akvarel",
+      "balloon": "Ballon"
+    },
+    "palettes": {
+      "salvia": "Salvie",
+      "sand": "Sand",
+      "dimbla": "Dueblå",
+      "rosa": "Rosa",
+      "ockra": "Okker",
+      "neutral": "Neutral"
+    }
   }
 }

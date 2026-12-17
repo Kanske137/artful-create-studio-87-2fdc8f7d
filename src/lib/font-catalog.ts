@@ -40,6 +40,8 @@ export const FONT_CATALOG: FontDef[] = [
   { family: "Barlow", category: "sans", googleSpec: `Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700` },
   // Jost: födelsetavlans uppgiftsrader.
   { family: "Jost", category: "sans", googleSpec: `Jost:${W}` },
+  // Quicksand: barntavlornas datumrader och detaljer.
+  { family: "Quicksand", category: "sans", googleSpec: `Quicksand:${W}` },
 
   // Serif
   { family: "Playfair Display", category: "serif", googleSpec: `Playfair+Display:${W}` },
@@ -62,6 +64,8 @@ export const FONT_CATALOG: FontDef[] = [
   { family: "Archivo Black", category: "display", googleSpec: `Archivo+Black` },
   { family: "Anton", category: "display", googleSpec: `Anton` },
   { family: "Righteous", category: "display", googleSpec: `Righteous` },
+  // Fredoka: barntavlornas rundade bokstäver och namn (OFL).
+  { family: "Fredoka", category: "display", googleSpec: `Fredoka:${W}` },
 
   // Script / handwritten
   { family: "Dancing Script", category: "script", googleSpec: `Dancing+Script:wght@400;600;700` },

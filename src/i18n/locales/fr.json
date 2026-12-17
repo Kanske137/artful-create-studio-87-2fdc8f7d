@@ -60,7 +60,8 @@
     "birthChildren": "Enfants",
     "birthLook": "Apparence",
     "birthOutfit": "Tenue",
-    "birthPose": "Position"
+    "birthPose": "Position",
+    "kids": "Animal et couleur"
   },
   "format": {
     "backgroundColor": "Couleur de fond",
@@ -707,5 +708,38 @@
     "original": "Photo originale",
     "preHint": "Avec Photo originale, votre image est imprimée telle quelle, sans IA. Pour un style artistique, vous pouvez le choisir maintenant ou plus tard.",
     "preHintChosen": "Le style sera créé automatiquement une fois votre photo téléchargée."
+  },
+  "kids": {
+    "animal": "Animal",
+    "pattern": "Motif",
+    "color": "Couleur",
+    "animals": {
+      "nalle": "Nounours",
+      "kanin": "Lapin",
+      "rav": "Renard",
+      "uggla": "Hibou",
+      "igelkott": "Hérisson",
+      "elefant": "Éléphant",
+      "lejon": "Lion",
+      "giraff": "Girafe",
+      "val": "Baleine",
+      "dinosaurie": "Dinosaure"
+    },
+    "patterns": {
+      "solid": "Uni",
+      "stripes": "Rayé",
+      "dots": "À pois",
+      "flowers": "Fleuri",
+      "watercolor": "Aquarelle",
+      "balloon": "Ballon"
+    },
+    "palettes": {
+      "salvia": "Sauge",
+      "sand": "Sable",
+      "dimbla": "Bleu brume",
+      "rosa": "Rose",
+      "ockra": "Ocre",
+      "neutral": "Neutre"
+    }
   }
 }

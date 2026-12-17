@@ -11,6 +11,8 @@ import { BackdropLayerView } from "@/components/editor/layers/BackdropLayerView"
 // Each layer renders a TYPE-SPECIFIC mini preview (real Mapbox tile, real
 // text with chosen font, etc.) so the admin sees what the customer will see.
 import { ElementsLayerView } from "@/components/editor/layers/ElementsLayerView";
+import { KidsLayerView } from "@/components/editor/layers/KidsLayerView";
+import { kidsSourceTexts } from "@/lib/kids/render-kids";
 import { elementsSourceText } from "@/lib/elements/render-elements";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Rnd } from "react-rnd";
@@ -192,6 +194,10 @@ export default function LayerCanvas({
         return <LyricsView layer={layer} text={SAMPLE_LYRICS} canvasShortPx={Math.min(size.w, size.h)} />;
       case "backdrop":
         return <BackdropLayerView layer={layer} canvasShortPx={Math.min(size.w, size.h)} />;
+      case "kids": {
+        const src = kidsSourceTexts(layer, layers);
+        return <KidsLayerView layer={layer} name={src.name} list={src.list} lang="sv" />;
+      }
       case "elements":
         return (
           <ElementsLayerView

@@ -60,7 +60,8 @@
     "birthChildren": "Barn",
     "birthLook": "Utseende",
     "birthOutfit": "Kläder",
-    "birthPose": "Pose"
+    "birthPose": "Pose",
+    "kids": "Djur & färg"
   },
   "format": {
     "backgroundColor": "Bakgrundsfärg",
@@ -707,5 +708,38 @@
     "original": "Originalfoto",
     "preHint": "Med Originalfoto trycks din bild som den är, utan AI. Vill du ha en konststil kan du välja den nu eller senare.",
     "preHintChosen": "Stilen skapas automatiskt när du har laddat upp ditt foto."
+  },
+  "kids": {
+    "animal": "Djur",
+    "pattern": "Mönster",
+    "color": "Färg",
+    "animals": {
+      "nalle": "Nalle",
+      "kanin": "Kanin",
+      "rav": "Räv",
+      "uggla": "Uggla",
+      "igelkott": "Igelkott",
+      "elefant": "Elefant",
+      "lejon": "Lejon",
+      "giraff": "Giraff",
+      "val": "Val",
+      "dinosaurie": "Dinosaurie"
+    },
+    "patterns": {
+      "solid": "Enfärgad",
+      "stripes": "Randig",
+      "dots": "Prickig",
+      "flowers": "Blommig",
+      "watercolor": "Akvarell",
+      "balloon": "Ballong"
+    },
+    "palettes": {
+      "salvia": "Salvia",
+      "sand": "Sand",
+      "dimbla": "Dimblå",
+      "rosa": "Rosa",
+      "ockra": "Ockra",
+      "neutral": "Neutral"
+    }
   }
 }

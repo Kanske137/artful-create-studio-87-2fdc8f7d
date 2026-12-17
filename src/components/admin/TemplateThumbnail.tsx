@@ -9,6 +9,8 @@ import { BackdropLayerView } from "@/components/editor/layers/BackdropLayerView"
 //     wrapper that sets `aspect-ratio`). `width`/`height` then act only as
 //     resolution hints for Mapbox/text scaling (default 240×320).
 import { ElementsLayerView } from "@/components/editor/layers/ElementsLayerView";
+import { KidsLayerView } from "@/components/editor/layers/KidsLayerView";
+import { kidsLangOf, kidsSourceTexts } from "@/lib/kids/render-kids";
 import { elementsSourceText } from "@/lib/elements/render-elements";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -61,7 +63,7 @@ export default function TemplateThumbnail({
   productType,
 }: Props) {
   // Låttextstilarnas exempeltext på kundens språk (admin visar svenska).
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const sampleLyrics = t("song.sampleLyrics", { defaultValue: SAMPLE_LYRICS });
   // I fill-läget styrs storleken av föräldern: mät den, så att text och
   // linjer skalas mot miniatyrens verkliga bredd (annars blev texten för
@@ -200,6 +202,19 @@ export default function TemplateThumbnail({
           return (
             <div key={layer.id} style={style}>
               <BackdropLayerView layer={layer} canvasShortPx={Math.min(width, height)} />
+            </div>
+          );
+        }
+        if (layer.type === "kids") {
+          const src = kidsSourceTexts(layer, layers);
+          return (
+            <div key={layer.id} style={style}>
+              <KidsLayerView
+                layer={layer}
+                name={src.name}
+                list={src.list}
+                lang={kidsLangOf(layer.defaults, i18n.language)}
+              />
             </div>
           );
         }
