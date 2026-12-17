@@ -253,7 +253,7 @@ const herbarium: StyleDef = {
       layout: "herbarium",
       mode: "vintage",
       people: [P("Anna", 6), P("Erik", 8), P("Elsa", 5), P("Noah", 2), P("Alva", 4), P("Olle", 12)],
-      maxPeople: 9,
+      maxPeople: 12,
       paper: "#EDE1C8",
       ink: HERB_INK,
       soft: HERB_SOFT,
