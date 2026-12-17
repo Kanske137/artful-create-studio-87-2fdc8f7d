@@ -9,3 +9,5 @@ Referenskod för designförslagen till bokstavsposter, namntavla och ABC-tavla. 
 - sheet.mjs och blocks.mjs: kontaktark
 
 Körs med Node och @napi-rs/canvas plus @fontsource-typsnitt (sökvägen /tmp/rtools i lib.mjs).
+
+Obs: typsnitt som registreras via GlobalFonts matchas fel i @napi-rs/canvas (sista registrerade vikten och stilen vinner, så text blir för fet eller kursiv). Installera typsnitten som systemtypsnitt (TTF i /usr/share/fonts och `fc-cache -f`) och kör med `BARN_SYSFONTS=1` för en korrekt bild.

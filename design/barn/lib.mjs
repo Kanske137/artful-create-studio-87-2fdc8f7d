@@ -4,7 +4,10 @@ const napi = napiMod.default ?? napiMod;
 export const { createCanvas, GlobalFonts, loadImage } = napi;
 
 const F = "/tmp/rtools/node_modules/@fontsource";
+// Typsnitt registrerade via GlobalFonts matchas fel (sista registrerade vikten vinner).
+// Med BARN_SYSFONTS=1 används systeminstallerade typsnitt i stället, som matchar vikt och stil rätt.
 function reg(pkg, file, family) {
+  if (process.env.BARN_SYSFONTS === "1") return;
   try { GlobalFonts.registerFromPath(`${F}/${pkg}/files/${file}`, family); } catch {}
 }
 for (const w of [300, 400, 500, 600, 700, 800]) {
