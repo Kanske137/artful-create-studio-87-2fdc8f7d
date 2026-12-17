@@ -87,6 +87,20 @@ export const FISH = {
     pectoral: { x: 0.23, len: 0.1 }, pelvic: { x: 0.52, len: 0.08 },
     pattern: "trout", jaw: "normal",
   },
+  lax: {
+    name: "Lax", latin: "Salmo salar",
+    top: 0.09, bottom: 0.09, xMax: 0.42, ped: 0.05, xPed: 0.86, snout: 0.055, headLen: 0.2,
+    nose: [0, 0.004],
+    topK: [[0.03, -0.022], [0.1, -0.055], [0.24, -0.085], [0.42, -0.094], [0.64, -0.078], [0.79, -0.04], [0.86, -0.026]],
+    botK: [[0.03, 0.026], [0.1, 0.052], [0.24, 0.078], [0.46, 0.088], [0.68, 0.064], [0.81, 0.032], [0.86, 0.026]],
+    eye: { x: 0.085, y: -0.022, r: 0.017, iris: "#D8D2B8" },
+    back: "#4A5D6E", flank: "#C3CDD3", belly: "#F2F3EF", fin: "#6E7A84",
+    tail: { h: 0.13, fork: 0.07, round: 0.1 },
+    dorsal: [{ x0: 0.4, x1: 0.54, h: 0.1, soft: true }, { x0: 0.75, x1: 0.8, h: 0.03, adipose: true }],
+    anal: { x0: 0.71, x1: 0.8, h: 0.07 },
+    pectoral: { x: 0.22, len: 0.1 }, pelvic: { x: 0.53, len: 0.08 },
+    pattern: "salmon", jaw: "normal",
+  },
   gos: {
     name: "Gös", latin: "Sander lucioperca",
     top: 0.095, bottom: 0.085, xMax: 0.38, ped: 0.065, xPed: 0.84, snout: 0.05, headLen: 0.25,
@@ -359,6 +373,33 @@ function pattern(ctx, f, T, L, st, seed, body, col) {
       pathOf(ctx, pts);
       ctx.fill();
     }
+  } else if (f.pattern === "salmon") {
+    // Små svarta kryss ovanför sidolinjen, nästan inga nedanför; några prickar på gällocket.
+    ctx.save();
+    ctx.strokeStyle = rgba(col("#1C1A1A"), 0.75);
+    ctx.lineCap = "round";
+    ctx.lineWidth = Math.max(1, L * 0.0028);
+    for (let i = 0; i < 40; i++) {
+      const x = 0.18 + r() * (f.xPed - 0.24);
+      const yt = body.topAt(x), yb = body.botAt(x);
+      const y = yt + (yb - yt) * (0.1 + r() * 0.32);
+      const c = T(V(x, y));
+      const d = L * (0.0045 + r() * 0.002);
+      ctx.beginPath();
+      ctx.moveTo(c.x - d, c.y - d);
+      ctx.lineTo(c.x + d, c.y + d);
+      ctx.moveTo(c.x + d, c.y - d);
+      ctx.lineTo(c.x - d, c.y + d);
+      ctx.stroke();
+    }
+    ctx.fillStyle = rgba(col("#1C1A1A"), 0.7);
+    for (const [x, y] of [[0.14, -0.02], [0.16, 0.0], [0.13, 0.012]]) {
+      const c = T(V(x, y));
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, L * 0.004, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   } else if (f.pattern === "trout") {
     // Svarta prickar på ryggen, röda med ljus ring längs sidolinjen
     for (let i = 0; i < 46; i++) {

@@ -37,7 +37,7 @@ describe("arterna", () => {
     for (const s of SPECIES) {
       expect(s.months.length, s.id).toBeGreaterThan(0);
       for (const m of s.months) expect(m >= 1 && m <= 12, `${s.id} ${m}`).toBe(true);
-      for (const k of ["height", "length", "wingspan", "weight"] as const) {
+      for (const k of ["height", "shoulder", "length", "wingspan", "weight"] as const) {
         const r = s[k];
         if (!r) continue;
         expect(r.max, `${s.id} ${k}`).toBeGreaterThan(0);
@@ -53,7 +53,8 @@ describe("arterna", () => {
         expect(FIGURE_BOX[`${s.id}:pressed`], s.id).toBeDefined();
         expect(FIGURE_BOX[s.id]?.focus, s.id).toBeDefined();
       }
-      if (s.group === "bird") expect(BIRDS[s.id as keyof typeof BIRDS], s.id).toBeDefined();
+      // Kattugglan har en egen ritning (framifrån); övriga fåglar ritas från BIRDS.
+      if (s.group === "bird" && s.id !== "kattuggla") expect(BIRDS[s.id as keyof typeof BIRDS], s.id).toBeDefined();
       if (s.group === "fish") expect(FISH[s.id as keyof typeof FISH], s.id).toBeDefined();
       expect(FIGURE_BOX[figureKey(s, "color", "main")], s.id).toBeDefined();
       expect(FIGURE_BOX[figureKey(s, "color", "alt")], s.id).toBeDefined();
@@ -110,5 +111,16 @@ describe("texterna", () => {
     expect(rows("linnea", "sv")).toBe("Linné, 1753");
     expect(rows("linnea", "en")).toBe("Linnaeus, 1753");
     expect(rows("prastkrage", "sv")).toBe("Lamarck, 1779");
+    expect(rows("blasippa", "sv")).toBe("Schreber, 1771");
+    expect(rows("falthare", "en")).toBe("Pallas, 1778");
+  });
+
+  it("skriver mankhöjd, ungarnas månader och vintern för de nya däggdjuren", () => {
+    const row = (id: string, key: string, lang: "sv" | "de") => factRows(s(id), lang).find((r) => r.key === key);
+    expect(row("alg", "shoulder", "sv")).toEqual({ key: "shoulder", label: "Mankhöjd", value: "1,7–2,3\u00A0m" });
+    expect(row("radjur", "months", "de")?.label).toBe("Nachwuchs");
+    expect(row("radjur", "months", "sv")?.value).toBe("Maj–juni");
+    expect(row("ekorre", "winter", "sv")?.value).toBe("Går inte i ide");
+    expect(speciesTextFor("[[when]]", s("ekorre"), "sv")).toBe("Ungar föds mars–april, juli–augusti");
   });
 });

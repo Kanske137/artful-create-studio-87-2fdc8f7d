@@ -1186,6 +1186,75 @@ Object.assign(SPECIES, {
       dots(ctx, fc, r * 0.18, 7, "#C9A43A", st, seed + i * 3, 1.1);
     });
   },
+
+  // ---------- vitsippa (Anemone nemorosa): krans av tre handflikiga blad under en vit blomma
+  vitsippa(ctx, spec, st) {
+    const seed = spec.seed ?? 211;
+    const R = spec.size;
+    const ls = spec.leafScale ?? 1;
+    const curve = stemCurve(spec.base, spec.head, spec.bend ?? 0.08);
+    stem(ctx, curve, 2.4 * st.scale, "#8C8868", st, seed + 3);
+    const t0 = 0.58;
+    const whorl = curve.at(t0);
+    const up = ang(curve.tan(t0));
+    const fl = spec.flip ? -1 : 1;
+    for (const [da, k] of [[-1.75 * fl, 1], [1.85 * fl, 0.95], [0.75 * fl, 0.7]] as const) {
+      const a = up + da;
+      const stalkEnd = add(whorl, V(Math.cos(a) * R * 0.38 * k * ls, Math.sin(a) * R * 0.38 * k * ls));
+      ink(ctx, [whorl, stalkEnd], st, seed + da * 10, { w: 0.8 });
+      for (const [db, kk] of [[-0.55, 0.82], [0, 1], [0.55, 0.82]] as const) {
+        leaf(ctx, stalkEnd, a + db, R * 0.95 * k * kk * ls, R * 0.42 * k * kk * ls, k < 0.8 ? "#6E9160" : "#7A9C69", st, seed + da * 31 + db * 17, { serrate: 1.5, belly: 0.5, sideVeins: false });
+      }
+    }
+    rayHead(ctx, spec.head, R, st, seed, {
+      n: 7, w: 0.62, disc: 0.2, squash: 0.82,
+      tilt: headTilt(curve) + (spec.tilt ?? 0),
+      color: () => "#F6F1EC", center: "#E6C04A", tip: "round", baseAlpha: 0.18, grain: false,
+    });
+  },
+
+  // ---------- blåsippa (Hepatica nobilis): blå blommor på håriga skaft och treflikiga blad vid marken
+  blasippa(ctx, spec, st) {
+    const seed = spec.seed ?? 221;
+    const R = spec.size;
+    const ls = spec.leafScale ?? 1;
+    const fl = spec.flip ? -1 : 1;
+    const up = ang(sub(spec.head, spec.base));
+    // Bladen: tre rundade flikar, mörkgröna med lila kant.
+    for (const [da, k] of [[-1.1 * fl, 1], [1.0 * fl, 0.95], [-0.3 * fl, 0.85]] as const) {
+      const a = up + da;
+      const bb = add(spec.base, V(Math.cos(a) * R * 0.9 * k * ls, Math.sin(a) * R * 0.9 * k * ls));
+      ink(ctx, cubicPts(spec.base, add(spec.base, V(Math.cos(a) * R * 0.2, Math.sin(a) * R * 0.2 - R * 0.1)), bb, bb, 6), st, seed + da * 9, { w: 0.8 });
+      for (const [db, kk] of [[-0.75, 0.85], [0.75, 0.85], [0, 1]] as const) {
+        const pts = petal(R * 0.85 * k * kk * ls, R * 0.85 * k * kk * ls, { tip: "round", belly: 0.62, baseW: 0.3 });
+        shape(ctx, place(pts, bb, a + db), "#4F6C46", st, seed + da * 13 + db * 7, { edge: 5, base: bb, baseR: R * 0.5, baseAlpha: 0.35 });
+      }
+      ink(ctx, [bb, add(bb, V(Math.cos(a) * R * 0.65 * k * ls, Math.sin(a) * R * 0.65 * k * ls))], st, seed + da * 5, { w: 0.5, alpha: 0.6 });
+    }
+    // Två blommor på håriga skaft, den andra lite lägre och åt sidan.
+    const heads: Array<[P, number]> = [[spec.head, 1], [add(spec.head, V(-R * 1.5 * fl, R * 0.9)), 0.82]];
+    heads.forEach(([hc, k], i) => {
+      const curve = stemCurve(spec.base, hc, (spec.bend ?? 0.1) * (i ? -1.4 : 1));
+      stem(ctx, curve, 1.9 * st.scale, "#8A7A70", st, seed + 40 + i);
+      for (let j = 0; j < 9; j++) {
+        const t = 0.15 + (j / 9) * 0.8;
+        const p = curve.at(t);
+        const n = perp(curve.tan(t));
+        const sgn = j % 2 ? 1 : -1;
+        ink(ctx, [p, add(p, add(mul(n, sgn * R * 0.07), mul(curve.tan(t), R * 0.03)))], st, seed + 50 + j + i * 11, { w: 0.4, alpha: 0.6 });
+      }
+      const tilt = headTilt(curve);
+      // Tre gröna svepeblad direkt under blomman.
+      for (const db of [-0.9, 0, 0.9]) {
+        const a = tilt + Math.PI / 2 + db;
+        shape(ctx, place(petal(R * 0.34 * k, R * 0.2 * k, { tip: "round", belly: 0.55 }), hc, a, 1, 0.75), "#6F8F5C", st, seed + 60 + db * 10 + i, { edge: 2, inkW: 0.7 });
+      }
+      rayHead(ctx, hc, R * k, st, seed + i * 17, {
+        n: 7, w: 0.52, disc: 0.24, squash: 0.82, tilt: tilt + (spec.tilt ?? 0),
+        color: () => "#6E7FD0", center: "#EFEAF3", tip: "round", baseAlpha: 0.35,
+      });
+    });
+  },
 });
 
 /** Blåklockans klocka: öppen klocka med fem spetsiga flikar som hänger nedåt. */

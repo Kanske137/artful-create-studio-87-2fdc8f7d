@@ -5,6 +5,8 @@
 // kan skalas in i rutan utan att något hamnar utanför.
 import { drawBird } from "./draw/birds";
 import { drawHedgehog, drawPeacock } from "./draw/creatures";
+import { drawFox, drawHare, drawMoose, drawOwl, drawRoeDeer, drawSquirrel } from "./draw/animals";
+import { drawBrimstone, drawBumblebee, drawLadybird } from "./draw/insects";
 import { drawFish } from "./draw/fish";
 import { V, drawFlower, ink, makeStyle, type Mode, type P, type Style } from "./draw/flowers";
 import { FIGURE_BOX, type Box } from "./bbox";
@@ -47,11 +49,19 @@ const FLOWER: Record<string, FlowerShape> = {
   linnea: { r: 0.24, seed: 23 },
   fjallsippa: { r: 0.24, seed: 24 },
   skogsstjarna: { r: 0.24, seed: 25 },
+  vitsippa: { r: 0.2, seed: 26 },
+  blasippa: { r: 0.21, seed: 27 },
 };
 /** Blomhuvudets storlek per art (används av mätningen i zz-measure). */
 export const FLOWER_R: Record<string, number> = Object.fromEntries(Object.entries(FLOWER).map(([k, v]) => [k, v.r]));
-const BIRD_SEED: Record<string, number> = { talgoxe: 11, blames: 12, domherre: 13, rodhake: 14 };
-const FISH_SEED: Record<string, number> = { gadda: 3, abborre: 4, oring: 5, gos: 6 };
+const BIRD_SEED: Record<string, number> = { talgoxe: 11, blames: 12, domherre: 13, rodhake: 14, kattuggla: 15, koltrast: 16, bofink: 17 };
+const FISH_SEED: Record<string, number> = { gadda: 3, abborre: 4, oring: 5, gos: 6, lax: 7 };
+
+/** Fjärilar har en egen andra bild (undersidan); övriga djur visas då som linjeteckning. */
+const OWN_ALT = new Set(["pafageloga", "citronfjaril"]);
+export function hasOwnAlt(s: Species): boolean {
+  return OWN_ALT.has(s.id);
+}
 
 /** Ritningens färger och papper. */
 export interface FigureStyle {
@@ -87,7 +97,7 @@ function flowerSpec(id: string, unit: number) {
 
 /** Ritar arten runt origo i enheten `unit` (px). Kvist för fåglar och skugga för däggdjur ingår om `staging`. */
 export function drawUnitFigure(ctx: CanvasRenderingContext2D, s: Species, unit: number, fs: FigureStyle, variant: FigureVariant, staging = true): void {
-  const line = variant === "alt" && s.group !== "insect" && s.group !== "flower";
+  const line = variant === "alt" && s.group !== "flower" && !hasOwnAlt(s);
   const st = styleFor(fs, line);
   switch (s.group) {
     case "flower": {
@@ -115,27 +125,50 @@ export function drawUnitFigure(ctx: CanvasRenderingContext2D, s: Species, unit: 
       return;
     }
     case "bird": {
-      if (staging) drawTwig(ctx, unit, st);
-      drawBird(ctx, { id: s.id, x: 0, y: 0, size: unit, st, seed: BIRD_SEED[s.id] ?? 11 });
+      // Ugglan sitter upprätt (enheten är höjden): kortare kvist.
+      if (staging) drawTwig(ctx, unit, st, s.upright ? 0.55 : 0.95);
+      if (s.id === "kattuggla") drawOwl(ctx, { x: 0, y: 0, size: unit, st, seed: BIRD_SEED[s.id] });
+      else drawBird(ctx, { id: s.id, x: 0, y: 0, size: unit, st, seed: BIRD_SEED[s.id] ?? 11 });
       return;
     }
     case "fish":
       drawFish(ctx, { id: s.id, x: 0, y: 0, L: unit, st, seed: FISH_SEED[s.id] ?? 3 });
       return;
-    case "mammal":
-      if (staging && st.mode !== "line") groundShadow(ctx, 0, unit * 0.01, unit * 0.5, unit * 0.06);
-      drawHedgehog(ctx, { x: 0, y: 0, size: unit, st, seed: 5, spines: st.mode === "line" ? 480 : undefined });
+    case "mammal": {
+      const o = { x: 0, y: 0, size: unit, st };
+      if (staging && st.mode !== "line") groundShadow(ctx, SHADOW[s.id]?.[0] ?? 0, unit * 0.01, unit * (SHADOW[s.id]?.[1] ?? 0.5), unit * 0.06);
+      if (s.id === "ekorre") drawSquirrel(ctx, { ...o, seed: 31 });
+      else if (s.id === "rav") drawFox(ctx, { ...o, seed: 32 });
+      else if (s.id === "radjur") drawRoeDeer(ctx, { ...o, seed: 33 });
+      else if (s.id === "alg") drawMoose(ctx, { ...o, seed: 34 });
+      else if (s.id === "falthare") drawHare(ctx, { ...o, seed: 35 });
+      else drawHedgehog(ctx, { ...o, seed: 5, spines: st.mode === "line" ? 480 : undefined });
       return;
-    case "insect":
-      drawPeacock(ctx, { x: 0, y: 0, size: unit, st, seed: 9, view: variant === "alt" ? "closed" : "open" });
+    }
+    case "insect": {
+      const view = variant === "alt" ? "closed" : "open";
+      if (s.id === "citronfjaril") drawBrimstone(ctx, { x: 0, y: 0, size: unit, st, seed: 41, view });
+      else if (s.id === "humla") drawBumblebee(ctx, { x: 0, y: 0, size: unit, st, seed: 42 });
+      else if (s.id === "nyckelpiga") drawLadybird(ctx, { x: 0, y: 0, size: unit, st, seed: 43 });
+      else drawPeacock(ctx, { x: 0, y: 0, size: unit, st, seed: 9, view });
       return;
+    }
   }
 }
 
+/** Skuggan under däggdjuren: mitt (x) och halva bredden, i enheter. */
+const SHADOW: Record<string, [number, number]> = {
+  ekorre: [0.05, 0.42],
+  rav: [-0.05, 0.42],
+  radjur: [-0.02, 0.36],
+  alg: [0, 0.4],
+  falthare: [0, 0.42],
+};
+
 /** Kvisten fågeln sitter på (som på förslaget Naturlig storlek). */
-function drawTwig(ctx: CanvasRenderingContext2D, unit: number, st: Style): void {
+function drawTwig(ctx: CanvasRenderingContext2D, unit: number, st: Style, half = 0.95): void {
   const pts: P[] = [];
-  for (let i = 0; i <= 20; i++) pts.push(V(-0.95 * unit + (i / 20) * 1.9 * unit, Math.sin(i / 3) * unit * 0.012));
+  for (let i = 0; i <= 20; i++) pts.push(V(-half * unit + (i / 20) * 2 * half * unit, Math.sin(i / 3) * unit * 0.012));
   ink(ctx, pts, st, 4, { w: 3.4 * Math.max(0.6, Math.min(1.6, unit / (270 * st.scale))), color: st.mode === "line" ? undefined : "#6B5A4C" });
 }
 
@@ -180,7 +213,7 @@ function drawTapes(ctx: CanvasRenderingContext2D, unit: number): void {
 
 export function figureKey(s: Species, mode: FigureMode, variant: FigureVariant): string {
   if (s.group === "flower" && mode === "pressed") return `${s.id}:pressed`;
-  if (s.group === "insect" && variant === "alt") return `${s.id}:alt`;
+  if (variant === "alt" && hasOwnAlt(s)) return `${s.id}:alt`;
   return s.id;
 }
 
@@ -192,19 +225,21 @@ export function figureBox(s: Species, mode: FigureMode, variant: FigureVariant):
   return { all: b, body: b };
 }
 
-/** Artens längsta verkliga mått ligger längs bredden (djur) eller höjden (växter). */
-function realAxisIsHeight(s: Species): boolean {
-  return s.group === "flower";
+/** Artens verkliga mått (figureCm) ligger längs höjden (växter, ugglan, ekorren) eller bredden (övriga djur). */
+export function realAxisIsHeight(s: Species): boolean {
+  return s.group === "flower" || !!s.upright;
 }
 
 export const SCALE_STEPS = [1, 2, 5, 10, 20, 50, 100];
+/** Små djur (humla, nyckelpiga) förstoras: 10:1, 5:1 eller 2:1. */
+export const ENLARGE_STEPS = [10, 5, 2];
 
 export interface FigurePlacement {
   /** Px per enhet. */
   unit: number;
   /** Ankarpunkten (origo i artens enhet) i px. */
   origin: P;
-  /** Skala 1:n när bilden ritas i verklig storlek (scaleMode "true"). */
+  /** Skala 1:n när bilden ritas i verklig storlek (scaleMode "true"); under 1 är förstoring (0,2 = 5:1). */
   scaleN: number | null;
   /** Bildens yta i px (med kvist/skugga). */
   rect: Rect;
@@ -234,7 +269,12 @@ export function placeFigure(s: Species, box: Rect, mode: FigureMode, variant: Fi
     // Px per enhet i verklig storlek: artens mått (cm) motsvarar kroppens bredd/höjd.
     const bodyUnits = realAxisIsHeight(s) ? body[3] - body[1] : body[2] - body[0];
     const trueUnit = (s.figureCm * 10 * o.pxPerMm) / bodyUnits;
-    const n = SCALE_STEPS.find((k) => trueUnit / k <= fitUnit * 1.0001) ?? SCALE_STEPS[SCALE_STEPS.length - 1]!;
+    let n = SCALE_STEPS.find((k) => trueUnit / k <= fitUnit * 1.0001) ?? SCALE_STEPS[SCALE_STEPS.length - 1]!;
+    // Mycket små djur blir knappt synliga i verklig storlek: förstora dem i stället.
+    if (n === 1 && trueUnit < fitUnit * 0.3) {
+      const m = ENLARGE_STEPS.find((k) => trueUnit * k <= fitUnit * 0.9);
+      if (m) n = 1 / m;
+    }
     unit = Math.min(fitUnit, trueUnit / n);
     scaleN = n;
   }

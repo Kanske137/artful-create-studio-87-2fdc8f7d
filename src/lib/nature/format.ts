@@ -24,6 +24,7 @@ export const GROUP_LABELS: Record<SpeciesGroup, L6> = {
 
 export const FACT_LABELS: Record<Exclude<FactKey, "months">, L6> = {
   height: L("Höjd", "Height", "Højde", "Korkeus", "Höhe", "Hauteur"),
+  shoulder: L("Mankhöjd", "Shoulder height", "Skulderhøjde", "Säkäkorkeus", "Schulterhöhe", "Hauteur au garrot"),
   length: L("Längd", "Length", "Længde", "Pituus", "Länge", "Longueur"),
   wingspan: L("Vingbredd", "Wingspan", "Vingefang", "Siipiväli", "Spannweite", "Envergure"),
   weight: L("Vikt", "Weight", "Vægt", "Paino", "Gewicht", "Poids"),
@@ -42,6 +43,7 @@ export const MONTHS_LABELS: Record<MonthsKind, L6> = {
   spawning: L("Leker", "Spawns", "Gyder", "Kutee", "Laicht", "Frai"),
   active: L("Vaken", "Active", "Aktiv", "Hereillä", "Aktiv", "Actif"),
   flight: L("Flyger", "Flies", "Flyver", "Lentää", "Fliegt", "Vol"),
+  young: L("Ungar föds", "Young born", "Unger fødes", "Poikaset syntyvät", "Nachwuchs", "Naissances"),
 };
 
 export const LIFE_LABELS: Record<Life, L6> = {
@@ -54,9 +56,12 @@ export const LIFE_LABELS: Record<Life, L6> = {
 
 export const WINTER_LABELS: Record<Winter, L6> = {
   hibernates: L("Sover hela vintern", "Sleeps all winter", "Sover hele vinteren", "Nukkuu talven yli", "Hält Winterschlaf", "Hiberne tout l'hiver"),
+  awake: L("Går inte i ide", "Does not hibernate", "Går ikke i hi", "Ei vaivu talviuneen", "Hält keinen Winterschlaf", "N'hiberne pas"),
   resident: L("Stannfågel", "Resident", "Standfugl", "Paikkalintu", "Standvogel", "Sédentaire"),
   partial: L("Delvis flyttfågel", "Partial migrant", "Delvis trækfugl", "Osittain muuttava", "Teilzieher", "Migrateur partiel"),
   adult: L("Övervintrar som fjäril", "Overwinters as a butterfly", "Overvintrer som sommerfugl", "Talvehtii aikuisena", "Überwintert als Falter", "Hiverne à l'état adulte"),
+  beetle: L("Övervintrar som skalbagge", "Overwinters as an adult beetle", "Overvintrer som voksen bille", "Talvehtii aikuisena", "Überwintert als Käfer", "Hiverne à l'état adulte"),
+  queen: L("Bara unga drottningar övervintrar", "Only young queens overwinter", "Kun unge dronninger overvintrer", "Vain nuoret kuningattaret talvehtivat", "Nur junge Königinnen überwintern", "Seules les jeunes reines hivernent"),
 };
 
 /** "Aktiv på natten" (barnstilens måne). */
@@ -156,6 +161,7 @@ export function factLabel(s: Species, key: FactKey, lang: SpeciesLang): string {
 export function factValue(s: Species, key: FactKey, lang: SpeciesLang): string | null {
   switch (key) {
     case "height":
+    case "shoulder":
     case "length":
     case "wingspan":
     case "weight": {

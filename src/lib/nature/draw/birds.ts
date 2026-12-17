@@ -76,6 +76,26 @@ export const BIRDS = {
       { kind: "vent", color: "#F4F2EC" },
     ],
   },
+  koltrast: {
+    name: "Koltrast", latin: "Turdus merula",
+    beak: { len: 0.12, h: 0.05, color: "#E3A22E" },
+    head: { r: 0.185 }, tail: { len: 0.66, w: 0.13, color: "#1E1B1A" },
+    back: "#2A2624", belly: "#2D2927", wing: "#24201E", bar: null,
+    eyeRing: "#E3A22E",
+    patches: [{ kind: "gloss", color: "#8E8780" }],
+  },
+  bofink: {
+    name: "Bofink", latin: "Fringilla coelebs",
+    beak: { len: 0.1, h: 0.065, color: "#8E9DAC", thick: true },
+    head: { r: 0.2 }, tail: { len: 0.5, w: 0.13, color: "#3A3533" },
+    back: "#8E6449", belly: "#DA977E", wing: "#2E2A29", bar: "#F3EFE6", bar2: "#F3EFE6",
+    patches: [
+      { kind: "cap", color: "#7D93AE", over: true },
+      { kind: "nape", color: "#7D93AE", over: true },
+      { kind: "cheekRed", color: "#D88D73" },
+      { kind: "rump", color: "#8DA066" },
+    ],
+  },
   rodhake: {
     name: "Rödhake", latin: "Erithacus rubecula",
     beak: { len: 0.1, h: 0.04, color: "#2A2A2A" },
@@ -205,6 +225,12 @@ export function drawBird(ctx, o) {
     ctx.fillStyle = rgba(col(b.bar), 0.9);
     pathOf(ctx, bar);
     ctx.fill();
+    if (b.bar2) {
+      const bar2 = spline(TP([V(0.0, -0.04), V(0.22, -0.085), V(0.245, -0.065), V(0.02, -0.012)]), 5, true);
+      ctx.fillStyle = rgba(col(b.bar2), 0.9);
+      pathOf(ctx, bar2);
+      ctx.fill();
+    }
     ctx.restore();
   }
   ink(ctx, wing, st, seed + 32, { closed: true, w: 0.85 });
@@ -228,14 +254,28 @@ export function drawBird(ctx, o) {
   ctx.beginPath();
   ctx.arc(eye.x - er * 0.3 * s, eye.y - er * 0.35, er * 0.3, 0, Math.PI * 2);
   ctx.fill();
+  if (b.eyeRing) {
+    // Koltrastens gula ögonring.
+    ctx.strokeStyle = st.mode === "line" ? st.lineColor ?? st.ink : col(b.eyeRing);
+    ctx.lineWidth = st.mode === "line" ? Math.max(1, er * 0.22) : er * 0.5;
+    ctx.beginPath();
+    ctx.arc(eye.x, eye.y, er * 1.45, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
 function patch(ctx, p, T, TP, S, col, headC, hr) {
   const fill = (pts, a = 0.92) => {
+    // over: fältet målas ovanpå (blågrå hjässa på brun grund) i stället för att multipliceras.
+    if (p.over) {
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+    }
     ctx.fillStyle = rgba(col(p.color), a);
     pathOf(ctx, spline(TP(pts), 6, true));
     ctx.fill();
+    if (p.over) ctx.restore();
   };
   const lighten = (pts) => {
     // Vita fält: rita med source-over så att de blir ljusa på mörk grund
@@ -280,6 +320,21 @@ function patch(ctx, p, T, TP, S, col, headC, hr) {
       break;
     case "breast":
       fill([V(hx - hr * 1.02, hy - hr * 0.3), V(hx - hr * 0.1, hy - hr * 0.5), V(hx + hr * 0.25, hy + hr * 0.4), V(-0.2, 0.1), V(-0.34, 0.18), V(-0.48, 0.02), V(-0.54, -0.12)], 0.9);
+      break;
+    case "gloss":
+      // Svag glans längs ryggen på en svart fågel.
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = rgba(col(p.color), 0.28);
+      pathOf(ctx, spline(TP([V(-0.16, -0.3), V(0.12, -0.27), V(0.34, -0.17), V(0.3, -0.13), V(0.08, -0.21), V(-0.14, -0.25)]), 6, true));
+      ctx.fill();
+      ctx.restore();
+      break;
+    case "nape":
+      fill([V(hx + hr * 0.4, hy - hr * 0.85), V(-0.12, -0.34), V(0.02, -0.3), V(-0.04, -0.2), V(hx + hr * 0.9, hy + hr * 0.2), V(hx + hr * 0.6, hy - hr * 0.3)]);
+      break;
+    case "rump":
+      fill([V(0.3, -0.16), V(0.44, -0.06), V(0.42, 0.02), V(0.32, -0.04)], 0.85);
       break;
     case "border":
       fill([V(hx + hr * 0.25, hy - hr * 0.55), V(hx + hr * 0.75, hy + hr * 0.35), V(-0.12, 0.14), V(-0.16, 0.18), V(hx + hr * 0.55, hy + hr * 0.45), V(hx + hr * 0.1, hy - hr * 0.4)], 0.6);

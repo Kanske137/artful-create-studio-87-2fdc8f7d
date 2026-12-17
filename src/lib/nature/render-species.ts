@@ -5,7 +5,7 @@ import type { SpeciesDefaults } from "@/lib/template-schema";
 import { mix, rgba, shade } from "@/lib/kids/colors";
 import { A4_SHORT_PT } from "@/lib/text-typography";
 import { V, type P } from "./draw/flowers";
-import { drawFigure, drawFlowerCloseUp, figureBox, placeFigure, type FigureStyle, type Rect } from "./figure";
+import { drawFigure, drawFlowerCloseUp, figureBox, placeFigure, realAxisIsHeight, type FigureStyle, type Rect } from "./figure";
 import {
   FACT_LABELS,
   LOCALES,
@@ -143,7 +143,7 @@ function drawFigureLayout(ctx: Ctx, r: Rect, d: SpeciesDefaults, s: Species, o: 
   const withRuler = d.ruler && d.scaleMode === "true" && !!o.pxPerMm;
   const size = sizeFact(s);
   const withBar = d.sizeBar && !!size;
-  const vertical = s.group === "flower";
+  const vertical = realAxisIsHeight(s);
   const band = withRuler ? labelPx * 4.6 : withBar && !vertical ? labelPx * 2.8 : 0;
   const side = withBar && vertical ? labelPx * 3.6 : 0;
   const box = { x: r.x + pad, y: r.y + pad, w: r.w - 2 * pad - side, h: r.h - 2 * pad - band };
@@ -172,8 +172,8 @@ function drawFigureLayout(ctx: Ctx, r: Rect, d: SpeciesDefaults, s: Species, o: 
 /** Linjal i cm under bilden, i samma skala som bilden, och "Skala 1:n". */
 function drawRuler(ctx: Ctx, band: Rect, fig: Rect, s: Species, n: number, pxPerMm: number, d: SpeciesDefaults, lang: SpeciesLang, labelPx: number): void {
   const pxPerCm = (pxPerMm * 10) / n;
-  const major = s.figureCm <= 25 ? 5 : s.figureCm <= 60 ? 10 : 20;
-  const minor = major <= 5 ? 1 : major / 2;
+  const major = s.figureCm <= 4 ? 1 : s.figureCm <= 25 ? 5 : s.figureCm <= 60 ? 10 : s.figureCm <= 150 ? 20 : 50;
+  const minor = major === 1 ? 0.1 : major === 5 ? 1 : major === 50 ? 10 : major / 2;
   const st: TextStyle = { family: d.labelFont, weight: d.labelWeight };
   ctx.font = font(st.weight, false, labelPx, st.family);
   let N = Math.ceil(s.figureCm / major) * major;
@@ -215,7 +215,7 @@ function drawRuler(ctx: Ctx, band: Rect, fig: Rect, s: Species, n: number, pxPer
   }
   // "SKALA 1:5" på raden under, centrerad under linjalen.
   const cap: TextStyle = { family: d.labelFont, weight: d.labelWeight, tracking: 0.3, upper: true };
-  const capText = `${SCALE_LABEL[lang]} 1:${n}`;
+  const capText = `${SCALE_LABEL[lang]} ${n >= 1 ? `1:${n}` : `${Math.round(1 / n)}:1`}`;
   const capTop = y0 + labelPx * 1.4 + labelPx * LINE + labelPx * 0.15;
   const avail = band.y + band.h - capTop;
   const k = fitScale((q) => !!layoutBlock(ctx, capText, cap, labelPx * 0.85 * q, band.w, 1, lang) && labelPx * 0.85 * q * LINE <= avail);
@@ -426,7 +426,19 @@ function drawCard(ctx: Ctx, r: Rect, d: SpeciesDefaults, o: SpeciesRenderOpts): 
 
 // ------------------------------------------------------------ ikoner (barnrum)
 
-type Icon = "moon" | "snow" | "worm" | "seed" | "fish" | "leaf" | "flower" | "egg" | "sun" | "ruler" | "drop" | "home";
+type Icon = "moon" | "snow" | "worm" | "seed" | "fish" | "leaf" | "flower" | "egg" | "sun" | "ruler" | "drop" | "home" | "mouse";
+
+/** Födans ikon när gruppens standard inte passar (ekorren äter frön, räven möss …). */
+const FOOD_ICON: Record<string, Icon> = {
+  ekorre: "seed",
+  rav: "mouse",
+  radjur: "leaf",
+  alg: "leaf",
+  falthare: "leaf",
+  kattuggla: "mouse",
+  koltrast: "worm",
+  humla: "flower",
+};
 
 interface IconItem {
   icon: Icon;
@@ -439,7 +451,7 @@ export function iconItems(s: Species, lang: SpeciesLang): IconItem[] {
   if (s.night) items.push({ icon: "moon", text: NIGHT_LABEL[lang] });
   if (s.winter) items.push({ icon: "snow", text: WINTER_LABELS[s.winter][lang] });
   if (s.food) {
-    const icon: Icon = s.group === "bird" ? "seed" : s.group === "fish" ? "fish" : s.group === "insect" ? "leaf" : "worm";
+    const icon: Icon = FOOD_ICON[s.id] ?? (s.group === "bird" ? "seed" : s.group === "fish" ? "fish" : s.group === "insect" ? "leaf" : "worm");
     items.push({ icon, text: s.food[lang] });
   }
   if (s.months.length) {
@@ -498,6 +510,23 @@ function drawIcon(ctx: Ctx, icon: Icon, x: number, y: number, R: number, color: 
         ctx.ellipse(x + dx * R, y + dy * R, R * 0.34, R * 0.2, a, 0, Math.PI * 2);
         ctx.fill();
       }
+      break;
+    case "mouse":
+      // Mus i profil: kropp, huvud med öra och en lång svans.
+      ctx.beginPath();
+      ctx.ellipse(x + R * 0.1, y + R * 0.12, R * 0.58, R * 0.38, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(x - R * 0.48, y + R * 0.02, R * 0.3, R * 0.24, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x - R * 0.38, y - R * 0.26, R * 0.17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = R * 0.1;
+      ctx.beginPath();
+      ctx.moveTo(x + R * 0.66, y + R * 0.22);
+      ctx.quadraticCurveTo(x + R * 1.05, y + R * 0.1, x + R * 0.95, y - R * 0.35);
+      ctx.stroke();
       break;
     case "fish":
       ctx.beginPath();
@@ -783,8 +812,10 @@ function drawArch(ctx: Ctx, r: Rect, d: SpeciesDefaults, s: Species, o: SpeciesR
         : s.group === "insect"
           ? { x: x + w * 0.14, y: y + h * 0.3, w: w * 0.72, h: h * 0.5 }
           : s.group === "bird"
-            ? // Kvisten går tvärs över valvet som en gren.
-              { x, y: y + h * 0.3, w, h: h * 0.42 }
+            ? // Kvisten går tvärs över valvet som en gren. Ugglan sitter upprätt och behöver mer höjd.
+              s.upright
+              ? { x, y: y + h * 0.2, w, h: h * 0.6 }
+              : { x, y: y + h * 0.3, w, h: h * 0.42 }
             : { x: x + w * 0.1, y: y + h * 0.36, w: w * 0.8, h: h * 0.56 };
   const valign = s.group === "fish" || s.group === "insect" || s.group === "bird" ? "middle" : "bottom";
   const place = placeFigure(s, box, d.mode, "main", { valign });

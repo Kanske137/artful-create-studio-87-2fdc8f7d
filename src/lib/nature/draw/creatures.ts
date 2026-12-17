@@ -5,7 +5,7 @@ import { V, ink, wash, type P } from "./flowers";
 
 const add = (a, b) => V(a.x + b.x, a.y + b.y);
 
-function spline(pts, n = 8, closed = false) {
+export function spline(pts, n = 8, closed = false) {
   const P = closed ? [pts[pts.length - 1], ...pts, pts[0], pts[1]] : [pts[0], ...pts, pts[pts.length - 1]];
   const out = [];
   for (let i = 1; i < P.length - 2; i++) {
@@ -21,12 +21,12 @@ function spline(pts, n = 8, closed = false) {
   if (!closed) out.push(pts[pts.length - 1]);
   return out;
 }
-function pathOf(ctx, pts, closed = true) {
+export function pathOf(ctx, pts, closed = true) {
   ctx.beginPath();
   pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
   if (closed) ctx.closePath();
 }
-function ellipsePts(c, rx, ry, n = 32, rot = 0) {
+export function ellipsePts(c, rx, ry, n = 32, rot = 0) {
   const out = [];
   for (let i = 0; i < n; i++) {
     const t = (i / n) * Math.PI * 2;
@@ -35,10 +35,10 @@ function ellipsePts(c, rx, ry, n = 32, rot = 0) {
   }
   return out;
 }
-const vcol = (st, c) => (st.mode === "vintage" ? mix(mix(c, "#A89070", 0.3), "#F2E6CC", 0.06) : c);
+export const vcol = (st, c) => (st.mode === "vintage" ? mix(mix(c, "#A89070", 0.3), "#F2E6CC", 0.06) : c);
 
 // ------------------------------------------------------------ igelkott
-function inside(pts, x, y) {
+export function inside(pts, x, y) {
   let c = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
     const a = pts[i], b = pts[j];

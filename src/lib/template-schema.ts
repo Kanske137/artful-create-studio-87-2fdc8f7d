@@ -776,7 +776,7 @@ export const speciesDefaultsSchema = z.object({
    *  och värde på samma rad. */
   factsStyle: z.enum(["grid", "list", "inline"]).default("grid"),
   /** Fakta som inte visas i rutorna (de syns på annat ställe i stilen). */
-  skip: z.array(z.enum(["height", "length", "wingspan", "weight", "months", "life", "habitat", "food", "winter", "color", "described", "family"])).optional(),
+  skip: z.array(z.enum(["height", "shoulder", "length", "wingspan", "weight", "months", "life", "habitat", "food", "winter", "color", "described", "family"])).optional(),
   cols: z.number().int().min(1).max(4).default(3),
   maxFacts: z.number().int().min(1).max(6).default(6),
   labelFont: z.string().min(1).default("Montserrat"),

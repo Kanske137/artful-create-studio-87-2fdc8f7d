@@ -57,7 +57,7 @@ import { raceLocaleFor, raceRenderInput, useRaceStore } from "@/stores/raceStore
 import { songDisplayTitle, songRenderInput, useSongStore } from "@/stores/songStore";
 import { moleculeDefaultsWithChoice, moleculeTextFor } from "@/lib/molecules/apply";
 import { shownSpecies } from "@/lib/nature/apply";
-import { speciesLangFor } from "@/lib/nature/species";
+import { isSpeciesId, speciesLangFor } from "@/lib/nature/species";
 import { moleculeLangFor } from "@/lib/molecules/names";
 import { useSongColorSync, useSongTextSync } from "@/lib/song/editor-actions";
 import { useBirthTextSync } from "@/lib/birth/editor-actions";
@@ -486,6 +486,28 @@ export default function EditorPage() {
       })
       .catch((err) => console.warn("[race] preselect failed", err));
   }, [config, editId, raceParam, raceTemplate, i18n.language]);
+
+  // Faktaplansch: djuplänk ?art=<id> (t.ex. från artsidor, bloggen eller Pinterest)
+  // väljer arten i stilens artlager. Kunden kan sedan byta art som vanligt.
+  const artParam = params.get("art");
+  const artDone = useRef(false);
+  useEffect(() => {
+    if (artDone.current || editId || !config || !artParam) return;
+    const id = artParam.trim().toLowerCase();
+    if (!isSpeciesId(id)) {
+      artDone.current = true;
+      return;
+    }
+    const st = useEditorStore.getState();
+    const ids = st
+      .templateLayers()
+      .filter((l) => l.type === "species" && l.defaults.customerChoices !== false)
+      .map((l) => l.id);
+    // Mallen är inte inläst än: försök igen när den finns.
+    if (!ids.length) return;
+    artDone.current = true;
+    st.setSpeciesChoice(ids, id);
+  }, [config, editId, artParam, raceTemplate]);
 
   // Låttavla: produktsidan bestämmer startläget (Låttext-tavla → låttext,
   // Vår låt → ljudvåg). Kunden kan sedan växla fritt i editorn.
