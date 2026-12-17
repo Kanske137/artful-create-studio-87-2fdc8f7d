@@ -7,7 +7,7 @@ const NAME_FONT = "Fredoka";
 const DETAIL_FONT = "Quicksand";
 
 /** Första synliga y i maskens kolumn (bokstavens överkant vid x). */
-function topAt(L, x) {
+export function topAt(L, x) {
   const g = L.mask.getContext("2d");
   const col = Math.round(x - L.x);
   if (col < 0 || col >= L.w) return null;
@@ -17,7 +17,7 @@ function topAt(L, x) {
 }
 
 /** Punkt i bokstavens nederkant närmast mitten (där ett ballongsnöre fästs). */
-function bottomAttach(mask, w, h) {
+export function bottomAttach(mask, w, h) {
   const d = mask.getContext("2d").getImageData(0, 0, w, h).data;
   for (let y = h - 1; y >= 0; y--) {
     const xs = [];
@@ -36,11 +36,11 @@ function bottomAttach(mask, w, h) {
   return { x: w / 2, y: h };
 }
 
-function detailLine(ctx, W, y, s, p, size = 0.017) {
+export function detailLine(ctx, W, y, s, p, size = 0.017) {
   text(ctx, s, W / 2, y, { font: DETAIL_FONT, weight: 600, size: W * size * 1.33, color: rgba(p.ink, 0.8), spacing: 0.22, upper: true, maxW: W * 0.8 });
 }
 
-function statsRow(ctx, W, y, p, items) {
+export function statsRow(ctx, W, y, p, items) {
   const colW = (W * 0.76) / items.length;
   const x0 = W * 0.12;
   items.forEach(([label, value], i) => {
@@ -165,7 +165,7 @@ export function d6(ctx, W, H) {
 }
 
 // ------------------------------------------------------------ 7. Namnet med egenskaper
-function roundRect(ctx, x, y, w, h, r) {
+export function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
