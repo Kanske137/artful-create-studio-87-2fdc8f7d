@@ -106,10 +106,221 @@ export const BIRDS = {
       { kind: "border", color: "#A9B0B6" },
     ],
   },
+  // ---------- Fågelplanschen (vanliga fåglar vid fågelbordet)
+  grasparv: {
+    name: "Gråsparv", latin: "Passer domesticus",
+    beak: { len: 0.1, h: 0.075, color: "#3A3836", thick: true },
+    head: { r: 0.2 }, tail: { len: 0.46, w: 0.13, color: "#6A5444" },
+    back: "#93704C", belly: "#CFCAC0", wing: "#8A6444", bar: "#F2EEE6",
+    patches: [
+      { kind: "cap", color: "#8E9196", over: true },
+      { kind: "poly", color: "#8A4E2C", over: true, pts: [[-0.33, -0.31], [-0.2, -0.36], [-0.1, -0.3], [-0.08, -0.2], [-0.15, -0.17], [-0.26, -0.25]] },
+      { kind: "cheek", color: "#E6E3DD" },
+      { kind: "poly", color: "#1E1C1A", pts: [[-0.55, -0.15], [-0.46, -0.12], [-0.4, -0.02], [-0.42, 0.1], [-0.5, 0.06], [-0.55, -0.04]] },
+      { kind: "streaks", color: "#3A2818", box: [-0.1, -0.33, 0.38, -0.15], n: 26, len: 0.08 },
+    ],
+    wingMarks: [{ kind: "streaks", color: "#3A2414", box: [-0.05, -0.18, 0.45, 0.06], n: 18, len: 0.1, w: 0.02 }],
+  },
+  pilfink: {
+    name: "Pilfink", latin: "Passer montanus",
+    beak: { len: 0.09, h: 0.07, color: "#2A2826", thick: true },
+    head: { r: 0.2 }, tail: { len: 0.44, w: 0.12, color: "#6E5442" },
+    back: "#9A7450", belly: "#D6D0C2", wing: "#8C6648", bar: "#F4F0E8", bar2: "#F4F0E8",
+    patches: [
+      { kind: "cap", color: "#8A4426", over: true },
+      { kind: "poly", color: "#8A4426", over: true, pts: [[-0.3, -0.36], [-0.16, -0.36], [-0.1, -0.28], [-0.16, -0.26], [-0.28, -0.3]] },
+      { kind: "cheek", color: "#F6F3EE" },
+      { kind: "poly", color: "#F4F1EA", light: true, alpha: 0.85, pts: [[-0.16, -0.24], [-0.08, -0.24], [-0.06, -0.12], [-0.14, -0.08], [-0.2, -0.14]] },
+      { kind: "spot", c: [-0.27, -0.12], r: 0.038, color: "#1A1816" },
+      { kind: "chin", color: "#1A1816" },
+      { kind: "streaks", color: "#3A2818", box: [-0.06, -0.33, 0.38, -0.16], n: 22, len: 0.08 },
+    ],
+    wingMarks: [{ kind: "streaks", color: "#3A2414", box: [0.05, -0.1, 0.48, 0.06], n: 14, len: 0.1, w: 0.02 }],
+  },
+  gronfink: {
+    name: "Grönfink", latin: "Chloris chloris",
+    beak: { len: 0.11, h: 0.085, color: "#D9B9A6", thick: true },
+    head: { r: 0.21 }, tail: { len: 0.42, w: 0.14, color: "#4E5A3A", edge: "#E2CC3A" },
+    back: "#748A44", belly: "#B9C75A", wing: "#7D8A84", bar: null,
+    patches: [
+      { kind: "poly", color: "#8A9488", alpha: 0.55, pts: [[-0.5, -0.27], [-0.42, -0.29], [-0.36, -0.24], [-0.42, -0.19], [-0.5, -0.2]] },
+    ],
+    wingMarks: [
+      { kind: "poly", color: "#5E6A60", alpha: 0.5, pts: [[0.1, 0.0], [0.42, -0.1], [0.56, 0.0], [0.4, 0.06], [0.12, 0.12]] },
+      { kind: "poly", color: "#EAD23C", over: true, pts: [[-0.02, 0.06], [0.3, -0.03], [0.5, -0.02], [0.32, 0.03], [0.02, 0.11]] },
+    ],
+  },
+  steglits: {
+    name: "Steglits", latin: "Carduelis carduelis",
+    beak: { len: 0.13, h: 0.06, color: "#E9DCCB" },
+    head: { r: 0.2 }, tail: { len: 0.4, w: 0.13, color: "#1E1C1C", edge: "#F2EEE6" },
+    back: "#B58D66", belly: "#EFE8DC", wing: "#1E1C1C", bar: null,
+    patches: [
+      { kind: "poly", color: "#F7F5F0", light: true, pts: [[-0.46, -0.2], [-0.34, -0.26], [-0.22, -0.2], [-0.2, -0.06], [-0.32, 0.0], [-0.46, -0.06]] },
+      { kind: "cap", color: "#161414" },
+      { kind: "poly", color: "#161414", pts: [[-0.26, -0.38], [-0.13, -0.33], [-0.1, -0.18], [-0.15, -0.04], [-0.22, -0.08], [-0.2, -0.22], [-0.24, -0.3]] },
+      { kind: "poly", color: "#C8302A", over: true, pts: [[-0.56, -0.27], [-0.48, -0.36], [-0.41, -0.35], [-0.42, -0.22], [-0.45, -0.1], [-0.53, -0.07], [-0.57, -0.16]] },
+      { kind: "poly", color: "#C9A27A", alpha: 0.7, pts: [[-0.46, 0.0], [-0.28, -0.02], [-0.2, 0.08], [-0.36, 0.16], [-0.48, 0.08]] },
+    ],
+    wingMarks: [
+      { kind: "poly", color: "#F1C52E", over: true, pts: [[-0.12, -0.08], [0.16, -0.17], [0.26, -0.11], [0.0, -0.01], [-0.12, 0.0]] },
+      { kind: "dots", color: "#F4F1EA", at: [[0.2, 0.06], [0.3, 0.03], [0.4, 0.0], [0.5, -0.02]], size: 0.018 },
+    ],
+  },
+  notvacka: {
+    name: "Nötväcka", latin: "Sitta europaea",
+    shape: { tilt: 0.12, legs: 0.75, sx: 1.05 },
+    beak: { len: 0.18, h: 0.055, color: "#33363C" },
+    head: { r: 0.2 }, tail: { len: 0.28, w: 0.13, color: "#5D6E88" },
+    back: "#6F829E", belly: "#E6AE78", wing: "#6A7C96", bar: null,
+    patches: [
+      { kind: "poly", color: "#F6F2EC", light: true, pts: [[-0.54, -0.17], [-0.42, -0.2], [-0.24, -0.19], [-0.16, -0.1], [-0.26, -0.02], [-0.42, 0.0], [-0.52, -0.08]] },
+      { kind: "poly", color: "#1C1D22", pts: [[-0.56, -0.235], [-0.44, -0.265], [-0.28, -0.27], [-0.12, -0.25], [-0.11, -0.21], [-0.28, -0.215], [-0.44, -0.205], [-0.55, -0.205]] },
+      { kind: "poly", color: "#A9573A", over: true, alpha: 0.85, pts: [[0.12, 0.2], [0.34, 0.1], [0.44, 0.04], [0.38, 0.15], [0.16, 0.27]] },
+    ],
+  },
+  stjartmes: {
+    name: "Stjärtmes", latin: "Aegithalos caudatus",
+    shape: { sx: 0.78, sy: 0.92, legs: 0.6 },
+    beak: { len: 0.05, h: 0.045, color: "#1E1E1E", thick: true },
+    head: { r: 0.22 }, tail: { len: 0.9, w: 0.09, color: "#262222", edge: "#EEEAE4", angle: 0.08 },
+    back: "#2A2626", belly: "#F3EFEB", wing: "#2C2828", bar: null,
+    eyeRing: "#D9705A", eyeRingW: 0.35, eyeRingR: 1.35,
+    patches: [
+      { kind: "spot", c: [-0.34, -0.2], r: 0.225, color: "#F6F4F1", light: true },
+      { kind: "poly", color: "#D9A1A6", over: true, alpha: 0.85, pts: [[-0.08, -0.29], [0.16, -0.29], [0.3, -0.18], [0.14, -0.16], [-0.04, -0.2]] },
+      { kind: "poly", color: "#E7B9BC", over: true, alpha: 0.8, pts: [[0.04, 0.2], [0.28, 0.1], [0.4, 0.04], [0.32, 0.17], [0.1, 0.28]] },
+    ],
+    wingMarks: [{ kind: "poly", color: "#EDE8E2", light: true, alpha: 0.85, pts: [[0.2, -0.06], [0.44, -0.1], [0.5, -0.06], [0.24, -0.02]] }],
+  },
+  gardsmyg: {
+    name: "Gärdsmyg", latin: "Troglodytes troglodytes",
+    shape: { sx: 0.82, sy: 0.95, legs: 0.7, tilt: 0.22 },
+    beak: { len: 0.12, h: 0.035, color: "#4A3B30" },
+    head: { r: 0.19 }, tail: { len: 0.3, w: 0.11, color: "#6E4C30", angle: -1.15 },
+    back: "#7B5535", belly: "#C8AC8A", wing: "#70502F", bar: null,
+    patches: [
+      { kind: "poly", color: "#E8D9C0", light: true, alpha: 0.85, pts: [[-0.48, -0.275], [-0.36, -0.3], [-0.2, -0.29], [-0.2, -0.265], [-0.36, -0.275], [-0.48, -0.255]] },
+      { kind: "bars", color: "#3A2614", box: [0.0, -0.3, 0.45, 0.25], n: 46, len: 0.04, w: 0.008, alpha: 0.5 },
+    ],
+    wingMarks: [{ kind: "bars", color: "#2E1E10", box: [-0.12, -0.2, 0.55, 0.1], n: 34, len: 0.05, w: 0.009, alpha: 0.55 }],
+  },
+  sidensvans: {
+    name: "Sidensvans", latin: "Bombycilla garrulus",
+    beak: { len: 0.075, h: 0.055, color: "#1E1E1E", thick: true },
+    head: { r: 0.2 }, tail: { len: 0.42, w: 0.13, color: "#6F6A68", tip: "#F0C23C" },
+    crest: { len: 0.9, back: 1.15, color: "#D4B29C" },
+    back: "#B28F78", belly: "#C9AE98", wing: "#4A4442", bar: null,
+    patches: [
+      { kind: "poly", color: "#161414", pts: [[-0.56, -0.22], [-0.46, -0.27], [-0.36, -0.29], [-0.22, -0.33], [-0.15, -0.3], [-0.22, -0.24], [-0.36, -0.2], [-0.48, -0.18]] },
+      { kind: "chin", color: "#161414" },
+      { kind: "poly", color: "#9A4E34", over: true, alpha: 0.8, pts: [[0.18, 0.18], [0.38, 0.08], [0.44, 0.02], [0.36, 0.14], [0.2, 0.25]] },
+      { kind: "rump", color: "#9C9A9A" },
+    ],
+    wingMarks: [
+      { kind: "poly", color: "#F4F0E8", light: true, alpha: 0.9, pts: [[0.06, 0.08], [0.4, 0.0], [0.5, 0.01], [0.12, 0.11]] },
+      { kind: "poly", color: "#E9C63C", over: true, pts: [[0.16, 0.04], [0.46, -0.04], [0.56, -0.01], [0.2, 0.08]] },
+      { kind: "dots", color: "#C8282A", at: [[0.02, -0.06], [0.1, -0.08], [0.18, -0.1]], size: 0.016 },
+    ],
+  },
+  tofsmes: {
+    name: "Tofsmes", latin: "Lophophanes cristatus",
+    beak: { len: 0.07, h: 0.045, color: "#1E1E1E" },
+    head: { r: 0.205 }, tail: { len: 0.4, w: 0.12, color: "#7D6C56" },
+    crest: { len: 0.95, back: 0.35, color: "#DAD6CE", speckle: "#1E1C1A" },
+    back: "#8C7A60", belly: "#E7DCC8", wing: "#7A6A54", bar: null,
+    patches: [
+      { kind: "face", color: "#F6F4F0" },
+      { kind: "poly", color: "#161414", pts: [[-0.4, -0.238], [-0.28, -0.236], [-0.21, -0.2], [-0.205, -0.13], [-0.25, -0.085], [-0.31, -0.075], [-0.31, -0.092], [-0.26, -0.104], [-0.228, -0.14], [-0.232, -0.19], [-0.285, -0.222], [-0.4, -0.226]] },
+      { kind: "chin", color: "#161414" },
+      { kind: "collar", color: "#161414" },
+    ],
+  },
+  svartmes: {
+    name: "Svartmes", latin: "Periparus ater",
+    shape: { sx: 0.9 },
+    beak: { len: 0.08, h: 0.045, color: "#1E1E1E" },
+    head: { r: 0.215 }, tail: { len: 0.4, w: 0.12, color: "#5E636A" },
+    back: "#767C84", belly: "#E4D7C2", wing: "#666C74", bar: "#F4F1EA", bar2: "#F4F1EA",
+    patches: [
+      { kind: "cap", color: "#1A1A1A" },
+      { kind: "poly", color: "#1A1A1A", pts: [[-0.22, -0.37], [-0.12, -0.27], [-0.16, -0.06], [-0.28, -0.03], [-0.25, -0.2]] },
+      { kind: "poly", color: "#1A1A1A", pts: [[-0.55, -0.14], [-0.44, -0.1], [-0.34, -0.04], [-0.36, 0.06], [-0.46, 0.06], [-0.54, 0.0]] },
+      { kind: "cheek", color: "#F8F6F0" },
+      { kind: "poly", color: "#F8F6F0", light: true, pts: [[-0.21, -0.38], [-0.13, -0.36], [-0.11, -0.3], [-0.16, -0.27], [-0.21, -0.31]] },
+    ],
+  },
+  skata: {
+    name: "Skata", latin: "Pica pica",
+    shape: { sx: 1.08, sy: 0.98, tilt: 0.26 },
+    beak: { len: 0.14, h: 0.075, color: "#1A1A1C", thick: true },
+    head: { r: 0.19 }, tail: { len: 1.15, w: 0.12, color: "#1E2A30", gloss: "#2E6A6E" },
+    back: "#1C1C20", belly: "#1E1E22", wing: "#1C2030", bar: null, legColor: "#2A2A2C",
+    patches: [
+      { kind: "poly", color: "#F6F5F2", light: true, pts: [[-0.34, 0.06], [-0.1, 0.0], [0.18, 0.0], [0.36, 0.06], [0.34, 0.13], [0.12, 0.27], [-0.12, 0.29], [-0.3, 0.18]] },
+    ],
+    wingMarks: [
+      { kind: "poly", color: "#F6F5F2", light: true, pts: [[-0.14, -0.17], [0.08, -0.22], [0.2, -0.18], [0.06, -0.12], [-0.1, -0.1]] },
+      { kind: "poly", color: "#3A5A9A", over: true, alpha: 0.5, pts: [[0.12, 0.04], [0.42, -0.06], [0.54, 0.0], [0.38, 0.05], [0.14, 0.1]] },
+    ],
+  },
+  gulsparv: {
+    name: "Gulsparv", latin: "Emberiza citrinella",
+    shape: { sx: 1.05, sy: 0.96 },
+    beak: { len: 0.1, h: 0.065, color: "#8A96A2", thick: true },
+    head: { r: 0.195 }, tail: { len: 0.55, w: 0.12, color: "#5A4836" },
+    back: "#9B7147", belly: "#EFD33A", wing: "#8A6542", bar: null,
+    patches: [
+      { kind: "spot", c: [-0.34, -0.2], r: 0.2, color: "#F1D63A", light: true },
+      { kind: "poly", color: "#7E7A3A", alpha: 0.7, pts: [[-0.44, -0.34], [-0.3, -0.39], [-0.18, -0.34], [-0.2, -0.31], [-0.31, -0.35], [-0.43, -0.31]] },
+      { kind: "poly", color: "#7E7A3A", alpha: 0.6, pts: [[-0.36, -0.17], [-0.22, -0.18], [-0.18, -0.11], [-0.22, -0.1], [-0.25, -0.15], [-0.36, -0.15]] },
+      { kind: "rump", color: "#B0623A" },
+      { kind: "streaks", color: "#4A2E1C", box: [-0.1, -0.33, 0.4, -0.12], n: 22, len: 0.08 },
+      { kind: "streaks", color: "#B2643C", box: [-0.4, 0.02, 0.2, 0.24], n: 14, len: 0.07, alpha: 0.5 },
+    ],
+    wingMarks: [{ kind: "streaks", color: "#3A2414", box: [-0.05, -0.18, 0.45, 0.06], n: 16, len: 0.1, w: 0.02 }],
+  },
+  stare: {
+    name: "Stare", latin: "Sturnus vulgaris",
+    shape: { tilt: 0.22, legs: 0.95 },
+    beak: { len: 0.19, h: 0.055, color: "#E5BE3A" },
+    head: { r: 0.185 }, tail: { len: 0.3, w: 0.13, color: "#2A2826" },
+    back: "#26262C", belly: "#2A2830", wing: "#33302E", bar: null, legColor: "#B87A68",
+    patches: [
+      { kind: "gloss", color: "#5E9A72" },
+      { kind: "poly", color: "#8A5A9A", over: true, alpha: 0.35, pts: [[-0.52, -0.1], [-0.38, -0.06], [-0.3, 0.08], [-0.42, 0.14], [-0.5, 0.04]] },
+      { kind: "dots", color: "#EFE6CC", box: [-0.5, -0.05, 0.4, 0.28], n: 55, size: 0.011 },
+      { kind: "dots", color: "#E6D6AA", box: [-0.15, -0.32, 0.4, -0.12], n: 25, size: 0.01 },
+    ],
+  },
+  kungsfagel: {
+    name: "Kungsfågel", latin: "Regulus regulus",
+    shape: { sx: 0.8, sy: 0.92, legs: 0.6 },
+    beak: { len: 0.06, h: 0.03, color: "#2A2A28" },
+    head: { r: 0.22 }, tail: { len: 0.36, w: 0.11, color: "#5E6A3C" },
+    back: "#8B9A55", belly: "#DCDCC2", wing: "#5F6A3E", bar: "#F3F2E8",
+    eyeR: 1.2,
+    patches: [
+      { kind: "poly", color: "#E8E8D8", light: true, alpha: 0.7, pts: [[-0.5, -0.27], [-0.38, -0.31], [-0.3, -0.27], [-0.32, -0.18], [-0.42, -0.16], [-0.5, -0.2]] },
+      { kind: "poly", color: "#1C1C1A", pts: [[-0.46, -0.37], [-0.34, -0.425], [-0.2, -0.4], [-0.12, -0.33], [-0.17, -0.315], [-0.25, -0.35], [-0.35, -0.36], [-0.45, -0.33]] },
+      { kind: "poly", color: "#F2C02E", over: true, pts: [[-0.43, -0.38], [-0.34, -0.42], [-0.22, -0.4], [-0.15, -0.35], [-0.22, -0.355], [-0.34, -0.375]] },
+    ],
+    wingMarks: [{ kind: "poly", color: "#2A2C1E", alpha: 0.8, pts: [[-0.06, -0.08], [0.16, -0.14], [0.2, -0.1], [-0.02, -0.04]] }],
+  },
 };
+
+const DEF_TILT = 0.3;
+const LEG_TOP = [V(0.02, 0.28), V(0.14, 0.26)];
+/** Kroppens proportioner skalas runt den här punkten (nära nacken). */
+const ANCHOR = V(-0.19, -0.08);
 
 /**
  * Ritar en fågel. o: { x, y (där fötterna griper kvisten), size (kroppslängd px), id, st, seed, flip }
+ *
+ * Valfritt per art: shape { sx, sy (kroppens längd och höjd), tilt (hållning),
+ * legs (benlängd) }, tail { angle (uppåt < 0), fork, tip, edge, gloss }, crest,
+ * wingMarks (fält och streck på vingen), legColor och iris. Utan dem ritas
+ * fågeln precis som tidigare.
  */
 export function drawBird(ctx, o) {
   const b = BIRDS[o.id];
@@ -118,34 +329,104 @@ export function drawBird(ctx, o) {
   const s = o.flip ? -1 : 1;
   const seed = o.seed ?? 3;
   const col = (c) => (st.mode === "vintage" ? mix(mix(c, "#A89070", 0.3), "#F2E6CC", 0.06) : c);
-  // Lokala koordinater: origo i kroppens mitt, lutning uppåt framåt.
-  const tilt = 0.3;
-  const origin = V(o.x, o.y - S * 0.5);
-  const T = (p) => {
-    const q = rot(V(p.x * s, p.y), tilt * s);
+  const sh = b.shape ?? {};
+  const sx = sh.sx ?? 1;
+  const sy = sh.sy ?? 1;
+  const tilt = sh.tilt ?? DEF_TILT;
+  const hr = b.head.r;
+  const headC = V(-0.34, -0.2);
+  // Punkter långt från huvudet skalas runt nacken; huvudet behåller sin form.
+  const M = (p) => {
+    if (sx === 1 && sy === 1) return p;
+    const d = Math.hypot(p.x - headC.x, p.y - headC.y);
+    const t = Math.max(0, Math.min(1, (d - hr * 0.9) / (hr * 1.2)));
+    const q = V(ANCHOR.x + (p.x - ANCHOR.x) * sx, ANCHOR.y + (p.y - ANCHOR.y) * sy);
+    return V(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t);
+  };
+  // Lokala koordinater: origo i kroppens mitt, lutning uppåt framåt. Benen är
+  // lika långa som förut (legs = 1) oavsett kroppens form.
+  const legLen = (0.5 - rot(LEG_TOP[0], DEF_TILT).y) * (sh.legs ?? 1);
+  const origin = V(o.x, o.y - S * (rot(M(LEG_TOP[0]), tilt).y + legLen));
+  const Tn = (m) => {
+    const q = rot(V(m.x * s, m.y), tilt * s);
     return V(origin.x + q.x * S, origin.y + q.y * S);
   };
+  const T = (p) => Tn(M(p));
   const TP = (pts) => pts.map(T);
+  const ex = { tilt, s, S, T, TP, col, headC, hr };
 
-  // ---------- stjärt (bakom)
+  // ---------- stjärt (bakom). Ritas från den skalade kroppens bakkant, i egen längd.
   const tl = b.tail;
-  const tailPts = TP([V(0.38, -0.06), V(0.38 + tl.len * 0.6, -tl.w * 0.6), V(0.38 + tl.len, -tl.w * 0.55), V(0.38 + tl.len + 0.02, 0), V(0.38 + tl.len, tl.w * 0.45), V(0.38 + tl.len * 0.6, tl.w * 0.5), V(0.36, 0.08)]);
+  const tb = M(V(0.38, 0));
+  const ta = tl.angle ?? 0;
+  const TT = (p) => Tn(add(tb, rot(V(p.x - 0.38, p.y), ta)));
+  const TTP = (pts) => pts.map(TT);
+  const end = 0.38 + tl.len;
+  const tailKeys = tl.fork
+    ? [V(0.38, -0.06), V(0.38 + tl.len * 0.6, -tl.w * 0.6), V(end + 0.02, -tl.w * 0.75), V(end - tl.len * tl.fork, 0), V(end + 0.02, tl.w * 0.65), V(0.38 + tl.len * 0.6, tl.w * 0.5), V(0.36, 0.08)]
+    : [V(0.38, -0.06), V(0.38 + tl.len * 0.6, -tl.w * 0.6), V(end, -tl.w * 0.55), V(end + 0.02, 0), V(end, tl.w * 0.45), V(0.38 + tl.len * 0.6, tl.w * 0.5), V(0.36, 0.08)];
+  const tailPts = TTP(tailKeys);
   const tail = spline(tailPts, 5, true);
   wash(ctx, tail, col(tl.color), st, seed + 1, { edge: 3, base: tailPts[0], baseR: S * 0.3, baseAlpha: 0.3 });
-  for (let k = -1; k <= 1; k++) ink(ctx, TP([V(0.45, k * 0.03), V(0.36 + tl.len, k * tl.w * 0.35)]), st, seed + 2 + k, { w: 0.5, alpha: 0.6 });
+  if (st.mode !== "line" && (tl.tip || tl.edge || tl.gloss)) {
+    ctx.save();
+    pathOf(ctx, tail);
+    ctx.clip();
+    if (tl.gloss) {
+      ctx.fillStyle = rgba(col(tl.gloss), 0.45);
+      pathOf(ctx, spline(TTP([V(0.42, -0.02), V(0.38 + tl.len * 0.7, -tl.w * 0.3), V(end, -tl.w * 0.15), V(0.38 + tl.len * 0.7, tl.w * 0.15), V(0.42, 0.03)]), 5, true));
+      ctx.fill();
+    }
+    if (tl.edge) {
+      ctx.fillStyle = rgba(col(tl.edge), 0.92);
+      pathOf(ctx, spline(TTP([V(0.4, 0.05), V(0.38 + tl.len * 0.6, tl.w * 0.32), V(end, tl.w * 0.28), V(end + 0.03, tl.w * 0.6), V(0.38 + tl.len * 0.6, tl.w * 0.7), V(0.36, 0.1)]), 5, true));
+      ctx.fill();
+    }
+    if (tl.tip) {
+      ctx.fillStyle = rgba(col(tl.tip), 0.95);
+      pathOf(ctx, TTP([V(end - tl.len * 0.16, -tl.w), V(end + 0.1, -tl.w), V(end + 0.1, tl.w), V(end - tl.len * 0.16, tl.w)]));
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  for (let k = -1; k <= 1; k++) ink(ctx, TTP([V(0.45, k * 0.03), V(0.36 + tl.len, k * tl.w * 0.35)]), st, seed + 2 + k, { w: 0.5, alpha: 0.6 });
   ink(ctx, tail, st, seed + 3, { closed: true, w: 0.9 });
 
   // ---------- ben och fötter (bakom kroppen)
-  const legTop = [T(V(0.02, 0.28)), T(V(0.14, 0.26))];
+  const legCol = st.mode === "line" ? undefined : col(b.legColor ?? "#6B5A4C");
+  const legTop = LEG_TOP.map(T);
   for (const [i, lt] of legTop.entries()) {
     const foot = V(o.x + (i ? 0.06 : -0.07) * S * s, o.y);
-    ink(ctx, [lt, foot], st, seed + 10 + i, { w: 1.4, color: st.mode === "line" ? undefined : col("#6B5A4C") });
-    for (const d of [-1, 0.2, 1]) ink(ctx, [foot, V(foot.x + d * S * 0.05 * s, foot.y + S * 0.025)], st, seed + 12 + i + d, { w: 1.0, color: st.mode === "line" ? undefined : col("#6B5A4C") });
+    ink(ctx, [lt, foot], st, seed + 10 + i, { w: 1.4, color: legCol });
+    for (const d of [-1, 0.2, 1]) ink(ctx, [foot, V(foot.x + d * S * 0.05 * s, foot.y + S * 0.025)], st, seed + 12 + i + d, { w: 1.0, color: legCol });
+  }
+
+  // ---------- tofs (bakom huvudet, som sticker upp)
+  if (b.crest) {
+    const c = b.crest;
+    const at = (a, r = hr) => add(headC, V(Math.cos(a) * r, Math.sin(a) * r));
+    const tip = add(headC, V(hr * (c.back ?? 0.7), -hr * (1 + c.len)));
+    const keys = [at(-2.0), add(headC, V(-hr * 0.15 + hr * (c.back ?? 0.7) * 0.3, -hr * (1 + c.len * 0.55))), tip, add(headC, V(hr * (0.55 + (c.back ?? 0.7) * 0.35), -hr * (0.95 + c.len * 0.2))), at(-0.45)];
+    const crest = spline(TP(keys), 6, true);
+    wash(ctx, crest, col(c.color), st, seed + 5, { edge: 2, alpha: 0.9 });
+    if (c.speckle && st.mode !== "line") {
+      const r = rng(seed + 6);
+      ctx.save();
+      pathOf(ctx, crest);
+      ctx.clip();
+      ctx.fillStyle = rgba(col(c.speckle), 0.85);
+      for (let i = 0; i < 40; i++) {
+        const q = T(add(headC, V(hr * (-0.6 + r() * 2), -hr * (0.6 + r() * (c.len + 0.5)))));
+        ctx.beginPath();
+        ctx.ellipse(q.x, q.y, S * 0.016, S * 0.007, tilt * s - 0.9 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    ink(ctx, crest, st, seed + 7, { closed: true, w: 0.85 });
   }
 
   // ---------- silhuett: kropp + huvud
-  const hr = b.head.r;
-  const headC = V(-0.34, -0.2);
   const bodyKeys = [
     V(-0.18, -0.34), // nacke
     V(0.12, -0.3), V(0.36, -0.18), // rygg
@@ -157,10 +438,6 @@ export function drawBird(ctx, o) {
   const headPts = circlePts(headC, hr, 30);
   const body = spline(TP(bodyKeys), 6, true);
   const head = TP(headPts);
-  const sil = (ctxx) => {
-    pathOf(ctxx, body);
-    pathOf(ctxx, head);
-  };
   // Täck bakgrunden
   ctx.save();
   ctx.fillStyle = st.paper;
@@ -189,7 +466,7 @@ export function drawBird(ctx, o) {
     ctx.fillStyle = g;
     ctx.fillRect(origin.x - S * 1.2, origin.y - S * 1.2, S * 2.4, S * 2.4);
     // Färgfält
-    for (const p of b.patches) patch(ctx, p, T, TP, S, col, headC, hr);
+    for (const [i, p] of b.patches.entries()) patch(ctx, p, ex, seed + 50 + i);
     // Korn
     ctx.globalAlpha = 0.2;
     ctx.fillStyle = grainPattern(ctx, 13, st.scale);
@@ -199,21 +476,20 @@ export function drawBird(ctx, o) {
   // Konturen: kroppen och huvudets övre båge (inte där de möts)
   ink(ctx, body, st, seed + 20, { closed: true, w: 1.0 });
   const headArc = TP(circlePts(headC, hr, 40).filter((p) => !(p.x > headC.x + hr * 0.2 && p.y > headC.y - hr * 0.1)));
-  // Rita om huvudet ovanpå så att halsen inte syns som en linje
-  if (st.mode !== "line") {
-    ctx.save();
-    pathOf(ctx, head);
-    ctx.clip();
-    ctx.globalCompositeOperation = "multiply";
-    const capPatch = b.patches.find((p) => p.kind === "cap");
-    ctx.restore();
-  }
   ink(ctx, headArc.slice(0, -1), st, seed + 21, { w: 1.0 });
 
   // ---------- vinge
   const wingKeys = [V(-0.16, -0.18), V(0.1, -0.24), V(0.42, -0.12), V(0.56, 0.0), V(0.4, 0.06), V(0.12, 0.12), V(-0.12, 0.08)];
   const wing = spline(TP(wingKeys), 6, true);
   wash(ctx, wing, col(b.wing), st, seed + 30, { edge: 4, base: T(V(-0.1, -0.05)), baseR: S * 0.4, baseAlpha: 0.3 });
+  if (b.wingMarks && st.mode !== "line") {
+    ctx.save();
+    pathOf(ctx, wing);
+    ctx.clip();
+    ctx.globalCompositeOperation = "multiply";
+    for (const [i, p] of b.wingMarks.entries()) patch(ctx, p, ex, seed + 70 + i);
+    ctx.restore();
+  }
   // Fjädrar: korta bågar längs vingens bakkant
   for (let k = 0; k < 5; k++) {
     const x0 = 0.05 + k * 0.1;
@@ -244,29 +520,45 @@ export function drawBird(ctx, o) {
   ink(ctx, beakS, st, seed + 41, { closed: true, w: 0.85 });
   ink(ctx, TP([V(bBase.x + 0.01, bBase.y + 0.004), V(bBase.x - bk.len * 0.8, bBase.y + 0.006)]), st, seed + 42, { w: 0.5, alpha: 0.6 });
   const eye = T(V(-0.4, -0.23));
-  const er = S * 0.032;
+  const er = S * 0.032 * (b.eyeR ?? 1);
   ctx.save();
-  ctx.fillStyle = st.mode === "line" && st.lineColor ? st.lineColor : "#141210";
-  ctx.beginPath();
-  ctx.arc(eye.x, eye.y, er, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,0.9)";
-  ctx.beginPath();
-  ctx.arc(eye.x - er * 0.3 * s, eye.y - er * 0.35, er * 0.3, 0, Math.PI * 2);
-  ctx.fill();
-  if (b.eyeRing) {
-    // Koltrastens gula ögonring.
-    ctx.strokeStyle = st.mode === "line" ? st.lineColor ?? st.ink : col(b.eyeRing);
-    ctx.lineWidth = st.mode === "line" ? Math.max(1, er * 0.22) : er * 0.5;
+  if (b.iris && st.mode !== "line") {
+    // Ljus iris (kajan): ring runt en liten pupill.
+    ctx.fillStyle = col(b.iris);
     ctx.beginPath();
-    ctx.arc(eye.x, eye.y, er * 1.45, 0, Math.PI * 2);
+    ctx.arc(eye.x, eye.y, er * 1.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(20,18,16,0.6)";
+    ctx.lineWidth = Math.max(0.6, er * 0.12);
+    ctx.stroke();
+    ctx.fillStyle = "#141210";
+    ctx.beginPath();
+    ctx.arc(eye.x, eye.y, er * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = st.mode === "line" && st.lineColor ? st.lineColor : "#141210";
+    ctx.beginPath();
+    ctx.arc(eye.x, eye.y, er, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.beginPath();
+    ctx.arc(eye.x - er * 0.3 * s, eye.y - er * 0.35, er * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (b.eyeRing) {
+    // Koltrastens gula ögonring (stjärtmesens röda är smalare).
+    ctx.strokeStyle = st.mode === "line" ? st.lineColor ?? st.ink : col(b.eyeRing);
+    ctx.lineWidth = st.mode === "line" ? Math.max(1, er * 0.22) : er * (b.eyeRingW ?? 0.5);
+    ctx.beginPath();
+    ctx.arc(eye.x, eye.y, er * (b.eyeRingR ?? 1.45), 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.restore();
 }
 
-function patch(ctx, p, T, TP, S, col, headC, hr) {
-  const fill = (pts, a = 0.92) => {
+function patch(ctx, p, ex, seed) {
+  const { T, TP, S, col, headC, hr, tilt, s } = ex;
+  const fill = (pts, a = p.alpha ?? 0.92) => {
     // over: fältet målas ovanpå (blågrå hjässa på brun grund) i stället för att multipliceras.
     if (p.over) {
       ctx.save();
@@ -281,9 +573,31 @@ function patch(ctx, p, T, TP, S, col, headC, hr) {
     // Vita fält: rita med source-over så att de blir ljusa på mörk grund
     ctx.save();
     ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = rgba(col(p.color), 0.95);
+    ctx.fillStyle = rgba(col(p.color), p.alpha ?? 0.95);
     pathOf(ctx, spline(TP(pts), 6, true));
     ctx.fill();
+    ctx.restore();
+  };
+  // Streck i en ruta (x0, y0, x1, y1) i fågelns koordinater: längs kroppen
+  // (streaks, ryggens fjädrar) eller tvärs (bars, gärdsmygens vattring).
+  const strokes = (across) => {
+    const r = rng(seed);
+    const [x0, y0, x1, y1] = p.box;
+    const len = p.len ?? 0.07;
+    ctx.save();
+    ctx.strokeStyle = rgba(col(p.color), p.alpha ?? 0.6);
+    ctx.lineCap = "round";
+    ctx.lineWidth = S * (p.w ?? 0.013);
+    for (let i = 0; i < (p.n ?? 20); i++) {
+      const c = V(x0 + r() * (x1 - x0), y0 + r() * (y1 - y0));
+      const j = (r() - 0.5) * 0.25;
+      const a = across ? T(V(c.x - len * 0.15, c.y - len / 2)) : T(V(c.x - len / 2, c.y - len * j));
+      const bb = across ? T(V(c.x + len * 0.15, c.y + len / 2)) : T(V(c.x + len / 2, c.y + len * j));
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(bb.x, bb.y);
+      ctx.stroke();
+    }
     ctx.restore();
   };
   const hx = headC.x, hy = headC.y;
@@ -336,6 +650,36 @@ function patch(ctx, p, T, TP, S, col, headC, hr) {
     case "rump":
       fill([V(0.3, -0.16), V(0.44, -0.06), V(0.42, 0.02), V(0.32, -0.04)], 0.85);
       break;
+    case "poly":
+      (p.light ? lighten : fill)(p.pts.map(([x, y]) => V(x, y)));
+      break;
+    case "spot":
+      (p.light ? lighten : fill)(circlePts(V(p.c[0], p.c[1]), p.r, 16));
+      break;
+    case "streaks":
+      strokes(false);
+      break;
+    case "bars":
+      strokes(true);
+      break;
+    case "dots": {
+      // Prickar (starens vinterdräkt, sidensvansens vaxdroppar): ljusa ovanpå.
+      const r = rng(seed);
+      const [x0, y0, x1, y1] = p.box ?? [0, 0, 0, 0];
+      const at = p.at ?? Array.from({ length: p.n ?? 40 }, () => [x0 + r() * (x1 - x0), y0 + r() * (y1 - y0)]);
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = rgba(col(p.color), p.alpha ?? 0.85);
+      for (const [x, y] of at) {
+        const q = T(V(x, y));
+        const rr = S * (p.size ?? 0.012) * (0.75 + r() * 0.5);
+        ctx.beginPath();
+        ctx.ellipse(q.x, q.y, rr * 1.25, rr, tilt * s + (r() - 0.5) * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      break;
+    }
     case "border":
       fill([V(hx + hr * 0.25, hy - hr * 0.55), V(hx + hr * 0.75, hy + hr * 0.35), V(-0.12, 0.14), V(-0.16, 0.18), V(hx + hr * 0.55, hy + hr * 0.45), V(hx + hr * 0.1, hy - hr * 0.4)], 0.6);
       break;

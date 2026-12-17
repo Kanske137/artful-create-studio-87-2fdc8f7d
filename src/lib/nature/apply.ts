@@ -1,9 +1,11 @@
 // Faktaplansch: kundens artval läggs in i stilens artlager, och textlager med
 // speciesText fylls från arten ([[name]], [[latin]], [[fun]] …). Körs på samma
 // ställen som molekyltavlans val (editorns vy, tryckfilen och kundvagnen).
-import type { CatchEntry, FlowerPerson, SpeciesDefaults, TemplateLayer } from "@/lib/template-schema";
+import type { BirdEntry, CatchEntry, FlowerPerson, SpeciesDefaults, TemplateLayer } from "@/lib/template-schema";
 import type { LayerValue } from "@/stores/editorStore";
 import { catchFieldsIn, catchTextFor, type CatchField } from "./catch";
+import { birdsTextFor } from "./garden-birds";
+import { shownBirds } from "./render-birds";
 import { speciesTextFor } from "./format";
 import { flowersTextFor } from "./render-flowers";
 import { shownCatches } from "./render-catch";
@@ -170,14 +172,64 @@ export function applyCatchChoices<L extends TemplateLayer>(
   });
 }
 
+// ------------------------------------------------------------ fågelplansch
+
+export type BirdsLayer = Extract<TemplateLayer, { type: "birds" }>;
+const isBirdsLayer = (l: TemplateLayer): l is BirdsLayer => l.type === "birds";
+
+export interface BirdsState {
+  birds: BirdEntry[];
+  /** Högst så många fåglar i stilen. */
+  max: number;
+  /** Stilen visar namn och storlek per fågel (Familjen på grenen). */
+  named: boolean;
+}
+
+/** Fågelplansch: kundens fåglar (från första fågellagret med ett val), annars
+ *  mallens exempel. null om stilen saknar fågellager. */
+export function birdsState(layers: TemplateLayer[], values: Record<string, LayerValue> | undefined): BirdsState | null {
+  const all = layers.filter(isBirdsLayer);
+  const first = all[0];
+  if (!first) return null;
+  const max = Math.max(...all.map((l) => l.defaults.maxBirds));
+  const named = all.some((l) => l.defaults.layout === "branch");
+  for (const l of all) {
+    if (l.defaults.customerChoices === false) continue;
+    const v = values?.[l.id];
+    if (v && v.kind === "birds" && v.birds?.length) return { birds: v.birds, max, named };
+  }
+  return { birds: first.defaults.birds, max, named };
+}
+
+/** Kundens fåglar läggs i stilens fågellager och textlager med birdsText
+ *  fylls ([[figs]] och [[birds]] på kundens språk). */
+export function applyBirdsChoices<L extends TemplateLayer>(
+  layers: L[],
+  values: Record<string, LayerValue> | undefined,
+  lang: SpeciesLang,
+): L[] {
+  const state = birdsState(layers, values);
+  if (!state) return layers;
+  const shown = shownBirds({ birds: state.birds, maxBirds: state.max });
+  return layers.map((l) => {
+    if (isBirdsLayer(l)) {
+      return l.defaults.customerChoices === false ? l : ({ ...l, defaults: { ...l.defaults, birds: state.birds } } as L);
+    }
+    if (l.type === "text" && l.defaults.birdsText) {
+      return { ...l, defaults: { ...l.defaults, text: birdsTextFor(l.defaults.text, shown, lang) } } as L;
+    }
+    return l;
+  });
+}
+
 /** Kundens val i naturtavlorna: födelseblommornas personer, fångsttavlans
- *  fångst och faktaplanschens art. */
+ *  fångst, fågelplanschens fåglar och faktaplanschens art. */
 export function applySpeciesChoices<L extends TemplateLayer>(
   layers0: L[],
   values: Record<string, LayerValue> | undefined,
   lang: SpeciesLang,
 ): L[] {
-  const layers = applyCatchChoices(applyFlowersChoices(layers0, values, lang), values, lang);
+  const layers = applyBirdsChoices(applyCatchChoices(applyFlowersChoices(layers0, values, lang), values, lang), values, lang);
   const id = shownSpeciesId(layers, values);
   if (!id) return layers;
   const s = resolveSpecies(id);

@@ -56,9 +56,11 @@ import {
 import { raceLocaleFor, raceRenderInput, useRaceStore } from "@/stores/raceStore";
 import { songDisplayTitle, songRenderInput, useSongStore } from "@/stores/songStore";
 import { moleculeDefaultsWithChoice, moleculeTextFor } from "@/lib/molecules/apply";
-import { catchFieldsUsed, catchState, flowersPeople, shownSpecies } from "@/lib/nature/apply";
+import { birdsState, catchFieldsUsed, catchState, flowersPeople, shownSpecies } from "@/lib/nature/apply";
 import { formatDate, formatLength, formatWeight, fishName, isCatchFish } from "@/lib/nature/catch";
 import { shownCatches } from "@/lib/nature/render-catch";
+import { birdName, isGardenBird } from "@/lib/nature/garden-birds";
+import { shownBirds } from "@/lib/nature/render-birds";
 import { flowerFor } from "@/lib/nature/render-flowers";
 import { LANDSKAP } from "@/lib/nature/landskap";
 import { isSpeciesId, speciesLangFor } from "@/lib/nature/species";
@@ -557,6 +559,30 @@ export default function EditorPage() {
     st.setCatch(catchLayers.map((l) => l.id), catches, state?.angler ?? "");
   }, [config, editId, fiskParam, raceTemplate]);
 
+  // Fågelplansch: djuplänk ?fagel=<id> (t.ex. från guiden om fåglarna vid
+  // fågelbordet) sätter fågeln först på tavlan.
+  const fagelParam = params.get("fagel");
+  const fagelDone = useRef(false);
+  useEffect(() => {
+    if (fagelDone.current || editId || !config || !fagelParam) return;
+    const id = fagelParam.trim().toLowerCase();
+    if (!isGardenBird(id)) {
+      fagelDone.current = true;
+      return;
+    }
+    const st = useEditorStore.getState();
+    const layers = st.templateLayers();
+    const birdLayers = layers.filter((l) => l.type === "birds" && l.defaults.customerChoices !== false);
+    // Mallen är inte inläst än: försök igen när den finns.
+    if (!birdLayers.length) return;
+    fagelDone.current = true;
+    const birds = birdsState(layers, st.layerValues)?.birds ?? [{ species: "talgoxe" }];
+    // Finns fågeln redan flyttas den först, annars byter den första fågeln art.
+    const at = birds.findIndex((b) => b.species === id);
+    const next = at >= 0 ? [birds[at]!, ...birds.filter((_, k) => k !== at)] : birds.map((b, k) => (k === 0 ? { ...b, species: id } : b));
+    st.setBirds(birdLayers.map((l) => l.id), next);
+  }, [config, editId, fagelParam, raceTemplate]);
+
   // Låttavla: produktsidan bestämmer startläget (Låttext-tavla → låttext,
   // Vår låt → ljudvåg). Kunden kan sedan växla fritt i editorn.
   const songModeDone = useRef(false);
@@ -816,6 +842,18 @@ export default function EditorPage() {
       );
       const who = used.has("angler") ? catchInfo.angler.trim() : "";
       properties[t("cartProps.catch")] = `${who ? `${who}: ` : ""}${lines.join(" | ")}`;
+    }
+
+    // Fågelplansch: fåglarna som tavlan visar, i ordning (på grenen med namnen).
+    const birdsInfo = birdsState(catchLayersAll, layerValues);
+    if (birdsInfo) {
+      const lang = speciesLangFor(i18n.language);
+      properties[t("cartProps.birds")] = shownBirds({ birds: birdsInfo.birds, maxBirds: birdsInfo.max })
+        .map((b, i) => {
+          const who = birdsInfo.named ? b.name?.trim() : "";
+          return `${i + 1}. ${birdName(b.species, lang)}${who ? ` (${who})` : ""}`;
+        })
+        .join(", ");
     }
 
     track("add_to_cart", {

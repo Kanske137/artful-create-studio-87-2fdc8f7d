@@ -66,7 +66,8 @@
     "species": "Art",
     "flowers": "Blommor",
     "landskap": "Landskap",
-    "catch": "Fångst"
+    "catch": "Fångst",
+    "birds": "Fåglar"
   },
   "format": {
     "backgroundColor": "Bakgrundsfärg",
@@ -537,7 +538,8 @@
     "species": "Art",
     "flowers": "Födelseblommor",
     "landskap": "Landskap",
-    "catch": "Fångst"
+    "catch": "Fångst",
+    "birds": "Fåglar"
   },
   "editRestore": {
     "frameAdded": "Ramen är vald. Byt ram om du vill och tryck Uppdatera.",
@@ -808,5 +810,18 @@
     "add": "Lägg till fångst",
     "remove": "Ta bort fångst {{n}}",
     "tooMany": "Stilen visar de {{count}} första fångsterna."
+  },
+  "birds": {
+    "title": "Fåglarna på tavlan",
+    "hint": "Välj upp till {{count}} fåglar. De numreras i den ordning de står här.",
+    "hintBranch": "En fågel per person, upp till {{count}}. Fåglarna sitter i den här ordningen på grenen.",
+    "birdLabel": "Fågel {{n}}",
+    "name": "Namn",
+    "namePlaceholder": "Till exempel Anna",
+    "small": "Mindre fågel (barn)",
+    "add": "Lägg till fågel",
+    "remove": "Ta bort fågel {{n}}",
+    "up": "Flytta fågel {{n}} uppåt",
+    "tooMany": "Stilen visar de {{count}} första fåglarna."
   }
 }

@@ -66,7 +66,8 @@
     "species": "Espèce",
     "flowers": "Fleurs",
     "landskap": "Province",
-    "catch": "Prise"
+    "catch": "Prise",
+    "birds": "Oiseaux"
   },
   "format": {
     "backgroundColor": "Couleur de fond",
@@ -537,7 +538,8 @@
     "species": "Espèce",
     "flowers": "Fleurs de naissance",
     "landskap": "Province",
-    "catch": "Prise"
+    "catch": "Prise",
+    "birds": "Oiseaux"
   },
   "editRestore": {
     "frameAdded": "Le cadre est sélectionné. Choisissez-en un autre si vous le souhaitez, puis appuyez sur Mettre à jour.",
@@ -808,5 +810,18 @@
     "add": "Ajouter une prise",
     "remove": "Supprimer la prise {{n}}",
     "tooMany": "Ce style affiche les {{count}} premières prises."
+  },
+  "birds": {
+    "title": "Les oiseaux de l'affiche",
+    "hint": "Choisissez jusqu'à {{count}} oiseaux. Ils sont numérotés dans l'ordre affiché ici.",
+    "hintBranch": "Un oiseau par personne, jusqu'à {{count}}. Les oiseaux se posent sur la branche dans cet ordre.",
+    "birdLabel": "Oiseau {{n}}",
+    "name": "Prénom",
+    "namePlaceholder": "Par exemple Anna",
+    "small": "Oiseau plus petit (enfant)",
+    "add": "Ajouter un oiseau",
+    "remove": "Retirer l'oiseau {{n}}",
+    "up": "Monter l'oiseau {{n}}",
+    "tooMany": "Ce style affiche les {{count}} premiers oiseaux."
   }
 }

@@ -66,7 +66,8 @@
     "species": "Art",
     "flowers": "Blumen",
     "landskap": "Provinz",
-    "catch": "Fang"
+    "catch": "Fang",
+    "birds": "Vögel"
   },
   "format": {
     "backgroundColor": "Hintergrundfarbe",
@@ -537,7 +538,8 @@
     "species": "Art",
     "flowers": "Geburtsblumen",
     "landskap": "Provinz",
-    "catch": "Fang"
+    "catch": "Fang",
+    "birds": "Vögel"
   },
   "editRestore": {
     "frameAdded": "Der Rahmen ist ausgewählt. Wähle bei Bedarf einen anderen und tippe auf Aktualisieren.",
@@ -808,5 +810,18 @@
     "add": "Fang hinzufügen",
     "remove": "Fang {{n}} entfernen",
     "tooMany": "Dieser Stil zeigt die ersten {{count}} Fänge."
+  },
+  "birds": {
+    "title": "Die Vögel auf dem Poster",
+    "hint": "Wähle bis zu {{count}} Vögel. Sie werden in der Reihenfolge nummeriert, in der sie hier stehen.",
+    "hintBranch": "Ein Vogel pro Person, bis zu {{count}}. Die Vögel sitzen in dieser Reihenfolge auf dem Ast.",
+    "birdLabel": "Vogel {{n}}",
+    "name": "Name",
+    "namePlaceholder": "Zum Beispiel Anna",
+    "small": "Kleinerer Vogel (Kind)",
+    "add": "Vogel hinzufügen",
+    "remove": "Vogel {{n}} entfernen",
+    "up": "Vogel {{n}} nach oben",
+    "tooMany": "Dieser Stil zeigt die ersten {{count}} Vögel."
   }
 }

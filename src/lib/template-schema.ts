@@ -366,6 +366,10 @@ export const textDefaultsSchema = z.object({
    *  [[length]], [[date]], [[daymonth]], [[year]] och [[place]]. Lagret ska
    *  vara innehållslåst (kunden fyller i fångsten i panelen "Fångst"). */
   catchText: z.boolean().optional(),
+  /** Fågelplansch: texten är ett mönster som fylls från kundens fåglar —
+   *  [[figs]] (figurernas nummer, "1–4") och [[birds]] ("talgoxe, blåmes och
+   *  domherre"). Lagret ska vara innehållslåst om det bara består av mönstret. */
+  birdsText: z.boolean().optional(),
   /** Lodrät placering i lagret. Utelämnad ⇒ mitten (tidigare beteende).
    *  "top" behövs för rubriker vars radantal varierar (ett eller två rader). */
   valign: z.enum(["top", "middle", "bottom"]).optional(),
@@ -921,6 +925,54 @@ export const catchDefaultsSchema = z.object({
 });
 export type CatchDefaults = z.infer<typeof catchDefaultsSchema>;
 
+/** Fågelplansch: en fågel. Namn och storlek används på grenen (Familjen på grenen). */
+export const birdEntrySchema = z.object({
+  /** Fågelns id i src/lib/nature/garden-birds.ts (talgoxe, blames …). */
+  species: z.string().min(1).max(40).default("talgoxe"),
+  /** Personens namn under fågeln på grenen. */
+  name: z.string().max(40).optional(),
+  /** Mindre fågel (ett barn) på grenen. */
+  small: z.boolean().optional(),
+});
+export type BirdEntry = z.infer<typeof birdEntrySchema>;
+
+/** Fågelplansch: kundens fåglar ritade i kod (akvarell och tusch). Kunden
+ *  väljer fåglarna i panelen "Fåglar"; alla fågellager i stilen visar samma
+ *  fåglar och textlager med birdsText fylls från dem. */
+export const birdsDefaultsSchema = z.object({
+  /** house: fåglarna på var sin kvist med nummer och en förklaring under.
+   *  branch: fåglarna på samma gren med namn under varje. plate: skolplansch
+   *  med nummer, namn och latin under varje fågel. */
+  layout: z.enum(["house", "branch", "plate"]).default("house"),
+  mode: z.enum(["color", "line", "vintage"]).default("color"),
+  /** Mallens exempel (kunden ändrar i panelen). */
+  birds: z.array(birdEntrySchema).min(1).max(8).default([{ species: "talgoxe" }, { species: "blames" }, { species: "domherre" }, { species: "rodhake" }]),
+  /** Högst så många fåglar i stilen. */
+  maxBirds: z.number().int().min(1).max(8).default(6),
+  paper: hexColorSchema.default("#FBF8F2"),
+  /** Namnen och siffrorna. */
+  ink: hexColorSchema.default("#33302C"),
+  /** Latin, fågelns namn på grenen och linjen över förklaringen. */
+  soft: hexColorSchema.default("#77706A"),
+  /** Linjeteckningens tusch (bara mode line). */
+  lineColor: hexColorSchema.optional(),
+  /** Kvistarnas färg. */
+  twig: hexColorSchema.default("#6B5A4C"),
+  nameFont: z.string().min(1).default("Cormorant Garamond"),
+  nameWeight: z.number().int().min(100).max(900).default(500),
+  nameItalic: z.boolean().default(true),
+  labelFont: z.string().min(1).default("Montserrat"),
+  labelWeight: z.number().int().min(100).max(900).default(500),
+  labelItalic: z.boolean().default(false),
+  /** Storlekar i pt på en A4-stor tavla (som textlagren). */
+  namePt: z.number().positive().max(120).default(19.8),
+  labelPt: z.number().positive().max(60).default(7.3),
+  /** Nummer vid fåglarna (förklaringen och skolplanschen). */
+  numbers: z.boolean().default(true),
+  customerChoices: z.boolean().default(true),
+});
+export type BirdsDefaults = z.infer<typeof birdsDefaultsSchema>;
+
 // ---------- flödesgrupper (valfria fält utan hål) ----------
 // En lodrät stapel av lager inom ett område. Dolda (eller borttagna) lager
 // hoppas över och lagren under flyttar upp; `grow`-lager (t.ex. kartan) tar
@@ -1054,6 +1106,11 @@ export const catchLayerSchema = layerBase.extend({
   defaults: catchDefaultsSchema,
 });
 
+export const birdsLayerSchema = layerBase.extend({
+  type: z.literal("birds"),
+  defaults: birdsDefaultsSchema,
+});
+
 export const layerSchema = z.discriminatedUnion("type", [
   mapLayerSchema,
   imageLayerSchema,
@@ -1077,6 +1134,7 @@ export const layerSchema = z.discriminatedUnion("type", [
   speciesLayerSchema,
   flowersLayerSchema,
   catchLayerSchema,
+  birdsLayerSchema,
 ]);
 export type TemplateLayer = z.infer<typeof layerSchema>;
 export type LayerType = TemplateLayer["type"];

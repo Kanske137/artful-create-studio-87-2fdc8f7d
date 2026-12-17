@@ -66,7 +66,8 @@
     "species": "Laji",
     "flowers": "Kukat",
     "landskap": "Maakunta",
-    "catch": "Saalis"
+    "catch": "Saalis",
+    "birds": "Linnut"
   },
   "format": {
     "backgroundColor": "Taustaväri",
@@ -537,7 +538,8 @@
     "species": "Laji",
     "flowers": "Syntymäkukat",
     "landskap": "Maakunta",
-    "catch": "Saalis"
+    "catch": "Saalis",
+    "birds": "Linnut"
   },
   "editRestore": {
     "frameAdded": "Kehys on valittu. Vaihda kehys halutessasi ja paina Päivitä.",
@@ -808,5 +810,18 @@
     "add": "Lisää saalis",
     "remove": "Poista saalis {{n}}",
     "tooMany": "Tyyli näyttää {{count}} ensimmäistä saalista."
+  },
+  "birds": {
+    "title": "Taulun linnut",
+    "hint": "Valitse enintään {{count}} lintua. Ne numeroidaan tässä näkyvässä järjestyksessä.",
+    "hintBranch": "Yksi lintu jokaiselle, enintään {{count}}. Linnut istuvat oksalla tässä järjestyksessä.",
+    "birdLabel": "Lintu {{n}}",
+    "name": "Nimi",
+    "namePlaceholder": "Esimerkiksi Anna",
+    "small": "Pienempi lintu (lapsi)",
+    "add": "Lisää lintu",
+    "remove": "Poista lintu {{n}}",
+    "up": "Siirrä lintua {{n}} ylöspäin",
+    "tooMany": "Tämä tyyli näyttää ensimmäiset {{count}} lintua."
   }
 }

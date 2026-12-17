@@ -43,6 +43,7 @@ const typeLabel: Record<TemplateLayer["type"], string> = {
   species: "Art",
   flowers: "Födelseblommor",
   catch: "Fångst",
+  birds: "Fåglar",
 };
 
 export default function LayerList({

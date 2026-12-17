@@ -3,7 +3,7 @@ import { create } from "zustand";
 import type { Orientation, ProductConfig } from "@/lib/product-config";
 import { getEffectiveSizes } from "@/lib/product-config";
 import type { DesignSource } from "@/lib/print-pipeline";
-import type { CatchEntry, FlowerPerson, ProductOptions, Template, TemplateLayer } from "@/lib/template-schema";
+import type { BirdEntry, CatchEntry, FlowerPerson, ProductOptions, Template, TemplateLayer } from "@/lib/template-schema";
 import { getActiveLayoutBlock, getAllLayouts } from "@/lib/template-schema";
 import { applyFlowLayout } from "@/lib/flow-layout";
 import type { Bounds } from "@/lib/race/types";
@@ -191,6 +191,13 @@ export interface CatchLayerValue {
   angler?: string;
 }
 
+/** Fågelplansch: kundens fåglar (och på grenen namn och storlek). Sätts på
+ *  alla fågellager i stilen; utelämnade ⇒ mallens exempel. */
+export interface BirdsLayerValue {
+  kind: "birds";
+  birds?: BirdEntry[];
+}
+
 export interface MoleculeLayerValue {
   kind: "molecule";
   molecule?: string;
@@ -208,7 +215,8 @@ export type LayerValue =
   | MoleculeLayerValue
   | SpeciesLayerValue
   | FlowersLayerValue
-  | CatchLayerValue;
+  | CatchLayerValue
+  | BirdsLayerValue;
 
 /** Per-aiPhoto-layer customer state. The customer's selfie/pet photo lives
  *  here keyed by layer id, so multiple aiPhoto layers in one template are
@@ -435,6 +443,8 @@ export interface EditorState {
   setFlowersPeople: (ids: string[], people: FlowerPerson[]) => void;
   /** Fångsttavla: kundens fångster och namn på alla fångstlager i stilen. */
   setCatch: (ids: string[], catches: CatchEntry[], angler: string) => void;
+  /** Fågelplansch: kundens fåglar på alla fågellager i stilen. */
+  setBirds: (ids: string[], birds: BirdEntry[]) => void;
 
   // ---------- map icons (customer-placeable) ----------
   /** Transient: when set, clicking on a map layer drops this icon at the
@@ -1298,6 +1308,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         if (newLayer?.type === "catch") layerValues[newId] = oldVal;
         continue;
       }
+      if (oldVal.kind === "birds") {
+        // Fågelplansch: fåglarna följer med (namn och storlek visas bara på grenen).
+        if (newLayer?.type === "birds") layerValues[newId] = oldVal;
+        continue;
+      }
       if (oldVal.kind === "species") {
         // Faktaplansch: vald art följer med (stilar som bara tar växter visar
         // sin egen art tills kunden väljer en växt).
@@ -1910,6 +1925,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const state = get();
     const next = { ...state.layerValues };
     for (const id of ids) next[id] = { kind: "catch", catches: catches.map((c) => ({ ...c })), angler };
+    set({ layerValues: next });
+  },
+  setBirds: (ids, birds) => {
+    const state = get();
+    const next = { ...state.layerValues };
+    for (const id of ids) next[id] = { kind: "birds", birds: birds.map((b) => ({ ...b })) };
     set({ layerValues: next });
   },
   setFlowersPeople: (ids, people) => {

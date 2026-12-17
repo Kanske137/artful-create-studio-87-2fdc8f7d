@@ -10,6 +10,7 @@ import {
   speciesDefaultsSchema,
   flowersDefaultsSchema,
   catchDefaultsSchema,
+  birdsDefaultsSchema,
   type LayerType,
   type TemplateLayer,
 } from "@/lib/template-schema";
@@ -669,6 +670,20 @@ export function createLayer(type: LayerType, existing: TemplateLayer[]): Templat
         name: `Fångst ${countOfType(existing, "catch") + 1}`,
         defaults: catchDefaultsSchema.parse({}),
         // Kunden fyller i fångsten i fångstpanelen.
+        locks: defaultLocks({ content: true, visibility: true }),
+      };
+    case "birds":
+      return {
+        ...base,
+        xPct: 8,
+        yPct: 22,
+        wPct: 84,
+        hPct: 62,
+        zIndex: 1,
+        type: "birds",
+        name: `Fåglar ${countOfType(existing, "birds") + 1}`,
+        defaults: birdsDefaultsSchema.parse({}),
+        // Kunden väljer fåglarna i fågelpanelen.
         locks: defaultLocks({ content: true, visibility: true }),
       };
     case "molecule":

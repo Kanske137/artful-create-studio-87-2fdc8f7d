@@ -66,7 +66,8 @@
     "species": "Art",
     "flowers": "Blomster",
     "landskap": "Landskab",
-    "catch": "Fangst"
+    "catch": "Fangst",
+    "birds": "Fugle"
   },
   "format": {
     "backgroundColor": "Baggrundsfarve",
@@ -537,7 +538,8 @@
     "species": "Art",
     "flowers": "Fødselsblomster",
     "landskap": "Landskab",
-    "catch": "Fangst"
+    "catch": "Fangst",
+    "birds": "Fugle"
   },
   "editRestore": {
     "frameAdded": "Rammen er valgt. Skift ramme, hvis du vil, og tryk Opdater.",
@@ -808,5 +810,18 @@
     "add": "Tilføj fangst",
     "remove": "Fjern fangst {{n}}",
     "tooMany": "Stilarten viser de første {{count}} fangster."
+  },
+  "birds": {
+    "title": "Fuglene på plakaten",
+    "hint": "Vælg op til {{count}} fugle. De nummereres i den rækkefølge, de står her.",
+    "hintBranch": "Én fugl pr. person, op til {{count}}. Fuglene sidder på grenen i denne rækkefølge.",
+    "birdLabel": "Fugl {{n}}",
+    "name": "Navn",
+    "namePlaceholder": "For eksempel Anna",
+    "small": "Mindre fugl (barn)",
+    "add": "Tilføj fugl",
+    "remove": "Fjern fugl {{n}}",
+    "up": "Flyt fugl {{n}} op",
+    "tooMany": "Stilen viser de første {{count}} fugle."
   }
 }

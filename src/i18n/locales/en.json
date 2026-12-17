@@ -66,7 +66,8 @@
     "species": "Species",
     "flowers": "Flowers",
     "landskap": "Province",
-    "catch": "Catch"
+    "catch": "Catch",
+    "birds": "Birds"
   },
   "format": {
     "backgroundColor": "Background colour",
@@ -537,7 +538,8 @@
     "species": "Species",
     "flowers": "Birth flowers",
     "landskap": "Province",
-    "catch": "Catch"
+    "catch": "Catch",
+    "birds": "Birds"
   },
   "editRestore": {
     "frameAdded": "The frame is selected. Pick another frame if you like and press Update.",
@@ -808,5 +810,18 @@
     "add": "Add a catch",
     "remove": "Remove catch {{n}}",
     "tooMany": "This style shows the first {{count}} catches."
+  },
+  "birds": {
+    "title": "The birds on the print",
+    "hint": "Choose up to {{count}} birds. They are numbered in the order shown here.",
+    "hintBranch": "One bird per person, up to {{count}}. The birds sit on the branch in this order.",
+    "birdLabel": "Bird {{n}}",
+    "name": "Name",
+    "namePlaceholder": "For example Anna",
+    "small": "Smaller bird (child)",
+    "add": "Add a bird",
+    "remove": "Remove bird {{n}}",
+    "up": "Move bird {{n}} up",
+    "tooMany": "This style shows the first {{count}} birds."
   }
 }

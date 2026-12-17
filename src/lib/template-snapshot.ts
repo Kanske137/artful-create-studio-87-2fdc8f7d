@@ -57,6 +57,7 @@ import { applySpeciesChoices } from "./nature/apply";
 import { drawSpeciesLayer, ensureSpeciesFonts } from "./nature/render-species";
 import { drawFlowersLayer, ensureFlowersFonts } from "./nature/render-flowers";
 import { drawCatchLayer, ensureCatchFonts } from "./nature/render-catch";
+import { drawBirdsLayer, ensureBirdsFonts } from "./nature/render-birds";
 import { speciesLangFor } from "./nature/species";
 import { drawBackdrop } from "./elements/render-backdrop";
 import { drawSplits } from "./race/render-splits";
@@ -1392,6 +1393,11 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
       await ensureCatchFonts(layer.defaults);
       const shortPx = Math.min(frontPxW, frontPxH);
       drawClipped(ctx, rect, () => drawCatchLayer(ctx, rect, layer.defaults, { lang: speciesLangFor(input.locale ?? "sv"), shortPx }));
+    } else if (layer.type === "birds") {
+      // Fågelplansch: samma ritning som editorns BirdsLayerView.
+      await ensureBirdsFonts(layer.defaults);
+      const shortPx = Math.min(frontPxW, frontPxH);
+      drawClipped(ctx, rect, () => drawBirdsLayer(ctx, rect, layer.defaults, { lang: speciesLangFor(input.locale ?? "sv"), shortPx }));
     } else if (layer.type === "kids") {
       // Barntavlor: samma ritning som editorns KidsLayerView.
       const src = kidsSourceTexts(layer, layers, input.layerValues);
