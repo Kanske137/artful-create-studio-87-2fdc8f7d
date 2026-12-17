@@ -14,6 +14,7 @@ import { ElementsLayerView } from "@/components/editor/layers/ElementsLayerView"
 import { KidsLayerView } from "@/components/editor/layers/KidsLayerView";
 import { MoleculeLayerView } from "@/components/editor/layers/MoleculeLayerView";
 import { SpeciesLayerView } from "@/components/editor/layers/SpeciesLayerView";
+import { FlowersLayerView } from "@/components/editor/layers/FlowersLayerView";
 import { kidsSourceTexts } from "@/lib/kids/render-kids";
 import { elementsSourceText } from "@/lib/elements/render-elements";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -204,6 +205,8 @@ export default function LayerCanvas({
         return <MoleculeLayerView layer={layer} />;
       case "species":
         return <SpeciesLayerView layer={layer} lang="sv" canvasShortPx={Math.min(size.w, size.h)} />;
+      case "flowers":
+        return <FlowersLayerView layer={layer} lang="sv" canvasShortPx={Math.min(size.w, size.h)} />;
       case "elements":
         return (
           <ElementsLayerView

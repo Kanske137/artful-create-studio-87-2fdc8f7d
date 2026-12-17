@@ -63,7 +63,8 @@
     "birthPose": "Position",
     "kids": "Animal et couleur",
     "molecule": "Molécule",
-    "species": "Espèce"
+    "species": "Espèce",
+    "flowers": "Fleurs"
   },
   "format": {
     "backgroundColor": "Couleur de fond",
@@ -531,7 +532,8 @@
     "song": "Chanson",
     "molecule": "Molécule",
     "element": "Élément",
-    "species": "Espèce"
+    "species": "Espèce",
+    "flowers": "Fleurs de naissance"
   },
   "editRestore": {
     "frameAdded": "Le cadre est sélectionné. Choisissez-en un autre si vous le souhaitez, puis appuyez sur Mettre à jour.",
@@ -765,5 +767,18 @@
       "mammal": "Mammifères",
       "insect": "Insectes"
     }
+  },
+  "flowers": {
+    "title": "Vos fleurs de naissance",
+    "titleOne": "Fleur de naissance",
+    "hint": "Écrivez les prénoms et choisissez le mois de naissance. Chaque mois a sa fleur.",
+    "hintOne": "Écrivez le prénom et choisissez le mois de naissance.",
+    "namePlaceholder": "Prénom",
+    "nameLabel": "Prénom {{n}}",
+    "monthLabel": "Mois de naissance {{n}}",
+    "remove": "Retirer la personne {{n}}",
+    "add": "Ajouter une personne",
+    "max": "Ce style accueille {{count}} fleurs.",
+    "tooMany": "Ce style affiche les {{count}} premières. Changez de style pour les afficher toutes."
   }
 }

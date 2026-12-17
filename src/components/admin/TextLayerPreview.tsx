@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { moleculeTextFor } from "@/lib/molecules/apply";
 import { moleculeLangFor } from "@/lib/molecules/names";
 import { speciesTextFor } from "@/lib/nature/format";
+import { flowersTextFor } from "@/lib/nature/render-flowers";
 import { resolveSpecies, speciesLangFor } from "@/lib/nature/species";
 
 type TextLayer = Extract<TemplateLayer, { type: "text" }>;
@@ -68,12 +69,16 @@ export default function TextLayerPreview({
   const molecule = raw.moleculeText ? allLayers?.find((l) => l.type === "molecule") : undefined;
   // Faktaplansch: visa artens namn, fakta … i stället för [[name]] … på samma sätt.
   const speciesLayer = raw.speciesText ? allLayers?.find((l) => l.type === "species") : undefined;
+  // Födelseblommor: visa mallens exempelnamn i stället för [[names]] ….
+  const flowersLayer = raw.flowersText ? allLayers?.find((l) => l.type === "flowers") : undefined;
   const d =
     molecule && molecule.type === "molecule"
       ? { ...raw, text: moleculeTextFor(raw.text, molecule.defaults, moleculeLangFor(i18n.language)) }
       : speciesLayer && speciesLayer.type === "species"
         ? { ...raw, text: speciesTextFor(raw.text, resolveSpecies(speciesLayer.defaults.species), speciesLangFor(i18n.language)) }
-        : raw;
+        : flowersLayer && flowersLayer.type === "flowers"
+          ? { ...raw, text: flowersTextFor(raw.text, flowersLayer.defaults.people.slice(0, flowersLayer.defaults.maxPeople), speciesLangFor(i18n.language)) }
+          : raw;
   const w = width ?? height;
   const shortPx = canvasShortPx && canvasShortPx > 0 ? canvasShortPx : Math.min(w, height) * 3;
   const place = pickPlaceFromMap(allLayers, d.linkedMapLayerId) ?? FALLBACK_PLACE;

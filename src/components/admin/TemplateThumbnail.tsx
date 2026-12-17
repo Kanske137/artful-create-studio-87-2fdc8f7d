@@ -15,6 +15,7 @@ import { kidsLangOf, kidsSourceTexts } from "@/lib/kids/render-kids";
 import { applyMoleculeChoices } from "@/lib/molecules/apply";
 import { moleculeLangFor } from "@/lib/molecules/names";
 import { SpeciesLayerView } from "@/components/editor/layers/SpeciesLayerView";
+import { FlowersLayerView } from "@/components/editor/layers/FlowersLayerView";
 import { applySpeciesChoices, speciesChoice } from "@/lib/nature/apply";
 import { speciesLangFor } from "@/lib/nature/species";
 import { elementsSourceText } from "@/lib/elements/render-elements";
@@ -120,6 +121,9 @@ export default function TemplateThumbnail({
   // Faktaplansch: stilbilderna visar kundens art (samma lager-id i alla stilar).
   const speciesPick = useEditorStore((s) => (layout ? speciesChoice(layout.layers, s.layerValues) : null));
   const speciesLang = speciesLangFor(i18n.language);
+  // Födelseblommor: stilbilderna visar kundens personer (samma lager-id i alla stilar).
+  const flowersId = layout?.layers.find((l) => l.type === "flowers")?.id;
+  const flowersValue = useEditorStore((s) => (flowersId ? s.layerValues[flowersId] : undefined));
   const layers = useMemo(() => {
     if (!layout) return [];
     let base = layout.layers;
@@ -132,6 +136,9 @@ export default function TemplateThumbnail({
         : undefined;
       base = applySpeciesChoices(base, values, speciesLang);
     }
+    if (flowersId) {
+      base = applySpeciesChoices(base, flowersValue ? { [flowersId]: flowersValue } : undefined, speciesLang);
+    }
     if (isBirth) {
       const placed = placeBirthLayout(layout.layers, layout.flow, placement, birthChildren.length);
       const hidden = (id: string) => !!hiddenLayerIds[id];
@@ -140,7 +147,7 @@ export default function TemplateThumbnail({
       base = composeBirthLayers(flowed, birth, birthFrontWcm, birthFrontHcm, layout.background.color);
     }
     return [...base].sort((a, b) => a.zIndex - b.zIndex);
-  }, [layout, isBirth, placement, hiddenLayerIds, birth, birthChildren.length, birthFrontWcm, birthFrontHcm, moleculeId, moleculeValue, moleculeLang, speciesPick, speciesLang]);
+  }, [layout, isBirth, placement, hiddenLayerIds, birth, birthChildren.length, birthFrontWcm, birthFrontHcm, moleculeId, moleculeValue, moleculeLang, speciesPick, speciesLang, flowersId, flowersValue]);
 
   const containerStyle: React.CSSProperties = fill
     ? { background: layout?.background.color }
@@ -238,6 +245,13 @@ export default function TemplateThumbnail({
           return (
             <div key={layer.id} style={style}>
               <SpeciesLayerView layer={layer} lang={speciesLang} canvasShortPx={Math.min(width, height)} />
+            </div>
+          );
+        }
+        if (layer.type === "flowers") {
+          return (
+            <div key={layer.id} style={style}>
+              <FlowersLayerView layer={layer} lang={speciesLang} canvasShortPx={Math.min(width, height)} />
             </div>
           );
         }

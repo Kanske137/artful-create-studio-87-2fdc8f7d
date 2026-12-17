@@ -63,7 +63,8 @@
     "birthPose": "Stilling",
     "kids": "Dyr & farve",
     "molecule": "Molekyle",
-    "species": "Art"
+    "species": "Art",
+    "flowers": "Blomster"
   },
   "format": {
     "backgroundColor": "Baggrundsfarve",
@@ -531,7 +532,8 @@
     "song": "Sang",
     "molecule": "Molekyle",
     "element": "Grundstof",
-    "species": "Art"
+    "species": "Art",
+    "flowers": "Fødselsblomster"
   },
   "editRestore": {
     "frameAdded": "Rammen er valgt. Skift ramme, hvis du vil, og tryk Opdater.",
@@ -765,5 +767,18 @@
       "mammal": "Pattedyr",
       "insect": "Insekter"
     }
+  },
+  "flowers": {
+    "title": "Jeres fødselsblomster",
+    "titleOne": "Fødselsblomst",
+    "hint": "Skriv navnene og vælg fødselsmåned. Hver måned har sin egen blomst.",
+    "hintOne": "Skriv navnet og vælg fødselsmåned.",
+    "namePlaceholder": "Navn",
+    "nameLabel": "Navn {{n}}",
+    "monthLabel": "Fødselsmåned {{n}}",
+    "remove": "Fjern person {{n}}",
+    "add": "Tilføj person",
+    "max": "Stilen har plads til {{count}} blomster.",
+    "tooMany": "Stilen viser de første {{count}}. Skift stil for at vise alle."
   }
 }

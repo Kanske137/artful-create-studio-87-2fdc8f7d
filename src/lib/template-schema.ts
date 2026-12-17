@@ -356,6 +356,11 @@ export const textDefaultsSchema = z.object({
    *  (t.ex. "Stugans igelkott"). Har kunden valt en annan art visas den här
    *  artneutrala texten i stället, tills kunden skriver en egen rad. */
   speciesAltText: z.string().optional(),
+  /** Födelseblommor: texten är ett mönster som fylls från kundens lista —
+   *  [[names]] (Anna · Erik), [[namesand]] (Anna, Erik och Elsa), [[months]],
+   *  [[name]], [[month]] och [[flower]] (första personen). Lagret ska vara
+   *  innehållslåst (kunden skriver namnen i panelen "Blommor"). */
+  flowersText: z.boolean().optional(),
   /** Lodrät placering i lagret. Utelämnad ⇒ mitten (tidigare beteende).
    *  "top" behövs för rubriker vars radantal varierar (ett eller två rader). */
   valign: z.enum(["top", "middle", "bottom"]).optional(),
@@ -802,6 +807,58 @@ export const speciesDefaultsSchema = z.object({
 });
 export type SpeciesDefaults = z.infer<typeof speciesDefaultsSchema>;
 
+/** Födelseblommor: en person och hennes födelsemånad (månadens blomma). */
+export const flowerPersonSchema = z.object({
+  name: z.string().max(40).default(""),
+  month: z.number().int().min(1).max(12),
+});
+export type FlowerPerson = z.infer<typeof flowerPersonSchema>;
+
+/** Födelseblommor: blommorna för kundens personer, ritade i kod (akvarell och
+ *  tusch). Kunden skriver namn och väljer månad i panelen "Blommor"; alla
+ *  blomlager i stilen visar samma lista och textlager med flowersText fylls
+ *  från den. */
+export const flowersDefaultsSchema = z.object({
+  /** bouquet: bukett med rosett. vase: buketten i en vas. row: blommor på rad
+   *  med namn och månad. wreath: krans. single: en blomma. herbarium:
+   *  numrerade rutor med namn, latin och person. pressed: pressade blommor med
+   *  tejp och etiketter. */
+  layout: z.enum(["bouquet", "vase", "row", "wreath", "single", "herbarium", "pressed"]).default("bouquet"),
+  mode: z.enum(["color", "line", "vintage"]).default("color"),
+  /** Mallens exempel (kunden ändrar i panelen). */
+  people: z.array(flowerPersonSchema).min(1).max(12).default([
+    { name: "Anna", month: 6 },
+    { name: "Erik", month: 8 },
+    { name: "Elsa", month: 5 },
+  ]),
+  /** Högst så många personer (blommor) i stilen. */
+  maxPeople: z.number().int().min(1).max(12).default(8),
+  /** Papperets färg (akvarellen täcker det som ligger bakom). */
+  paper: hexColorSchema.default("#FBF8F2"),
+  /** Tusch och namn. */
+  ink: hexColorSchema.default("#3B3430"),
+  /** Månader, latinska namn och linjer. */
+  soft: hexColorSchema.default("#7A6F66"),
+  /** Linjeteckningens tusch (bara mode line). */
+  lineColor: hexColorSchema.optional(),
+  /** Buketten: rosettens färg; utelämnad ⇒ ingen rosett. */
+  ribbon: hexColorSchema.optional(),
+  /** Vasens ränder. */
+  vase: hexColorSchema.default("#5E7FB8"),
+  /** Namn och månad under blommorna (rad, herbarium och pressade blommor). */
+  labels: z.boolean().default(true),
+  nameFont: z.string().min(1).default("Cormorant Garamond"),
+  nameWeight: z.number().int().min(100).max(900).default(500),
+  nameItalic: z.boolean().default(true),
+  labelFont: z.string().min(1).default("Montserrat"),
+  labelWeight: z.number().int().min(100).max(900).default(500),
+  /** Storlekar i pt på en A4-stor tavla (som textlagren). */
+  namePt: z.number().positive().max(120).default(24),
+  labelPt: z.number().positive().max(60).default(8.6),
+  customerChoices: z.boolean().default(true),
+});
+export type FlowersDefaults = z.infer<typeof flowersDefaultsSchema>;
+
 // ---------- flödesgrupper (valfria fält utan hål) ----------
 // En lodrät stapel av lager inom ett område. Dolda (eller borttagna) lager
 // hoppas över och lagren under flyttar upp; `grow`-lager (t.ex. kartan) tar
@@ -925,6 +982,11 @@ export const speciesLayerSchema = layerBase.extend({
   defaults: speciesDefaultsSchema,
 });
 
+export const flowersLayerSchema = layerBase.extend({
+  type: z.literal("flowers"),
+  defaults: flowersDefaultsSchema,
+});
+
 export const layerSchema = z.discriminatedUnion("type", [
   mapLayerSchema,
   imageLayerSchema,
@@ -946,6 +1008,7 @@ export const layerSchema = z.discriminatedUnion("type", [
   kidsLayerSchema,
   moleculeLayerSchema,
   speciesLayerSchema,
+  flowersLayerSchema,
 ]);
 export type TemplateLayer = z.infer<typeof layerSchema>;
 export type LayerType = TemplateLayer["type"];

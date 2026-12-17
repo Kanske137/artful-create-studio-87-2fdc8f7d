@@ -23,6 +23,7 @@ import { MoleculeLayerView } from "./layers/MoleculeLayerView";
 import { applyMoleculeChoices } from "@/lib/molecules/apply";
 import { moleculeLangFor } from "@/lib/molecules/names";
 import { SpeciesLayerView } from "./layers/SpeciesLayerView";
+import { FlowersLayerView } from "./layers/FlowersLayerView";
 import { applySpeciesChoices } from "@/lib/nature/apply";
 import { speciesLangFor } from "@/lib/nature/species";
 import { applyKidsChoices, kidsLangOf, kidsSourceTexts } from "@/lib/kids/render-kids";
@@ -1306,6 +1307,14 @@ export function MapPreview({
                   canvasShortPx={frontShortPx}
                   physShortMm={Math.min(frontW, frontH) * 10}
                 />
+              </div>
+            );
+          }
+
+          if (l.type === "flowers") {
+            return (
+              <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
+                <FlowersLayerView layer={l} lang={speciesLangFor(i18n.language)} canvasShortPx={frontShortPx} />
               </div>
             );
           }

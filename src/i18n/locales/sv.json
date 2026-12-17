@@ -63,7 +63,8 @@
     "birthPose": "Pose",
     "kids": "Djur & färg",
     "molecule": "Molekyl",
-    "species": "Art"
+    "species": "Art",
+    "flowers": "Blommor"
   },
   "format": {
     "backgroundColor": "Bakgrundsfärg",
@@ -531,7 +532,8 @@
     "song": "Låt",
     "molecule": "Molekyl",
     "element": "Grundämne",
-    "species": "Art"
+    "species": "Art",
+    "flowers": "Födelseblommor"
   },
   "editRestore": {
     "frameAdded": "Ramen är vald. Byt ram om du vill och tryck Uppdatera.",
@@ -765,5 +767,18 @@
       "mammal": "Däggdjur",
       "insect": "Insekter"
     }
+  },
+  "flowers": {
+    "title": "Era födelseblommor",
+    "titleOne": "Födelseblomma",
+    "hint": "Skriv namnen och välj födelsemånad. Varje månad har sin egen blomma.",
+    "hintOne": "Skriv namnet och välj födelsemånad.",
+    "namePlaceholder": "Namn",
+    "nameLabel": "Namn {{n}}",
+    "monthLabel": "Födelsemånad {{n}}",
+    "remove": "Ta bort person {{n}}",
+    "add": "Lägg till person",
+    "max": "Stilen rymmer {{count}} blommor.",
+    "tooMany": "Stilen visar de {{count}} första. Byt stil för att visa alla."
   }
 }

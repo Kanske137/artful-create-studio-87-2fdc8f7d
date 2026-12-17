@@ -56,7 +56,9 @@ import {
 import { raceLocaleFor, raceRenderInput, useRaceStore } from "@/stores/raceStore";
 import { songDisplayTitle, songRenderInput, useSongStore } from "@/stores/songStore";
 import { moleculeDefaultsWithChoice, moleculeTextFor } from "@/lib/molecules/apply";
-import { shownSpecies } from "@/lib/nature/apply";
+import { flowersPeople, shownSpecies } from "@/lib/nature/apply";
+import { birthFlower } from "@/lib/nature/birth-flowers";
+import { monthName } from "@/lib/nature/format";
 import { isSpeciesId, speciesLangFor } from "@/lib/nature/species";
 import { moleculeLangFor } from "@/lib/molecules/names";
 import { useSongColorSync, useSongTextSync } from "@/lib/song/editor-actions";
@@ -729,6 +731,18 @@ export default function EditorPage() {
     if (species) {
       properties[t("cartProps.species")] = species.names[speciesLangFor(i18n.language)];
       properties._species = species.id;
+    }
+
+    // Födelseblommor: namn, månad och blomma för personerna som tavlan visar.
+    const flowerLayers = useEditorStore.getState().templateLayers();
+    const people = flowersPeople(flowerLayers, layerValues);
+    if (people) {
+      const max = flowerLayers.find((l) => l.type === "flowers")?.defaults;
+      const lang = speciesLangFor(i18n.language);
+      const shownList = people.slice(0, max && "maxPeople" in max ? max.maxPeople : people.length);
+      properties[t("cartProps.flowers")] = shownList
+        .map((p) => `${p.name.trim() || "–"} (${monthName(p.month, lang)}, ${birthFlower(p.month).names[lang]})`)
+        .join(", ");
     }
 
     track("add_to_cart", {

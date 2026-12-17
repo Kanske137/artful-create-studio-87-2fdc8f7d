@@ -55,6 +55,7 @@ import { moleculeLangFor } from "./molecules/names";
 import { drawMoleculeLayer, ensureMoleculeFonts } from "./molecules/render-molecule";
 import { applySpeciesChoices } from "./nature/apply";
 import { drawSpeciesLayer, ensureSpeciesFonts } from "./nature/render-species";
+import { drawFlowersLayer, ensureFlowersFonts } from "./nature/render-flowers";
 import { speciesLangFor } from "./nature/species";
 import { drawBackdrop } from "./elements/render-backdrop";
 import { drawSplits } from "./race/render-splits";
@@ -1380,6 +1381,11 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
           pxPerMm: shortPx / (Math.min(frontWcm, frontHcm) * 10),
         }),
       );
+    } else if (layer.type === "flowers") {
+      // Födelseblommor: samma ritning som editorns FlowersLayerView.
+      await ensureFlowersFonts(layer.defaults);
+      const shortPx = Math.min(frontPxW, frontPxH);
+      drawClipped(ctx, rect, () => drawFlowersLayer(ctx, rect, layer.defaults, { lang: speciesLangFor(input.locale ?? "sv"), shortPx }));
     } else if (layer.type === "kids") {
       // Barntavlor: samma ritning som editorns KidsLayerView.
       const src = kidsSourceTexts(layer, layers, input.layerValues);

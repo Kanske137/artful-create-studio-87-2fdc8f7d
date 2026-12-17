@@ -63,7 +63,8 @@
     "birthPose": "Pose",
     "kids": "Animal & colour",
     "molecule": "Molecule",
-    "species": "Species"
+    "species": "Species",
+    "flowers": "Flowers"
   },
   "format": {
     "backgroundColor": "Background colour",
@@ -531,7 +532,8 @@
     "song": "Song",
     "molecule": "Molecule",
     "element": "Element",
-    "species": "Species"
+    "species": "Species",
+    "flowers": "Birth flowers"
   },
   "editRestore": {
     "frameAdded": "The frame is selected. Pick another frame if you like and press Update.",
@@ -765,5 +767,18 @@
       "mammal": "Mammals",
       "insect": "Insects"
     }
+  },
+  "flowers": {
+    "title": "Your birth flowers",
+    "titleOne": "Birth flower",
+    "hint": "Write the names and choose each birth month. Every month has its own flower.",
+    "hintOne": "Write the name and choose the birth month.",
+    "namePlaceholder": "Name",
+    "nameLabel": "Name {{n}}",
+    "monthLabel": "Birth month {{n}}",
+    "remove": "Remove person {{n}}",
+    "add": "Add person",
+    "max": "This style fits {{count}} flowers.",
+    "tooMany": "This style shows the first {{count}}. Switch style to show everyone."
   }
 }

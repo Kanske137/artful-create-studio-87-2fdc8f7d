@@ -3,7 +3,7 @@ import { create } from "zustand";
 import type { Orientation, ProductConfig } from "@/lib/product-config";
 import { getEffectiveSizes } from "@/lib/product-config";
 import type { DesignSource } from "@/lib/print-pipeline";
-import type { ProductOptions, Template, TemplateLayer } from "@/lib/template-schema";
+import type { FlowerPerson, ProductOptions, Template, TemplateLayer } from "@/lib/template-schema";
 import { getActiveLayoutBlock, getAllLayouts } from "@/lib/template-schema";
 import { applyFlowLayout } from "@/lib/flow-layout";
 import type { Bounds } from "@/lib/race/types";
@@ -176,6 +176,13 @@ export interface SpeciesLayerValue {
   species?: string;
 }
 
+/** Födelseblommor: kundens personer (namn och födelsemånad). Sätts på alla
+ *  blomlager i stilen; utelämnad ⇒ mallens exempel. */
+export interface FlowersLayerValue {
+  kind: "flowers";
+  people?: FlowerPerson[];
+}
+
 export interface MoleculeLayerValue {
   kind: "molecule";
   molecule?: string;
@@ -191,7 +198,8 @@ export type LayerValue =
   | StarmapLayerValue
   | KidsLayerValue
   | MoleculeLayerValue
-  | SpeciesLayerValue;
+  | SpeciesLayerValue
+  | FlowersLayerValue;
 
 /** Per-aiPhoto-layer customer state. The customer's selfie/pet photo lives
  *  here keyed by layer id, so multiple aiPhoto layers in one template are
@@ -414,6 +422,8 @@ export interface EditorState {
   setMoleculeChoice: (id: string, patch: Partial<Omit<MoleculeLayerValue, "kind">>) => void;
   /** Faktaplansch: kundens art, på alla artlager i stilen. */
   setSpeciesChoice: (ids: string[], species: string) => void;
+  /** Födelseblommor: kundens personer på alla blomlager i stilen. */
+  setFlowersPeople: (ids: string[], people: FlowerPerson[]) => void;
 
   // ---------- map icons (customer-placeable) ----------
   /** Transient: when set, clicking on a map layer drops this icon at the
@@ -1267,6 +1277,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         if (newLayer?.type === "molecule") layerValues[newId] = oldVal;
         continue;
       }
+      if (oldVal.kind === "flowers") {
+        // Födelseblommor: personerna följer med (stilen visar så många den rymmer).
+        if (newLayer?.type === "flowers") layerValues[newId] = oldVal;
+        continue;
+      }
       if (oldVal.kind === "species") {
         // Faktaplansch: vald art följer med (stilar som bara tar växter visar
         // sin egen art tills kunden väljer en växt).
@@ -1873,6 +1888,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const state = get();
     const next = { ...state.layerValues };
     for (const id of ids) next[id] = { kind: "species", species };
+    set({ layerValues: next });
+  },
+  setFlowersPeople: (ids, people) => {
+    const state = get();
+    const next = { ...state.layerValues };
+    for (const id of ids) next[id] = { kind: "flowers", people: people.map((p) => ({ name: p.name, month: p.month })) };
     set({ layerValues: next });
   },
 

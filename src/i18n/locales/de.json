@@ -63,7 +63,8 @@
     "birthPose": "Pose",
     "kids": "Tier & Farbe",
     "molecule": "Molekül",
-    "species": "Art"
+    "species": "Art",
+    "flowers": "Blumen"
   },
   "format": {
     "backgroundColor": "Hintergrundfarbe",
@@ -531,7 +532,8 @@
     "song": "Song",
     "molecule": "Molekül",
     "element": "Element",
-    "species": "Art"
+    "species": "Art",
+    "flowers": "Geburtsblumen"
   },
   "editRestore": {
     "frameAdded": "Der Rahmen ist ausgewählt. Wähle bei Bedarf einen anderen und tippe auf Aktualisieren.",
@@ -765,5 +767,18 @@
       "mammal": "Säugetiere",
       "insect": "Insekten"
     }
+  },
+  "flowers": {
+    "title": "Eure Geburtsblumen",
+    "titleOne": "Geburtsblume",
+    "hint": "Schreib die Namen und wähle den Geburtsmonat. Jeder Monat hat seine eigene Blume.",
+    "hintOne": "Schreib den Namen und wähle den Geburtsmonat.",
+    "namePlaceholder": "Name",
+    "nameLabel": "Name {{n}}",
+    "monthLabel": "Geburtsmonat {{n}}",
+    "remove": "Person {{n}} entfernen",
+    "add": "Person hinzufügen",
+    "max": "In diesen Stil passen {{count}} Blumen.",
+    "tooMany": "Dieser Stil zeigt die ersten {{count}}. Wechsle den Stil, um alle zu zeigen."
   }
 }

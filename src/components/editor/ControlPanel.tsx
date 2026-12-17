@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Image as ImageIcon, Images, Sparkles, MapPin, Palette, Type, Ruler, Layers, Star, Route, PenLine, Music, Baby, Smile, Shirt, PersonStanding, PawPrint, Atom, Leaf, type LucideIcon } from "lucide-react";
+import { Image as ImageIcon, Images, Sparkles, MapPin, Palette, Type, Ruler, Layers, Star, Route, PenLine, Music, Baby, Smile, Shirt, PersonStanding, PawPrint, Atom, Leaf, Flower2, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,6 +30,7 @@ import { BirthDetailsSection, BirthLookSection, BirthOutfitSection, BirthPoseSec
 import { KidsSection } from "./KidsSection";
 import { MoleculeSection } from "./MoleculeSection";
 import { SpeciesSection } from "./SpeciesSection";
+import { FlowersSection } from "./FlowersSection";
 import { useSongStore } from "@/stores/songStore";
 import { songModeOfLayout } from "@/lib/song/products";
 import { Loader2, Search } from "lucide-react";
@@ -143,7 +144,8 @@ export type SectionId =
   | "pose"
   | "barnval"
   | "molekyl"
-  | "art";
+  | "art"
+  | "blommor";
 
 export interface SectionMeta {
   id: SectionId;
@@ -151,7 +153,7 @@ export interface SectionMeta {
   icon: LucideIcon;
 }
 
-const SECTION_ORDER: SectionId[] = ["lat", "barn", "utseende", "klader", "pose", "lopp", "loppinfo", "motiv", "lager", "bild", "forvandling", "karta", "stjarnhimmel", "stil", "molekyl", "art", "text", "barnval", "format"];
+const SECTION_ORDER: SectionId[] = ["lat", "barn", "utseende", "klader", "pose", "lopp", "loppinfo", "motiv", "lager", "bild", "forvandling", "karta", "stjarnhimmel", "stil", "molekyl", "art", "blommor", "text", "barnval", "format"];
 
 const SECTION_META: Record<SectionId, { labelKey: string; icon: LucideIcon }> = {
   motiv: { labelKey: "section.variant", icon: Images },
@@ -173,6 +175,7 @@ const SECTION_META: Record<SectionId, { labelKey: string; icon: LucideIcon }> = 
   barnval: { labelKey: "section.kids", icon: PawPrint },
   molekyl: { labelKey: "section.molecule", icon: Atom },
   art: { labelKey: "section.species", icon: Leaf },
+  blommor: { labelKey: "section.flowers", icon: Flower2 },
 };
 
 /** Computes which sections are available for the currently loaded template. */
@@ -216,6 +219,7 @@ export function useAvailableSections(): SectionMeta[] {
       barnval: layers.some((l) => l.type === "kids" && l.defaults.customerChoices !== false),
       molekyl: layers.some((l) => l.type === "molecule" && l.defaults.customerChoices !== false),
       art: layers.some((l) => l.type === "species" && l.defaults.customerChoices !== false),
+      blommor: layers.some((l) => l.type === "flowers" && l.defaults.customerChoices !== false),
       lopp: isRace,
       loppinfo: isRace,
       motiv: (template?.contentVariants?.length ?? 0) > 0,
@@ -315,6 +319,8 @@ export function ControlPanel({ configs, activeHandle, activeProductType, onProdu
       return <MoleculeSection />;
     case "art":
       return <SpeciesSection />;
+    case "blommor":
+      return <FlowersSection />;
     case "lopp":
       return <RacePickerPanel />;
     case "loppinfo":

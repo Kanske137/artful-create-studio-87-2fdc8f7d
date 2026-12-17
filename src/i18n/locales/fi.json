@@ -63,7 +63,8 @@
     "birthPose": "Asento",
     "kids": "Eläin & väri",
     "molecule": "Molekyyli",
-    "species": "Laji"
+    "species": "Laji",
+    "flowers": "Kukat"
   },
   "format": {
     "backgroundColor": "Taustaväri",
@@ -531,7 +532,8 @@
     "song": "Kappale",
     "molecule": "Molekyyli",
     "element": "Alkuaine",
-    "species": "Laji"
+    "species": "Laji",
+    "flowers": "Syntymäkukat"
   },
   "editRestore": {
     "frameAdded": "Kehys on valittu. Vaihda kehys halutessasi ja paina Päivitä.",
@@ -765,5 +767,18 @@
       "mammal": "Nisäkkäät",
       "insect": "Hyönteiset"
     }
+  },
+  "flowers": {
+    "title": "Syntymäkukkanne",
+    "titleOne": "Syntymäkukka",
+    "hint": "Kirjoita nimet ja valitse syntymäkuukausi. Jokaisella kuukaudella on oma kukkansa.",
+    "hintOne": "Kirjoita nimi ja valitse syntymäkuukausi.",
+    "namePlaceholder": "Nimi",
+    "nameLabel": "Nimi {{n}}",
+    "monthLabel": "Syntymäkuukausi {{n}}",
+    "remove": "Poista henkilö {{n}}",
+    "add": "Lisää henkilö",
+    "max": "Tyyliin mahtuu {{count}} kukkaa.",
+    "tooMany": "Tyyli näyttää {{count}} ensimmäistä. Vaihda tyyliä, niin kaikki näkyvät."
   }
 }

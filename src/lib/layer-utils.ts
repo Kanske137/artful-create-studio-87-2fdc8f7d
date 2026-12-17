@@ -8,6 +8,7 @@
 import {
   defaultLocks,
   speciesDefaultsSchema,
+  flowersDefaultsSchema,
   type LayerType,
   type TemplateLayer,
 } from "@/lib/template-schema";
@@ -639,6 +640,20 @@ export function createLayer(type: LayerType, existing: TemplateLayer[]): Templat
         name: `Art ${countOfType(existing, "species") + 1}`,
         defaults: speciesDefaultsSchema.parse({}),
         // Kunden väljer art i artpanelen.
+        locks: defaultLocks({ content: true, visibility: true }),
+      };
+    case "flowers":
+      return {
+        ...base,
+        xPct: 10,
+        yPct: 10,
+        wPct: 80,
+        hPct: 60,
+        zIndex: 1,
+        type: "flowers",
+        name: `Blommor ${countOfType(existing, "flowers") + 1}`,
+        defaults: flowersDefaultsSchema.parse({}),
+        // Kunden skriver namn och månader i blompanelen.
         locks: defaultLocks({ content: true, visibility: true }),
       };
     case "molecule":
