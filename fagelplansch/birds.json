@@ -1,0 +1,242 @@
+[
+ {
+  "id": "talgoxe",
+  "latin": "Parus major",
+  "names": {
+   "sv": "Talgoxe",
+   "en": "Great tit",
+   "da": "Musvit",
+   "fi": "Talitiainen",
+   "de": "Kohlmeise",
+   "fr": "Mésange charbonnière"
+  }
+ },
+ {
+  "id": "blames",
+  "latin": "Cyanistes caeruleus",
+  "names": {
+   "sv": "Blåmes",
+   "en": "Blue tit",
+   "da": "Blåmejse",
+   "fi": "Sinitiainen",
+   "de": "Blaumeise",
+   "fr": "Mésange bleue"
+  }
+ },
+ {
+  "id": "domherre",
+  "latin": "Pyrrhula pyrrhula",
+  "names": {
+   "sv": "Domherre",
+   "en": "Bullfinch",
+   "da": "Dompap",
+   "fi": "Punatulkku",
+   "de": "Gimpel",
+   "fr": "Bouvreuil pivoine"
+  }
+ },
+ {
+  "id": "rodhake",
+  "latin": "Erithacus rubecula",
+  "names": {
+   "sv": "Rödhake",
+   "en": "Robin",
+   "da": "Rødhals",
+   "fi": "Punarinta",
+   "de": "Rotkehlchen",
+   "fr": "Rougegorge familier"
+  }
+ },
+ {
+  "id": "koltrast",
+  "latin": "Turdus merula",
+  "names": {
+   "sv": "Koltrast",
+   "en": "Blackbird",
+   "da": "Solsort",
+   "fi": "Mustarastas",
+   "de": "Amsel",
+   "fr": "Merle noir"
+  }
+ },
+ {
+  "id": "bofink",
+  "latin": "Fringilla coelebs",
+  "names": {
+   "sv": "Bofink",
+   "en": "Chaffinch",
+   "da": "Bogfinke",
+   "fi": "Peippo",
+   "de": "Buchfink",
+   "fr": "Pinson des arbres"
+  }
+ },
+ {
+  "id": "grasparv",
+  "latin": "Passer domesticus",
+  "names": {
+   "sv": "Gråsparv",
+   "en": "House sparrow",
+   "da": "Gråspurv",
+   "fi": "Varpunen",
+   "de": "Haussperling",
+   "fr": "Moineau domestique"
+  }
+ },
+ {
+  "id": "pilfink",
+  "latin": "Passer montanus",
+  "names": {
+   "sv": "Pilfink",
+   "en": "Tree sparrow",
+   "da": "Skovspurv",
+   "fi": "Pikkuvarpunen",
+   "de": "Feldsperling",
+   "fr": "Moineau friquet"
+  }
+ },
+ {
+  "id": "gronfink",
+  "latin": "Chloris chloris",
+  "names": {
+   "sv": "Grönfink",
+   "en": "Greenfinch",
+   "da": "Grønirisk",
+   "fi": "Viherpeippo",
+   "de": "Grünfink",
+   "fr": "Verdier d'Europe"
+  }
+ },
+ {
+  "id": "steglits",
+  "latin": "Carduelis carduelis",
+  "names": {
+   "sv": "Steglits",
+   "en": "Goldfinch",
+   "da": "Stillits",
+   "fi": "Tikli",
+   "de": "Stieglitz",
+   "fr": "Chardonneret élégant"
+  }
+ },
+ {
+  "id": "notvacka",
+  "latin": "Sitta europaea",
+  "names": {
+   "sv": "Nötväcka",
+   "en": "Nuthatch",
+   "da": "Spætmejse",
+   "fi": "Pähkinänakkeli",
+   "de": "Kleiber",
+   "fr": "Sittelle torchepot"
+  }
+ },
+ {
+  "id": "stjartmes",
+  "latin": "Aegithalos caudatus",
+  "names": {
+   "sv": "Stjärtmes",
+   "en": "Long-tailed tit",
+   "da": "Halemejse",
+   "fi": "Pyrstötiainen",
+   "de": "Schwanzmeise",
+   "fr": "Mésange à longue queue"
+  }
+ },
+ {
+  "id": "gardsmyg",
+  "latin": "Troglodytes troglodytes",
+  "names": {
+   "sv": "Gärdsmyg",
+   "en": "Wren",
+   "da": "Gærdesmutte",
+   "fi": "Peukaloinen",
+   "de": "Zaunkönig",
+   "fr": "Troglodyte mignon"
+  }
+ },
+ {
+  "id": "sidensvans",
+  "latin": "Bombycilla garrulus",
+  "names": {
+   "sv": "Sidensvans",
+   "en": "Waxwing",
+   "da": "Silkehale",
+   "fi": "Tilhi",
+   "de": "Seidenschwanz",
+   "fr": "Jaseur boréal"
+  }
+ },
+ {
+  "id": "tofsmes",
+  "latin": "Lophophanes cristatus",
+  "names": {
+   "sv": "Tofsmes",
+   "en": "Crested tit",
+   "da": "Topmejse",
+   "fi": "Töyhtötiainen",
+   "de": "Haubenmeise",
+   "fr": "Mésange huppée"
+  }
+ },
+ {
+  "id": "svartmes",
+  "latin": "Periparus ater",
+  "names": {
+   "sv": "Svartmes",
+   "en": "Coal tit",
+   "da": "Sortmejse",
+   "fi": "Kuusitiainen",
+   "de": "Tannenmeise",
+   "fr": "Mésange noire"
+  }
+ },
+ {
+  "id": "skata",
+  "latin": "Pica pica",
+  "names": {
+   "sv": "Skata",
+   "en": "Magpie",
+   "da": "Husskade",
+   "fi": "Harakka",
+   "de": "Elster",
+   "fr": "Pie bavarde"
+  }
+ },
+ {
+  "id": "gulsparv",
+  "latin": "Emberiza citrinella",
+  "names": {
+   "sv": "Gulsparv",
+   "en": "Yellowhammer",
+   "da": "Gulspurv",
+   "fi": "Keltasirkku",
+   "de": "Goldammer",
+   "fr": "Bruant jaune"
+  }
+ },
+ {
+  "id": "stare",
+  "latin": "Sturnus vulgaris",
+  "names": {
+   "sv": "Stare",
+   "en": "Starling",
+   "da": "Stær",
+   "fi": "Kottarainen",
+   "de": "Star",
+   "fr": "Étourneau sansonnet"
+  }
+ },
+ {
+  "id": "kungsfagel",
+  "latin": "Regulus regulus",
+  "names": {
+   "sv": "Kungsfågel",
+   "en": "Goldcrest",
+   "da": "Fuglekonge",
+   "fi": "Hippiäinen",
+   "de": "Wintergoldhähnchen",
+   "fr": "Roitelet huppé"
+  }
+ }
+]

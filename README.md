@@ -38,3 +38,11 @@ Fisktavla med din fångst (produkt 11117506167130, handle fisktavla), dubblerad 
 - build_pl.py: fasta priser i DK, FI, DE och FR (variants.txt, priser från faktaplansch/prices.tsv).
 - build_tr.py <locale>: översättningar med digester från Shopify (digests hämtas med translatableResourcesByIds).
 - mockup_fangst.py: produktbilderna från tryckrenderarens bilder (SEED_HIRES=1), karpen och planschen med alla tretton fiskar.
+
+## fagelplansch/
+Fågelplansch med svenska fåglar (produkt 11117586121050, handle fagelplansch), dubblerad från Faktaplanschen 17 dec 2026.
+- content.py: titel, SEO, intro, beskrivning (alla tjugo fåglar i bokstavsordning på varje språk) och fem FAQ på sv, en, da, fi, de och fr. Fåglarnas namn från editorns garden-birds.ts (dumpad till birds.json).
+- build_payloads.py faq | update <produkt-gid> <FAQ-gid x5>: FAQ-metaobjekt och productUpdate (texter, metafält, kollektioner, bilder från grenen product-images-fagel). Taggen inflyttning ger den smarta kollektionen Inflyttningspresenter.
+- build_pl.py: fasta priser i DK, FI, DE och FR (variants.txt, priser från faktaplansch/prices.tsv).
+- build_tr.py <locale>: översättningar med digester från Shopify (digests hämtas med translatableResourcesByIds).
+- mockup_fagel.py [x0 y0 sida]: produktbilderna från tryckrenderarens bilder (SEED_HIRES=1), planschen med alla tjugo fåglar och detaljbilden.
