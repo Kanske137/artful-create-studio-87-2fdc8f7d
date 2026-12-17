@@ -57,8 +57,8 @@ import { raceLocaleFor, raceRenderInput, useRaceStore } from "@/stores/raceStore
 import { songDisplayTitle, songRenderInput, useSongStore } from "@/stores/songStore";
 import { moleculeDefaultsWithChoice, moleculeTextFor } from "@/lib/molecules/apply";
 import { flowersPeople, shownSpecies } from "@/lib/nature/apply";
-import { birthFlower } from "@/lib/nature/birth-flowers";
-import { monthName } from "@/lib/nature/format";
+import { flowerFor } from "@/lib/nature/render-flowers";
+import { LANDSKAP } from "@/lib/nature/landskap";
 import { isSpeciesId, speciesLangFor } from "@/lib/nature/species";
 import { moleculeLangFor } from "@/lib/molecules/names";
 import { useSongColorSync, useSongTextSync } from "@/lib/song/editor-actions";
@@ -511,6 +511,28 @@ export default function EditorPage() {
     st.setSpeciesChoice(ids, id);
   }, [config, editId, artParam, raceTemplate]);
 
+  // Tavla med landskapsblomma: djuplänk ?landskap=<id> (t.ex. från guiden om
+  // landskapsblommor) väljer landskapet för den första personen.
+  const landskapParam = params.get("landskap");
+  const landskapDone = useRef(false);
+  useEffect(() => {
+    if (landskapDone.current || editId || !config || !landskapParam) return;
+    const id = landskapParam.trim().toLowerCase();
+    if (!LANDSKAP.some((l) => l.id === id)) {
+      landskapDone.current = true;
+      return;
+    }
+    const st = useEditorStore.getState();
+    const layers = st.templateLayers();
+    const flowerLayers = layers.filter((l) => l.type === "flowers" && l.defaults.customerChoices !== false && l.defaults.source === "region");
+    // Mallen är inte inläst än: försök igen när den finns.
+    if (!flowerLayers.length) return;
+    landskapDone.current = true;
+    const people = flowersPeople(layers, st.layerValues) ?? [];
+    const next = people.length ? people.map((p, i) => (i === 0 ? { ...p, region: id } : p)) : [{ name: "", month: 1, region: id }];
+    st.setFlowersPeople(flowerLayers.map((l) => l.id), next);
+  }, [config, editId, landskapParam, raceTemplate]);
+
   // Låttavla: produktsidan bestämmer startläget (Låttext-tavla → låttext,
   // Vår låt → ljudvåg). Kunden kan sedan växla fritt i editorn.
   const songModeDone = useRef(false);
@@ -733,15 +755,20 @@ export default function EditorPage() {
       properties._species = species.id;
     }
 
-    // Födelseblommor: namn, månad och blomma för personerna som tavlan visar.
+    // Födelseblommor och landskapsblommor: namn, månad eller landskap och
+    // blomma för personerna som tavlan visar.
     const flowerLayers = useEditorStore.getState().templateLayers();
     const people = flowersPeople(flowerLayers, layerValues);
     if (people) {
       const max = flowerLayers.find((l) => l.type === "flowers")?.defaults;
       const lang = speciesLangFor(i18n.language);
+      const region = !!max && "source" in max && max.source === "region";
       const shownList = people.slice(0, max && "maxPeople" in max ? max.maxPeople : people.length);
-      properties[t("cartProps.flowers")] = shownList
-        .map((p) => `${p.name.trim() || "–"} (${monthName(p.month, lang)}, ${birthFlower(p.month).names[lang]})`)
+      properties[t(region ? "cartProps.landskap" : "cartProps.flowers")] = shownList
+        .map((p) => {
+          const f = flowerFor(p, region ? "region" : "month", lang);
+          return p.name.trim() ? `${p.name.trim()} (${f.sub}, ${f.name})` : `${f.sub} (${f.name})`;
+        })
         .join(", ");
     }
 

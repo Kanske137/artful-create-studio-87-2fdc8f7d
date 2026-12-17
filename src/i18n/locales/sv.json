@@ -64,7 +64,8 @@
     "kids": "Djur & färg",
     "molecule": "Molekyl",
     "species": "Art",
-    "flowers": "Blommor"
+    "flowers": "Blommor",
+    "landskap": "Landskap"
   },
   "format": {
     "backgroundColor": "Bakgrundsfärg",
@@ -533,7 +534,8 @@
     "molecule": "Molekyl",
     "element": "Grundämne",
     "species": "Art",
-    "flowers": "Födelseblommor"
+    "flowers": "Födelseblommor",
+    "landskap": "Landskap"
   },
   "editRestore": {
     "frameAdded": "Ramen är vald. Byt ram om du vill och tryck Uppdatera.",
@@ -780,5 +782,12 @@
     "add": "Lägg till person",
     "max": "Stilen rymmer {{count}} blommor.",
     "tooMany": "Stilen visar de {{count}} första. Byt stil för att visa alla."
+  },
+  "landskap": {
+    "title": "Era landskap",
+    "titleOne": "Ditt landskap",
+    "hint": "Skriv namnen och välj landskap. Varje landskap har sin egen blomma.",
+    "hintOne": "Välj landskap. Blomman, djuret och fågeln följer med.",
+    "regionLabel": "Landskap {{n}}"
   }
 }

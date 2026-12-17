@@ -77,7 +77,7 @@ export default function TextLayerPreview({
       : speciesLayer && speciesLayer.type === "species"
         ? { ...raw, text: speciesTextFor(raw.text, resolveSpecies(speciesLayer.defaults.species), speciesLangFor(i18n.language)) }
         : flowersLayer && flowersLayer.type === "flowers"
-          ? { ...raw, text: flowersTextFor(raw.text, flowersLayer.defaults.people.slice(0, flowersLayer.defaults.maxPeople), speciesLangFor(i18n.language)) }
+          ? { ...raw, text: flowersTextFor(raw.text, flowersLayer.defaults.people.slice(0, flowersLayer.defaults.maxPeople), speciesLangFor(i18n.language), flowersLayer.defaults.source) }
           : raw;
   const w = width ?? height;
   const shortPx = canvasShortPx && canvasShortPx > 0 ? canvasShortPx : Math.min(w, height) * 3;

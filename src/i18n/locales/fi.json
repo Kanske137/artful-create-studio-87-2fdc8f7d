@@ -64,7 +64,8 @@
     "kids": "Eläin & väri",
     "molecule": "Molekyyli",
     "species": "Laji",
-    "flowers": "Kukat"
+    "flowers": "Kukat",
+    "landskap": "Maakunta"
   },
   "format": {
     "backgroundColor": "Taustaväri",
@@ -533,7 +534,8 @@
     "molecule": "Molekyyli",
     "element": "Alkuaine",
     "species": "Laji",
-    "flowers": "Syntymäkukat"
+    "flowers": "Syntymäkukat",
+    "landskap": "Maakunta"
   },
   "editRestore": {
     "frameAdded": "Kehys on valittu. Vaihda kehys halutessasi ja paina Päivitä.",
@@ -780,5 +782,12 @@
     "add": "Lisää henkilö",
     "max": "Tyyliin mahtuu {{count}} kukkaa.",
     "tooMany": "Tyyli näyttää {{count}} ensimmäistä. Vaihda tyyliä, niin kaikki näkyvät."
+  },
+  "landskap": {
+    "title": "Teidän maakuntanne",
+    "titleOne": "Sinun maakuntasi",
+    "hint": "Kirjoita nimet ja valitse maakunta. Jokaisella maakunnalla on oma kukkansa.",
+    "hintOne": "Valitse maakunta. Kukka, eläin ja lintu tulevat mukana.",
+    "regionLabel": "Maakunta {{n}}"
   }
 }

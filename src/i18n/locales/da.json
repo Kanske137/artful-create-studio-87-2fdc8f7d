@@ -64,7 +64,8 @@
     "kids": "Dyr & farve",
     "molecule": "Molekyle",
     "species": "Art",
-    "flowers": "Blomster"
+    "flowers": "Blomster",
+    "landskap": "Landskab"
   },
   "format": {
     "backgroundColor": "Baggrundsfarve",
@@ -533,7 +534,8 @@
     "molecule": "Molekyle",
     "element": "Grundstof",
     "species": "Art",
-    "flowers": "Fødselsblomster"
+    "flowers": "Fødselsblomster",
+    "landskap": "Landskab"
   },
   "editRestore": {
     "frameAdded": "Rammen er valgt. Skift ramme, hvis du vil, og tryk Opdater.",
@@ -780,5 +782,12 @@
     "add": "Tilføj person",
     "max": "Stilen har plads til {{count}} blomster.",
     "tooMany": "Stilen viser de første {{count}}. Skift stil for at vise alle."
+  },
+  "landskap": {
+    "title": "Jeres landskaber",
+    "titleOne": "Dit landskab",
+    "hint": "Skriv navnene, og vælg landskab. Hvert landskab har sin egen blomst.",
+    "hintOne": "Vælg landskab. Blomsten, dyret og fuglen følger med.",
+    "regionLabel": "Landskab {{n}}"
   }
 }

@@ -1,6 +1,7 @@
 // Kundpanelen för födelseblommor: skriv namnen och välj varje persons
 // födelsemånad. Varje månad har sin blomma (src/lib/nature/birth-flowers.ts),
-// och tavlan ritas om direkt.
+// och tavlan ritas om direkt. Tavla med landskapsblomma använder samma panel,
+// men kunden väljer landskap (src/lib/nature/landskap.ts) i stället för månad.
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus, X } from "lucide-react";
@@ -8,6 +9,7 @@ import { useEditorStore } from "@/stores/editorStore";
 import type { FlowerPerson } from "@/lib/template-schema";
 import { flowersPeople, type FlowersLayer } from "@/lib/nature/apply";
 import { BIRTH_FLOWERS } from "@/lib/nature/birth-flowers";
+import { LANDSKAP } from "@/lib/nature/landskap";
 import { capitalize, monthName } from "@/lib/nature/format";
 import { speciesLangFor } from "@/lib/nature/species";
 
@@ -29,20 +31,22 @@ export function FlowersSection() {
   if (!first) return null;
   const people = flowersPeople(layers, layerValues) ?? first.defaults.people;
   const max = first.defaults.maxPeople;
+  const region = first.defaults.source === "region";
+  const k = region ? "landskap" : "flowers";
   const ids = flowerLayers.map((l) => l.id);
   const save = (next: FlowerPerson[]) => setFlowersPeople(ids, next.length ? next : [{ name: "", month: 1 }]);
   const update = (i: number, patch: Partial<FlowerPerson>) => save(people.map((p, k) => (k === i ? { ...p, ...patch } : p)));
   const remove = (i: number) => save(people.filter((_, k) => k !== i));
   const addPerson = () => {
     setFocusIdx(people.length);
-    save([...people, { name: "", month: 1 }]);
+    save([...people, region ? { name: "", month: 1, region: "uppland" } : { name: "", month: 1 }]);
   };
 
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="text-sm font-medium">{t(max === 1 ? "flowers.titleOne" : "flowers.title")}</h3>
-        <p className="mt-1 text-xs text-muted-foreground">{t(max === 1 ? "flowers.hintOne" : "flowers.hint")}</p>
+        <h3 className="text-sm font-medium">{t(max === 1 ? `${k}.titleOne` : `${k}.title`)}</h3>
+        <p className="mt-1 text-xs text-muted-foreground">{t(max === 1 ? `${k}.hintOne` : `${k}.hint`)}</p>
       </div>
       <ul className="space-y-2">
         {people.map((p, i) => {
@@ -50,6 +54,7 @@ export function FlowersSection() {
           return (
             <li key={i} className={hidden ? "opacity-50" : undefined}>
               <div className="flex items-center gap-2">
+                {!(region && max === 1) && (
                 <input
                   className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm"
                   value={p.name}
@@ -59,18 +64,34 @@ export function FlowersSection() {
                   autoFocus={focusIdx === i}
                   onChange={(e) => update(i, { name: e.target.value })}
                 />
-                <select
-                  className="w-[46%] rounded-lg border border-border bg-background px-2 py-2 text-sm"
-                  value={p.month}
-                  aria-label={t("flowers.monthLabel", { n: i + 1 })}
-                  onChange={(e) => update(i, { month: Number(e.target.value) })}
-                >
-                  {BIRTH_FLOWERS.map((f) => (
-                    <option key={f.month} value={f.month}>
-                      {`${capitalize(monthName(f.month, lang), lang)} – ${f.names[lang]}`}
-                    </option>
-                  ))}
-                </select>
+                )}
+                {region ? (
+                  <select
+                    className={`${max === 1 ? "w-full" : "w-[52%]"} rounded-lg border border-border bg-background px-2 py-2 text-sm`}
+                    value={p.region ?? "narke"}
+                    aria-label={t("landskap.regionLabel", { n: i + 1 })}
+                    onChange={(e) => update(i, { region: e.target.value })}
+                  >
+                    {LANDSKAP.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {`${l.name} – ${l.flowerNames[lang]}`}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <select
+                    className="w-[46%] rounded-lg border border-border bg-background px-2 py-2 text-sm"
+                    value={p.month}
+                    aria-label={t("flowers.monthLabel", { n: i + 1 })}
+                    onChange={(e) => update(i, { month: Number(e.target.value) })}
+                  >
+                    {BIRTH_FLOWERS.map((f) => (
+                      <option key={f.month} value={f.month}>
+                        {`${capitalize(monthName(f.month, lang), lang)} – ${f.names[lang]}`}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 {people.length > 1 && (
                   <button
                     type="button"

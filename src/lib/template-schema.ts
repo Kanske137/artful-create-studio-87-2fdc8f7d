@@ -811,6 +811,8 @@ export type SpeciesDefaults = z.infer<typeof speciesDefaultsSchema>;
 export const flowerPersonSchema = z.object({
   name: z.string().max(40).default(""),
   month: z.number().int().min(1).max(12),
+  /** Landskapets id (src/lib/nature/landskap.ts) när lagret visar landskapsblommor. */
+  region: z.string().max(40).optional(),
 });
 export type FlowerPerson = z.infer<typeof flowerPersonSchema>;
 
@@ -822,9 +824,12 @@ export const flowersDefaultsSchema = z.object({
   /** bouquet: bukett med rosett. vase: buketten i en vas. row: blommor på rad
    *  med namn och månad. wreath: krans. single: en blomma. herbarium:
    *  numrerade rutor med namn, latin och person. pressed: pressade blommor med
-   *  tejp och etiketter. */
-  layout: z.enum(["bouquet", "vase", "row", "wreath", "single", "herbarium", "pressed"]).default("bouquet"),
+   *  tejp och etiketter. pair: två blommor som korsar varandra (två landskap). */
+  layout: z.enum(["bouquet", "vase", "row", "wreath", "single", "herbarium", "pressed", "pair"]).default("bouquet"),
   mode: z.enum(["color", "line", "vintage"]).default("color"),
+  /** month: födelseblomman för personens månad. region: landskapsblomman för
+   *  personens landskap (Tavla med landskapsblomma). */
+  source: z.enum(["month", "region"]).default("month"),
   /** Mallens exempel (kunden ändrar i panelen). */
   people: z.array(flowerPersonSchema).min(1).max(12).default([
     { name: "Anna", month: 6 },

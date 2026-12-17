@@ -64,7 +64,8 @@
     "kids": "Animal & colour",
     "molecule": "Molecule",
     "species": "Species",
-    "flowers": "Flowers"
+    "flowers": "Flowers",
+    "landskap": "Province"
   },
   "format": {
     "backgroundColor": "Background colour",
@@ -533,7 +534,8 @@
     "molecule": "Molecule",
     "element": "Element",
     "species": "Species",
-    "flowers": "Birth flowers"
+    "flowers": "Birth flowers",
+    "landskap": "Province"
   },
   "editRestore": {
     "frameAdded": "The frame is selected. Pick another frame if you like and press Update.",
@@ -780,5 +782,12 @@
     "add": "Add person",
     "max": "This style fits {{count}} flowers.",
     "tooMany": "This style shows the first {{count}}. Switch style to show everyone."
+  },
+  "landskap": {
+    "title": "Your provinces",
+    "titleOne": "Your province",
+    "hint": "Type the names and choose a province. Each province has its own flower.",
+    "hintOne": "Choose a province. Its flower, animal and bird come with it.",
+    "regionLabel": "Province {{n}}"
   }
 }

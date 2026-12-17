@@ -241,10 +241,12 @@ export function useAvailableSections(): SectionMeta[] {
       text: editableTexts.filter((l: any) => !l.defaults.raceField && !l.defaults.songField && !l.defaults.birthField).length > 0,
       format: true,
     };
+    // Landskapsblommorna använder blomlagret men heter "Landskap" i panelen.
+    const regionFlowers = layers.some((l) => l.type === "flowers" && l.defaults.source === "region");
     return SECTION_ORDER.filter((id) => flags[id]).map((id) => ({
       id,
-      labelKey: SECTION_META[id].labelKey,
-      icon: SECTION_META[id].icon,
+      labelKey: id === "blommor" && regionFlowers ? "section.landskap" : SECTION_META[id].labelKey,
+      icon: id === "blommor" && regionFlowers ? MapPin : SECTION_META[id].icon,
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [template, layoutId, templateLayers, config?.is_freeform]);

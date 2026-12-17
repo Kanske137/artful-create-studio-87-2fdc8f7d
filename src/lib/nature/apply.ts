@@ -98,7 +98,7 @@ export function applyFlowersChoices<L extends TemplateLayer>(
       return l.defaults.customerChoices === false ? l : ({ ...l, defaults: { ...l.defaults, people } } as L);
     }
     if (l.type === "text" && l.defaults.flowersText) {
-      return { ...l, defaults: { ...l.defaults, text: flowersTextFor(l.defaults.text, shown, lang) } } as L;
+      return { ...l, defaults: { ...l.defaults, text: flowersTextFor(l.defaults.text, shown, lang, first.defaults.source) } } as L;
     }
     return l;
   });

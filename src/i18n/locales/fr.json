@@ -64,7 +64,8 @@
     "kids": "Animal et couleur",
     "molecule": "Molécule",
     "species": "Espèce",
-    "flowers": "Fleurs"
+    "flowers": "Fleurs",
+    "landskap": "Province"
   },
   "format": {
     "backgroundColor": "Couleur de fond",
@@ -533,7 +534,8 @@
     "molecule": "Molécule",
     "element": "Élément",
     "species": "Espèce",
-    "flowers": "Fleurs de naissance"
+    "flowers": "Fleurs de naissance",
+    "landskap": "Province"
   },
   "editRestore": {
     "frameAdded": "Le cadre est sélectionné. Choisissez-en un autre si vous le souhaitez, puis appuyez sur Mettre à jour.",
@@ -780,5 +782,12 @@
     "add": "Ajouter une personne",
     "max": "Ce style accueille {{count}} fleurs.",
     "tooMany": "Ce style affiche les {{count}} premières. Changez de style pour les afficher toutes."
+  },
+  "landskap": {
+    "title": "Vos provinces",
+    "titleOne": "Votre province",
+    "hint": "Saisissez les prénoms et choisissez une province. Chaque province a sa propre fleur.",
+    "hintOne": "Choisissez une province. Sa fleur, son animal et son oiseau s'ajoutent automatiquement.",
+    "regionLabel": "Province {{n}}"
   }
 }

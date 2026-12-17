@@ -6,8 +6,9 @@
 import type { FlowerPerson, FlowersDefaults } from "@/lib/template-schema";
 import { rng } from "@/lib/kids/colors";
 import { A4_SHORT_PT } from "@/lib/text-typography";
-import { V, drawFlower, greenery, ink, makeStyle, petal, wash, type P, type Style } from "./draw/flowers";
+import { LANDSKAP_FLOWER_SIZE, V, drawFlower, greenery, ink, makeStyle, petal, wash, type P, type Style } from "./draw/flowers";
 import { BOUQUET_SIZE, birthFlower } from "./birth-flowers";
+import { landskapById } from "./landskap";
 import { LOCALES, capitalize, monthName } from "./format";
 import type { SpeciesLang } from "./species";
 
@@ -30,7 +31,24 @@ const add = (a: P, b: P) => V(a.x + b.x, a.y + b.y);
 const rot = (a: P, t: number) => V(a.x * Math.cos(t) - a.y * Math.sin(t), a.x * Math.sin(t) + a.y * Math.cos(t));
 const place = (pts: P[], o: P, a: number) => pts.map((p) => add(o, rot(p, a)));
 const ptPx = (pt: number, shortPx: number) => (pt / A4_SHORT_PT) * shortPx;
-const sizeOf = (id: string) => BOUQUET_SIZE[id] ?? { h: 0.9, r: 0.85 };
+const sizeOf = (id: string) => BOUQUET_SIZE[id] ?? LANDSKAP_FLOWER_SIZE[id] ?? { h: 0.9, r: 0.85 };
+
+/** Personens blomma: födelseblomman för månaden eller landskapsblomman för
+ *  landskapet. `sub` är raden under namnet (månad eller landskap). */
+export interface ShownFlower {
+  id: string;
+  name: string;
+  latin: string;
+  sub: string;
+}
+export function flowerFor(p: FlowerPerson, source: FlowersDefaults["source"] | undefined, lang: SpeciesLang): ShownFlower {
+  if (source === "region") {
+    const l = landskapById(p.region);
+    return { id: l.flower, name: l.flowerNames[lang], latin: l.latin, sub: l.name };
+  }
+  const f = birthFlower(p.month);
+  return { id: f.id, name: f.names[lang], latin: f.latin, sub: monthName(p.month, lang) };
+}
 
 /** Personerna som stilen visar (högst maxPeople, minst en). */
 export function shownPeople(d: Pick<FlowersDefaults, "people" | "maxPeople">): FlowerPerson[] {
@@ -240,7 +258,7 @@ function bouquet(ctx: Ctx, ids: string[], o: BouquetOpts): void {
 /** Buketten (och vasen) i rutan: höjden väljs så att allt ryms, centrerat. */
 function drawBouquetLayout(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts, vase: boolean): void {
   const st = styleFor(d, o);
-  const { ids, cycle } = filled(shownPeople(d).map((p) => birthFlower(p.month).id));
+  const { ids, cycle } = filled(shownPeople(d).map((p) => flowerFor(p, d.source, o.lang).id));
   // Kupolen når ~1,24 höjder över knuten och ±0,72 höjder i sidled.
   const above = 1.24;
   const below = vase ? 0.4 : 0.36;
@@ -302,7 +320,7 @@ function drawRow(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts): v
   const lb = labelSpec(d, o);
   const band = d.labels ? nm.px * 1.45 + lb.px * 2.6 : nm.px * 0.4;
   // Blommorna: högsta stjälken (1,08 × höjden) plus blomhuvudet ska rymmas.
-  const ids = people.map((p) => birthFlower(p.month).id);
+  const ids = people.map((p) => flowerFor(p, d.source, o.lang).id);
   const maxH = Math.max(...ids.map((id) => sizeOf(id).h));
   const u = Math.min(pitch / 150, (r.h - band) / (460 * maxH * 1.08 + 80));
   const baseY = r.y + r.h - band;
@@ -322,7 +340,7 @@ function drawRow(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts): v
     const x = r.x + pitch * (i + 0.5);
     const y1 = baseY + nm.px * 1.25;
     drawLine(ctx, p.name, x, y1, nm, pitch * 0.94, o.lang);
-    drawLine(ctx, monthName(p.month, o.lang), x, y1 + lb.px * 2.2, lb, pitch * 0.94, o.lang);
+    drawLine(ctx, flowerFor(p, d.source, o.lang).sub, x, y1 + lb.px * 2.2, lb, pitch * 0.94, o.lang);
   });
 }
 
@@ -330,7 +348,7 @@ function drawRow(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts): v
 
 function drawWreath(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts): void {
   const st = styleFor(d, o);
-  const { ids } = filled(shownPeople(d).map((p) => birthFlower(p.month).id));
+  const { ids } = filled(shownPeople(d).map((p) => flowerFor(p, d.source, o.lang).id));
   const n = ids.length;
   const c = V(r.x + r.w / 2, r.y + r.h / 2);
   const R = (Math.min(r.w, r.h) / 2) * 0.78;
@@ -362,7 +380,7 @@ function drawWreath(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts)
 
 function drawSingle(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts): void {
   const st = styleFor(d, o);
-  const id = birthFlower(shownPeople(d)[0].month).id;
+  const id = flowerFor(shownPeople(d)[0], d.source, o.lang).id;
   // Designens ruta: x 228–628, y 80–840 (900 × 1200-tavlan), centrerad i lagret.
   const u = Math.min(r.w / 420, r.h / 770);
   const T = (x: number, y: number) => V(r.x + r.w / 2 + (x - 428) * u, r.y + r.h / 2 + (y - 460) * u);
@@ -395,7 +413,7 @@ function drawHerbarium(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOp
   const gridH = rows * cellH;
   const top0 = r.y + (r.h - gridH) / 2;
   people.forEach((p, i) => {
-    const f = birthFlower(p.month);
+    const f = flowerFor(p, d.source, o.lang);
     const col = i % cols;
     const row = Math.floor(i / cols);
     // Sista raden centreras om den inte är full.
@@ -406,9 +424,9 @@ function drawHerbarium(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOp
     drawFlower(ctx, f.id, { base: V(cx, top + 270 * u), head: V(cx, top + (40 + (1 - Math.min(1, sz.h)) * 60) * u), size: ((42 * sz.r) / 0.85) * u, bend: 0.06, seed: 120 + i * 9, flip: col === cols - 1 && cols > 1 }, st);
     if (!d.labels) return;
     const y1 = top + 270 * u + nm.px * 1.45;
-    drawLine(ctx, `${i + 1}. ${f.names[o.lang]}`, cx, y1, nm, cw * 0.92, o.lang);
+    drawLine(ctx, `${i + 1}. ${f.name}`, cx, y1, nm, cw * 0.92, o.lang);
     drawLine(ctx, f.latin, cx, y1 + latin.px * 2.1, latin, cw * 0.92, o.lang);
-    const label = p.name.trim() ? `${p.name.trim()}, ${monthName(p.month, o.lang)}` : capitalize(monthName(p.month, o.lang), o.lang);
+    const label = p.name.trim() ? `${p.name.trim()}, ${f.sub}` : capitalize(f.sub, o.lang);
     drawLine(ctx, label, cx, y1 + latin.px * 2.1 + who.px * 2.1, who, cw * 0.92, o.lang);
   });
 }
@@ -429,7 +447,7 @@ function drawPressed(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts
   const nm = nameSpec(d, o);
   const lb = { ...labelSpec(d, o), family: d.nameFont, weight: 400, italic: false, upper: false, spacing: 0, px: nameSpec(d, o).px * 0.68 };
   people.forEach((p, i) => {
-    const f = birthFlower(p.month);
+    const f = flowerFor(p, d.source, o.lang);
     const tilt = TILTS[i % TILTS.length];
     const cx = r.x + pitch * (i + 0.5);
     const base = V(cx + Math.sin(tilt) * 420 * u, y0 + 830 * u);
@@ -465,7 +483,7 @@ function drawPressed(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts
     ctx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
     ctx.shadowColor = "transparent";
     drawLine(ctx, p.name, 0, -cardH * 0.04, { ...nm, px: Math.min(nm.px, cardH * 0.5) }, cardW * 0.9, o.lang);
-    drawLine(ctx, monthName(p.month, o.lang), 0, cardH * 0.34, { ...lb, px: Math.min(lb.px, cardH * 0.34) }, cardW * 0.9, o.lang);
+    drawLine(ctx, f.sub, 0, cardH * 0.34, { ...lb, px: Math.min(lb.px, cardH * 0.34) }, cardW * 0.9, o.lang);
     ctx.restore();
   });
 }
@@ -473,6 +491,29 @@ function drawPressed(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts
 // ------------------------------------------------------------ lagret
 
 /** Ritar blomlagret i rutan `r` (allt hamnar inom rutan). */
+// ------------------------------------------------------------ två landskap
+
+/** Två blommor som korsar varandra med gröna blad bakom (designen "Två
+ *  landskap"). En person ⇒ en blomma i mitten. */
+function drawPair(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts): void {
+  const st = styleFor(d, o);
+  const people = shownPeople(d).slice(0, 2);
+  if (people.length < 2) {
+    drawSingle(ctx, r, d, o);
+    return;
+  }
+  // Designens ruta: x 225–695, y 250–860 (900 × 1200-tavlan), centrerad i lagret.
+  const u = Math.min(r.w / 470, r.h / 610);
+  const T = (x: number, y: number) => V(r.x + r.w / 2 + (x - 460) * u, r.y + r.h / 2 + (y - 555) * u);
+  greenery(ctx, "blad", { base: T(450, 830), head: T(300, 380), size: 56 * u, bend: 0.2, seed: 31 }, st);
+  greenery(ctx, "blad", { base: T(450, 830), head: T(615, 400), size: 56 * u, bend: -0.2, seed: 32 }, st);
+  const [a, b] = people.map((p) => flowerFor(p, d.source, o.lang).id);
+  const ha = Math.min(1, sizeOf(a).h / 0.85);
+  const hb = Math.min(1, sizeOf(b).h / 0.85);
+  drawFlower(ctx, a, { base: T(475, 845), head: T(480 - 160 * ha, 845 - 545 * ha), size: 86 * u * (sizeOf(a).r / 0.85), bend: -0.12, seed: 21, leafScale: 0.75 }, st);
+  drawFlower(ctx, b, { base: T(440, 845), head: T(435 + 160 * hb, 845 - 525 * hb), size: 86 * u * (sizeOf(b).r / 0.85), bend: 0.12, seed: 22, flip: true, leafScale: 0.75 }, st);
+}
+
 export function drawFlowersLayer(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts): void {
   if (r.w <= 1 || r.h <= 1) return;
   ctx.save();
@@ -498,6 +539,9 @@ export function drawFlowersLayer(ctx: Ctx, r: Rect, d: FlowersDefaults, o: Flowe
     case "pressed":
       drawPressed(ctx, r, d, o);
       break;
+    case "pair":
+      drawPair(ctx, r, d, o);
+      break;
   }
   ctx.restore();
 }
@@ -519,7 +563,7 @@ export async function ensureFlowersFonts(d: Pick<FlowersDefaults, "nameFont" | "
 
 // ------------------------------------------------------------ texterna
 
-export const FLOWERS_TOKENS = ["names", "namesand", "months", "name", "month", "flower"] as const;
+export const FLOWERS_TOKENS = ["names", "namesand", "months", "name", "month", "flower", "latin", "region", "regions", "animal", "bird"] as const;
 const TOKEN_RE = new RegExp(`\\[\\[(${FLOWERS_TOKENS.join("|")})\\]\\]`, "g");
 const AND: Record<SpeciesLang, string> = { sv: "och", en: "and", da: "og", fi: "ja", de: "und", fr: "et" };
 
@@ -543,19 +587,30 @@ function balancedLines(items: string[], sep: string, end: string, minItems: numb
   return `${items.slice(0, best).join(sep)}${end}\n${join(items.slice(best))}`;
 }
 
-/** Fyll ett textmönster ([[names]], [[months]], [[name]] …) från kundens lista. */
-export function flowersTextFor(pattern: string, people: FlowerPerson[], lang: SpeciesLang): string {
+/** Fyll ett textmönster ([[names]], [[months]], [[name]] …) från kundens lista.
+ *  Med source "region" är blomman landskapets, och [[region]], [[regions]],
+ *  [[animal]] och [[bird]] fylls från landskapen. */
+export function flowersTextFor(pattern: string, people: FlowerPerson[], lang: SpeciesLang, source: FlowersDefaults["source"] = "month"): string {
   const named = people.map((p) => p.name.trim()).filter(Boolean);
   const first = people[0];
   const months = people.map((p) => monthName(p.month, lang));
   const and = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${AND[lang]} ${xs[xs.length - 1]}`);
+  const region = source === "region";
+  const land = region && first ? landskapById(first.region) : null;
+  const lands = region ? people.map((p) => landskapById(p.region).name) : [];
+  const f = first ? flowerFor(first, source, lang) : null;
   const values: Record<(typeof FLOWERS_TOKENS)[number], string> = {
     names: balancedLines(named, "  ·  ", "", 5, 50),
     namesand: balancedLines(named, ", ", ",", 5, 44, and),
     months: capitalize(balancedLines(months, ", ", ",", 5, 50), lang),
     name: first?.name.trim() ?? "",
     month: first ? monthName(first.month, lang) : "",
-    flower: first ? birthFlower(first.month).names[lang] : "",
+    flower: f?.name ?? "",
+    latin: f?.latin ?? "",
+    region: land?.name ?? "",
+    regions: balancedLines(lands, "  ·  ", "", 4, 40),
+    animal: land?.animal[lang] ?? "",
+    bird: land?.bird[lang] ?? "",
   };
   return pattern.replace(TOKEN_RE, (_, k: (typeof FLOWERS_TOKENS)[number]) => values[k] ?? "");
 }

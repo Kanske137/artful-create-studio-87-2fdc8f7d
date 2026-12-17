@@ -64,7 +64,8 @@
     "kids": "Tier & Farbe",
     "molecule": "Molekül",
     "species": "Art",
-    "flowers": "Blumen"
+    "flowers": "Blumen",
+    "landskap": "Provinz"
   },
   "format": {
     "backgroundColor": "Hintergrundfarbe",
@@ -533,7 +534,8 @@
     "molecule": "Molekül",
     "element": "Element",
     "species": "Art",
-    "flowers": "Geburtsblumen"
+    "flowers": "Geburtsblumen",
+    "landskap": "Provinz"
   },
   "editRestore": {
     "frameAdded": "Der Rahmen ist ausgewählt. Wähle bei Bedarf einen anderen und tippe auf Aktualisieren.",
@@ -780,5 +782,12 @@
     "add": "Person hinzufügen",
     "max": "In diesen Stil passen {{count}} Blumen.",
     "tooMany": "Dieser Stil zeigt die ersten {{count}}. Wechsle den Stil, um alle zu zeigen."
+  },
+  "landskap": {
+    "title": "Eure Provinzen",
+    "titleOne": "Deine Provinz",
+    "hint": "Gib die Namen ein und wähle eine Provinz. Jede Provinz hat ihre eigene Blume.",
+    "hintOne": "Wähle eine Provinz. Blume, Tier und Vogel kommen automatisch dazu.",
+    "regionLabel": "Provinz {{n}}"
   }
 }
