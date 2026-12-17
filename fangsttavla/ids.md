@@ -1,0 +1,2 @@
+produkt gid://shopify/Product/11117506167130 (dubblett av Faktaplansch 17 dec), första variant 55403733221722
+FAQ (faq_item): fiskar 498571182426, matt 498571215194, skala 498571247962, flera 498571280730, texter 498571313498; generiska 341704311130, 481713619290, 341704704346

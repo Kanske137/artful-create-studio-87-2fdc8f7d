@@ -30,3 +30,11 @@ Tavla med landskapsblomma (produkt 11117429490010, handle landskapsblommor-tavla
 - build_pl.py: fasta priser i DK, FI, DE och FR (variants.txt, priser från faktaplansch/prices.tsv).
 - build_tr.py <locale>: översättningar med digester från Shopify (digests hämtas med translatableResourcesByIds).
 - mockup_landskap.py: produktbilderna från tryckrenderarens bilder (SEED_HIRES=1) och planschen med alla 25 landskap.
+
+## fangsttavla/
+Fisktavla med din fångst (produkt 11117506167130, handle fisktavla), dubblerad från Faktaplanschen 17 dec 2026.
+- content.py: titel, SEO, intro, beskrivning och fem FAQ på sv, en, da, fi, de och fr. Fiskarnas namn som i editorns catch.ts (tretton fiskar).
+- build_payloads.py faq | update <produkt-gid> <FAQ-gid x5>: FAQ-metaobjekt och productUpdate (texter, metafält, kollektioner, bilder från grenen product-images-fangst). Brödsmulan går till Sporttavlor (Sport → Fiske), och Fars dag är presenttillfälle.
+- build_pl.py: fasta priser i DK, FI, DE och FR (variants.txt, priser från faktaplansch/prices.tsv).
+- build_tr.py <locale>: översättningar med digester från Shopify (digests hämtas med translatableResourcesByIds).
+- mockup_fangst.py: produktbilderna från tryckrenderarens bilder (SEED_HIRES=1), karpen och planschen med alla tretton fiskar.
