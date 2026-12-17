@@ -1,3 +1,4 @@
+import { BackdropLayerView } from "@/components/editor/layers/BackdropLayerView";
 // Tiny non-interactive preview of a template's layout.
 // Renders inside admin config cards AND inside the "Stilar"-picker (admin +
 // kundvy). Reuses MapLayerPreview / TextLayerPreview so the visual matches
@@ -192,6 +193,13 @@ export default function TemplateThumbnail({
                 bg={layout.background.color}
                 sky={birthSkyFor(layer, layers)}
               />
+            </div>
+          );
+        }
+        if (layer.type === "backdrop") {
+          return (
+            <div key={layer.id} style={style}>
+              <BackdropLayerView layer={layer} canvasShortPx={Math.min(width, height)} />
             </div>
           );
         }

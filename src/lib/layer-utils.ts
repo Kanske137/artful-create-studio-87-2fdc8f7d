@@ -588,6 +588,19 @@ export function createLayer(type: LayerType, existing: TemplateLayer[]): Templat
         // Vågen följer vald låt; kunden byter stil via stilraden.
         locks: defaultLocks({ content: true, visibility: true }),
       };
+    case "backdrop":
+      return {
+        ...base,
+        xPct: 0,
+        yPct: 0,
+        wPct: 100,
+        hPct: 100,
+        zIndex: 0,
+        type: "backdrop",
+        name: `Bakgrundsdekor ${countOfType(existing, "backdrop") + 1}`,
+        defaults: { kind: "paper", color: "#5E4B37", opacity: 0.5 },
+        locks: defaultLocks({ content: true }),
+      };
     case "elements": {
       const source = existing.find((l) => l.type === "text");
       return {

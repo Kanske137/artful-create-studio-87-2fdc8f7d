@@ -606,6 +606,9 @@ export const elementsDefaultsSchema = z.object({
   accentInkColor: hexColorSchema,
   /** Omarkerade rutor i temat tone. */
   mutedColor: hexColorSchema.optional(),
+  /** Bokstäver som inte är grundämnen. Utelämnad ⇒ accentfärgen (behövs när
+   *  accentfärgen är samma som papperet, t.ex. konturrutor). */
+  letterColor: hexColorSchema.optional(),
   /** Visa namn och atomvikt när rutan är minst så här stor på tavlan (mm). */
   detailMinMm: z.number().min(4).max(80).default(14),
   /** Mellanrum mellan rutor, andel av rutans sida. */
@@ -643,6 +646,20 @@ export const elementsDefaultsSchema = z.object({
   letterSpacingEm: z.number().min(0).max(1).default(0.08),
 });
 export type ElementsDefaults = z.infer<typeof elementsDefaultsSchema>;
+
+/** Bakgrundsdekor ritad i kod (inga bildfiler): papper med struktur och
+ *  vinjett, rutpapper, ram med hörnornament eller atombanor. Skarp i alla
+ *  storlekar, lika i förhandsvisning och tryck. */
+export const backdropDefaultsSchema = z.object({
+  kind: z.enum(["paper", "grid", "frame", "orbits"]),
+  color: hexColorSchema,
+  opacity: z.number().min(0).max(1).default(0.5),
+  /** grid: rutstorlek på tavlan i mm (var femte linje kraftigare). */
+  spacingMm: z.number().min(1).max(50).optional(),
+  /** frame: avstånd från kanten, andel av kortsidan. */
+  insetPct: z.number().min(0).max(0.3).optional(),
+});
+export type BackdropDefaults = z.infer<typeof backdropDefaultsSchema>;
 
 // ---------- flödesgrupper (valfria fält utan hål) ----------
 // En lodrät stapel av lager inom ett område. Dolda (eller borttagna) lager
@@ -749,6 +766,10 @@ export const elementsLayerSchema = layerBase.extend({
   type: z.literal("elements"),
   defaults: elementsDefaultsSchema,
 });
+export const backdropLayerSchema = layerBase.extend({
+  type: z.literal("backdrop"),
+  defaults: backdropDefaultsSchema,
+});
 
 export const layerSchema = z.discriminatedUnion("type", [
   mapLayerSchema,
@@ -767,6 +788,7 @@ export const layerSchema = z.discriminatedUnion("type", [
   lyricsLayerSchema,
   babyLayerSchema,
   elementsLayerSchema,
+  backdropLayerSchema,
 ]);
 export type TemplateLayer = z.infer<typeof layerSchema>;
 export type LayerType = TemplateLayer["type"];

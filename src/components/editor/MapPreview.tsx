@@ -18,6 +18,7 @@ import { LyricsView, WaveformView } from "./layers/SongLayerViews";
 import { songRenderInput, useSongStore } from "@/stores/songStore";
 import { BabyLayerView } from "./layers/BabyLayerView";
 import { ElementsLayerView } from "./layers/ElementsLayerView";
+import { BackdropLayerView } from "./layers/BackdropLayerView";
 import { elementsSourceText } from "@/lib/elements/render-elements";
 import { elementLangFor } from "@/lib/elements/spell";
 import { birthSkyFor } from "@/lib/birth/layout";
@@ -1248,6 +1249,14 @@ export function MapPreview({
             return (
               <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
                 <LyricsView layer={l} text={text} canvasShortPx={frontShortPx} />
+              </div>
+            );
+          }
+
+          if (l.type === "backdrop") {
+            return (
+              <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
+                <BackdropLayerView layer={l} canvasShortPx={frontShortPx} physShortMm={Math.min(frontW, frontH) * 10} />
               </div>
             );
           }

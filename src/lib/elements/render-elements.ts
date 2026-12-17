@@ -416,7 +416,18 @@ export function layoutMolecule(rect: Rect, d: ElementsDefaults, input: ElementsD
   const kids = people.slice(2);
   // Cellstorlek så att både föräldrarad och barnrad får plats.
   const cols = Math.max(2, kids.length);
-  const s = Math.min(rect.w / (cols * 1.15), rect.h / 2.35);
+  const sRow = Math.min(rect.w / (cols * 1.15), rect.h / 2.35);
+  // Fyra barn eller fler: bindningarna går från en stam under föräldrarnas
+  // namn, så att de aldrig korsar namnen. Solfjäder när rutan är hög (större
+  // atomer), annars en rad som sänkts så att strecken går fria från atomerna.
+  if (kids.length >= 4) {
+    const fan = fanGeometry(rect, kids.length);
+    const row = stemRowGeometry(rect, kids.length);
+    const ks = kids.map(toTile);
+    const ps = parents.map(toTile);
+    return fan.s > row.s * 1.04 ? layoutFan(rect, fan, ps, ks) : layoutStemRow(rect, row, ps, ks);
+  }
+  const s = sRow;
   const rowGap = s * 0.35;
   const top = rect.y + (rect.h - (2 * s + rowGap)) / 2;
   const cx = rect.x + rect.w / 2;
@@ -446,6 +457,96 @@ export function layoutMolecule(rect: Rect, d: ElementsDefaults, input: ElementsD
     bonds.push({ x1: jx, y1: jy + s * 0.06, x2: c.x - (dx / len) * r(k), y2: c.y - (dy / len) * r(k), order: 1 });
   }
   return { atoms: [...pTiles, ...kTiles], bonds, heart: null, pair: false };
+}
+
+/** Solfjäderns mått: halva vinkeln, radien i atomstorlekar och atomstorleken. */
+function fanGeometry(rect: Rect, n: number): { half: number; k: number; s: number } {
+  const half = (Math.min(62, 45 + 5 * (n - 3)) * Math.PI) / 180;
+  const step = (2 * half) / (n - 1);
+  const k = Math.max(1.3, 1.15 / step);
+  // Höjd: föräldracellen ovanför fogen (0,42), stammen (0,7), radien och
+  // barncellens nedre del (0,58). Bredd: ytterbarnen plus en cell.
+  const s = Math.min(rect.h / (0.42 + STEM + k + 0.58), rect.w / (2 * k * Math.sin(half) + 1), rect.w / 2.4);
+  return { half, k, s };
+}
+
+const KID_PITCH = 1.15;
+const STEM = 0.72; // stammens längd under kärnorna, förbi föräldrarnas namn
+
+/** Barnraden under stammen: hur långt ner raden ska ligga (i atomstorlekar)
+ *  för att strecket till ytterbarnet ska gå fritt från grannen, och storleken. */
+function stemRowGeometry(rect: Rect, n: number): { v: number; s: number } {
+  const xo = ((n - 1) / 2) * KID_PITCH;
+  const xi = xo - KID_PITCH;
+  const v = Math.max(0.95, 0.5 / (1 - xi / xo));
+  const s = Math.min(rect.w / (n * KID_PITCH), rect.w / 2.4, rect.h / (0.42 + STEM + v + 0.58));
+  return { v, s };
+}
+
+function parentTiles(cx: number, jy: number, s: number, parents: Tile[]): PlacedTile[] {
+  const parentGap = s * 1.25;
+  return [
+    { tile: parents[0], x: cx - parentGap / 2 - s / 2, y: jy - 0.42 * s, s },
+    { tile: parents[1], x: cx + parentGap / 2 - s / 2, y: jy - 0.42 * s, s },
+  ];
+}
+
+/** Dubbelbindning mellan föräldrarna, stammen och ett streck till varje barn. */
+function stemBonds(pTiles: PlacedTile[], kTiles: PlacedTile[], cx: number, jy: number, stemY: number, s: number): Bond[] {
+  const r = s * 0.2;
+  const bonds: Bond[] = [
+    { x1: pTiles[0].x + s / 2 + r, y1: jy, x2: pTiles[1].x + s / 2 - r, y2: jy, order: 2 },
+    { x1: cx, y1: jy + s * 0.06, x2: cx, y2: stemY, order: 1 },
+  ];
+  for (const t of kTiles) {
+    const kx = t.x + s / 2;
+    const ky = t.y + 0.42 * s;
+    const dx = kx - cx;
+    const dy = ky - stemY;
+    const len = Math.hypot(dx, dy) || 1;
+    bonds.push({ x1: cx, y1: stemY, x2: kx - (dx / len) * r, y2: ky - (dy / len) * r, order: 1 });
+  }
+  return bonds;
+}
+
+function layoutStemRow(rect: Rect, g: { v: number; s: number }, parents: Tile[], kids: Tile[]): MoleculeLayout {
+  const { s, v } = g;
+  const height = (0.42 + STEM + v + 0.58) * s;
+  const cx = rect.x + rect.w / 2;
+  const jy = rect.y + (rect.h - height) / 2 + 0.42 * s;
+  const stemY = jy + STEM * s;
+  const n = kids.length;
+  const pTiles = parentTiles(cx, jy, s, parents);
+  const kTiles: PlacedTile[] = kids.map((tile, i) => ({
+    tile,
+    x: cx + (i - (n - 1) / 2) * KID_PITCH * s - s / 2,
+    y: stemY + v * s - 0.42 * s,
+    s,
+  }));
+  return { atoms: [...pTiles, ...kTiles], bonds: stemBonds(pTiles, kTiles, cx, jy, stemY, s), heart: null, pair: false };
+}
+
+function layoutFan(
+  rect: Rect,
+  g: { half: number; k: number; s: number },
+  parents: Tile[],
+  kids: Tile[],
+): MoleculeLayout {
+  const { s, k, half } = g;
+  const height = (0.42 + STEM + k + 0.58) * s;
+  const cx = rect.x + rect.w / 2;
+  const jy = rect.y + (rect.h - height) / 2 + 0.42 * s; // kärnornas höjd i föräldraraden
+  const pTiles = parentTiles(cx, jy, s, parents);
+  const stemY = jy + STEM * s;
+  const R = k * s;
+  const n = kids.length;
+  const kTiles: PlacedTile[] = kids.map((tile, i) => {
+    const a = -half + (2 * half * i) / (n - 1);
+    const x = cx + Math.sin(a) * R;
+    const y = stemY + Math.cos(a) * R;
+    return { tile, x: x - s / 2, y: y - 0.42 * s, s };
+  });
+  return { atoms: [...pTiles, ...kTiles], bonds: stemBonds(pTiles, kTiles, cx, jy, stemY, s), heart: null, pair: false };
 }
 
 // ---------------------------------------------------------------- ritning
@@ -534,12 +635,13 @@ function styleFor(ctx: CanvasRenderingContext2D, placed: PlacedTile, d: Elements
     };
   }
   if (tile.kind === "letter") {
+    const lc = d.letterColor ?? d.accentColor;
     return {
-      fill: withAlpha(d.accentColor, 0.14),
-      stroke: withAlpha(d.accentColor, 0.45),
-      ink: d.accentColor,
+      fill: withAlpha(lc, 0.14),
+      stroke: withAlpha(lc, 0.45),
+      ink: lc,
       dashed: false,
-      innerRule: press ? withAlpha(d.accentColor, 0.45) : null,
+      innerRule: press ? withAlpha(lc, 0.45) : null,
     };
   }
   if (accentRole) {
@@ -765,10 +867,14 @@ function drawAtom(ctx: CanvasRenderingContext2D, placed: PlacedTile, d: Elements
   ctx.beginPath();
   ctx.arc(cx, cy, r0, 0, Math.PI * 2);
   if (d.tileStyle === "foil") ctx.fillStyle = foilGradient(ctx, cx - r0, cy - r0, r0 * 2, d.foil);
-  else ctx.fillStyle = tile.kind === "atom" && !tile.el ? withAlpha(d.accentColor, 0.14) : d.accentColor;
+  else ctx.fillStyle = tile.kind === "atom" && !tile.el ? withAlpha(d.letterColor ?? d.accentColor, 0.14) : d.accentColor;
   ctx.fill();
   const coreInk =
-    d.tileStyle === "foil" ? FOILS[d.foil].ink : tile.kind === "atom" && !tile.el ? d.accentColor : d.accentInkColor;
+    d.tileStyle === "foil"
+      ? FOILS[d.foil].ink
+      : tile.kind === "atom" && !tile.el
+        ? d.letterColor ?? d.accentColor
+        : d.accentInkColor;
   ctx.fillStyle = coreInk;
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";

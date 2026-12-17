@@ -2,19 +2,12 @@
 // hörnornament och atombanor. Ritas procedurellt (inga bildfiler), så den är
 // skarp i alla storlekar och lika i förhandsvisning och tryck.
 
+import type { BackdropDefaults } from "@/lib/template-schema";
+
+export type { BackdropDefaults };
+
 type Rect = { x: number; y: number; w: number; h: number };
 
-export interface BackdropDefaults {
-  kind: "paper" | "grid" | "frame" | "orbits";
-  /** Linjer, korn och ornament. */
-  color: string;
-  /** Styrka 0–1. */
-  opacity: number;
-  /** grid: rutstorlek på tavlan i mm (var femte linje kraftigare). */
-  spacingMm?: number;
-  /** frame: avstånd från kanten, andel av kortsidan. */
-  insetPct?: number;
-}
 
 type MakeCanvas = (w: number, h: number) => HTMLCanvasElement | OffscreenCanvas;
 

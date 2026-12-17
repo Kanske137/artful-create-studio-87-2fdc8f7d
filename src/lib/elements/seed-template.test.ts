@@ -35,12 +35,26 @@ describe.each([
       for (const o of ["portrait", "landscape"] as const) {
         for (const l of block[o].layers) {
           if (l.type === "text" && l.defaults.inputOnly) continue;
+          // Papper och rutnät går ut i kanten med flit; dekor som skärs är ofarlig.
+          if (l.type === "backdrop" && l.defaults.kind !== "frame") continue;
           expect(l.xPct, `${l.id} ${o}`).toBeGreaterThanOrEqual(8);
           expect(l.yPct, `${l.id} ${o}`).toBeGreaterThanOrEqual(8);
           expect(l.xPct + l.wPct, `${l.id} ${o}`).toBeLessThanOrEqual(92.0001);
           expect(l.yPct + l.hPct, `${l.id} ${o}`).toBeLessThanOrEqual(92.0001);
         }
       }
+    }
+  });
+
+  it("delar bara lager-id mellan stilar när fältet betyder samma sak", () => {
+    // Kundens ändrade text följer med vid stilbyte via samma id: en lista med
+    // ett namn per rad får aldrig landa i en synlig rubrik eller namnrad.
+    const kind = new Map<string, string>();
+    for (const l of allLayouts(t).flatMap((b) => [...b.portrait.layers, ...b.landscape.layers])) {
+      if (l.type !== "text") continue;
+      const k = l.defaults.inputOnly ? "lista" : "synlig";
+      expect(kind.get(l.id) ?? k, l.id).toBe(k);
+      kind.set(l.id, k);
     }
   });
 

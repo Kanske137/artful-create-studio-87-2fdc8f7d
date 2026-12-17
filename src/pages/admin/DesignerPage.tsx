@@ -618,6 +618,9 @@ export default function DesignerPage() {
               <Button size="sm" variant="outline" onClick={() => addLayer("elements")}>
                 Grundämnen
               </Button>
+              <Button size="sm" variant="outline" onClick={() => addLayer("backdrop")}>
+                Bakgrundsdekor
+              </Button>
               <Button size="sm" variant="outline" onClick={() => addLayer("splits")}>
                 <Timer className="h-3.5 w-3.5 mr-1.5" />
                 Lägg till kilometertider

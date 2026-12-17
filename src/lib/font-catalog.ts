@@ -48,7 +48,7 @@ export const FONT_CATALOG: FontDef[] = [
   { family: "Merriweather", category: "serif", googleSpec: `Merriweather:wght@400;700` },
   { family: "EB Garamond", category: "serif", googleSpec: `EB+Garamond:${W}` },
   { family: "Crimson Text", category: "serif", googleSpec: `Crimson+Text:wght@400;600;700` },
-  { family: "Libre Baskerville", category: "serif", googleSpec: `Libre+Baskerville:wght@400;700` },
+  { family: "Libre Baskerville", category: "serif", googleSpec: `Libre+Baskerville:ital,wght@0,400;0,700;1,400` },
   { family: "PT Serif", category: "serif", googleSpec: `PT+Serif:wght@400;700` },
   // Fraunces: födelsetavlans namn.
   { family: "Fraunces", category: "serif", googleSpec: `Fraunces:${W}` },

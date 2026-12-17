@@ -104,6 +104,7 @@ const LAYER_TYPE_ICON: Record<TemplateLayer["type"], LucideIcon> = {
   lyrics: Type,
   baby: Baby,
   elements: Grid3x3,
+  backdrop: Square,
 };
 
 const MAX_LAYERS = 12;

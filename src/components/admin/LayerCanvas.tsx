@@ -1,3 +1,4 @@
+import { BackdropLayerView } from "@/components/editor/layers/BackdropLayerView";
 // Drag & drop canvas for the admin designer.
 //
 // Coordinates: every layer stores xPct/yPct/wPct/hPct in % of THIS canvas
@@ -189,6 +190,8 @@ export default function LayerCanvas({
         return <WaveformView layer={layer} song={SAMPLE_SONG} canvasShortPx={Math.min(size.w, size.h)} />;
       case "lyrics":
         return <LyricsView layer={layer} text={SAMPLE_LYRICS} canvasShortPx={Math.min(size.w, size.h)} />;
+      case "backdrop":
+        return <BackdropLayerView layer={layer} canvasShortPx={Math.min(size.w, size.h)} />;
       case "elements":
         return (
           <ElementsLayerView

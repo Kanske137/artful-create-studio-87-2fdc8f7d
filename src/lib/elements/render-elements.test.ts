@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { elementsDefaultsSchema } from "@/lib/template-schema";
-import { elementsFromNumbers, layoutElements, layoutRows, layoutTable, parseCustomLines, type Tile } from "./render-elements";
+import { elementsFromNumbers, layoutElements, layoutMolecule, layoutRows, layoutTable, parseCustomLines, type Tile } from "./render-elements";
 
 const base = elementsDefaultsSchema.parse({
   font: "Montserrat",
@@ -68,5 +68,70 @@ describe("layout", () => {
     expect(placed).toHaveLength(1);
     expect(placed[0].tile).toMatchObject({ kind: "element" });
     expect(placed[0].s).toBe(600);
+  });
+
+  it("lägger många barn i en solfjäder inom rutan utan att atomer krockar", () => {
+    const tall = { x: 0, y: 0, w: 600, h: 520 };
+    const text = "Anna 1988\nErik 1986\nSaga 2012\nLiam 2014\nElla 2017\nNoah 2019\nAlice 2022";
+    const m = layoutMolecule(tall, { ...base, mode: "molecule" }, { text, lang: "sv" });
+    expect(m.atoms).toHaveLength(7);
+    for (const a of m.atoms) {
+      expect(a.x).toBeGreaterThanOrEqual(-0.01);
+      expect(a.y).toBeGreaterThanOrEqual(-0.01);
+      expect(a.x + a.s).toBeLessThanOrEqual(600.01);
+      expect(a.y + a.s).toBeLessThanOrEqual(520.01);
+    }
+    for (let i = 0; i < m.atoms.length; i++) {
+      for (let j = i + 1; j < m.atoms.length; j++) {
+        const [a, b] = [m.atoms[i], m.atoms[j]];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        expect(d, `${i}-${j}`).toBeGreaterThanOrEqual(a.s * 0.99);
+      }
+    }
+    // Större atomer än i en enda barnrad.
+    expect(m.atoms[0].s).toBeGreaterThan(600 / (5 * 1.15));
+  });
+
+  it("drar barnens streck från en stam under föräldrarnas namn", () => {
+    for (const box of [{ x: 0, y: 0, w: 600, h: 520 }, { x: 0, y: 0, w: 730, h: 430 }]) {
+      for (const kids of [4, 5, 6]) {
+        const lines = ["Anna 1988", "Erik 1986", ...["Saga", "Liam", "Ella", "Noah", "Alice", "Elsa"].slice(0, kids).map((n) => `${n} 2015`)];
+        const m = layoutMolecule(box, { ...base, mode: "molecule" }, { text: lines.join("\n"), lang: "sv" });
+        const s = m.atoms[0].s;
+        const jy = m.atoms[0].y + 0.42 * s;
+        const kidBonds = m.bonds.slice(2);
+        expect(kidBonds).toHaveLength(kids);
+        for (const b of kidBonds) expect(b.y1).toBeGreaterThanOrEqual(jy + 0.7 * s);
+        // Strecket till ett barn går minst en halv atom från varje annat barns kärna.
+        const cores = m.atoms.slice(2).map((a) => ({ x: a.x + a.s / 2, y: a.y + 0.42 * a.s }));
+        kidBonds.forEach((b, i) => {
+          cores.forEach((c, j) => {
+            if (i === j) return;
+            const t = Math.max(0, Math.min(1, ((c.x - b.x1) * (b.x2 - b.x1) + (c.y - b.y1) * (b.y2 - b.y1)) / ((b.x2 - b.x1) ** 2 + (b.y2 - b.y1) ** 2)));
+            const d = Math.hypot(b.x1 + t * (b.x2 - b.x1) - c.x, b.y1 + t * (b.y2 - b.y1) - c.y);
+            expect(d, `${kids} barn, streck ${i} mot barn ${j}`).toBeGreaterThanOrEqual(0.4 * s);
+          });
+        });
+      }
+    }
+  });
+
+  it("visar reservämnet när tillfället inte är ett grundämne", () => {
+    const placed = layoutElements(rect, { ...base, mode: "single", placeholder: "79" }, { text: "Rubinbröllop", lang: "sv" });
+    expect(placed).toHaveLength(1);
+    expect(placed[0].tile).toMatchObject({ kind: "element", el: { symbol: "Au" } });
+  });
+
+  it("hittar guld och silver i jubileumstexten på alla språk", () => {
+    const sym = (text: string) => {
+      const t = layoutElements(rect, { ...base, mode: "single" }, { text, lang: "sv" })[0]?.tile;
+      return t && t.kind === "element" ? t.el.symbol : null;
+    };
+    for (const text of ["Guldbröllop", "Golden wedding", "Guldbryllup", "Kultahäät", "Goldene Hochzeit", "Noces d'or"]) {
+      expect(sym(text), text).toBe("Au");
+    }
+    for (const text of ["Silverbröllop", "Silver wedding", "Sølvbryllup", "Hopeahäät", "Silberhochzeit", "Noces d'argent"]) {
+      expect(sym(text), text).toBe("Ag");
+    }
   });
 });

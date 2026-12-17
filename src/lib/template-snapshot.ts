@@ -49,6 +49,7 @@ import { drawElevationProfile } from "./race/render-elevation";
 import { drawRaceStats, ensureRaceStatsFonts } from "./race/render-stats";
 import { drawElements, elementsSourceText, ensureElementsFonts } from "./elements/render-elements";
 import { elementLangFor } from "./elements/spell";
+import { drawBackdrop } from "./elements/render-backdrop";
 import { drawSplits } from "./race/render-splits";
 import type { Bounds, RaceRenderInput, RaceRoute } from "./race/types";
 import { drawWaveform } from "./song/render-waveform";
@@ -1340,6 +1341,10 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
         await ensureLyricsFont(layer.defaults);
         drawClipped(ctx, rect, () => drawLyrics(ctx, rect, text, layer.defaults, Math.min(frontPxW, frontPxH)));
       }
+    } else if (layer.type === "backdrop") {
+      drawClipped(ctx, rect, () =>
+        drawBackdrop(ctx, rect, layer.defaults, Math.min(frontPxW, frontPxH), Math.min(frontWcm, frontHcm) * 10),
+      );
     } else if (layer.type === "elements") {
       // Periodiska systemet: samma ritning som editorns ElementsLayerView.
       const text = elementsSourceText(layer, layers, input.layerValues);
