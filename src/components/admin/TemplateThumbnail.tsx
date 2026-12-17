@@ -14,6 +14,9 @@ import { MoleculeLayerView } from "@/components/editor/layers/MoleculeLayerView"
 import { kidsLangOf, kidsSourceTexts } from "@/lib/kids/render-kids";
 import { applyMoleculeChoices } from "@/lib/molecules/apply";
 import { moleculeLangFor } from "@/lib/molecules/names";
+import { SpeciesLayerView } from "@/components/editor/layers/SpeciesLayerView";
+import { applySpeciesChoices, speciesChoice } from "@/lib/nature/apply";
+import { speciesLangFor } from "@/lib/nature/species";
 import { elementsSourceText } from "@/lib/elements/render-elements";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -114,11 +117,20 @@ export default function TemplateThumbnail({
   const moleculeId = layout?.layers.find((l) => l.type === "molecule")?.id;
   const moleculeValue = useEditorStore((s) => (moleculeId ? s.layerValues[moleculeId] : undefined));
   const moleculeLang = moleculeLangFor(i18n.language);
+  // Faktaplansch: stilbilderna visar kundens art (samma lager-id i alla stilar).
+  const speciesPick = useEditorStore((s) => (layout ? speciesChoice(layout.layers, s.layerValues) : null));
+  const speciesLang = speciesLangFor(i18n.language);
   const layers = useMemo(() => {
     if (!layout) return [];
     let base = layout.layers;
     if (moleculeId) {
       base = applyMoleculeChoices(base, moleculeValue ? { [moleculeId]: moleculeValue } : undefined, moleculeLang);
+    }
+    if (base.some((l) => l.type === "species")) {
+      const values = speciesPick
+        ? Object.fromEntries(base.filter((l) => l.type === "species").map((l) => [l.id, { kind: "species" as const, species: speciesPick }]))
+        : undefined;
+      base = applySpeciesChoices(base, values, speciesLang);
     }
     if (isBirth) {
       const placed = placeBirthLayout(layout.layers, layout.flow, placement, birthChildren.length);
@@ -128,7 +140,7 @@ export default function TemplateThumbnail({
       base = composeBirthLayers(flowed, birth, birthFrontWcm, birthFrontHcm, layout.background.color);
     }
     return [...base].sort((a, b) => a.zIndex - b.zIndex);
-  }, [layout, isBirth, placement, hiddenLayerIds, birth, birthChildren.length, birthFrontWcm, birthFrontHcm, moleculeId, moleculeValue, moleculeLang]);
+  }, [layout, isBirth, placement, hiddenLayerIds, birth, birthChildren.length, birthFrontWcm, birthFrontHcm, moleculeId, moleculeValue, moleculeLang, speciesPick, speciesLang]);
 
   const containerStyle: React.CSSProperties = fill
     ? { background: layout?.background.color }
@@ -219,6 +231,13 @@ export default function TemplateThumbnail({
           return (
             <div key={layer.id} style={style}>
               <MoleculeLayerView layer={layer} />
+            </div>
+          );
+        }
+        if (layer.type === "species") {
+          return (
+            <div key={layer.id} style={style}>
+              <SpeciesLayerView layer={layer} lang={speciesLang} canvasShortPx={Math.min(width, height)} />
             </div>
           );
         }

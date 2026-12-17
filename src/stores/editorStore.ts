@@ -170,6 +170,12 @@ export interface KidsLayerValue {
 
 /** Molekyltavla: kundens val av molekyl (och andra molekyl) eller grundämne.
  *  Utelämnat fält ⇒ mallens val. */
+/** Faktaplansch: kundens art. Sätts på alla artlager i stilen; utelämnad ⇒ mallens art. */
+export interface SpeciesLayerValue {
+  kind: "species";
+  species?: string;
+}
+
 export interface MoleculeLayerValue {
   kind: "molecule";
   molecule?: string;
@@ -184,7 +190,8 @@ export type LayerValue =
   | AiPhotoLayerValue
   | StarmapLayerValue
   | KidsLayerValue
-  | MoleculeLayerValue;
+  | MoleculeLayerValue
+  | SpeciesLayerValue;
 
 /** Per-aiPhoto-layer customer state. The customer's selfie/pet photo lives
  *  here keyed by layer id, so multiple aiPhoto layers in one template are
@@ -405,6 +412,8 @@ export interface EditorState {
   setKidsChoice: (id: string, patch: Partial<Omit<KidsLayerValue, "kind">>) => void;
   /** Molekyltavla: kundens val av molekyl eller grundämne. */
   setMoleculeChoice: (id: string, patch: Partial<Omit<MoleculeLayerValue, "kind">>) => void;
+  /** Faktaplansch: kundens art, på alla artlager i stilen. */
+  setSpeciesChoice: (ids: string[], species: string) => void;
 
   // ---------- map icons (customer-placeable) ----------
   /** Transient: when set, clicking on a map layer drops this icon at the
@@ -1258,6 +1267,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         if (newLayer?.type === "molecule") layerValues[newId] = oldVal;
         continue;
       }
+      if (oldVal.kind === "species") {
+        // Faktaplansch: vald art följer med (stilar som bara tar växter visar
+        // sin egen art tills kunden väljer en växt).
+        if (newLayer?.type === "species") layerValues[newId] = oldVal;
+        continue;
+      }
       if (!fresh || !newLayer || fresh.kind !== oldVal.kind) continue;
       if (oldVal.kind === "map" && fresh.kind === "map" && newLayer.type === "map" && prevLayer?.type === "map") {
         const locks = newLayer.locks;
@@ -1854,6 +1869,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const base: KidsLayerValue = prev && prev.kind === "kids" ? prev : { kind: "kids" };
     set({ layerValues: { ...state.layerValues, [id]: { ...base, ...patch } } });
   },
+  setSpeciesChoice: (ids, species) => {
+    const state = get();
+    const next = { ...state.layerValues };
+    for (const id of ids) next[id] = { kind: "species", species };
+    set({ layerValues: next });
+  },
+
   setMoleculeChoice: (id, patch) => {
     const state = get();
     const prev = state.layerValues[id];

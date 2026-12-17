@@ -56,6 +56,8 @@ import {
 import { raceLocaleFor, raceRenderInput, useRaceStore } from "@/stores/raceStore";
 import { songDisplayTitle, songRenderInput, useSongStore } from "@/stores/songStore";
 import { moleculeDefaultsWithChoice, moleculeTextFor } from "@/lib/molecules/apply";
+import { shownSpecies } from "@/lib/nature/apply";
+import { speciesLangFor } from "@/lib/nature/species";
 import { moleculeLangFor } from "@/lib/molecules/names";
 import { useSongColorSync, useSongTextSync } from "@/lib/song/editor-actions";
 import { useBirthTextSync } from "@/lib/birth/editor-actions";
@@ -697,6 +699,10 @@ export default function EditorPage() {
       if (md.layout === "atom") properties[t("cartProps.element")] = moleculeTextFor("[[element]] ([[symbol]])", md, lang);
       else properties[t("cartProps.molecule")] = moleculeTextFor(md.layout === "pair" ? "[[name]] + [[secondname]]" : "[[name]]", md, lang);
     }
+
+    // Faktaplansch: kundens art synlig i kundvagn/order.
+    const species = shownSpecies(useEditorStore.getState().templateLayers(), layerValues);
+    if (species) properties[t("cartProps.species")] = species.names[speciesLangFor(i18n.language)];
 
     track("add_to_cart", {
       designId,

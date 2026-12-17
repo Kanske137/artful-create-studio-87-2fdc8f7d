@@ -1,0 +1,822 @@
+// Faktaplansch med valfri art: arterna kunden kan välja, med namn och fakta
+// på sex språk. Faktan är kontrollerad mot källorna i `sources` (17 dec 2026);
+// ändra inget utan att kolla källan. Undvik fakta som bara gäller ett land
+// (utbredning, fridlysning): butiken säljer i sex länder.
+//
+// Siffror lagras som tal och formateras per språk i format.ts; månader som
+// nummer (1–12) och skrivs ut med Intl. Fritext finns på alla sex språk.
+
+export const SPECIES_LANGS = ["sv", "en", "da", "fi", "de", "fr"] as const;
+export type SpeciesLang = (typeof SPECIES_LANGS)[number];
+export type L6 = Record<SpeciesLang, string>;
+
+export type SpeciesGroup = "flower" | "bird" | "fish" | "mammal" | "insect";
+export const SPECIES_GROUPS: SpeciesGroup[] = ["flower", "bird", "fish", "mammal", "insect"];
+
+export type FactKey =
+  | "height"
+  | "length"
+  | "wingspan"
+  | "weight"
+  | "months"
+  | "life"
+  | "habitat"
+  | "food"
+  | "winter"
+  | "color"
+  | "described"
+  | "family";
+
+export type Life = "perennial" | "annual" | "bulb" | "shrub" | "dwarfshrub";
+export type Winter = "hibernates" | "resident" | "partial" | "adult";
+export type MonthsKind = "flowering" | "breeding" | "spawning" | "active" | "flight";
+export type Unit = "mm" | "cm" | "m" | "g" | "kg";
+
+/** Mått: min–max, eller bara max ("upp till"). */
+export interface Range {
+  min?: number;
+  max: number;
+  unit: Unit;
+}
+
+export interface Species {
+  id: string;
+  group: SpeciesGroup;
+  latin: string;
+  /** Den som beskrev arten ("L." = Linné) och året. */
+  author: string;
+  year: number;
+  names: L6;
+  family: L6;
+  /** Verklig storlek (cm) på det som ritas: plantans höjd, djurets längd,
+   *  fjärilens vingbredd. Används för skala 1:1 och linjalen. */
+  figureCm: number;
+  months: number[];
+  monthsKind: MonthsKind;
+  /** Aktiv på natten (barnstilens ikon). */
+  night?: boolean;
+  height?: Range;
+  length?: Range;
+  wingspan?: Range;
+  weight?: Range;
+  life?: Life;
+  winter?: Winter;
+  habitat?: L6;
+  food?: L6;
+  color?: L6;
+  /** Faktarutorna i ordning (5–6 st). */
+  facts: FactKey[];
+  fun: L6;
+  sources: string[];
+}
+
+const L = (sv: string, en: string, da: string, fi: string, de: string, fr: string): L6 => ({ sv, en, da, fi, de, fr });
+
+// ------------------------------------------------------------ familjer
+const FAM = {
+  amaryllis: L("Amaryllisväxter", "Amaryllis family", "Amaryllisfamilien", "Amarylliskasvit", "Amaryllisgewächse", "Amaryllidacées"),
+  viol: L("Violväxter", "Violet family", "Violfamilien", "Orvokkikasvit", "Veilchengewächse", "Violacées"),
+  korg: L("Korgblommiga", "Daisy family", "Kurvblomstfamilien", "Asterikasvit", "Korbblütler", "Astéracées"),
+  sparris: L("Sparrisväxter", "Asparagus family", "Aspargesfamilien", "Parsakasvit", "Spargelgewächse", "Asparagacées"),
+  vallmo: L("Vallmoväxter", "Poppy family", "Valmuefamilien", "Unikkokasvit", "Mohngewächse", "Papavéracées"),
+  jarnek: L("Järneksväxter", "Holly family", "Kristtornfamilien", "Piikkipaatsamakasvit", "Stechpalmengewächse", "Aquifoliacées"),
+  vive: L("Viveväxter", "Primrose family", "Kodriverfamilien", "Esikkokasvit", "Primelgewächse", "Primulacées"),
+  lilja: L("Liljeväxter", "Lily family", "Liljefamilien", "Liljakasvit", "Liliengewächse", "Liliacées"),
+  klock: L("Klockväxter", "Bellflower family", "Klokkefamilien", "Kellokasvit", "Glockenblumengewächse", "Campanulacées"),
+  kaprifol: L("Kaprifolväxter", "Honeysuckle family", "Gedebladfamilien", "Kuusamakasvit", "Geißblattgewächse", "Caprifoliacées"),
+  ros: L("Rosväxter", "Rose family", "Rosenfamilien", "Ruusukasvit", "Rosengewächse", "Rosacées"),
+  mesar: L("Mesar", "Tits", "Mejsefamilien", "Tiaiset", "Meisen", "Paridés"),
+  finkar: L("Finkar", "Finches", "Finkefamilien", "Peipot", "Finken", "Fringillidés"),
+  flugsnappare: L("Flugsnappare", "Old World flycatchers", "Fluesnapperfamilien", "Siepot", "Fliegenschnäpper", "Muscicapidés"),
+  gadd: L("Gäddfiskar", "Pikes", "Geddefamilien", "Haukikalat", "Hechte", "Ésocidés"),
+  abborr: L("Abborrfiskar", "Perches", "Aborrefamilien", "Ahvenkalat", "Echte Barsche", "Percidés"),
+  lax: L("Laxfiskar", "Salmon family", "Laksefamilien", "Lohikalat", "Lachsfische", "Salmonidés"),
+  igelkottar: L("Igelkottar", "Hedgehogs", "Pindsvinefamilien", "Siilit", "Igel", "Érinacéidés"),
+  prakt: L("Praktfjärilar", "Brush-footed butterflies", "Takvingefamilien", "Täpläperhoset", "Edelfalter", "Nymphalidés"),
+};
+
+// ------------------------------------------------------------ återkommande texter
+const T = {
+  skogParkTradgard: L("Skogar, parker och trädgårdar", "Woods, parks and gardens", "Skove, parker og haver", "Metsät, puistot ja puutarhat", "Wälder, Parks und Gärten", "Bois, parcs et jardins"),
+  akerVag: L("Åkrar och vägkanter", "Fields and roadsides", "Marker og vejkanter", "Pellot ja tienvarret", "Äcker und Wegränder", "Champs et bords de route"),
+  vitGulMitt: L("Vit med gul mitt", "White with a yellow centre", "Hvid med gul midte", "Valkoinen, keltainen keskusta", "Weiß mit gelber Mitte", "Blanc, cœur jaune"),
+  gul: L("Gul", "Yellow", "Gul", "Keltainen", "Gelb", "Jaune"),
+  vit: L("Vit", "White", "Hvid", "Valkoinen", "Weiß", "Blanc"),
+};
+
+const PLANT = ["height", "months", "life", "habitat", "color", "described"] as const satisfies readonly FactKey[];
+const BIRD = ["length", "weight", "food", "months", "winter", "described"] as const satisfies readonly FactKey[];
+
+export const SPECIES: Species[] = [
+  // ============================================================ växter
+  {
+    id: "snodroppe",
+    group: "flower",
+    latin: "Galanthus nivalis",
+    author: "L.",
+    year: 1753,
+    names: L("Snödroppe", "Snowdrop", "Vintergæk", "Lumikello", "Schneeglöckchen", "Perce-neige"),
+    family: FAM.amaryllis,
+    figureCm: 15,
+    height: { min: 10, max: 20, unit: "cm" },
+    months: [1, 2, 3, 4, 5],
+    monthsKind: "flowering",
+    life: "bulb",
+    habitat: T.skogParkTradgard,
+    color: L("Vit med grön fläck", "White with a green mark", "Hvid med grøn plet", "Valkoinen, vihreä täplä", "Weiß mit grünem Fleck", "Blanc, tache verte"),
+    facts: [...PLANT],
+    fun: L(
+      "Galanthus betyder mjölkvit blomma och nivalis betyder snöig.",
+      "Galanthus means milk-white flower, and nivalis means snowy.",
+      "Galanthus betyder mælkehvid blomst, og nivalis betyder snedækket.",
+      "Galanthus tarkoittaa maidonvalkoista kukkaa ja nivalis lumista.",
+      "Galanthus bedeutet milchweiße Blüte und nivalis schneeig.",
+      "Galanthus signifie fleur blanche comme le lait, et nivalis, neigeux.",
+    ),
+    sources: ["Uppsala universitets botaniska trädgård", "Woodland Trust", "Kew POWO"],
+  },
+  {
+    id: "viol",
+    group: "flower",
+    latin: "Viola riviniana",
+    author: "Reichenbach",
+    year: 1823,
+    names: L("Skogsviol", "Dog violet", "Kratviol", "Metsäorvokki", "Hain-Veilchen", "Violette de Rivinus"),
+    family: FAM.viol,
+    figureCm: 15,
+    height: { min: 10, max: 25, unit: "cm" },
+    months: [4, 5, 6],
+    monthsKind: "flowering",
+    life: "perennial",
+    habitat: L("Skogar, ängar och hagar", "Woods, meadows and pastures", "Skove, enge og overdrev", "Metsät, niityt ja laitumet", "Wälder, Wiesen und Weiden", "Bois, prés et pâturages"),
+    color: L("Blåviolett", "Bluish violet", "Blåviolet", "Sinivioletti", "Blauviolett", "Bleu violacé"),
+    facts: [...PLANT],
+    fun: L(
+      "Fröna har ett litet bihang som lockar myror att bära bort dem.",
+      "Its seeds carry a tiny treat that tempts ants to carry them away.",
+      "Frøene har et lille vedhæng, der lokker myrer til at bære dem væk.",
+      "Siemenissä on pieni ulokke, joka houkuttelee muurahaiset kantamaan ne pois.",
+      "Die Samen tragen ein kleines Anhängsel, das Ameisen zum Forttragen lockt.",
+      "Ses graines portent un petit appendice qui incite les fourmis à les emporter.",
+    ),
+    sources: ["laji.fi", "Wildlife Trusts", "lex.dk (kratviol, viol)"],
+  },
+  {
+    id: "pasklilja",
+    group: "flower",
+    latin: "Narcissus pseudonarcissus",
+    author: "L.",
+    year: 1753,
+    names: L("Påsklilja", "Wild daffodil", "Påskelilje", "Keltanarsissi", "Osterglocke", "Jonquille"),
+    family: FAM.amaryllis,
+    figureCm: 30,
+    height: { min: 20, max: 40, unit: "cm" },
+    months: [3, 4],
+    monthsKind: "flowering",
+    life: "bulb",
+    habitat: L("Ängar, skogar och trädgårdar", "Meadows, woods and gardens", "Enge, skove og haver", "Niityt, metsät ja puutarhat", "Wiesen, Wälder und Gärten", "Prés, bois et jardins"),
+    color: T.gul,
+    facts: [...PLANT],
+    fun: L(
+      "Wales nationalblomma. Hela växten är giftig.",
+      "The national flower of Wales. The whole plant is poisonous.",
+      "Wales' nationalblomst. Hele planten er giftig.",
+      "Walesin kansalliskukka. Koko kasvi on myrkyllinen.",
+      "Die Nationalblume von Wales. Die ganze Pflanze ist giftig.",
+      "Fleur nationale du pays de Galles. Toute la plante est toxique.",
+    ),
+    sources: ["Store norske leksikon (påskelilje)", "Woodland Trust (wild daffodil)"],
+  },
+  {
+    id: "tusenskona",
+    group: "flower",
+    latin: "Bellis perennis",
+    author: "L.",
+    year: 1753,
+    names: L("Tusensköna", "Daisy", "Tusindfryd", "Kaunokainen", "Gänseblümchen", "Pâquerette"),
+    family: FAM.korg,
+    figureCm: 10,
+    height: { max: 15, unit: "cm" },
+    months: [3, 4, 5, 6, 7, 8, 9],
+    monthsKind: "flowering",
+    life: "perennial",
+    habitat: L("Gräsmattor och ängar", "Lawns and meadows", "Græsplæner og enge", "Nurmikot ja niityt", "Rasen und Wiesen", "Pelouses et prairies"),
+    color: T.vitGulMitt,
+    facts: [...PLANT],
+    fun: L(
+      "Bellis betyder vacker och perennis flerårig på latin.",
+      "In Latin, bellis means pretty and perennis means everlasting.",
+      "På latin betyder bellis smuk og perennis flerårig.",
+      "Latinan bellis tarkoittaa kaunista ja perennis monivuotista.",
+      "Auf Latein bedeutet bellis hübsch und perennis ausdauernd.",
+      "En latin, bellis signifie joli et perennis, vivace.",
+    ),
+    sources: ["Wildlife Trusts (daisy)", "RHS (Bellis perennis)", "Naturblick"],
+  },
+  {
+    id: "liljekonvalj",
+    group: "flower",
+    latin: "Convallaria majalis",
+    author: "L.",
+    year: 1753,
+    names: L("Liljekonvalj", "Lily of the valley", "Liljekonval", "Kielo", "Maiglöckchen", "Muguet"),
+    family: FAM.sparris,
+    figureCm: 22,
+    height: { min: 15, max: 25, unit: "cm" },
+    months: [5, 6],
+    monthsKind: "flowering",
+    life: "perennial",
+    habitat: L("Lundar och skogsbackar", "Groves and wooded slopes", "Lunde og skovskrænter", "Lehdot ja metsärinteet", "Laubwälder und Waldhänge", "Bois clairs et talus boisés"),
+    color: T.vit,
+    facts: [...PLANT],
+    fun: L(
+      "Finlands nationalblomma sedan 1967. Hela växten är giftig.",
+      "Finland's national flower since 1967. The whole plant is poisonous.",
+      "Finlands nationalblomst siden 1967. Hele planten er giftig.",
+      "Suomen kansalliskukka vuodesta 1967. Koko kasvi on myrkyllinen.",
+      "Seit 1967 Finnlands Nationalblume. Die ganze Pflanze ist giftig.",
+      "Fleur nationale de la Finlande depuis 1967. Toute la plante est toxique.",
+    ),
+    sources: ["Naturvårdsverket (liljekonvalj)", "Store norske leksikon", "Suomen luonnonsuojeluliitto (sll.fi)"],
+  },
+  {
+    id: "vallmo",
+    group: "flower",
+    latin: "Papaver rhoeas",
+    author: "L.",
+    year: 1753,
+    names: L("Kornvallmo", "Common poppy", "Kornvalmue", "Silkkiunikko", "Klatschmohn", "Coquelicot"),
+    family: FAM.vallmo,
+    figureCm: 45,
+    height: { min: 30, max: 60, unit: "cm" },
+    months: [6, 7, 8],
+    monthsKind: "flowering",
+    life: "annual",
+    habitat: T.akerVag,
+    color: L("Röd", "Red", "Rød", "Punainen", "Rot", "Rouge"),
+    facts: [...PLANT],
+    fun: L(
+      "Fröna kan vila i jorden i många år och gro när marken rörs om.",
+      "Its seeds can lie in the soil for years and sprout when the ground is disturbed.",
+      "Frøene kan ligge i jorden i mange år og spire, når jorden bliver vendt.",
+      "Siemenet voivat levätä maassa vuosia ja itää, kun maata käännetään.",
+      "Die Samen ruhen jahrelang im Boden und keimen, wenn er umgegraben wird.",
+      "Ses graines dorment des années dans le sol et germent quand on le retourne.",
+    ),
+    sources: ["Store norske leksikon (kornvalmue)", "RHS", "Cotswold Seeds"],
+  },
+  {
+    id: "ringblomma",
+    group: "flower",
+    latin: "Calendula officinalis",
+    author: "L.",
+    year: 1753,
+    names: L("Ringblomma", "Pot marigold", "Morgenfrue", "Tarhakehäkukka", "Ringelblume", "Souci officinal"),
+    family: FAM.korg,
+    figureCm: 40,
+    height: { min: 20, max: 60, unit: "cm" },
+    months: [6, 7, 8, 9, 10],
+    monthsKind: "flowering",
+    life: "annual",
+    habitat: L("Trädgårdar och odlingar", "Gardens and allotments", "Haver og køkkenhaver", "Puutarhat ja viljelmät", "Gärten und Beete", "Jardins et potagers"),
+    color: L("Orange eller gul", "Orange or yellow", "Orange eller gul", "Oranssi tai keltainen", "Orange oder gelb", "Orange ou jaune"),
+    facts: [...PLANT],
+    fun: L(
+      "Kronbladen är ätbara och har använts i stället för saffran.",
+      "The petals are edible and have been used in place of saffron.",
+      "Kronbladene er spiselige og er blevet brugt i stedet for safran.",
+      "Terälehdet ovat syötäviä, ja niitä on käytetty sahramin sijaan.",
+      "Die Blütenblätter sind essbar und wurden statt Safran verwendet.",
+      "Ses pétales sont comestibles et ont remplacé le safran.",
+    ),
+    sources: ["SLU Veckans växt (ringblomma)", "Store norske leksikon (ringblomst)", "OBI / Austria-Forum (Ringelblume)"],
+  },
+  {
+    id: "jarnek",
+    group: "flower",
+    latin: "Ilex aquifolium",
+    author: "L.",
+    year: 1753,
+    names: L("Järnek", "Holly", "Kristtorn", "Piikkipaatsama", "Stechpalme", "Houx"),
+    family: FAM.jarnek,
+    figureCm: 25,
+    height: { max: 10, unit: "m" },
+    months: [5, 6],
+    monthsKind: "flowering",
+    life: "shrub",
+    habitat: T.skogParkTradgard,
+    color: L("Vita blommor, röda bär", "White flowers, red berries", "Hvide blomster, røde bær", "Valkoiset kukat, punaiset marjat", "Weiße Blüten, rote Beeren", "Fleurs blanches, baies rouges"),
+    facts: [...PLANT],
+    fun: L(
+      "Kan bli över 300 år gammal.",
+      "It can live for more than 300 years.",
+      "Kan blive over 300 år gammel.",
+      "Voi elää yli 300-vuotiaaksi.",
+      "Kann über 300 Jahre alt werden.",
+      "Peut vivre plus de 300 ans.",
+    ),
+    sources: ["SLU Veckans växt (järnek)", "Naturblick (Ilex aquifolium)", "Wildlife Trusts (holly)"],
+  },
+  {
+    id: "gullviva",
+    group: "flower",
+    latin: "Primula veris",
+    author: "L.",
+    year: 1753,
+    names: L("Gullviva", "Cowslip", "Hulkravet kodriver", "Kevätesikko", "Echte Schlüsselblume", "Primevère officinale"),
+    family: FAM.vive,
+    figureCm: 20,
+    height: { max: 25, unit: "cm" },
+    months: [5, 6],
+    monthsKind: "flowering",
+    life: "perennial",
+    habitat: L("Ängar och gräsmarker", "Meadows and grassland", "Enge og græsarealer", "Niityt ja kedot", "Wiesen und Magerrasen", "Prés et pelouses"),
+    color: T.gul,
+    facts: [...PLANT],
+    fun: L(
+      "Primula betyder den lilla första – den blommar tidigt på våren.",
+      "Primula means the little first one – it flowers early in spring.",
+      "Primula betyder den lille første – den blomstrer tidligt om foråret.",
+      "Primula tarkoittaa pientä ensimmäistä – se kukkii aikaisin keväällä.",
+      "Primula bedeutet die kleine Erste – sie blüht früh im Frühling.",
+      "Primula signifie la petite première : elle fleurit tôt au printemps.",
+    ),
+    sources: ["Naturvårdsverket (gullviva)", "Stockholms artarken", "RHS (Primula veris)"],
+  },
+  {
+    id: "kungsangslilja",
+    group: "flower",
+    latin: "Fritillaria meleagris",
+    author: "L.",
+    year: 1753,
+    names: L("Kungsängslilja", "Snake's head fritillary", "Vibeæg", "Kirjopikarililja", "Schachbrettblume", "Fritillaire pintade"),
+    family: FAM.lilja,
+    figureCm: 30,
+    height: { min: 15, max: 40, unit: "cm" },
+    months: [4, 5],
+    monthsKind: "flowering",
+    life: "bulb",
+    habitat: L("Fuktiga ängar", "Damp meadows", "Fugtige enge", "Kosteat niityt", "Feuchte Wiesen", "Prairies humides"),
+    color: L("Rutig lila eller vit", "Chequered purple or white", "Ternet lilla eller hvid", "Ruudullinen violetti tai valkoinen", "Kariert lila oder weiß", "Damier violet ou blanc"),
+    facts: [...PLANT],
+    fun: L(
+      "Namnet Fritillaria kommer av latinets ord för tärningsbägare – efter rutmönstret.",
+      "Fritillaria comes from the Latin for dice box – after the chequered pattern.",
+      "Fritillaria kommer af latin for raflebæger – efter det ternede mønster.",
+      "Fritillaria tulee latinan noppapurkkia tarkoittavasta sanasta – ruutukuvion mukaan.",
+      "Fritillaria kommt vom lateinischen Wort für Würfelbecher – wegen des Schachbrettmusters.",
+      "Fritillaria vient du latin pour cornet à dés, en référence au motif en damier.",
+    ),
+    sources: ["Kew POWO (Fritillaria meleagris)", "Länsstyrelsen Uppsala (Uppsala kungsäng)", "Wikipedia"],
+  },
+  {
+    id: "prastkrage",
+    group: "flower",
+    latin: "Leucanthemum vulgare",
+    author: "Lamarck",
+    year: 1779,
+    names: L("Prästkrage", "Oxeye daisy", "Hvid okseøje", "Päivänkakkara", "Wiesen-Margerite", "Marguerite commune"),
+    family: FAM.korg,
+    figureCm: 45,
+    height: { min: 20, max: 70, unit: "cm" },
+    months: [6, 7, 8],
+    monthsKind: "flowering",
+    life: "perennial",
+    habitat: L("Ängar och vägkanter", "Meadows and roadsides", "Enge og vejkanter", "Niityt ja tienvarret", "Wiesen und Wegränder", "Prairies et bords de chemin"),
+    color: T.vitGulMitt,
+    facts: [...PLANT],
+    fun: L(
+      "Det som ser ut som en blomma är massor av små blommor i en korg.",
+      "What looks like one flower is really lots of tiny flowers in a single head.",
+      "Det, der ligner én blomst, er mange små blomster samlet i en kurv.",
+      "Yhdeltä kukalta näyttävä mykerö on täynnä pieniä kukkia.",
+      "Was wie eine Blüte aussieht, sind viele kleine Blüten in einem Korb.",
+      "Ce qui ressemble à une fleur est un capitule de nombreuses petites fleurs.",
+    ),
+    sources: ["Store norske leksikon (prestekrage)", "Uppsala universitets botaniska trädgård", "First Nature"],
+  },
+  {
+    id: "blaklocka",
+    group: "flower",
+    latin: "Campanula rotundifolia",
+    author: "L.",
+    year: 1753,
+    names: L("Blåklocka", "Harebell", "Liden klokke", "Kissankello", "Rundblättrige Glockenblume", "Campanule à feuilles rondes"),
+    family: FAM.klock,
+    figureCm: 25,
+    height: { min: 10, max: 30, unit: "cm" },
+    months: [6, 7, 8, 9],
+    monthsKind: "flowering",
+    life: "perennial",
+    habitat: L("Torra ängar och skogsbryn", "Dry meadows and woodland edges", "Tørre enge og skovbryn", "Kuivat niityt ja metsänreunat", "Magerwiesen und Waldränder", "Prés secs et lisières"),
+    color: L("Blå", "Blue", "Blå", "Sininen", "Blau", "Bleu"),
+    facts: [...PLANT],
+    fun: L(
+      "Rotundifolia betyder rundbladig – men bladen på stjälken är smala.",
+      "Rotundifolia means round-leaved – yet the leaves on the stem are narrow.",
+      "Rotundifolia betyder rundbladet – men bladene på stænglen er smalle.",
+      "Rotundifolia tarkoittaa pyöreälehtistä – silti varren lehdet ovat kapeita.",
+      "Rotundifolia heißt rundblättrig – doch die Stängelblätter sind schmal.",
+      "Rotundifolia signifie à feuilles rondes, pourtant celles de la tige sont étroites.",
+    ),
+    sources: ["Store norske leksikon (blåklokke)", "Naturblick (Campanula rotundifolia)", "Wikipedia"],
+  },
+  {
+    id: "blaklint",
+    group: "flower",
+    latin: "Centaurea cyanus",
+    author: "L.",
+    year: 1753,
+    names: L("Blåklint", "Cornflower", "Kornblomst", "Ruiskaunokki", "Kornblume", "Bleuet"),
+    family: FAM.korg,
+    figureCm: 50,
+    height: { min: 30, max: 80, unit: "cm" },
+    months: [6, 7, 8],
+    monthsKind: "flowering",
+    life: "annual",
+    habitat: T.akerVag,
+    color: L("Klarblå", "Bright blue", "Klar blå", "Kirkkaansininen", "Leuchtend blau", "Bleu vif"),
+    facts: [...PLANT],
+    fun: L(
+      "Var ett vanligt åkerogräs men blev ovanlig när ogräsmedlen kom.",
+      "Once a common weed of grain fields, it became rare once herbicides arrived.",
+      "Var engang almindelig i kornmarker, men blev sjælden med sprøjtemidlerne.",
+      "Oli ennen yleinen peltorikka, mutta harvinaistui torjunta-aineiden myötä.",
+      "Einst ein häufiges Ackerkraut, wurde sie mit den Herbiziden selten.",
+      "Jadis commun dans les blés, il s'est raréfié avec les herbicides.",
+    ),
+    sources: ["Pladias (Centaurea cyanus)", "Wikipedia"],
+  },
+  {
+    id: "linnea",
+    group: "flower",
+    latin: "Linnaea borealis",
+    author: "L.",
+    year: 1753,
+    names: L("Linnea", "Twinflower", "Linnæa", "Vanamo", "Moosglöckchen", "Linnée boréale"),
+    family: FAM.kaprifol,
+    figureCm: 10,
+    height: { min: 5, max: 10, unit: "cm" },
+    months: [6, 7],
+    monthsKind: "flowering",
+    life: "dwarfshrub",
+    habitat: L("Mossig barrskog", "Mossy conifer forest", "Mosrig nåleskov", "Sammaloituneet havumetsät", "Moosige Nadelwälder", "Forêts de conifères moussues"),
+    color: L("Ljusrosa", "Pale pink", "Lyserød", "Vaaleanpunainen", "Zartrosa", "Rose pâle"),
+    facts: [...PLANT],
+    fun: L(
+      "Carl von Linnés favoritblomma – den är uppkallad efter honom.",
+      "Carl Linnaeus's favourite flower – it is named after him.",
+      "Carl von Linnés yndlingsblomst – den er opkaldt efter ham.",
+      "Carl von Linnén lempikukka – se on nimetty hänen mukaansa.",
+      "Carl von Linnés Lieblingsblume – sie ist nach ihm benannt.",
+      "La fleur préférée de Carl von Linné, qui lui doit son nom.",
+    ),
+    sources: ["Store norske leksikon (linnea)", "lex.dk (linnæa)", "Naturskyddsföreningen Dalarna"],
+  },
+  {
+    id: "fjallsippa",
+    group: "flower",
+    latin: "Dryas octopetala",
+    author: "L.",
+    year: 1753,
+    names: L("Fjällsippa", "Mountain avens", "Rypelyng", "Lapinvuokko", "Weiße Silberwurz", "Dryade à huit pétales"),
+    family: FAM.ros,
+    figureCm: 10,
+    height: { min: 5, max: 10, unit: "cm" },
+    months: [6, 7, 8],
+    monthsKind: "flowering",
+    life: "dwarfshrub",
+    habitat: L("Fjällhedar på kalkrik mark", "Limestone mountain heaths", "Fjeldheder med kalkrig jord", "Kalkkipitoiset tunturinummet", "Kalkreiche Bergheiden", "Landes de montagne calcaires"),
+    color: T.vitGulMitt,
+    facts: [...PLANT],
+    fun: L(
+      "En kall period i slutet av istiden, yngre dryas, är uppkallad efter den.",
+      "A cold spell at the end of the Ice Age, the Younger Dryas, is named after it.",
+      "En kold periode sidst i istiden, yngre dryas, er opkaldt efter den.",
+      "Jääkauden lopun kylmä vaihe, nuorempi dryas, on nimetty sen mukaan.",
+      "Eine Kälteperiode am Ende der Eiszeit, die Jüngere Dryas, ist nach ihr benannt.",
+      "Une période froide de la fin de l'ère glaciaire, le Dryas récent, porte son nom.",
+    ),
+    sources: ["Luontoportti (Dryas octopetala)", "BSBI species account", "Wikipedia"],
+  },
+  {
+    id: "skogsstjarna",
+    group: "flower",
+    latin: "Lysimachia europaea",
+    author: "L.",
+    year: 1753,
+    names: L("Skogsstjärna", "Chickweed wintergreen", "Skovstjerne", "Metsätähti", "Siebenstern", "Trientale d'Europe"),
+    family: FAM.vive,
+    figureCm: 15,
+    height: { min: 10, max: 20, unit: "cm" },
+    months: [6, 7],
+    monthsKind: "flowering",
+    life: "perennial",
+    habitat: L("Barrskog", "Conifer forest", "Nåleskov", "Havumetsät", "Nadelwälder", "Forêts de conifères"),
+    color: T.vit,
+    facts: [...PLANT],
+    fun: L(
+      "Har oftast sju kronblad – på tyska heter den Siebenstern, sjustjärna.",
+      "It usually has seven petals – in German it is called Siebenstern, seven-star.",
+      "Har oftest syv kronblade – på tysk hedder den Siebenstern, syvstjerne.",
+      "Sillä on yleensä seitsemän terälehteä – saksaksi se on Siebenstern, seitsentähti.",
+      "Hat meist sieben Kronblätter – daher der Name Siebenstern.",
+      "Elle a souvent sept pétales ; en allemand, on l'appelle Siebenstern, l'étoile à sept branches.",
+    ),
+    sources: ["Flora Helvetica via Info Flora", "Wikispecies (Lysimachia europaea)"],
+  },
+  // ============================================================ fåglar
+  {
+    id: "talgoxe",
+    group: "bird",
+    latin: "Parus major",
+    author: "L.",
+    year: 1758,
+    names: L("Talgoxe", "Great tit", "Musvit", "Talitiainen", "Kohlmeise", "Mésange charbonnière"),
+    family: FAM.mesar,
+    figureCm: 14,
+    length: { min: 12.5, max: 14, unit: "cm" },
+    weight: { min: 16, max: 21, unit: "g" },
+    months: [4, 5, 6],
+    monthsKind: "breeding",
+    winter: "resident",
+    food: L("Insekter och frön", "Insects and seeds", "Insekter og frø", "Hyönteiset ja siemenet", "Insekten und Samen", "Insectes et graines"),
+    facts: [...BIRD],
+    fun: L(
+      "En av de fåglar som ringmärkts flest gånger i Sverige.",
+      "One of the most frequently ringed birds in Sweden.",
+      "En af de fugle, der er ringmærket flest gange i Sverige.",
+      "Yksi Ruotsin eniten rengastetuista linnuista.",
+      "Einer der am häufigsten beringten Vögel Schwedens.",
+      "L'un des oiseaux les plus bagués de Suède.",
+    ),
+    sources: ["Naturhistoriska riksmuseet, faktakort stannfåglar"],
+  },
+  {
+    id: "blames",
+    group: "bird",
+    latin: "Cyanistes caeruleus",
+    author: "L.",
+    year: 1758,
+    names: L("Blåmes", "Blue tit", "Blåmejse", "Sinitiainen", "Blaumeise", "Mésange bleue"),
+    family: FAM.mesar,
+    figureCm: 12,
+    length: { min: 10.5, max: 12, unit: "cm" },
+    weight: { min: 10, max: 13, unit: "g" },
+    months: [4, 5, 6],
+    monthsKind: "breeding",
+    winter: "resident",
+    food: L(
+      "Insekter, på vintern mest frön",
+      "Insects, mostly seeds in winter",
+      "Insekter, om vinteren mest frø",
+      "Hyönteiset, talvella enimmäkseen siemenet",
+      "Insekten, im Winter meist Samen",
+      "Insectes, surtout des graines en hiver",
+    ),
+    facts: [...BIRD],
+    fun: L(
+      "Kan hänga upp och ner längst ut på grenarna när den letar mat.",
+      "It can hang upside down from the outermost twigs while searching for food.",
+      "Kan hænge med hovedet nedad yderst på grenene, når den leder efter føde.",
+      "Se voi roikkua ylösalaisin oksien kärjissä ruokaa etsiessään.",
+      "Sie kann kopfüber an den äußersten Zweigen hängen, wenn sie Futter sucht.",
+      "Elle peut se suspendre la tête en bas au bout des rameaux pour chercher sa nourriture.",
+    ),
+    sources: ["Naturhistoriska riksmuseet, faktakort stannfåglar", "Store norske leksikon (blåmeis)"],
+  },
+  {
+    id: "domherre",
+    group: "bird",
+    latin: "Pyrrhula pyrrhula",
+    author: "L.",
+    year: 1758,
+    names: L("Domherre", "Bullfinch", "Dompap", "Punatulkku", "Gimpel", "Bouvreuil pivoine"),
+    family: FAM.finkar,
+    figureCm: 16,
+    length: { min: 15, max: 17, unit: "cm" },
+    weight: { min: 21, max: 27, unit: "g" },
+    months: [5, 6, 7],
+    monthsKind: "breeding",
+    winter: "resident",
+    food: L("Frön, knoppar och rönnbär", "Seeds, buds and rowan berries", "Frø, knopper og rønnebær", "Siemenet, silmut ja pihlajanmarjat", "Samen, Knospen und Vogelbeeren", "Graines, bourgeons et baies de sorbier"),
+    facts: [...BIRD],
+    fun: L(
+      "Härmar lätt melodier – på 1700-talet fanns det sångböcker för domherrar.",
+      "It easily mimics tunes – in the 1700s there were songbooks for bullfinches.",
+      "Efterligner let melodier – i 1700-tallet fandtes der sangbøger til dompapper.",
+      "Matkii helposti sävelmiä – 1700-luvulla punatulkuille oli omia laulukirjoja.",
+      "Ahmt leicht Melodien nach – im 18. Jahrhundert gab es Liederbücher für Gimpel.",
+      "Il imite facilement les mélodies : au XVIIIe siècle, il existait des recueils de chants pour bouvreuils.",
+    ),
+    sources: ["Naturhistoriska riksmuseet, faktakort stannfåglar", "Store norske leksikon (dompap)"],
+  },
+  {
+    id: "rodhake",
+    group: "bird",
+    latin: "Erithacus rubecula",
+    author: "L.",
+    year: 1758,
+    names: L("Rödhake", "Robin", "Rødhals", "Punarinta", "Rotkehlchen", "Rougegorge familier"),
+    family: FAM.flugsnappare,
+    figureCm: 14,
+    length: { min: 12.5, max: 14, unit: "cm" },
+    weight: { min: 16, max: 22, unit: "g" },
+    months: [4, 5, 6, 7],
+    monthsKind: "breeding",
+    winter: "partial",
+    food: L("Insekter, maskar och bär", "Insects, worms and berries", "Insekter, orme og bær", "Hyönteiset, madot ja marjat", "Insekten, Würmer und Beeren", "Insectes, vers et baies"),
+    facts: [...BIRD],
+    fun: L(
+      "Så revirpigg att en liten tuss röda fjädrar kan få den att anfalla.",
+      "So territorial that a small tuft of red feathers can make it attack.",
+      "Så territorial, at en lille dusk røde fjer kan få den til at angribe.",
+      "Niin reviiritietoinen, että pieni punainen höyhentupsu voi saada sen hyökkäämään.",
+      "So revierbewusst, dass schon ein Büschel roter Federn einen Angriff auslöst.",
+      "Si territorial qu'une petite touffe de plumes rouges peut le pousser à attaquer.",
+    ),
+    sources: ["Vivara (rödhake)", "Oiseaux.net (Rougegorge familier)", "Sveriges Radio, Naturmorgon 2009"],
+  },
+  // ============================================================ fiskar
+  {
+    id: "gadda",
+    group: "fish",
+    latin: "Esox lucius",
+    author: "L.",
+    year: 1758,
+    names: L("Gädda", "Pike", "Gedde", "Hauki", "Hecht", "Brochet"),
+    family: FAM.gadd,
+    figureCm: 80,
+    length: { min: 40, max: 150, unit: "cm" },
+    weight: { max: 28, unit: "kg" },
+    months: [3, 4, 5, 6],
+    monthsKind: "spawning",
+    food: L("Fisk", "Fish", "Fisk", "Kalat", "Fische", "Poissons"),
+    habitat: L("Sjöar, åar och kustvatten", "Lakes, rivers and coastal waters", "Søer, åer og kystvande", "Järvet, joet ja rannikkovedet", "Seen, Flüsse und Küstengewässer", "Lacs, rivières et eaux côtières"),
+    facts: ["length", "weight", "food", "months", "habitat", "described"],
+    fun: L(
+      "Har upp till 700 tänder, de flesta bakåtriktade.",
+      "It has up to 700 teeth, most of them pointing backwards.",
+      "Har op til 700 tænder, de fleste bagudrettede.",
+      "Sillä on jopa 700 hammasta, joista useimmat osoittavat taaksepäin.",
+      "Hat bis zu 700 Zähne, die meisten nach hinten gerichtet.",
+      "Il possède jusqu'à 700 dents, pour la plupart orientées vers l'arrière.",
+    ),
+    sources: ["Sportfiskarna, arthäfte gädda", "SLU (gädda, lek)", "FishBase (Esox lucius)"],
+  },
+  {
+    id: "abborre",
+    group: "fish",
+    latin: "Perca fluviatilis",
+    author: "L.",
+    year: 1758,
+    names: L("Abborre", "Perch", "Aborre", "Ahven", "Flussbarsch", "Perche"),
+    family: FAM.abborr,
+    figureCm: 30,
+    length: { min: 20, max: 60, unit: "cm" },
+    weight: { max: 2, unit: "kg" },
+    months: [4, 5, 6],
+    monthsKind: "spawning",
+    food: L("Plankton, insektslarver och fisk", "Plankton, insect larvae and fish", "Plankton, insektlarver og fisk", "Plankton, hyönteistoukat ja kalat", "Plankton, Insektenlarven und Fische", "Plancton, larves d'insectes et poissons"),
+    habitat: L("Sjöar, vattendrag och kustvatten", "Lakes, streams and coastal waters", "Søer, vandløb og kystvande", "Järvet, virtavedet ja rannikkovedet", "Seen, Bäche und Küstengewässer", "Lacs, cours d'eau et eaux côtières"),
+    facts: ["length", "weight", "food", "months", "habitat", "described"],
+    fun: L(
+      "Lägger rommen i långa band som hängs upp som girlanger på grenar och växter.",
+      "It lays its eggs in long ribbons, draped like garlands over twigs and plants.",
+      "Lægger æggene i lange bånd, der hænger som guirlander på grene og planter.",
+      "Se laskee mätinsä pitkinä nauhoina, jotka roikkuvat kuin köynnökset oksilla ja kasveilla.",
+      "Legt den Laich in langen Bändern ab, die wie Girlanden an Zweigen und Pflanzen hängen.",
+      "Elle pond ses œufs en longs rubans, suspendus comme des guirlandes aux branches et aux plantes.",
+    ),
+    sources: ["Stockholms artarken (abborre)", "Malmö museer (abborre)", "Store norske leksikon (abbor)", "Statens Naturhistoriske Museum (aborre)"],
+  },
+  {
+    id: "oring",
+    group: "fish",
+    latin: "Salmo trutta",
+    author: "L.",
+    year: 1758,
+    names: L("Öring", "Brown trout", "Ørred", "Taimen", "Forelle", "Truite commune"),
+    family: FAM.lax,
+    figureCm: 45,
+    months: [9, 10, 11],
+    monthsKind: "spawning",
+    food: L(
+      "Insekter i bäckar, mer fisk i sjöar och hav",
+      "Insects in streams, more fish in lakes and the sea",
+      "Insekter i bække, mere fisk i søer og hav",
+      "Puroissa hyönteiset, järvissä ja meressä enemmän kalaa",
+      "Insekten in Bächen, mehr Fisch in Seen und Meer",
+      "Insectes en ruisseau, plutôt des poissons en lac et en mer",
+    ),
+    habitat: L("Bäckar, älvar, sjöar och hav", "Streams, rivers, lakes and the sea", "Bække, åer, søer og hav", "Purot, joet, järvet ja meri", "Bäche, Flüsse, Seen und Meer", "Ruisseaux, rivières, lacs et mer"),
+    facts: ["food", "months", "habitat", "family", "described"],
+    fun: L(
+      "Bäcköring, insjööring och havsöring är samma art.",
+      "Stream, lake and sea trout are all the same species.",
+      "Bækørred, søørred og havørred er samme art.",
+      "Purotaimen, järvitaimen ja meritaimen ovat samaa lajia.",
+      "Bachforelle, Seeforelle und Meerforelle sind dieselbe Art.",
+      "Truite de rivière, de lac et de mer sont une seule et même espèce.",
+    ),
+    sources: ["SLU (öring)", "Naturkartan / Länsstyrelsen Jönköping (öring)"],
+  },
+  {
+    id: "gos",
+    group: "fish",
+    latin: "Sander lucioperca",
+    author: "L.",
+    year: 1758,
+    names: L("Gös", "Zander", "Sandart", "Kuha", "Zander", "Sandre"),
+    family: FAM.abborr,
+    figureCm: 60,
+    length: { max: 130, unit: "cm" },
+    weight: { max: 20, unit: "kg" },
+    months: [4, 5, 6],
+    monthsKind: "spawning",
+    food: L("Fisk, gärna nors och löja", "Fish, especially smelt and bleak", "Fisk, især smelt og løje", "Kalat, etenkin kuore ja salakka", "Fische, vor allem Stint und Ukelei", "Poissons, surtout éperlans et ablettes"),
+    habitat: L("Grumliga sjöar och skärgårdar", "Murky lakes and archipelagos", "Uklare søer og skærgårde", "Sameat järvet ja saaristot", "Trübe Seen und Schärengärten", "Lacs troubles et archipels"),
+    facts: ["length", "weight", "food", "months", "habitat", "described"],
+    fun: L(
+      "Ögonen har ett reflekterande lager som gör att den ser bra i skymningen.",
+      "A reflective layer in its eyes lets it see well at dusk.",
+      "Øjnene har et reflekterende lag, så den ser godt i tusmørket.",
+      "Silmien heijastava kerros auttaa sitä näkemään hyvin hämärässä.",
+      "Eine reflektierende Schicht im Auge lässt ihn in der Dämmerung gut sehen.",
+      "Une couche réfléchissante dans ses yeux lui permet de bien voir au crépuscule.",
+    ),
+    sources: ["Havs- och vattenmyndigheten, f-fakta 17 (gös)", "ifiske (gös)"],
+  },
+  // ============================================================ däggdjur och insekter
+  {
+    id: "igelkott",
+    group: "mammal",
+    latin: "Erinaceus europaeus",
+    author: "L.",
+    year: 1758,
+    names: L("Igelkott", "Hedgehog", "Pindsvin", "Siili", "Igel", "Hérisson"),
+    family: FAM.igelkottar,
+    figureCm: 25,
+    length: { min: 20, max: 30, unit: "cm" },
+    weight: { min: 0.5, max: 1.2, unit: "kg" },
+    months: [4, 5, 6, 7, 8, 9, 10],
+    monthsKind: "active",
+    night: true,
+    winter: "hibernates",
+    food: L("Maskar, sniglar och insekter", "Worms, slugs and insects", "Regnorme, snegle og insekter", "Madot, etanat ja hyönteiset", "Würmer, Schnecken und Insekten", "Vers, limaces et insectes"),
+    facts: ["length", "weight", "food", "winter", "months", "described"],
+    fun: L(
+      "I vinterdvalan slår hjärtat bara 20 slag i minuten – mot 190 på sommaren.",
+      "During hibernation its heart beats just 20 times a minute – 190 in summer.",
+      "I vinterdvalen slår hjertet kun 20 slag i minuttet – mod 190 om sommeren.",
+      "Talviunessa sydän lyö vain 20 kertaa minuutissa – kesällä 190.",
+      "Im Winterschlaf schlägt das Herz nur 20-mal pro Minute – im Sommer 190-mal.",
+      "Pendant l'hibernation, son cœur bat 20 fois par minute, contre 190 en été.",
+    ),
+    sources: ["Naturhistoriska riksmuseet (igelkott)", "Nordens ark (igelkott)"],
+  },
+  {
+    id: "pafageloga",
+    group: "insect",
+    latin: "Aglais io",
+    author: "L.",
+    year: 1758,
+    names: L("Påfågelöga", "Peacock butterfly", "Dagpåfugleøje", "Neitoperhonen", "Tagpfauenauge", "Paon-du-jour"),
+    family: FAM.prakt,
+    figureCm: 6,
+    wingspan: { min: 52, max: 63, unit: "mm" },
+    months: [3, 4, 5, 7, 8, 9],
+    monthsKind: "flight",
+    winter: "adult",
+    food: L("Larven äter brännässla", "Caterpillars eat stinging nettle", "Larven æder brændenælde", "Toukka syö nokkosta", "Die Raupe frisst Brennnessel", "La chenille mange l'ortie"),
+    facts: ["wingspan", "months", "food", "winter", "family", "described"],
+    fun: L(
+      "Ögonfläckarna på vingarna skrämmer bort fåglar.",
+      "The eyespots on its wings scare off birds.",
+      "Øjepletterne på vingerne skræmmer fugle væk.",
+      "Siipien silmätäplät pelottavat lintuja.",
+      "Die Augenflecken auf den Flügeln schrecken Vögel ab.",
+      "Les ocelles de ses ailes effraient les oiseaux.",
+    ),
+    sources: ["Store norske leksikon (dagpåfugløye)", "Wikipedia (Aglais io)"],
+  },
+];
+
+const BY_ID = new Map(SPECIES.map((s) => [s.id, s]));
+
+export const DEFAULT_SPECIES = "igelkott";
+
+/** Arten med detta id, eller standardarten (okänt id från en gammal mall). */
+export function resolveSpecies(id: string | undefined | null): Species {
+  return (id ? BY_ID.get(id) : undefined) ?? BY_ID.get(DEFAULT_SPECIES)!;
+}
+
+export function isSpeciesId(id: string | undefined | null): boolean {
+  return !!id && BY_ID.has(id);
+}
+
+/** Kundens språk → artens språk (övriga språk ⇒ engelska, svenska först). */
+export function speciesLangFor(lang: string | undefined | null): SpeciesLang {
+  const base = (lang ?? "sv").slice(0, 2).toLowerCase();
+  return (SPECIES_LANGS as readonly string[]).includes(base) ? (base as SpeciesLang) : "en";
+}

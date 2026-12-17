@@ -13,6 +13,7 @@ import { BackdropLayerView } from "@/components/editor/layers/BackdropLayerView"
 import { ElementsLayerView } from "@/components/editor/layers/ElementsLayerView";
 import { KidsLayerView } from "@/components/editor/layers/KidsLayerView";
 import { MoleculeLayerView } from "@/components/editor/layers/MoleculeLayerView";
+import { SpeciesLayerView } from "@/components/editor/layers/SpeciesLayerView";
 import { kidsSourceTexts } from "@/lib/kids/render-kids";
 import { elementsSourceText } from "@/lib/elements/render-elements";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -201,6 +202,8 @@ export default function LayerCanvas({
       }
       case "molecule":
         return <MoleculeLayerView layer={layer} />;
+      case "species":
+        return <SpeciesLayerView layer={layer} lang="sv" canvasShortPx={Math.min(size.w, size.h)} />;
       case "elements":
         return (
           <ElementsLayerView

@@ -347,6 +347,11 @@ export const textDefaultsSchema = z.object({
    *  [[element]], [[symbol]], [[z]] och [[weight]]. Lagret ska vara
    *  innehållslåst (kunden ändrar valet i molekylpanelen, inte texten). */
   moleculeText: z.boolean().optional(),
+  /** Faktaplansch: texten är ett mönster som fylls från artvalet — [[name]],
+   *  [[latin]], [[family]], [[group]], [[fun]], [[funlabel]], [[months]],
+   *  [[when]] och [[size]]. Lagret ska vara innehållslåst (kunden väljer art
+   *  i artpanelen, inte texten). */
+  speciesText: z.boolean().optional(),
   /** Lodrät placering i lagret. Utelämnad ⇒ mitten (tidigare beteende).
    *  "top" behövs för rubriker vars radantal varierar (ett eller två rader). */
   valign: z.enum(["top", "middle", "bottom"]).optional(),
@@ -735,6 +740,64 @@ export const moleculeDefaultsSchema = z.object({
 });
 export type MoleculeDefaults = z.infer<typeof moleculeDefaultsSchema>;
 
+/** Faktaplansch med valfri art: arten ritad i kod och dess fakta. Kunden
+ *  väljer art i panelen "Art"; alla artlager i stilen visar samma art och
+ *  textlager med speciesText fylls från valet. */
+export const speciesGroupSchema = z.enum(["flower", "bird", "fish", "mammal", "insect"]);
+export const speciesDefaultsSchema = z.object({
+  /** figure: bilden. facts: faktarutor. months: månadsrad. card: etikettkort
+   *  (fyllning och kant). icons: tre rundlar med ikon och fakta (barnrum).
+   *  arch: valv med himmel eller vatten och bilden (barnrum). */
+  layout: z.enum(["figure", "facts", "months", "card", "icons", "arch"]).default("figure"),
+  /** Artens id (src/lib/nature/species.ts). */
+  species: z.string().min(1).default("igelkott"),
+  /** Grupper kunden får välja bland i stilen (utelämnat ⇒ alla). */
+  groups: z.array(speciesGroupSchema).min(1).optional(),
+  mode: z.enum(["color", "line", "vintage", "pressed"]).default("color"),
+  /** alt: skolplanschens andra figur (fjärilens undersida, blomman i närbild,
+   *  annars djuret som linjeteckning). */
+  variant: z.enum(["main", "alt"]).default("main"),
+  /** true: verklig storlek (1:1, annars 1:2, 1:5 …). */
+  scaleMode: z.enum(["fit", "true"]).default("fit"),
+  /** Linjal med skala under bilden. */
+  ruler: z.boolean().default(false),
+  /** Måttstreck bredvid bilden (höjd för växter, annars längd) med måttet i text. */
+  sizeBar: z.boolean().default(false),
+  valign: z.enum(["top", "middle", "bottom"]).default("middle"),
+  /** Papperets färg (akvarellen täcker det som ligger bakom). */
+  paper: hexColorSchema.default("#F5F1E8"),
+  /** Tusch, text och linjal. */
+  ink: hexColorSchema.default("#33302C"),
+  /** Etiketter, linjer och tomma månader. */
+  soft: hexColorSchema.default("#7A716A"),
+  /** Månadsradens markerade månader. */
+  accent: hexColorSchema.default("#D9B23A"),
+  /** grid: rutnät. list: etikett över värdet, under varandra. inline: etikett
+   *  och värde på samma rad. */
+  factsStyle: z.enum(["grid", "list", "inline"]).default("grid"),
+  /** Fakta som inte visas i rutorna (de syns på annat ställe i stilen). */
+  skip: z.array(z.enum(["height", "length", "wingspan", "weight", "months", "life", "habitat", "food", "winter", "color", "described", "family"])).optional(),
+  cols: z.number().int().min(1).max(4).default(3),
+  maxFacts: z.number().int().min(1).max(6).default(6),
+  labelFont: z.string().min(1).default("Montserrat"),
+  labelWeight: z.number().int().min(100).max(900).default(500),
+  valueFont: z.string().min(1).default("Cormorant Garamond"),
+  valueWeight: z.number().int().min(100).max(900).default(500),
+  valueItalic: z.boolean().default(false),
+  /** Storlekar i pt på en A4-stor tavla (som textlagren). */
+  labelPt: z.number().positive().max(60).default(7),
+  valuePt: z.number().positive().max(120).default(17),
+  /** Lodräta linjer mellan faktarutorna. */
+  rules: z.boolean().default(true),
+  /** Kort och valv: fyllning och kant. */
+  fill: hexColorSchema.default("#FBF8F0"),
+  border: hexColorSchema.default("#463A2C"),
+  /** Ikonrundlarnas färger (barnrum). */
+  circles: z.array(hexColorSchema).max(3).optional(),
+  customerChoices: z.boolean().default(true),
+});
+export type SpeciesDefaults = z.infer<typeof speciesDefaultsSchema>;
+
 // ---------- flödesgrupper (valfria fält utan hål) ----------
 // En lodrät stapel av lager inom ett område. Dolda (eller borttagna) lager
 // hoppas över och lagren under flyttar upp; `grow`-lager (t.ex. kartan) tar
@@ -853,6 +916,11 @@ export const moleculeLayerSchema = layerBase.extend({
   defaults: moleculeDefaultsSchema,
 });
 
+export const speciesLayerSchema = layerBase.extend({
+  type: z.literal("species"),
+  defaults: speciesDefaultsSchema,
+});
+
 export const layerSchema = z.discriminatedUnion("type", [
   mapLayerSchema,
   imageLayerSchema,
@@ -873,6 +941,7 @@ export const layerSchema = z.discriminatedUnion("type", [
   backdropLayerSchema,
   kidsLayerSchema,
   moleculeLayerSchema,
+  speciesLayerSchema,
 ]);
 export type TemplateLayer = z.infer<typeof layerSchema>;
 export type LayerType = TemplateLayer["type"];

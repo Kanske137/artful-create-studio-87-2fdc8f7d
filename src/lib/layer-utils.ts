@@ -7,6 +7,7 @@
 // of business logic.
 import {
   defaultLocks,
+  speciesDefaultsSchema,
   type LayerType,
   type TemplateLayer,
 } from "@/lib/template-schema";
@@ -626,6 +627,20 @@ export function createLayer(type: LayerType, existing: TemplateLayer[]): Templat
         locks: defaultLocks({ content: true, visibility: true }),
       };
     }
+    case "species":
+      return {
+        ...base,
+        xPct: 14,
+        yPct: 18,
+        wPct: 72,
+        hPct: 44,
+        zIndex: 1,
+        type: "species",
+        name: `Art ${countOfType(existing, "species") + 1}`,
+        defaults: speciesDefaultsSchema.parse({}),
+        // Kunden väljer art i artpanelen.
+        locks: defaultLocks({ content: true, visibility: true }),
+      };
     case "molecule":
       return {
         ...base,

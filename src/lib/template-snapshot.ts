@@ -53,6 +53,9 @@ import { applyKidsChoices, drawKids, ensureKidsFonts, kidsLangOf, kidsSourceText
 import { applyMoleculeChoices } from "./molecules/apply";
 import { moleculeLangFor } from "./molecules/names";
 import { drawMoleculeLayer, ensureMoleculeFonts } from "./molecules/render-molecule";
+import { applySpeciesChoices } from "./nature/apply";
+import { drawSpeciesLayer, ensureSpeciesFonts } from "./nature/render-species";
+import { speciesLangFor } from "./nature/species";
 import { drawBackdrop } from "./elements/render-backdrop";
 import { drawSplits } from "./race/render-splits";
 import type { Bounds, RaceRenderInput, RaceRoute } from "./race/types";
@@ -994,13 +997,17 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
     null;
   const layersBase = marginEnabled ? allLayers : allLayers.filter((l) => l.type !== "margin");
   // Barntavlor: kundens djur, mönster och färg (och textfärger som följer färgen).
-  const layers = applyMoleculeChoices(
-    applyKidsChoices(
-      activeVariant ? layersBase.map((l) => applyContentVariant(l, activeVariant) as typeof l) : layersBase,
+  const layers = applySpeciesChoices(
+    applyMoleculeChoices(
+      applyKidsChoices(
+        activeVariant ? layersBase.map((l) => applyContentVariant(l, activeVariant) as typeof l) : layersBase,
+        input.layerValues,
+      ),
       input.layerValues,
+      moleculeLangFor(input.locale ?? "sv"),
     ),
     input.layerValues,
-    moleculeLangFor(input.locale ?? "sv"),
+    speciesLangFor(input.locale ?? "sv"),
   );
   // Vit marginal ritas överst (se drawMarginLayer) – text får inte hamna under den.
   const visibleMargin = layers.find((l) => l.type === "margin") as
@@ -1362,6 +1369,17 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
       // Molekyltavla: samma ritning som editorns MoleculeLayerView.
       await ensureMoleculeFonts(layer.defaults);
       drawClipped(ctx, rect, () => drawMoleculeLayer(ctx, rect, layer.defaults));
+    } else if (layer.type === "species") {
+      // Faktaplansch: samma ritning som editorns SpeciesLayerView.
+      await ensureSpeciesFonts(layer.defaults);
+      const shortPx = Math.min(frontPxW, frontPxH);
+      drawClipped(ctx, rect, () =>
+        drawSpeciesLayer(ctx, rect, layer.defaults, {
+          lang: speciesLangFor(input.locale ?? "sv"),
+          shortPx,
+          pxPerMm: shortPx / (Math.min(frontWcm, frontHcm) * 10),
+        }),
+      );
     } else if (layer.type === "kids") {
       // Barntavlor: samma ritning som editorns KidsLayerView.
       const src = kidsSourceTexts(layer, layers, input.layerValues);

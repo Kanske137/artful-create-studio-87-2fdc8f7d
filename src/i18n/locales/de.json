@@ -62,7 +62,8 @@
     "birthOutfit": "Kleidung",
     "birthPose": "Pose",
     "kids": "Tier & Farbe",
-    "molecule": "Molekül"
+    "molecule": "Molekül",
+    "species": "Art"
   },
   "format": {
     "backgroundColor": "Hintergrundfarbe",
@@ -529,7 +530,8 @@
     "ownGpx": "Eigene GPX-Datei",
     "song": "Song",
     "molecule": "Molekül",
-    "element": "Element"
+    "element": "Element",
+    "species": "Art"
   },
   "editRestore": {
     "frameAdded": "Der Rahmen ist ausgewählt. Wähle bei Bedarf einen anderen und tippe auf Aktualisieren.",
@@ -750,5 +752,18 @@
     "first": "Molekül 1",
     "second": "Molekül 2",
     "element": "Element wählen"
+  },
+  "species": {
+    "choose": "Art wählen",
+    "search": "Art suchen",
+    "none": "Keine Art gefunden",
+    "group": {
+      "all": "Alle",
+      "flower": "Pflanzen",
+      "bird": "Vögel",
+      "fish": "Fische",
+      "mammal": "Säugetiere",
+      "insect": "Insekten"
+    }
   }
 }

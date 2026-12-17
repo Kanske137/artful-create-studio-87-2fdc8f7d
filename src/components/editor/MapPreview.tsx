@@ -22,6 +22,9 @@ import { KidsLayerView } from "./layers/KidsLayerView";
 import { MoleculeLayerView } from "./layers/MoleculeLayerView";
 import { applyMoleculeChoices } from "@/lib/molecules/apply";
 import { moleculeLangFor } from "@/lib/molecules/names";
+import { SpeciesLayerView } from "./layers/SpeciesLayerView";
+import { applySpeciesChoices } from "@/lib/nature/apply";
+import { speciesLangFor } from "@/lib/nature/species";
 import { applyKidsChoices, kidsLangOf, kidsSourceTexts } from "@/lib/kids/render-kids";
 import { BackdropLayerView } from "./layers/BackdropLayerView";
 import { elementsSourceText } from "@/lib/elements/render-elements";
@@ -451,10 +454,10 @@ export function MapPreview({
     .filter((l) => !raceInactive.has(l.id))
     .map(withVariant);
   // Barntavlor: kundens djur, mönster och färg (och textfärger som följer färgen).
-  const visibleWithKids = applyMoleculeChoices(
-    applyKidsChoices(visibleLayers, layerValues),
+  const visibleWithKids = applySpeciesChoices(
+    applyMoleculeChoices(applyKidsChoices(visibleLayers, layerValues), layerValues, moleculeLangFor(i18n.language)),
     layerValues,
-    moleculeLangFor(i18n.language),
+    speciesLangFor(i18n.language),
   );
   const layers = [
     ...visibleWithKids.filter((l) => l.type !== "margin"),
@@ -1290,6 +1293,19 @@ export function MapPreview({
             return (
               <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
                 <MoleculeLayerView layer={l} />
+              </div>
+            );
+          }
+
+          if (l.type === "species") {
+            return (
+              <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
+                <SpeciesLayerView
+                  layer={l}
+                  lang={speciesLangFor(i18n.language)}
+                  canvasShortPx={frontShortPx}
+                  physShortMm={Math.min(frontW, frontH) * 10}
+                />
               </div>
             );
           }

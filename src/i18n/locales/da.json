@@ -62,7 +62,8 @@
     "birthOutfit": "Tøj",
     "birthPose": "Stilling",
     "kids": "Dyr & farve",
-    "molecule": "Molekyle"
+    "molecule": "Molekyle",
+    "species": "Art"
   },
   "format": {
     "backgroundColor": "Baggrundsfarve",
@@ -529,7 +530,8 @@
     "ownGpx": "Egen GPX-fil",
     "song": "Sang",
     "molecule": "Molekyle",
-    "element": "Grundstof"
+    "element": "Grundstof",
+    "species": "Art"
   },
   "editRestore": {
     "frameAdded": "Rammen er valgt. Skift ramme, hvis du vil, og tryk Opdater.",
@@ -750,5 +752,18 @@
     "first": "Molekyle 1",
     "second": "Molekyle 2",
     "element": "Vælg grundstof"
+  },
+  "species": {
+    "choose": "Vælg art",
+    "search": "Søg art",
+    "none": "Ingen arter fundet",
+    "group": {
+      "all": "Alle",
+      "flower": "Planter",
+      "bird": "Fugle",
+      "fish": "Fisk",
+      "mammal": "Pattedyr",
+      "insect": "Insekter"
+    }
   }
 }

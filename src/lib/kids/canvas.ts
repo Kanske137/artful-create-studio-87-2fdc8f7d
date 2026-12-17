@@ -39,7 +39,7 @@ export function ctx2d(c: AnyCanvas): Ctx {
 const grainCache = new Map<string, AnyCanvas>();
 
 /** Brusplatta med ljusa och mörka korn (genomskinlig i övrigt). */
-function grainTile(seed: number, density: number): AnyCanvas {
+export function grainTile(seed: number, density: number): AnyCanvas {
   const key = `${seed}-${density}`;
   const hit = grainCache.get(key);
   if (hit) return hit;

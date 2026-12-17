@@ -62,7 +62,8 @@
     "birthOutfit": "Vaatteet",
     "birthPose": "Asento",
     "kids": "Eläin & väri",
-    "molecule": "Molekyyli"
+    "molecule": "Molekyyli",
+    "species": "Laji"
   },
   "format": {
     "backgroundColor": "Taustaväri",
@@ -529,7 +530,8 @@
     "ownGpx": "Oma GPX-tiedosto",
     "song": "Kappale",
     "molecule": "Molekyyli",
-    "element": "Alkuaine"
+    "element": "Alkuaine",
+    "species": "Laji"
   },
   "editRestore": {
     "frameAdded": "Kehys on valittu. Vaihda kehys halutessasi ja paina Päivitä.",
@@ -750,5 +752,18 @@
     "first": "Molekyyli 1",
     "second": "Molekyyli 2",
     "element": "Valitse alkuaine"
+  },
+  "species": {
+    "choose": "Valitse laji",
+    "search": "Hae lajia",
+    "none": "Lajeja ei löytynyt",
+    "group": {
+      "all": "Kaikki",
+      "flower": "Kasvit",
+      "bird": "Linnut",
+      "fish": "Kalat",
+      "mammal": "Nisäkkäät",
+      "insect": "Hyönteiset"
+    }
   }
 }

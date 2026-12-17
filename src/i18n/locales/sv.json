@@ -62,7 +62,8 @@
     "birthOutfit": "Kläder",
     "birthPose": "Pose",
     "kids": "Djur & färg",
-    "molecule": "Molekyl"
+    "molecule": "Molekyl",
+    "species": "Art"
   },
   "format": {
     "backgroundColor": "Bakgrundsfärg",
@@ -529,7 +530,8 @@
     "ownGpx": "Egen GPX-fil",
     "song": "Låt",
     "molecule": "Molekyl",
-    "element": "Grundämne"
+    "element": "Grundämne",
+    "species": "Art"
   },
   "editRestore": {
     "frameAdded": "Ramen är vald. Byt ram om du vill och tryck Uppdatera.",
@@ -750,5 +752,18 @@
     "first": "Molekyl 1",
     "second": "Molekyl 2",
     "element": "Välj grundämne"
+  },
+  "species": {
+    "choose": "Välj art",
+    "search": "Sök art",
+    "none": "Ingen art hittades",
+    "group": {
+      "all": "Alla",
+      "flower": "Växter",
+      "bird": "Fåglar",
+      "fish": "Fiskar",
+      "mammal": "Däggdjur",
+      "insect": "Insekter"
+    }
   }
 }

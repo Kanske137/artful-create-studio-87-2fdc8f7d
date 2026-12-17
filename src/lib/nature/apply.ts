@@ -1,0 +1,65 @@
+// Faktaplansch: kundens artval läggs in i stilens artlager, och textlager med
+// speciesText fylls från arten ([[name]], [[latin]], [[fun]] …). Körs på samma
+// ställen som molekyltavlans val (editorns vy, tryckfilen och kundvagnen).
+import type { SpeciesDefaults, TemplateLayer } from "@/lib/template-schema";
+import type { LayerValue } from "@/stores/editorStore";
+import { speciesTextFor } from "./format";
+import { isSpeciesId, resolveSpecies, type Species, type SpeciesLang } from "./species";
+
+export type SpeciesLayer = Extract<TemplateLayer, { type: "species" }>;
+
+const isSpeciesLayer = (l: TemplateLayer): l is SpeciesLayer => l.type === "species";
+
+/** Får lagret visa arten? (Herbariearket tar bara växter.) */
+export function speciesAllowed(layer: SpeciesLayer, speciesId: string): boolean {
+  const g = layer.defaults.groups;
+  return !g || g.includes(resolveSpecies(speciesId).group);
+}
+
+/** Kundens val: arten i det första artlagret som har ett giltigt val. */
+export function speciesChoice(layers: TemplateLayer[], values: Record<string, LayerValue> | undefined): string | null {
+  for (const l of layers) {
+    if (!isSpeciesLayer(l) || l.defaults.customerChoices === false) continue;
+    const v = values?.[l.id];
+    if (v && v.kind === "species" && isSpeciesId(v.species)) return v.species!;
+  }
+  return null;
+}
+
+/** Arten som stilen visar: kundens val om stilen tillåter det, annars mallens. */
+export function shownSpeciesId(layers: TemplateLayer[], values: Record<string, LayerValue> | undefined): string | null {
+  const first = layers.find(isSpeciesLayer);
+  if (!first) return null;
+  const choice = speciesChoice(layers, values);
+  return choice && first.defaults.customerChoices !== false && speciesAllowed(first, choice) ? choice : first.defaults.species;
+}
+
+export function shownSpecies(layers: TemplateLayer[], values: Record<string, LayerValue> | undefined): Species | null {
+  const id = shownSpeciesId(layers, values);
+  return id ? resolveSpecies(id) : null;
+}
+
+function withSpecies(layer: SpeciesLayer, id: string): SpeciesDefaults {
+  if (layer.defaults.customerChoices === false || !speciesAllowed(layer, id) || layer.defaults.species === id) return layer.defaults;
+  return { ...layer.defaults, species: id };
+}
+
+export function applySpeciesChoices<L extends TemplateLayer>(
+  layers: L[],
+  values: Record<string, LayerValue> | undefined,
+  lang: SpeciesLang,
+): L[] {
+  const id = shownSpeciesId(layers, values);
+  if (!id) return layers;
+  const s = resolveSpecies(id);
+  return layers.map((l) => {
+    if (isSpeciesLayer(l)) {
+      const d = withSpecies(l, id);
+      return d === l.defaults ? l : ({ ...l, defaults: d } as L);
+    }
+    if (l.type === "text" && l.defaults.speciesText) {
+      return { ...l, defaults: { ...l.defaults, text: speciesTextFor(l.defaults.text, s, lang) } } as L;
+    }
+    return l;
+  });
+}
