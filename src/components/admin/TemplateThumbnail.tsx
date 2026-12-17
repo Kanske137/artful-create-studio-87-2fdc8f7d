@@ -10,7 +10,10 @@ import { BackdropLayerView } from "@/components/editor/layers/BackdropLayerView"
 //     resolution hints for Mapbox/text scaling (default 240×320).
 import { ElementsLayerView } from "@/components/editor/layers/ElementsLayerView";
 import { KidsLayerView } from "@/components/editor/layers/KidsLayerView";
+import { MoleculeLayerView } from "@/components/editor/layers/MoleculeLayerView";
 import { kidsLangOf, kidsSourceTexts } from "@/lib/kids/render-kids";
+import { applyMoleculeChoices } from "@/lib/molecules/apply";
+import { moleculeLangFor } from "@/lib/molecules/names";
 import { elementsSourceText } from "@/lib/elements/render-elements";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -107,9 +110,16 @@ export default function TemplateThumbnail({
   // 70 cm bred, så att ett barn i normal längd får plats liggande).
   const birthFrontWcm = width > height ? 70 : 50;
   const birthFrontHcm = width > 0 ? (birthFrontWcm * height) / width : 70;
+  // Molekyltavla: stilbilderna visar kundens molekyl (samma lager-id i alla stilar).
+  const moleculeId = layout?.layers.find((l) => l.type === "molecule")?.id;
+  const moleculeValue = useEditorStore((s) => (moleculeId ? s.layerValues[moleculeId] : undefined));
+  const moleculeLang = moleculeLangFor(i18n.language);
   const layers = useMemo(() => {
     if (!layout) return [];
     let base = layout.layers;
+    if (moleculeId) {
+      base = applyMoleculeChoices(base, moleculeValue ? { [moleculeId]: moleculeValue } : undefined, moleculeLang);
+    }
     if (isBirth) {
       const placed = placeBirthLayout(layout.layers, layout.flow, placement, birthChildren.length);
       const hidden = (id: string) => !!hiddenLayerIds[id];
@@ -118,7 +128,7 @@ export default function TemplateThumbnail({
       base = composeBirthLayers(flowed, birth, birthFrontWcm, birthFrontHcm, layout.background.color);
     }
     return [...base].sort((a, b) => a.zIndex - b.zIndex);
-  }, [layout, isBirth, placement, hiddenLayerIds, birth, birthChildren.length, birthFrontWcm, birthFrontHcm]);
+  }, [layout, isBirth, placement, hiddenLayerIds, birth, birthChildren.length, birthFrontWcm, birthFrontHcm, moleculeId, moleculeValue, moleculeLang]);
 
   const containerStyle: React.CSSProperties = fill
     ? { background: layout?.background.color }
@@ -202,6 +212,13 @@ export default function TemplateThumbnail({
           return (
             <div key={layer.id} style={style}>
               <BackdropLayerView layer={layer} canvasShortPx={Math.min(width, height)} />
+            </div>
+          );
+        }
+        if (layer.type === "molecule") {
+          return (
+            <div key={layer.id} style={style}>
+              <MoleculeLayerView layer={layer} />
             </div>
           );
         }

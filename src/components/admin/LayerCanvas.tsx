@@ -12,6 +12,7 @@ import { BackdropLayerView } from "@/components/editor/layers/BackdropLayerView"
 // text with chosen font, etc.) so the admin sees what the customer will see.
 import { ElementsLayerView } from "@/components/editor/layers/ElementsLayerView";
 import { KidsLayerView } from "@/components/editor/layers/KidsLayerView";
+import { MoleculeLayerView } from "@/components/editor/layers/MoleculeLayerView";
 import { kidsSourceTexts } from "@/lib/kids/render-kids";
 import { elementsSourceText } from "@/lib/elements/render-elements";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -198,6 +199,8 @@ export default function LayerCanvas({
         const src = kidsSourceTexts(layer, layers);
         return <KidsLayerView layer={layer} name={src.name} list={src.list} lang="sv" />;
       }
+      case "molecule":
+        return <MoleculeLayerView layer={layer} />;
       case "elements":
         return (
           <ElementsLayerView

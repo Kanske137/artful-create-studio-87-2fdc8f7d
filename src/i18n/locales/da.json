@@ -61,7 +61,8 @@
     "birthLook": "Udseende",
     "birthOutfit": "Tøj",
     "birthPose": "Stilling",
-    "kids": "Dyr & farve"
+    "kids": "Dyr & farve",
+    "molecule": "Molekyle"
   },
   "format": {
     "backgroundColor": "Baggrundsfarve",
@@ -526,7 +527,9 @@
     "orientation": "Orientering",
     "race": "Løb",
     "ownGpx": "Egen GPX-fil",
-    "song": "Sang"
+    "song": "Sang",
+    "molecule": "Molekyle",
+    "element": "Grundstof"
   },
   "editRestore": {
     "frameAdded": "Rammen er valgt. Skift ramme, hvis du vil, og tryk Opdater.",
@@ -741,5 +744,11 @@
       "ockra": "Okker",
       "neutral": "Neutral"
     }
+  },
+  "molecule": {
+    "choose": "Vælg molekyle",
+    "first": "Molekyle 1",
+    "second": "Molekyle 2",
+    "element": "Vælg grundstof"
   }
 }

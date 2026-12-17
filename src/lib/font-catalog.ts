@@ -44,7 +44,7 @@ export const FONT_CATALOG: FontDef[] = [
   { family: "Quicksand", category: "sans", googleSpec: `Quicksand:${W}` },
 
   // Serif
-  { family: "Playfair Display", category: "serif", googleSpec: `Playfair+Display:${W}` },
+  { family: "Playfair Display", category: "serif", googleSpec: `Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400` },
   { family: "Cormorant Garamond", category: "serif", googleSpec: `Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700` },
   { family: "Lora", category: "serif", googleSpec: `Lora:${W}` },
   { family: "Merriweather", category: "serif", googleSpec: `Merriweather:wght@400;700` },

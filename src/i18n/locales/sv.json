@@ -61,7 +61,8 @@
     "birthLook": "Utseende",
     "birthOutfit": "Kläder",
     "birthPose": "Pose",
-    "kids": "Djur & färg"
+    "kids": "Djur & färg",
+    "molecule": "Molekyl"
   },
   "format": {
     "backgroundColor": "Bakgrundsfärg",
@@ -526,7 +527,9 @@
     "orientation": "Orientering",
     "race": "Lopp",
     "ownGpx": "Egen GPX-fil",
-    "song": "Låt"
+    "song": "Låt",
+    "molecule": "Molekyl",
+    "element": "Grundämne"
   },
   "editRestore": {
     "frameAdded": "Ramen är vald. Byt ram om du vill och tryck Uppdatera.",
@@ -741,5 +744,11 @@
       "ockra": "Ockra",
       "neutral": "Neutral"
     }
+  },
+  "molecule": {
+    "choose": "Välj molekyl",
+    "first": "Molekyl 1",
+    "second": "Molekyl 2",
+    "element": "Välj grundämne"
   }
 }

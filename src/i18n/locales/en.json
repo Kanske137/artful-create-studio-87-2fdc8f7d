@@ -61,7 +61,8 @@
     "birthLook": "Look",
     "birthOutfit": "Clothes",
     "birthPose": "Pose",
-    "kids": "Animal & colour"
+    "kids": "Animal & colour",
+    "molecule": "Molecule"
   },
   "format": {
     "backgroundColor": "Background colour",
@@ -526,7 +527,9 @@
     "orientation": "Orientation",
     "race": "Race",
     "ownGpx": "Your own GPX file",
-    "song": "Song"
+    "song": "Song",
+    "molecule": "Molecule",
+    "element": "Element"
   },
   "editRestore": {
     "frameAdded": "The frame is selected. Pick another frame if you like and press Update.",
@@ -741,5 +744,11 @@
       "ockra": "Ochre",
       "neutral": "Neutral"
     }
+  },
+  "molecule": {
+    "choose": "Choose a molecule",
+    "first": "Molecule 1",
+    "second": "Molecule 2",
+    "element": "Choose an element"
   }
 }

@@ -28,9 +28,10 @@ import { applySongSeed } from "@/lib/song/seed-template";
 import { applyBirthSeed } from "@/lib/birth/seed-template";
 import { applyChemLoveSeed, applyPeriodicSeed } from "@/lib/elements/seed-template";
 import { applyAbcSeed, applyLetterPosterSeed, applyNameBoardSeed } from "@/lib/kids/seed-template";
+import { applyMoleculeSeed } from "@/lib/molecules/seed-template";
 import { applySportSeed, sportMaxChars, SPORT_PRESET_META, type SportSeedKey } from "@/lib/sport/seed-templates";
 
-type Preset = "empty" | "race" | "song" | "birth" | "periodic" | "chemlove" | "kidsLetter" | "kidsName" | "kidsAbc" | SportSeedKey;
+type Preset = "empty" | "race" | "song" | "birth" | "periodic" | "chemlove" | "molecule" | "kidsLetter" | "kidsName" | "kidsAbc" | SportSeedKey;
 
 const isSportPreset = (p: Preset): p is SportSeedKey => p in SPORT_PRESET_META;
 
@@ -170,6 +171,8 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
           ? applyPeriodicSeed(buildSeedTemplate(kinds))
           : preset === "chemlove"
           ? applyChemLoveSeed(buildSeedTemplate(kinds))
+          : preset === "molecule"
+          ? applyMoleculeSeed(buildSeedTemplate(kinds))
           : preset === "kidsLetter"
           ? applyLetterPosterSeed(buildSeedTemplate(kinds))
           : preset === "kidsName"
@@ -189,6 +192,8 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
           ? 60
           : preset === "periodic" || preset === "chemlove"
             ? 90
+            : preset === "molecule"
+            ? 60
             : preset === "kidsLetter" || preset === "kidsName" || preset === "kidsAbc"
               ? 120
               : 24,
@@ -284,6 +289,7 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
                 { id: "birth", label: "Födelsetavla (1:1)", hint: "Barnet i verklig storlek, 30×40–70×100" },
                 { id: "periodic", label: "Periodiska systemet", hint: "Hela systemet, namnet, familjen" },
                 { id: "chemlove", label: "Vi har kemi", hint: "Paret som grundämnen, jubileum" },
+                { id: "molecule", label: "Molekyltavla", hint: "Molekyl eller atom, åtta stilar" },
                 { id: "kidsLetter", label: "Bokstavsposter med djur", hint: "Barnets bokstav, djur, sex stilar" },
                 { id: "kidsName", label: "Namntavla med djur", hint: "Namnet, egenskaper, syskon" },
                 { id: "kidsAbc", label: "ABC-tavla med namn", hint: "Alfabetet med namnet markerat" },

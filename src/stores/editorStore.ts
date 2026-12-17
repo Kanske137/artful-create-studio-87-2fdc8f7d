@@ -168,13 +168,23 @@ export interface KidsLayerValue {
   animal?: KidsAnimal;
 }
 
+/** Molekyltavla: kundens val av molekyl (och andra molekyl) eller grundämne.
+ *  Utelämnat fält ⇒ mallens val. */
+export interface MoleculeLayerValue {
+  kind: "molecule";
+  molecule?: string;
+  molecule2?: string;
+  element?: number;
+}
+
 export type LayerValue =
   | MapLayerValue
   | TextLayerValue
   | PhotoLayerValue
   | AiPhotoLayerValue
   | StarmapLayerValue
-  | KidsLayerValue;
+  | KidsLayerValue
+  | MoleculeLayerValue;
 
 /** Per-aiPhoto-layer customer state. The customer's selfie/pet photo lives
  *  here keyed by layer id, so multiple aiPhoto layers in one template are
@@ -393,6 +403,8 @@ export interface EditorState {
   setLayerPhotoZoom: (id: string, zoom: number) => void;
   /** Barntavlor: kundens val av djur, mönster eller färg på barnlagret. */
   setKidsChoice: (id: string, patch: Partial<Omit<KidsLayerValue, "kind">>) => void;
+  /** Molekyltavla: kundens val av molekyl eller grundämne. */
+  setMoleculeChoice: (id: string, patch: Partial<Omit<MoleculeLayerValue, "kind">>) => void;
 
   // ---------- map icons (customer-placeable) ----------
   /** Transient: when set, clicking on a map layer drops this icon at the
@@ -1241,6 +1253,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         if (newLayer?.type === "kids") layerValues[newId] = oldVal;
         continue;
       }
+      if (oldVal.kind === "molecule") {
+        // Molekyltavla: vald molekyl och vald atom följer med till andra stilar.
+        if (newLayer?.type === "molecule") layerValues[newId] = oldVal;
+        continue;
+      }
       if (!fresh || !newLayer || fresh.kind !== oldVal.kind) continue;
       if (oldVal.kind === "map" && fresh.kind === "map" && newLayer.type === "map" && prevLayer?.type === "map") {
         const locks = newLayer.locks;
@@ -1835,6 +1852,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const state = get();
     const prev = state.layerValues[id];
     const base: KidsLayerValue = prev && prev.kind === "kids" ? prev : { kind: "kids" };
+    set({ layerValues: { ...state.layerValues, [id]: { ...base, ...patch } } });
+  },
+  setMoleculeChoice: (id, patch) => {
+    const state = get();
+    const prev = state.layerValues[id];
+    const base: MoleculeLayerValue = prev && prev.kind === "molecule" ? prev : { kind: "molecule" };
     set({ layerValues: { ...state.layerValues, [id]: { ...base, ...patch } } });
   },
 

@@ -626,6 +626,36 @@ export function createLayer(type: LayerType, existing: TemplateLayer[]): Templat
         locks: defaultLocks({ content: true, visibility: true }),
       };
     }
+    case "molecule":
+      return {
+        ...base,
+        xPct: 14,
+        yPct: 17,
+        wPct: 72,
+        hPct: 42,
+        zIndex: 1,
+        type: "molecule",
+        name: `Molekyl ${countOfType(existing, "molecule") + 1}`,
+        defaults: {
+          layout: "single",
+          molecule: "koffein",
+          molecule2: "serotonin",
+          element: 8,
+          mode: "skeletal",
+          line: "#2B2A28",
+          label: "#2B2A28",
+          labelFont: "Montserrat",
+          labelWeight: 500,
+          rotate: 0,
+          orbit: "#22303C",
+          electron: "#B4532A",
+          nucleus: "#22303C",
+          symbolColor: "#F3EEE6",
+          customerChoices: true,
+        },
+        // Kunden väljer molekyl eller grundämne i molekylpanelen.
+        locks: defaultLocks({ content: true, visibility: true }),
+      };
     case "elements": {
       const source = existing.find((l) => l.type === "text");
       return {

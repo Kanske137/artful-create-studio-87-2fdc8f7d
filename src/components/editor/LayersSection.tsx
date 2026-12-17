@@ -26,6 +26,7 @@ import {
   type LucideIcon,
   Grid3x3,
   PawPrint,
+  Atom,
 } from "lucide-react";
 import {
   DndContext,
@@ -107,6 +108,7 @@ const LAYER_TYPE_ICON: Record<TemplateLayer["type"], LucideIcon> = {
   elements: Grid3x3,
   backdrop: Square,
   kids: PawPrint,
+  molecule: Atom,
 };
 
 const MAX_LAYERS = 12;

@@ -9,6 +9,9 @@ import {
   FALLBACK_PLACE,
   type LinkedPlace,
 } from "@/lib/text-typography";
+import { useTranslation } from "react-i18next";
+import { moleculeTextFor } from "@/lib/molecules/apply";
+import { moleculeLangFor } from "@/lib/molecules/names";
 
 type TextLayer = Extract<TemplateLayer, { type: "text" }>;
 
@@ -55,8 +58,16 @@ export default function TextLayerPreview({
   width,
   canvasShortPx,
 }: Props) {
-  const d = layer?.defaults ?? defaults!;
-  if (!d) return null;
+  const { i18n } = useTranslation();
+  const raw = layer?.defaults ?? defaults!;
+  if (!raw) return null;
+  // Molekyltavla: visa molekylens namn och formel i stället för [[name]] …
+  // (bara i förhandsvisningen; mallen sparar mönstret).
+  const molecule = raw.moleculeText ? allLayers?.find((l) => l.type === "molecule") : undefined;
+  const d =
+    molecule && molecule.type === "molecule"
+      ? { ...raw, text: moleculeTextFor(raw.text, molecule.defaults, moleculeLangFor(i18n.language)) }
+      : raw;
   const w = width ?? height;
   const shortPx = canvasShortPx && canvasShortPx > 0 ? canvasShortPx : Math.min(w, height) * 3;
   const place = pickPlaceFromMap(allLayers, d.linkedMapLayerId) ?? FALLBACK_PLACE;

@@ -19,6 +19,9 @@ import { songRenderInput, useSongStore } from "@/stores/songStore";
 import { BabyLayerView } from "./layers/BabyLayerView";
 import { ElementsLayerView } from "./layers/ElementsLayerView";
 import { KidsLayerView } from "./layers/KidsLayerView";
+import { MoleculeLayerView } from "./layers/MoleculeLayerView";
+import { applyMoleculeChoices } from "@/lib/molecules/apply";
+import { moleculeLangFor } from "@/lib/molecules/names";
 import { applyKidsChoices, kidsLangOf, kidsSourceTexts } from "@/lib/kids/render-kids";
 import { BackdropLayerView } from "./layers/BackdropLayerView";
 import { elementsSourceText } from "@/lib/elements/render-elements";
@@ -448,7 +451,11 @@ export function MapPreview({
     .filter((l) => !raceInactive.has(l.id))
     .map(withVariant);
   // Barntavlor: kundens djur, mönster och färg (och textfärger som följer färgen).
-  const visibleWithKids = applyKidsChoices(visibleLayers, layerValues);
+  const visibleWithKids = applyMoleculeChoices(
+    applyKidsChoices(visibleLayers, layerValues),
+    layerValues,
+    moleculeLangFor(i18n.language),
+  );
   const layers = [
     ...visibleWithKids.filter((l) => l.type !== "margin"),
     ...visibleWithKids.filter((l) => l.type === "margin"),
@@ -1275,6 +1282,14 @@ export function MapPreview({
                   canvasShortPx={frontShortPx}
                   physShortMm={Math.min(frontW, frontH) * 10}
                 />
+              </div>
+            );
+          }
+
+          if (l.type === "molecule") {
+            return (
+              <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
+                <MoleculeLayerView layer={l} />
               </div>
             );
           }

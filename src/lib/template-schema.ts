@@ -342,6 +342,11 @@ export const textDefaultsSchema = z.object({
   /** Barntavlor: textfärgen följer kundens färgval på barnlagret (bläck,
    *  dämpat bläck eller accent). Utan val behåller texten mallens färg. */
   kidsInk: z.enum(["ink", "soft", "accent"]).optional(),
+  /** Molekyltavla: texten är ett mönster som fylls från molekylvalet —
+   *  [[name]], [[secondname]], [[formula]], [[secondformula]], [[mw]],
+   *  [[element]], [[symbol]], [[z]] och [[weight]]. Lagret ska vara
+   *  innehållslåst (kunden ändrar valet i molekylpanelen, inte texten). */
+  moleculeText: z.boolean().optional(),
   /** Lodrät placering i lagret. Utelämnad ⇒ mitten (tidigare beteende).
    *  "top" behövs för rubriker vars radantal varierar (ett eller två rader). */
   valign: z.enum(["top", "middle", "bottom"]).optional(),
@@ -687,6 +692,49 @@ export const kidsDefaultsSchema = z.object({
 });
 export type KidsDefaults = z.infer<typeof kidsDefaultsSchema>;
 
+/** Molekyltavla: en eller två molekyler (strukturformel eller kulor och
+ *  pinnar) eller en atom (skalmodell), ritade i kod. Kunden väljer molekyl
+ *  eller grundämne i kundpanelen; textlager med moleculeText fylls från valet. */
+export const moleculeDefaultsSchema = z.object({
+  layout: z.enum(["single", "pair", "atom"]).default("single"),
+  /** Molekylens id (src/lib/molecules/data.ts). */
+  molecule: z.string().min(1).default("koffein"),
+  /** Andra molekylen (layout "pair"). */
+  molecule2: z.string().min(1).default("serotonin"),
+  /** Grundämnets atomnummer (layout "atom"). */
+  element: z.number().int().min(1).max(118).default(8),
+  mode: z.enum(["skeletal", "ballstick"]).default("skeletal"),
+  line: hexColorSchema.default("#2B2A28"),
+  label: hexColorSchema.default("#2B2A28"),
+  labelFont: z.string().min(1).default("Montserrat"),
+  labelWeight: z.number().int().min(100).max(900).default(500),
+  /** Etikettfärger för syre, kväve och svavel (utelämnad ⇒ label). */
+  oxygen: hexColorSchema.optional(),
+  nitrogen: hexColorSchema.optional(),
+  sulfur: hexColorSchema.optional(),
+  /** Linjebredd som andel av bindningslängden. */
+  lineW: z.number().min(0.01).max(0.2).optional(),
+  /** Största bindningslängd som andel av lagrets kortsida. */
+  maxBondPct: z.number().min(0.02).max(0.5).optional(),
+  /** Vrid molekylerna (grader). */
+  rotate: z.number().min(-180).max(180).default(0),
+  /** Kulor och pinnar: bokstäver i kulorna och kulornas kant. */
+  ballText: hexColorSchema.optional(),
+  ballStroke: hexColorSchema.optional(),
+  /** Akvarellfläckar bakom molekylen. */
+  wash: z.array(hexColorSchema).max(6).optional(),
+  /** Hjärta mellan molekylerna (layout "pair"). */
+  heart: hexColorSchema.optional(),
+  /** Atomen: banor, elektroner, kärna och symbol. */
+  orbit: hexColorSchema.default("#22303C"),
+  electron: hexColorSchema.default("#B4532A"),
+  nucleus: hexColorSchema.default("#22303C"),
+  symbolColor: hexColorSchema.default("#F3EEE6"),
+  /** Kunden får välja molekyl eller grundämne. */
+  customerChoices: z.boolean().default(true),
+});
+export type MoleculeDefaults = z.infer<typeof moleculeDefaultsSchema>;
+
 // ---------- flödesgrupper (valfria fält utan hål) ----------
 // En lodrät stapel av lager inom ett område. Dolda (eller borttagna) lager
 // hoppas över och lagren under flyttar upp; `grow`-lager (t.ex. kartan) tar
@@ -800,6 +848,10 @@ export const kidsLayerSchema = layerBase.extend({
   type: z.literal("kids"),
   defaults: kidsDefaultsSchema,
 });
+export const moleculeLayerSchema = layerBase.extend({
+  type: z.literal("molecule"),
+  defaults: moleculeDefaultsSchema,
+});
 
 export const layerSchema = z.discriminatedUnion("type", [
   mapLayerSchema,
@@ -820,6 +872,7 @@ export const layerSchema = z.discriminatedUnion("type", [
   elementsLayerSchema,
   backdropLayerSchema,
   kidsLayerSchema,
+  moleculeLayerSchema,
 ]);
 export type TemplateLayer = z.infer<typeof layerSchema>;
 export type LayerType = TemplateLayer["type"];

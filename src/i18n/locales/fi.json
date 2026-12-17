@@ -61,7 +61,8 @@
     "birthLook": "Ulkonäkö",
     "birthOutfit": "Vaatteet",
     "birthPose": "Asento",
-    "kids": "Eläin & väri"
+    "kids": "Eläin & väri",
+    "molecule": "Molekyyli"
   },
   "format": {
     "backgroundColor": "Taustaväri",
@@ -526,7 +527,9 @@
     "orientation": "Suunta",
     "race": "Tapahtuma",
     "ownGpx": "Oma GPX-tiedosto",
-    "song": "Kappale"
+    "song": "Kappale",
+    "molecule": "Molekyyli",
+    "element": "Alkuaine"
   },
   "editRestore": {
     "frameAdded": "Kehys on valittu. Vaihda kehys halutessasi ja paina Päivitä.",
@@ -741,5 +744,11 @@
       "ockra": "Okra",
       "neutral": "Neutraali"
     }
+  },
+  "molecule": {
+    "choose": "Valitse molekyyli",
+    "first": "Molekyyli 1",
+    "second": "Molekyyli 2",
+    "element": "Valitse alkuaine"
   }
 }

@@ -55,6 +55,8 @@ import {
 } from "@/lib/race/catalog";
 import { raceLocaleFor, raceRenderInput, useRaceStore } from "@/stores/raceStore";
 import { songDisplayTitle, songRenderInput, useSongStore } from "@/stores/songStore";
+import { moleculeDefaultsWithChoice, moleculeTextFor } from "@/lib/molecules/apply";
+import { moleculeLangFor } from "@/lib/molecules/names";
 import { useSongColorSync, useSongTextSync } from "@/lib/song/editor-actions";
 import { useBirthTextSync } from "@/lib/birth/editor-actions";
 import { birthRenderInput, useBirthStore } from "@/stores/birthStore";
@@ -685,6 +687,15 @@ export default function EditorPage() {
         .join(" – ");
       properties._song_source = songState.song.source;
       properties._song_mode = songMode;
+    }
+
+    // Molekyltavla: kundens molekyl (eller grundämne) synligt i kundvagn/order.
+    const moleculeLayer = useEditorStore.getState().templateLayers().find((l) => l.type === "molecule");
+    if (moleculeLayer && moleculeLayer.type === "molecule") {
+      const md = moleculeDefaultsWithChoice(moleculeLayer, layerValues);
+      const lang = moleculeLangFor(i18n.language);
+      if (md.layout === "atom") properties[t("cartProps.element")] = moleculeTextFor("[[element]] ([[symbol]])", md, lang);
+      else properties[t("cartProps.molecule")] = moleculeTextFor(md.layout === "pair" ? "[[name]] + [[secondname]]" : "[[name]]", md, lang);
     }
 
     track("add_to_cart", {

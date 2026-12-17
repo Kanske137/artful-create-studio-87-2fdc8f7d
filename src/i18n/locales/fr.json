@@ -61,7 +61,8 @@
     "birthLook": "Apparence",
     "birthOutfit": "Tenue",
     "birthPose": "Position",
-    "kids": "Animal et couleur"
+    "kids": "Animal et couleur",
+    "molecule": "Molécule"
   },
   "format": {
     "backgroundColor": "Couleur de fond",
@@ -526,7 +527,9 @@
     "orientation": "Orientation",
     "race": "Course",
     "ownGpx": "Fichier GPX personnel",
-    "song": "Chanson"
+    "song": "Chanson",
+    "molecule": "Molécule",
+    "element": "Élément"
   },
   "editRestore": {
     "frameAdded": "Le cadre est sélectionné. Choisissez-en un autre si vous le souhaitez, puis appuyez sur Mettre à jour.",
@@ -741,5 +744,11 @@
       "ockra": "Ocre",
       "neutral": "Neutre"
     }
+  },
+  "molecule": {
+    "choose": "Choisissez une molécule",
+    "first": "Molécule 1",
+    "second": "Molécule 2",
+    "element": "Choisissez un élément"
   }
 }
