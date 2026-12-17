@@ -1,0 +1,1795 @@
+{
+ "rav": {
+  "id": "rav",
+  "group": "mammal",
+  "latin": "Vulpes vulpes",
+  "author": "L.",
+  "year": 1758,
+  "sources": [
+   "Store norske leksikon (rødrev)",
+   "Skånes djurpark (rödräv)",
+   "Animal Diversity Web (Vulpes vulpes)"
+  ],
+  "per": {
+   "sv": {
+    "name": "Rödräv",
+    "family": "Hunddjur",
+    "group": "Däggdjur",
+    "fun": "Räven fångar möss med ett långt hopp och landar med nosen och framtassarna rakt på bytet.",
+    "habitat": "Skog, odlingsmark och städer",
+    "food": "Smågnagare, fåglar, ägg och bär",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Längd",
+      "45–90 cm"
+     ],
+     [
+      "Vikt",
+      "5–10 kg"
+     ],
+     [
+      "Föda",
+      "Smågnagare, fåglar, ägg och bär"
+     ],
+     [
+      "Ungar föds",
+      "Mars–maj"
+     ],
+     [
+      "Livsmiljö",
+      "Skog, odlingsmark och städer"
+     ],
+     [
+      "Beskriven",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "en": {
+    "name": "Red fox",
+    "family": "Dog family",
+    "group": "Mammals",
+    "fun": "It catches mice with a long leap, landing snout and front paws first right on its prey.",
+    "habitat": "Forests, farmland and towns",
+    "food": "Small rodents, birds, eggs and berries",
+    "described": "Linnaeus, 1758",
+    "facts": [
+     [
+      "Length",
+      "45–90 cm"
+     ],
+     [
+      "Weight",
+      "5–10 kg"
+     ],
+     [
+      "Food",
+      "Small rodents, birds, eggs and berries"
+     ],
+     [
+      "Young born",
+      "March–May"
+     ],
+     [
+      "Habitat",
+      "Forests, farmland and towns"
+     ],
+     [
+      "Described",
+      "Linnaeus, 1758"
+     ]
+    ]
+   },
+   "da": {
+    "name": "Ræv",
+    "family": "Hundefamilien",
+    "group": "Pattedyr",
+    "fun": "Ræven fanger mus med et langt spring og lander med snuden og forpoterne lige på byttet.",
+    "habitat": "Skove, landbrugsland og byer",
+    "food": "Smågnavere, fugle, æg og bær",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Længde",
+      "45–90 cm"
+     ],
+     [
+      "Vægt",
+      "5–10 kg"
+     ],
+     [
+      "Føde",
+      "Smågnavere, fugle, æg og bær"
+     ],
+     [
+      "Unger fødes",
+      "Marts–maj"
+     ],
+     [
+      "Levested",
+      "Skove, landbrugsland og byer"
+     ],
+     [
+      "Beskrevet",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "fi": {
+    "name": "Kettu",
+    "family": "Koiraeläimet",
+    "group": "Nisäkkäät",
+    "fun": "Kettu pyydystää hiiriä pitkällä loikalla ja laskeutuu kuono ja etutassut edellä suoraan saaliin päälle.",
+    "habitat": "Metsät, viljelymaat ja kaupungit",
+    "food": "Pikkujyrsijät, linnut, munat ja marjat",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Pituus",
+      "45–90 cm"
+     ],
+     [
+      "Paino",
+      "5–10 kg"
+     ],
+     [
+      "Ravinto",
+      "Pikkujyrsijät, linnut, munat ja marjat"
+     ],
+     [
+      "Poikaset syntyvät",
+      "Maalis–toukokuu"
+     ],
+     [
+      "Elinympäristö",
+      "Metsät, viljelymaat ja kaupungit"
+     ],
+     [
+      "Kuvattu",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "de": {
+    "name": "Rotfuchs",
+    "family": "Hunde",
+    "group": "Säugetiere",
+    "fun": "Er fängt Mäuse mit einem weiten Sprung und landet mit Schnauze und Vorderpfoten direkt auf der Beute.",
+    "habitat": "Wälder, Felder und Städte",
+    "food": "Kleinnager, Vögel, Eier und Beeren",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Länge",
+      "45–90 cm"
+     ],
+     [
+      "Gewicht",
+      "5–10 kg"
+     ],
+     [
+      "Nahrung",
+      "Kleinnager, Vögel, Eier und Beeren"
+     ],
+     [
+      "Nachwuchs",
+      "März–Mai"
+     ],
+     [
+      "Lebensraum",
+      "Wälder, Felder und Städte"
+     ],
+     [
+      "Beschrieben",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "fr": {
+    "name": "Renard roux",
+    "family": "Canidés",
+    "group": "Mammifères",
+    "fun": "Il attrape les souris d'un long bond et retombe museau et pattes avant les premiers sur sa proie.",
+    "habitat": "Forêts, terres agricoles et villes",
+    "food": "Petits rongeurs, oiseaux, œufs et baies",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Longueur",
+      "45–90 cm"
+     ],
+     [
+      "Poids",
+      "5–10 kg"
+     ],
+     [
+      "Alimentation",
+      "Petits rongeurs, oiseaux, œufs et baies"
+     ],
+     [
+      "Naissances",
+      "Mars–mai"
+     ],
+     [
+      "Habitat",
+      "Forêts, terres agricoles et villes"
+     ],
+     [
+      "Description",
+      "Linné, 1758"
+     ]
+    ]
+   }
+  }
+ },
+ "alg": {
+  "id": "alg",
+  "group": "mammal",
+  "latin": "Alces alces",
+  "author": "L.",
+  "year": 1758,
+  "sources": [
+   "SLU (frågor och svar om älgar)",
+   "Lex.dk (elg)",
+   "Göteborgs stad, Slottsskogen (älg)",
+   "GBIF / Handbook of the Mammals of the World (Alces alces)"
+  ],
+  "per": {
+   "sv": {
+    "name": "Älg",
+    "family": "Hjortdjur",
+    "group": "Däggdjur",
+    "fun": "Älgen simmar bra och kan dyka flera meter för att nå vattenväxter.",
+    "habitat": "Skog, myrar och sjöstränder",
+    "food": "Kvistar, löv, örter och vattenväxter",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Mankhöjd",
+      "1,7–2,3 m"
+     ],
+     [
+      "Vikt",
+      "200–700 kg"
+     ],
+     [
+      "Föda",
+      "Kvistar, löv, örter och vattenväxter"
+     ],
+     [
+      "Ungar föds",
+      "Maj–juni"
+     ],
+     [
+      "Livsmiljö",
+      "Skog, myrar och sjöstränder"
+     ],
+     [
+      "Beskriven",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "en": {
+    "name": "Moose",
+    "family": "Deer family",
+    "group": "Mammals",
+    "fun": "It is a strong swimmer and can dive several metres to reach water plants.",
+    "habitat": "Forests, bogs and lakeshores",
+    "food": "Twigs, leaves, herbs and water plants",
+    "described": "Linnaeus, 1758",
+    "facts": [
+     [
+      "Shoulder height",
+      "1.7–2.3 m"
+     ],
+     [
+      "Weight",
+      "200–700 kg"
+     ],
+     [
+      "Food",
+      "Twigs, leaves, herbs and water plants"
+     ],
+     [
+      "Young born",
+      "May–June"
+     ],
+     [
+      "Habitat",
+      "Forests, bogs and lakeshores"
+     ],
+     [
+      "Described",
+      "Linnaeus, 1758"
+     ]
+    ]
+   },
+   "da": {
+    "name": "Elg",
+    "family": "Hjortefamilien",
+    "group": "Pattedyr",
+    "fun": "Elgen er en god svømmer og kan dykke flere meter ned efter vandplanter.",
+    "habitat": "Skove, moser og søbredder",
+    "food": "Kviste, blade, urter og vandplanter",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Skulderhøjde",
+      "1,7–2,3 m"
+     ],
+     [
+      "Vægt",
+      "200–700 kg"
+     ],
+     [
+      "Føde",
+      "Kviste, blade, urter og vandplanter"
+     ],
+     [
+      "Unger fødes",
+      "Maj–juni"
+     ],
+     [
+      "Levested",
+      "Skove, moser og søbredder"
+     ],
+     [
+      "Beskrevet",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "fi": {
+    "name": "Hirvi",
+    "family": "Hirvieläimet",
+    "group": "Nisäkkäät",
+    "fun": "Hirvi ui hyvin ja voi sukeltaa useita metrejä vesikasvien perään.",
+    "habitat": "Metsät, suot ja järvenrannat",
+    "food": "Oksat, lehdet, ruohot ja vesikasvit",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Säkäkorkeus",
+      "1,7–2,3 m"
+     ],
+     [
+      "Paino",
+      "200–700 kg"
+     ],
+     [
+      "Ravinto",
+      "Oksat, lehdet, ruohot ja vesikasvit"
+     ],
+     [
+      "Poikaset syntyvät",
+      "Touko–kesäkuu"
+     ],
+     [
+      "Elinympäristö",
+      "Metsät, suot ja järvenrannat"
+     ],
+     [
+      "Kuvattu",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "de": {
+    "name": "Elch",
+    "family": "Hirsche",
+    "group": "Säugetiere",
+    "fun": "Er schwimmt gut und taucht mehrere Meter tief nach Wasserpflanzen.",
+    "habitat": "Wälder, Moore und Seeufer",
+    "food": "Zweige, Blätter, Kräuter und Wasserpflanzen",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Schulterhöhe",
+      "1,7–2,3 m"
+     ],
+     [
+      "Gewicht",
+      "200–700 kg"
+     ],
+     [
+      "Nahrung",
+      "Zweige, Blätter, Kräuter und Wasserpflanzen"
+     ],
+     [
+      "Nachwuchs",
+      "Mai–Juni"
+     ],
+     [
+      "Lebensraum",
+      "Wälder, Moore und Seeufer"
+     ],
+     [
+      "Beschrieben",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "fr": {
+    "name": "Élan",
+    "family": "Cervidés",
+    "group": "Mammifères",
+    "fun": "Excellent nageur, il peut plonger à plusieurs mètres pour atteindre les plantes aquatiques.",
+    "habitat": "Forêts, tourbières et rives de lacs",
+    "food": "Rameaux, feuilles, herbacées et plantes aquatiques",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Hauteur au garrot",
+      "1,7–2,3 m"
+     ],
+     [
+      "Poids",
+      "200–700 kg"
+     ],
+     [
+      "Alimentation",
+      "Rameaux, feuilles, herbacées et plantes aquatiques"
+     ],
+     [
+      "Naissances",
+      "Mai–juin"
+     ],
+     [
+      "Habitat",
+      "Forêts, tourbières et rives de lacs"
+     ],
+     [
+      "Description",
+      "Linné, 1758"
+     ]
+    ]
+   }
+  }
+ },
+ "kattuggla": {
+  "id": "kattuggla",
+  "group": "bird",
+  "latin": "Strix aluco",
+  "author": "L.",
+  "year": 1758,
+  "sources": [
+   "Store norske leksikon (kattugle)",
+   "The Wildlife Trusts (tawny owl)",
+   "Woodland Trust (tawny owl)"
+  ],
+  "per": {
+   "sv": {
+    "name": "Kattuggla",
+    "family": "Ugglor",
+    "group": "Fåglar",
+    "fun": "Den jagar i mörker tack vare sin skarpa hörsel och sin nästan ljudlösa flykt.",
+    "habitat": "Lövskog, parker och trädgårdar",
+    "food": "Smågnagare, fåglar och maskar",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Längd",
+      "37–39 cm"
+     ],
+     [
+      "Vikt",
+      "550–750 g"
+     ],
+     [
+      "Föda",
+      "Smågnagare, fåglar och maskar"
+     ],
+     [
+      "Häckar",
+      "Mars–maj"
+     ],
+     [
+      "Vintern",
+      "Stannfågel"
+     ],
+     [
+      "Beskriven",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "en": {
+    "name": "Tawny owl",
+    "family": "Owls",
+    "group": "Birds",
+    "fun": "It hunts in the dark thanks to its keen hearing and almost silent flight.",
+    "habitat": "Deciduous woods, parks and gardens",
+    "food": "Small rodents, birds and worms",
+    "described": "Linnaeus, 1758",
+    "facts": [
+     [
+      "Length",
+      "37–39 cm"
+     ],
+     [
+      "Weight",
+      "550–750 g"
+     ],
+     [
+      "Food",
+      "Small rodents, birds and worms"
+     ],
+     [
+      "Breeds",
+      "March–May"
+     ],
+     [
+      "Winter",
+      "Resident"
+     ],
+     [
+      "Described",
+      "Linnaeus, 1758"
+     ]
+    ]
+   },
+   "da": {
+    "name": "Natugle",
+    "family": "Uglefamilien",
+    "group": "Fugle",
+    "fun": "Den jager i mørke takket være sin skarpe hørelse og sin næsten lydløse flugt.",
+    "habitat": "Løvskove, parker og haver",
+    "food": "Smågnavere, fugle og regnorme",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Længde",
+      "37–39 cm"
+     ],
+     [
+      "Vægt",
+      "550–750 g"
+     ],
+     [
+      "Føde",
+      "Smågnavere, fugle og regnorme"
+     ],
+     [
+      "Yngler",
+      "Marts–maj"
+     ],
+     [
+      "Vinter",
+      "Standfugl"
+     ],
+     [
+      "Beskrevet",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "fi": {
+    "name": "Lehtopöllö",
+    "family": "Pöllöt",
+    "group": "Linnut",
+    "fun": "Se saalistaa pimeässä tarkan kuulonsa ja lähes äänettömän lentonsa ansiosta.",
+    "habitat": "Lehtimetsät, puistot ja puutarhat",
+    "food": "Pikkujyrsijät, linnut ja madot",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Pituus",
+      "37–39 cm"
+     ],
+     [
+      "Paino",
+      "550–750 g"
+     ],
+     [
+      "Ravinto",
+      "Pikkujyrsijät, linnut ja madot"
+     ],
+     [
+      "Pesii",
+      "Maalis–toukokuu"
+     ],
+     [
+      "Talvi",
+      "Paikkalintu"
+     ],
+     [
+      "Kuvattu",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "de": {
+    "name": "Waldkauz",
+    "family": "Eulen",
+    "group": "Vögel",
+    "fun": "Er jagt im Dunkeln dank seines feinen Gehörs und seines fast lautlosen Flugs.",
+    "habitat": "Laubwälder, Parks und Gärten",
+    "food": "Kleinnager, Vögel und Regenwürmer",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Länge",
+      "37–39 cm"
+     ],
+     [
+      "Gewicht",
+      "550–750 g"
+     ],
+     [
+      "Nahrung",
+      "Kleinnager, Vögel und Regenwürmer"
+     ],
+     [
+      "Brütet",
+      "März–Mai"
+     ],
+     [
+      "Winter",
+      "Standvogel"
+     ],
+     [
+      "Beschrieben",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "fr": {
+    "name": "Chouette hulotte",
+    "family": "Strigidés",
+    "group": "Oiseaux",
+    "fun": "Elle chasse dans le noir grâce à son ouïe fine et à son vol presque silencieux.",
+    "habitat": "Bois de feuillus, parcs et jardins",
+    "food": "Petits rongeurs, oiseaux et vers",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Longueur",
+      "37–39 cm"
+     ],
+     [
+      "Poids",
+      "550–750 g"
+     ],
+     [
+      "Alimentation",
+      "Petits rongeurs, oiseaux et vers"
+     ],
+     [
+      "Nidification",
+      "Mars–mai"
+     ],
+     [
+      "Hiver",
+      "Sédentaire"
+     ],
+     [
+      "Description",
+      "Linné, 1758"
+     ]
+    ]
+   }
+  }
+ },
+ "radjur": {
+  "id": "radjur",
+  "group": "mammal",
+  "latin": "Capreolus capreolus",
+  "author": "L.",
+  "year": 1758,
+  "sources": [
+   "Lex.dk (rådyr)",
+   "GBIF / Handbook of the Mammals of the World (Capreolus capreolus)",
+   "Wildlife Online (roe deer)",
+   "SLU (rådjurskid)"
+  ],
+  "per": {
+   "sv": {
+    "name": "Rådjur",
+    "family": "Hjortdjur",
+    "group": "Däggdjur",
+    "fun": "Det befruktade ägget vilar i flera månader innan det börjar växa, så att kiden föds på försommaren.",
+    "habitat": "Skogsbryn och odlingsmark",
+    "food": "Örter, knoppar och skott",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Mankhöjd",
+      "65–75 cm"
+     ],
+     [
+      "Vikt",
+      "15–30 kg"
+     ],
+     [
+      "Föda",
+      "Örter, knoppar och skott"
+     ],
+     [
+      "Ungar föds",
+      "Maj–juni"
+     ],
+     [
+      "Livsmiljö",
+      "Skogsbryn och odlingsmark"
+     ],
+     [
+      "Beskriven",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "en": {
+    "name": "Roe deer",
+    "family": "Deer family",
+    "group": "Mammals",
+    "fun": "The fertilised egg rests for months before it starts to grow, so the kids are born in early summer.",
+    "habitat": "Woodland edges and farmland",
+    "food": "Herbs, buds and shoots",
+    "described": "Linnaeus, 1758",
+    "facts": [
+     [
+      "Shoulder height",
+      "65–75 cm"
+     ],
+     [
+      "Weight",
+      "15–30 kg"
+     ],
+     [
+      "Food",
+      "Herbs, buds and shoots"
+     ],
+     [
+      "Young born",
+      "May–June"
+     ],
+     [
+      "Habitat",
+      "Woodland edges and farmland"
+     ],
+     [
+      "Described",
+      "Linnaeus, 1758"
+     ]
+    ]
+   },
+   "da": {
+    "name": "Rådyr",
+    "family": "Hjortefamilien",
+    "group": "Pattedyr",
+    "fun": "Det befrugtede æg hviler i flere måneder, før det begynder at vokse, så lammene fødes i forsommeren.",
+    "habitat": "Skovbryn og landbrugsland",
+    "food": "Urter, knopper og skud",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Skulderhøjde",
+      "65–75 cm"
+     ],
+     [
+      "Vægt",
+      "15–30 kg"
+     ],
+     [
+      "Føde",
+      "Urter, knopper og skud"
+     ],
+     [
+      "Unger fødes",
+      "Maj–juni"
+     ],
+     [
+      "Levested",
+      "Skovbryn og landbrugsland"
+     ],
+     [
+      "Beskrevet",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "fi": {
+    "name": "Metsäkauris",
+    "family": "Hirvieläimet",
+    "group": "Nisäkkäät",
+    "fun": "Hedelmöittynyt munasolu lepää kuukausia ennen kuin se alkaa kehittyä, joten vasat syntyvät alkukesällä.",
+    "habitat": "Metsänreunat ja viljelymaat",
+    "food": "Ruohot, silmut ja versot",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Säkäkorkeus",
+      "65–75 cm"
+     ],
+     [
+      "Paino",
+      "15–30 kg"
+     ],
+     [
+      "Ravinto",
+      "Ruohot, silmut ja versot"
+     ],
+     [
+      "Poikaset syntyvät",
+      "Touko–kesäkuu"
+     ],
+     [
+      "Elinympäristö",
+      "Metsänreunat ja viljelymaat"
+     ],
+     [
+      "Kuvattu",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "de": {
+    "name": "Reh",
+    "family": "Hirsche",
+    "group": "Säugetiere",
+    "fun": "Das befruchtete Ei ruht monatelang, bevor es sich entwickelt – so kommen die Kitze im Frühsommer zur Welt.",
+    "habitat": "Waldränder und Felder",
+    "food": "Kräuter, Knospen und Triebe",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Schulterhöhe",
+      "65–75 cm"
+     ],
+     [
+      "Gewicht",
+      "15–30 kg"
+     ],
+     [
+      "Nahrung",
+      "Kräuter, Knospen und Triebe"
+     ],
+     [
+      "Nachwuchs",
+      "Mai–Juni"
+     ],
+     [
+      "Lebensraum",
+      "Waldränder und Felder"
+     ],
+     [
+      "Beschrieben",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "fr": {
+    "name": "Chevreuil",
+    "family": "Cervidés",
+    "group": "Mammifères",
+    "fun": "L'œuf fécondé reste en dormance pendant des mois avant de se développer : les petits naissent au début de l'été.",
+    "habitat": "Lisières et terres agricoles",
+    "food": "Herbacées, bourgeons et jeunes pousses",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Hauteur au garrot",
+      "65–75 cm"
+     ],
+     [
+      "Poids",
+      "15–30 kg"
+     ],
+     [
+      "Alimentation",
+      "Herbacées, bourgeons et jeunes pousses"
+     ],
+     [
+      "Naissances",
+      "Mai–juin"
+     ],
+     [
+      "Habitat",
+      "Lisières et terres agricoles"
+     ],
+     [
+      "Description",
+      "Linné, 1758"
+     ]
+    ]
+   }
+  }
+ },
+ "igelkott": {
+  "id": "igelkott",
+  "group": "mammal",
+  "latin": "Erinaceus europaeus",
+  "author": "L.",
+  "year": 1758,
+  "sources": [
+   "Naturhistoriska riksmuseet (igelkott)",
+   "Nordens ark (igelkott)"
+  ],
+  "per": {
+   "sv": {
+    "name": "Igelkott",
+    "family": "Igelkottar",
+    "group": "Däggdjur",
+    "fun": "I vinterdvalan slår hjärtat bara 20 slag i minuten – mot 190 på sommaren.",
+    "habitat": null,
+    "food": "Maskar, sniglar och insekter",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Längd",
+      "20–30 cm"
+     ],
+     [
+      "Vikt",
+      "0,5–1,2 kg"
+     ],
+     [
+      "Föda",
+      "Maskar, sniglar och insekter"
+     ],
+     [
+      "Vintern",
+      "Sover hela vintern"
+     ],
+     [
+      "Vaken",
+      "April–oktober"
+     ],
+     [
+      "Beskriven",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "en": {
+    "name": "Hedgehog",
+    "family": "Hedgehogs",
+    "group": "Mammals",
+    "fun": "During hibernation its heart beats just 20 times a minute – 190 in summer.",
+    "habitat": null,
+    "food": "Worms, slugs and insects",
+    "described": "Linnaeus, 1758",
+    "facts": [
+     [
+      "Length",
+      "20–30 cm"
+     ],
+     [
+      "Weight",
+      "0.5–1.2 kg"
+     ],
+     [
+      "Food",
+      "Worms, slugs and insects"
+     ],
+     [
+      "Winter",
+      "Sleeps all winter"
+     ],
+     [
+      "Active",
+      "April–October"
+     ],
+     [
+      "Described",
+      "Linnaeus, 1758"
+     ]
+    ]
+   },
+   "da": {
+    "name": "Pindsvin",
+    "family": "Pindsvinefamilien",
+    "group": "Pattedyr",
+    "fun": "I vinterdvalen slår hjertet kun 20 slag i minuttet – mod 190 om sommeren.",
+    "habitat": null,
+    "food": "Regnorme, snegle og insekter",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Længde",
+      "20–30 cm"
+     ],
+     [
+      "Vægt",
+      "0,5–1,2 kg"
+     ],
+     [
+      "Føde",
+      "Regnorme, snegle og insekter"
+     ],
+     [
+      "Vinter",
+      "Sover hele vinteren"
+     ],
+     [
+      "Aktiv",
+      "April–oktober"
+     ],
+     [
+      "Beskrevet",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "fi": {
+    "name": "Siili",
+    "family": "Siilit",
+    "group": "Nisäkkäät",
+    "fun": "Talviunessa sydän lyö vain 20 kertaa minuutissa – kesällä 190.",
+    "habitat": null,
+    "food": "Madot, etanat ja hyönteiset",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Pituus",
+      "20–30 cm"
+     ],
+     [
+      "Paino",
+      "0,5–1,2 kg"
+     ],
+     [
+      "Ravinto",
+      "Madot, etanat ja hyönteiset"
+     ],
+     [
+      "Talvi",
+      "Nukkuu talven yli"
+     ],
+     [
+      "Hereillä",
+      "Huhti–lokakuu"
+     ],
+     [
+      "Kuvattu",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "de": {
+    "name": "Igel",
+    "family": "Igel",
+    "group": "Säugetiere",
+    "fun": "Im Winterschlaf schlägt das Herz nur 20-mal pro Minute – im Sommer 190-mal.",
+    "habitat": null,
+    "food": "Würmer, Schnecken und Insekten",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Länge",
+      "20–30 cm"
+     ],
+     [
+      "Gewicht",
+      "0,5–1,2 kg"
+     ],
+     [
+      "Nahrung",
+      "Würmer, Schnecken und Insekten"
+     ],
+     [
+      "Winter",
+      "Hält Winterschlaf"
+     ],
+     [
+      "Aktiv",
+      "April–Oktober"
+     ],
+     [
+      "Beschrieben",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "fr": {
+    "name": "Hérisson",
+    "family": "Érinacéidés",
+    "group": "Mammifères",
+    "fun": "Pendant l'hibernation, son cœur bat 20 fois par minute, contre 190 en été.",
+    "habitat": null,
+    "food": "Vers, limaces et insectes",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Longueur",
+      "20–30 cm"
+     ],
+     [
+      "Poids",
+      "0,5–1,2 kg"
+     ],
+     [
+      "Alimentation",
+      "Vers, limaces et insectes"
+     ],
+     [
+      "Hiver",
+      "Hiberne tout l'hiver"
+     ],
+     [
+      "Actif",
+      "Avril–octobre"
+     ],
+     [
+      "Description",
+      "Linné, 1758"
+     ]
+    ]
+   }
+  }
+ },
+ "pafageloga": {
+  "id": "pafageloga",
+  "group": "insect",
+  "latin": "Aglais io",
+  "author": "L.",
+  "year": 1758,
+  "sources": [
+   "Store norske leksikon (dagpåfugløye)",
+   "Wikipedia (Aglais io)"
+  ],
+  "per": {
+   "sv": {
+    "name": "Påfågelöga",
+    "family": "Praktfjärilar",
+    "group": "Insekter",
+    "fun": "Ögonfläckarna på vingarna skrämmer bort fåglar.",
+    "habitat": null,
+    "food": "Larven äter brännässla",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Vingbredd",
+      "52–63 mm"
+     ],
+     [
+      "Flyger",
+      "Mars–maj, juli–september"
+     ],
+     [
+      "Föda",
+      "Larven äter brännässla"
+     ],
+     [
+      "Vintern",
+      "Övervintrar som fjäril"
+     ],
+     [
+      "Familj",
+      "Praktfjärilar"
+     ],
+     [
+      "Beskriven",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "en": {
+    "name": "Peacock butterfly",
+    "family": "Brush-footed butterflies",
+    "group": "Insects",
+    "fun": "The eyespots on its wings scare off birds.",
+    "habitat": null,
+    "food": "Caterpillars eat stinging nettle",
+    "described": "Linnaeus, 1758",
+    "facts": [
+     [
+      "Wingspan",
+      "52–63 mm"
+     ],
+     [
+      "Flies",
+      "March–May, July–September"
+     ],
+     [
+      "Food",
+      "Caterpillars eat stinging nettle"
+     ],
+     [
+      "Winter",
+      "Overwinters as a butterfly"
+     ],
+     [
+      "Family",
+      "Brush-footed butterflies"
+     ],
+     [
+      "Described",
+      "Linnaeus, 1758"
+     ]
+    ]
+   },
+   "da": {
+    "name": "Dagpåfugleøje",
+    "family": "Takvingefamilien",
+    "group": "Insekter",
+    "fun": "Øjepletterne på vingerne skræmmer fugle væk.",
+    "habitat": null,
+    "food": "Larven æder brændenælde",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Vingefang",
+      "52–63 mm"
+     ],
+     [
+      "Flyver",
+      "Marts–maj, juli–september"
+     ],
+     [
+      "Føde",
+      "Larven æder brændenælde"
+     ],
+     [
+      "Vinter",
+      "Overvintrer som sommerfugl"
+     ],
+     [
+      "Familie",
+      "Takvingefamilien"
+     ],
+     [
+      "Beskrevet",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "fi": {
+    "name": "Neitoperhonen",
+    "family": "Täpläperhoset",
+    "group": "Hyönteiset",
+    "fun": "Siipien silmätäplät pelottavat lintuja.",
+    "habitat": null,
+    "food": "Toukka syö nokkosta",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Siipiväli",
+      "52–63 mm"
+     ],
+     [
+      "Lentää",
+      "Maalis–toukokuu, heinä–syyskuu"
+     ],
+     [
+      "Ravinto",
+      "Toukka syö nokkosta"
+     ],
+     [
+      "Talvi",
+      "Talvehtii aikuisena"
+     ],
+     [
+      "Heimo",
+      "Täpläperhoset"
+     ],
+     [
+      "Kuvattu",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "de": {
+    "name": "Tagpfauenauge",
+    "family": "Edelfalter",
+    "group": "Insekten",
+    "fun": "Die Augenflecken auf den Flügeln schrecken Vögel ab.",
+    "habitat": null,
+    "food": "Die Raupe frisst Brennnessel",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Spannweite",
+      "52–63 mm"
+     ],
+     [
+      "Fliegt",
+      "März–Mai, Juli–September"
+     ],
+     [
+      "Nahrung",
+      "Die Raupe frisst Brennnessel"
+     ],
+     [
+      "Winter",
+      "Überwintert als Falter"
+     ],
+     [
+      "Familie",
+      "Edelfalter"
+     ],
+     [
+      "Beschrieben",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "fr": {
+    "name": "Paon-du-jour",
+    "family": "Nymphalidés",
+    "group": "Insectes",
+    "fun": "Les ocelles de ses ailes effraient les oiseaux.",
+    "habitat": null,
+    "food": "La chenille mange l'ortie",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Envergure",
+      "52–63 mm"
+     ],
+     [
+      "Vol",
+      "Mars–mai, juillet–septembre"
+     ],
+     [
+      "Alimentation",
+      "La chenille mange l'ortie"
+     ],
+     [
+      "Hiver",
+      "Hiverne à l'état adulte"
+     ],
+     [
+      "Famille",
+      "Nymphalidés"
+     ],
+     [
+      "Description",
+      "Linné, 1758"
+     ]
+    ]
+   }
+  }
+ },
+ "gadda": {
+  "id": "gadda",
+  "group": "fish",
+  "latin": "Esox lucius",
+  "author": "L.",
+  "year": 1758,
+  "sources": [
+   "Sportfiskarna, arthäfte gädda",
+   "SLU (gädda, lek)",
+   "FishBase (Esox lucius)"
+  ],
+  "per": {
+   "sv": {
+    "name": "Gädda",
+    "family": "Gäddfiskar",
+    "group": "Fiskar",
+    "fun": "Har upp till 700 tänder, de flesta bakåtriktade.",
+    "habitat": "Sjöar, åar och kustvatten",
+    "food": "Fisk",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Längd",
+      "40–150 cm"
+     ],
+     [
+      "Vikt",
+      "upp till 28 kg"
+     ],
+     [
+      "Föda",
+      "Fisk"
+     ],
+     [
+      "Leker",
+      "Mars–juni"
+     ],
+     [
+      "Livsmiljö",
+      "Sjöar, åar och kustvatten"
+     ],
+     [
+      "Beskriven",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "en": {
+    "name": "Pike",
+    "family": "Pikes",
+    "group": "Fish",
+    "fun": "It has up to 700 teeth, most of them pointing backwards.",
+    "habitat": "Lakes, rivers and coastal waters",
+    "food": "Fish",
+    "described": "Linnaeus, 1758",
+    "facts": [
+     [
+      "Length",
+      "40–150 cm"
+     ],
+     [
+      "Weight",
+      "up to 28 kg"
+     ],
+     [
+      "Food",
+      "Fish"
+     ],
+     [
+      "Spawns",
+      "March–June"
+     ],
+     [
+      "Habitat",
+      "Lakes, rivers and coastal waters"
+     ],
+     [
+      "Described",
+      "Linnaeus, 1758"
+     ]
+    ]
+   },
+   "da": {
+    "name": "Gedde",
+    "family": "Geddefamilien",
+    "group": "Fisk",
+    "fun": "Har op til 700 tænder, de fleste bagudrettede.",
+    "habitat": "Søer, åer og kystvande",
+    "food": "Fisk",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Længde",
+      "40–150 cm"
+     ],
+     [
+      "Vægt",
+      "op til 28 kg"
+     ],
+     [
+      "Føde",
+      "Fisk"
+     ],
+     [
+      "Gyder",
+      "Marts–juni"
+     ],
+     [
+      "Levested",
+      "Søer, åer og kystvande"
+     ],
+     [
+      "Beskrevet",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "fi": {
+    "name": "Hauki",
+    "family": "Haukikalat",
+    "group": "Kalat",
+    "fun": "Sillä on jopa 700 hammasta, joista useimmat osoittavat taaksepäin.",
+    "habitat": "Järvet, joet ja rannikkovedet",
+    "food": "Kalat",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Pituus",
+      "40–150 cm"
+     ],
+     [
+      "Paino",
+      "jopa 28 kg"
+     ],
+     [
+      "Ravinto",
+      "Kalat"
+     ],
+     [
+      "Kutee",
+      "Maalis–kesäkuu"
+     ],
+     [
+      "Elinympäristö",
+      "Järvet, joet ja rannikkovedet"
+     ],
+     [
+      "Kuvattu",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "de": {
+    "name": "Hecht",
+    "family": "Hechte",
+    "group": "Fische",
+    "fun": "Hat bis zu 700 Zähne, die meisten nach hinten gerichtet.",
+    "habitat": "Seen, Flüsse und Küstengewässer",
+    "food": "Fische",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Länge",
+      "40–150 cm"
+     ],
+     [
+      "Gewicht",
+      "bis zu 28 kg"
+     ],
+     [
+      "Nahrung",
+      "Fische"
+     ],
+     [
+      "Laicht",
+      "März–Juni"
+     ],
+     [
+      "Lebensraum",
+      "Seen, Flüsse und Küstengewässer"
+     ],
+     [
+      "Beschrieben",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "fr": {
+    "name": "Brochet",
+    "family": "Ésocidés",
+    "group": "Poissons",
+    "fun": "Il possède jusqu'à 700 dents, pour la plupart orientées vers l'arrière.",
+    "habitat": "Lacs, rivières et eaux côtières",
+    "food": "Poissons",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Longueur",
+      "40–150 cm"
+     ],
+     [
+      "Poids",
+      "jusqu'à 28 kg"
+     ],
+     [
+      "Alimentation",
+      "Poissons"
+     ],
+     [
+      "Frai",
+      "Mars–juin"
+     ],
+     [
+      "Habitat",
+      "Lacs, rivières et eaux côtières"
+     ],
+     [
+      "Description",
+      "Linné, 1758"
+     ]
+    ]
+   }
+  }
+ },
+ "ekorre": {
+  "id": "ekorre",
+  "group": "mammal",
+  "latin": "Sciurus vulgaris",
+  "author": "L.",
+  "year": 1758,
+  "sources": [
+   "Store norske leksikon (ekorn)",
+   "Bolius (egern)",
+   "Animal Diversity Web (Sciurus vulgaris)",
+   "YPTE (red squirrel)"
+  ],
+  "per": {
+   "sv": {
+    "name": "Ekorre",
+    "family": "Ekorrar",
+    "group": "Däggdjur",
+    "fun": "Den långa svansen fungerar som motvikt och hjälper ekorren att hålla balansen i träden.",
+    "habitat": "Skogar, parker och trädgårdar",
+    "food": "Kottefrön, nötter och ekollon",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Längd",
+      "20–25 cm"
+     ],
+     [
+      "Vikt",
+      "250–450 g"
+     ],
+     [
+      "Föda",
+      "Kottefrön, nötter och ekollon"
+     ],
+     [
+      "Ungar föds",
+      "Mars–april, juli–augusti"
+     ],
+     [
+      "Vintern",
+      "Går inte i ide"
+     ],
+     [
+      "Beskriven",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "en": {
+    "name": "Red squirrel",
+    "family": "Squirrels",
+    "group": "Mammals",
+    "fun": "Its long tail works as a counterweight that keeps it balanced in the trees.",
+    "habitat": "Woods, parks and gardens",
+    "food": "Cone seeds, nuts and acorns",
+    "described": "Linnaeus, 1758",
+    "facts": [
+     [
+      "Length",
+      "20–25 cm"
+     ],
+     [
+      "Weight",
+      "250–450 g"
+     ],
+     [
+      "Food",
+      "Cone seeds, nuts and acorns"
+     ],
+     [
+      "Young born",
+      "March–April, July–August"
+     ],
+     [
+      "Winter",
+      "Does not hibernate"
+     ],
+     [
+      "Described",
+      "Linnaeus, 1758"
+     ]
+    ]
+   },
+   "da": {
+    "name": "Egern",
+    "family": "Egernfamilien",
+    "group": "Pattedyr",
+    "fun": "Den lange hale fungerer som modvægt og holder egernet i balance i træerne.",
+    "habitat": "Skove, parker og haver",
+    "food": "Frø fra kogler, nødder og agern",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Længde",
+      "20–25 cm"
+     ],
+     [
+      "Vægt",
+      "250–450 g"
+     ],
+     [
+      "Føde",
+      "Frø fra kogler, nødder og agern"
+     ],
+     [
+      "Unger fødes",
+      "Marts–april, juli–august"
+     ],
+     [
+      "Vinter",
+      "Går ikke i hi"
+     ],
+     [
+      "Beskrevet",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "fi": {
+    "name": "Orava",
+    "family": "Oravat",
+    "group": "Nisäkkäät",
+    "fun": "Pitkä häntä toimii vastapainona ja pitää oravan tasapainossa puissa.",
+    "habitat": "Metsät, puistot ja puutarhat",
+    "food": "Käpyjen siemenet, pähkinät ja tammenterhot",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Pituus",
+      "20–25 cm"
+     ],
+     [
+      "Paino",
+      "250–450 g"
+     ],
+     [
+      "Ravinto",
+      "Käpyjen siemenet, pähkinät ja tammenterhot"
+     ],
+     [
+      "Poikaset syntyvät",
+      "Maalis–huhtikuu, heinä–elokuu"
+     ],
+     [
+      "Talvi",
+      "Ei vaivu talviuneen"
+     ],
+     [
+      "Kuvattu",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "de": {
+    "name": "Eichhörnchen",
+    "family": "Hörnchen",
+    "group": "Säugetiere",
+    "fun": "Der lange Schwanz dient als Gegengewicht und hält es in den Bäumen im Gleichgewicht.",
+    "habitat": "Wälder, Parks und Gärten",
+    "food": "Zapfensamen, Nüsse und Eicheln",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Länge",
+      "20–25 cm"
+     ],
+     [
+      "Gewicht",
+      "250–450 g"
+     ],
+     [
+      "Nahrung",
+      "Zapfensamen, Nüsse und Eicheln"
+     ],
+     [
+      "Nachwuchs",
+      "März–April, Juli–August"
+     ],
+     [
+      "Winter",
+      "Hält keinen Winterschlaf"
+     ],
+     [
+      "Beschrieben",
+      "Linné, 1758"
+     ]
+    ]
+   },
+   "fr": {
+    "name": "Écureuil roux",
+    "family": "Sciuridés",
+    "group": "Mammifères",
+    "fun": "Sa longue queue sert de contrepoids et l'aide à garder l'équilibre dans les arbres.",
+    "habitat": "Bois, parcs et jardins",
+    "food": "Graines de cônes, noisettes et glands",
+    "described": "Linné, 1758",
+    "facts": [
+     [
+      "Longueur",
+      "20–25 cm"
+     ],
+     [
+      "Poids",
+      "250–450 g"
+     ],
+     [
+      "Alimentation",
+      "Graines de cônes, noisettes et glands"
+     ],
+     [
+      "Naissances",
+      "Mars–avril, juillet–août"
+     ],
+     [
+      "Hiver",
+      "N'hiberne pas"
+     ],
+     [
+      "Description",
+      "Linné, 1758"
+     ]
+    ]
+   }
+  }
+ }
+}
