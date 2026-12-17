@@ -72,6 +72,7 @@ interface TextOpts {
   spacing?: number;
   upper?: boolean;
   italic?: boolean;
+  bold?: boolean;
   /** Kunden skriver här men texten ritas bara via ett grundämneslager. */
   inputOnly?: boolean;
   /** Dold tills kunden slår på den. */
@@ -99,7 +100,7 @@ function text(id: string, name: string, value: string, rect: Rect, z: number, o:
       color: o.color,
       letterSpacingEm: o.spacing ?? 0,
       ...(o.upper ? { uppercase: true } : {}),
-      ...(o.italic ? { spans: ITALIC } : {}),
+      ...(o.italic || o.bold ? { spans: [{ ...ITALIC[0], italic: !!o.italic, ...(o.bold ? { bold: true } : {}) }] } : {}),
       ...(o.inputOnly ? { inputOnly: true } : {}),
       fitWidth: true,
     },
@@ -199,7 +200,7 @@ function simpleTable(theme: ElementsDefaults["theme"]) {
     return [
       text(ids.title, "Rubrik", "Grundämnenas periodiska system", R.title, 3, { font: SANS, sizePt: 9, color: p.ink, spacing: 0.22, upper: true }),
       tiles(ids.tiles, ids.name, R.tiles, 2, p, { mode: "table", theme }),
-      text(ids.name, "Namn", "Kristina", R.name, 4, { font: SERIF, sizePt: 40, color: p.ink }),
+      text(ids.name, "Namn", "Kristina", R.name, 4, { font: SERIF, sizePt: 40, color: p.ink, italic: true, bold: true }),
       ownLine(R.line, 5, { font: SANS, sizePt: 11, color: p.ink, spacing: 0.08 }),
     ];
   };
