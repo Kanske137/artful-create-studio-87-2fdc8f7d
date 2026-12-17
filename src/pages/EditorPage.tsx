@@ -722,9 +722,14 @@ export default function EditorPage() {
       else properties[t("cartProps.molecule")] = moleculeTextFor(md.layout === "pair" ? "[[name]] + [[secondname]]" : "[[name]]", md, lang);
     }
 
-    // Faktaplansch: kundens art synlig i kundvagn/order.
+    // Faktaplansch: kundens art synlig i kundvagn/order. Dold kopia med artens
+    // id: på en artsida (egen produkt med custom.template_slug) lägger temat
+    // sidans produkt i kundvagnen bara när kunden har kvar sidans art.
     const species = shownSpecies(useEditorStore.getState().templateLayers(), layerValues);
-    if (species) properties[t("cartProps.species")] = species.names[speciesLangFor(i18n.language)];
+    if (species) {
+      properties[t("cartProps.species")] = species.names[speciesLangFor(i18n.language)];
+      properties._species = species.id;
+    }
 
     track("add_to_cart", {
       designId,
