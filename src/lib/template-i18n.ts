@@ -207,7 +207,11 @@ function localizeLayer(
     // Formulärgruppens rubrik (kundpanelen) översätts som lagernamnen.
     const d0 = layer.defaults;
     const formGroup = d0.formGroup ? translateString(d0.formGroup, dict) : d0.formGroup;
-    const d = formGroup === d0.formGroup ? d0 : { ...d0, formGroup };
+    // Faktaplansch: den artneutrala reservtexten översätts som texten.
+    const alt = d0.speciesAltText ? translateString(d0.speciesAltText, dict) : d0.speciesAltText;
+    let d = d0;
+    if (formGroup !== d0.formGroup) d = { ...d, formGroup };
+    if (alt !== d0.speciesAltText) d = { ...d, speciesAltText: alt };
     const base = d === d0 ? layer : { ...layer, defaults: d };
     if (d.mirrorTextLayerId || !hasTranslatableText(d.text)) {
       return name === layer.name ? base : { ...base, name };
@@ -405,7 +409,10 @@ export function collectTranslatableStrings(template: Template): TranslatableStri
   }
   for (const layout of blocks) {
     for (const layer of layout.layers) {
-      if (layer.type === "text" && !layer.defaults.mirrorTextLayerId) add("text", layer.defaults.text);
+      if (layer.type === "text" && !layer.defaults.mirrorTextLayerId) {
+        add("text", layer.defaults.text);
+        add("text", layer.defaults.speciesAltText);
+      }
       if (layer.type === "aiPhoto") {
         for (const r of layer.defaults.referenceImages ?? []) add("motif", r.label);
         for (const s of layer.defaults.multiFaceSwap?.slots ?? []) add("slot", s.label);

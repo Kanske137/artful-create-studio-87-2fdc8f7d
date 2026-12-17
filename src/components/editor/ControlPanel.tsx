@@ -10,6 +10,7 @@ import { Slider } from "@/components/ui/slider";
 import { Circle, Heart, Square, RotateCcw } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { withSpeciesAltTexts } from "@/lib/nature/apply";
 import { useEditorStore, type MapLayerValue, type TextLayerValue, type PhotoLayerValue, type PhotoShape, type StarmapLayerValue } from "@/stores/editorStore";
 import { FONT_FAMILIES } from "@/lib/font-catalog";
 import { substituteTokens } from "@/lib/text-typography";
@@ -264,7 +265,9 @@ export function ControlPanel({ configs, activeHandle, activeProductType, onProdu
   if (!config) return null;
   if (!sectionId) return null;
 
-  const layers = templateLayers();
+  // Faktaplansch: egna rader visar samma förval som tavlan (artneutral text
+  // när kunden valt en annan art än stilens).
+  const layers = withSpeciesAltTexts(templateLayers(), layerValues);
   const mapLayers = layers.filter((l): l is Extract<TemplateLayer, { type: "map" }> => l.type === "map");
   const textLayers = layers.filter((l): l is Extract<TemplateLayer, { type: "text" }> => l.type === "text");
   const photoLayers = layers.filter((l): l is Extract<TemplateLayer, { type: "photo" }> => l.type === "photo");

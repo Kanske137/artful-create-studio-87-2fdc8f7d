@@ -3,7 +3,7 @@ import { templateSchema, type Template, type TemplateLayer } from "@/lib/templat
 import { TEMPLATE_STRINGS, SAME_IN_ALL_LANGUAGES } from "@/i18n/template-strings";
 import { collectTranslatableStrings, localizeTemplate, TRANSLATION_LOCALES } from "@/lib/template-i18n";
 import { applySpeciesSeed, SPECIES_LAYER_IDS, SPECIES_STYLES } from "./seed-template";
-import { applySpeciesChoices, shownSpeciesId } from "./apply";
+import { applySpeciesChoices, shownSpeciesId, withSpeciesAltTexts } from "./apply";
 import { SPECIES_TOKENS } from "./format";
 
 const base = (): Template => ({
@@ -157,5 +157,26 @@ describe("kundens artval", () => {
   it("struntar i okända arter från gamla val", () => {
     const l = layout("Minimal");
     expect(shownSpeciesId(l, choice(l, "drake"))).toBe("gadda");
+  });
+
+  it("byter en egen rad som bara passar stilens art mot artneutral text", () => {
+    const l = layout("Faktaplansch");
+    expect(textOf(applySpeciesChoices(l, undefined, "sv"), SPECIES_LAYER_IDS.line)).toBe("Stugans igelkott · sommaren 2026");
+    expect(textOf(applySpeciesChoices(l, choice(l, "igelkott"), "sv"), SPECIES_LAYER_IDS.line)).toBe("Stugans igelkott · sommaren 2026");
+    expect(textOf(applySpeciesChoices(l, choice(l, "rav"), "sv"), SPECIES_LAYER_IDS.line)).toBe("Sommaren vid stugan · 2026");
+    expect(textOf(withSpeciesAltTexts(l, choice(l, "rav")), SPECIES_LAYER_IDS.line)).toBe("Sommaren vid stugan · 2026");
+    const m = layout("Minimal");
+    expect(textOf(applySpeciesChoices(m, choice(m, "gadda"), "sv"), SPECIES_LAYER_IDS.line)).toBe("Eriks första gädda");
+    expect(textOf(applySpeciesChoices(m, choice(m, "alg"), "sv"), SPECIES_LAYER_IDS.line)).toBe("Eriks favorit");
+    // Rader som passar alla arter har ingen reservtext.
+    const fg = layout("Fältguide");
+    expect(textOf(applySpeciesChoices(fg, choice(fg, "rav"), "sv"), SPECIES_LAYER_IDS.line)).toBe("Mormors äng i Närke");
+  });
+
+  it("översätter den artneutrala raden till kundens språk", () => {
+    const en = localizeTemplate(t, "en", TEMPLATE_STRINGS);
+    const l = allLayouts(en)[0]!.portrait.layers;
+    expect(textOf(applySpeciesChoices(l, choice(l, "rav"), "en"), SPECIES_LAYER_IDS.line)).toBe("Summer at the cabin · 2026");
+    expect(textOf(applySpeciesChoices(l, undefined, "en"), SPECIES_LAYER_IDS.line)).toBe("The cabin hedgehog · summer 2026");
   });
 });

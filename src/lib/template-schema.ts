@@ -352,6 +352,10 @@ export const textDefaultsSchema = z.object({
    *  [[when]] och [[size]]. Lagret ska vara innehållslåst (kunden väljer art
    *  i artpanelen, inte texten). */
   speciesText: z.boolean().optional(),
+  /** Faktaplansch: egen rad vars exempeltext bara passar stilens förvalda art
+   *  (t.ex. "Stugans igelkott"). Har kunden valt en annan art visas den här
+   *  artneutrala texten i stället, tills kunden skriver en egen rad. */
+  speciesAltText: z.string().optional(),
   /** Lodrät placering i lagret. Utelämnad ⇒ mitten (tidigare beteende).
    *  "top" behövs för rubriker vars radantal varierar (ett eller två rader). */
   valign: z.enum(["top", "middle", "bottom"]).optional(),

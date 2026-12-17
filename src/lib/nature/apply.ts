@@ -44,6 +44,25 @@ function withSpecies(layer: SpeciesLayer, id: string): SpeciesDefaults {
   return { ...layer.defaults, species: id };
 }
 
+/** Egna rader med exempeltext för stilens förvalda art ("Stugans igelkott")
+ *  byts mot sin artneutrala text när stilen visar en annan art. Kundens egen
+ *  text (överskrivning i layerValues) påverkas inte. Används av panelen, så
+ *  att textfältet visar samma förval som tavlan. */
+export function withSpeciesAltTexts<L extends TemplateLayer>(
+  layers: L[],
+  values: Record<string, LayerValue> | undefined,
+): L[] {
+  if (!layers.some((l) => l.type === "text" && l.defaults.speciesAltText)) return layers;
+  const tpl = (layers as TemplateLayer[]).find(isSpeciesLayer)?.defaults.species ?? null;
+  const id = shownSpeciesId(layers, values);
+  if (!id || id === tpl) return layers;
+  return layers.map((l) =>
+    l.type === "text" && l.defaults.speciesAltText
+      ? ({ ...l, defaults: { ...l.defaults, text: l.defaults.speciesAltText } } as L)
+      : l,
+  );
+}
+
 export function applySpeciesChoices<L extends TemplateLayer>(
   layers: L[],
   values: Record<string, LayerValue> | undefined,
@@ -52,7 +71,7 @@ export function applySpeciesChoices<L extends TemplateLayer>(
   const id = shownSpeciesId(layers, values);
   if (!id) return layers;
   const s = resolveSpecies(id);
-  return layers.map((l) => {
+  return withSpeciesAltTexts(layers, values).map((l) => {
     if (isSpeciesLayer(l)) {
       const d = withSpecies(l, id);
       return d === l.defaults ? l : ({ ...l, defaults: d } as L);
