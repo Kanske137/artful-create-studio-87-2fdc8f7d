@@ -12,6 +12,7 @@ import {
   type TemplateLayer,
 } from "./template-schema";
 import { DEFAULT_AI_STYLES } from "./ai-style-defaults";
+import { SPECIES_ALT_TEXTS } from "./nature/alt-texts";
 
 const DEFAULT_BG = "#EFE7D6";
 
@@ -294,7 +295,41 @@ function migrateTemplate(template: Template): Template {
     };
   }
   if (next.productOptions.songOptions?.enabled) next = songTextsFitWidth(next);
+  next = speciesAltTexts(next);
   return autoLinkSingleLayerTemplate(next);
+}
+
+/** Faktaplansch: mallar som skapades före speciesAltText får den artneutrala
+ *  reservtexten på sina egna rader (samma texter som startmallen). */
+function speciesAltTexts(t: Template): Template {
+  const blocks = [t.defaultLayout, ...t.extraLayouts.map((x) => x.defaultLayout)];
+  const hasSpecies = blocks.some((b) => b.portrait.layers.some((l) => l.type === "species"));
+  if (!hasSpecies) return t;
+  let changed = false;
+  const fixLayers = (layers: TemplateLayer[]) =>
+    layers.map((l) => {
+      if (l.type !== "text" || l.defaults.speciesText || l.defaults.speciesAltText || l.locks.content) return l;
+      const alt = SPECIES_ALT_TEXTS[l.defaults.text];
+      if (!alt) return l;
+      changed = true;
+      return { ...l, defaults: { ...l.defaults, speciesAltText: alt } } as TemplateLayer;
+    });
+  const fixBlock = <B extends { portrait: OrientationLayout; landscape: OrientationLayout }>(b: B): B => ({
+    ...b,
+    portrait: { ...b.portrait, layers: fixLayers(b.portrait.layers) },
+    landscape: { ...b.landscape, layers: fixLayers(b.landscape.layers) },
+  });
+  const out: Template = {
+    ...t,
+    defaultLayout: fixBlock(t.defaultLayout),
+    ...(t.canvasLayout ? { canvasLayout: fixBlock(t.canvasLayout) } : {}),
+    extraLayouts: t.extraLayouts.map((x) => ({
+      ...x,
+      defaultLayout: fixBlock(x.defaultLayout),
+      ...(x.canvasLayout ? { canvasLayout: fixBlock(x.canvasLayout) } : {}),
+    })),
+  };
+  return changed ? out : t;
 }
 
 /** Låttavlor: låttitlar, artister och namn kan bli hur långa som helst.

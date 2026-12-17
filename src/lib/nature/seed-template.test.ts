@@ -5,6 +5,8 @@ import { collectTranslatableStrings, localizeTemplate, TRANSLATION_LOCALES } fro
 import { applySpeciesSeed, SPECIES_LAYER_IDS, SPECIES_STYLES } from "./seed-template";
 import { applySpeciesChoices, shownSpeciesId, withSpeciesAltTexts } from "./apply";
 import { SPECIES_TOKENS } from "./format";
+import { resolveTemplate } from "@/lib/template-migrate";
+import type { ProductConfig } from "@/lib/product-config";
 
 const base = (): Template => ({
   version: 1,
@@ -171,6 +173,17 @@ describe("kundens artval", () => {
     // Rader som passar alla arter har ingen reservtext.
     const fg = layout("Fältguide");
     expect(textOf(applySpeciesChoices(fg, choice(fg, "rav"), "sv"), SPECIES_LAYER_IDS.line)).toBe("Mormors äng i Närke");
+  });
+
+  it("ger äldre sparade mallar reservtexten när de laddas", () => {
+    const raw = JSON.parse(JSON.stringify(t), (k, v) => (k === "speciesAltText" ? undefined : v));
+    expect(JSON.stringify(raw)).not.toContain("speciesAltText");
+    const loaded = resolveTemplate({} as ProductConfig, raw).template;
+    const line = loaded.defaultLayout.portrait.layers.find((x) => x.id === SPECIES_LAYER_IDS.line);
+    expect(line?.type === "text" && line.defaults.speciesAltText).toBe("Sommaren vid stugan · 2026");
+    const fg = allLayouts(loaded)[SPECIES_STYLES.findIndex((x) => x.name === "Fältguide")]!.portrait.layers;
+    const fgLine = fg.find((x) => x.id === SPECIES_LAYER_IDS.line);
+    expect(fgLine?.type === "text" && fgLine.defaults.speciesAltText).toBeFalsy();
   });
 
   it("översätter den artneutrala raden till kundens språk", () => {

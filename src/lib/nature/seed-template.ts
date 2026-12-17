@@ -20,6 +20,7 @@ import {
   type Template,
   type TemplateLayer,
 } from "@/lib/template-schema";
+import { SPECIES_ALT_TEXTS } from "./alt-texts";
 
 export const SPECIES_LAYER_IDS = {
   paper: "fp-paper",
@@ -95,9 +96,6 @@ interface TextOpts {
   /** Radbryt i stället för att krympa till en rad (fakta i en mening). */
   wrap?: boolean;
   lineHeight?: number;
-  /** Egen rad vars exempel bara passar stilens förvalda art: artneutral text
-   *  som visas när kunden valt en annan art (speciesAltText). */
-  alt?: string;
 }
 
 function text(id: string, name: string, value: string, rect: Rect, z: number, o: TextOpts): TemplateLayer {
@@ -123,7 +121,7 @@ function text(id: string, name: string, value: string, rect: Rect, z: number, o:
       ...(o.upper ? { uppercase: true } : {}),
       ...(o.italic || bold ? { spans: [{ start: 0, end: 200, ...(o.italic ? { italic: true } : {}), ...(bold ? { bold: true } : {}) }] } : {}),
       ...(o.species ? { speciesText: true } : {}),
-      ...(o.alt ? { speciesAltText: o.alt } : {}),
+      ...(!locked && SPECIES_ALT_TEXTS[value] ? { speciesAltText: SPECIES_ALT_TEXTS[value] } : {}),
       ...(o.wrap ? {} : { fitWidth: true }),
     },
   } as TemplateLayer;
@@ -208,7 +206,7 @@ const faktaplansch: StyleDef = {
     }),
     shape(ids.rule2, "Linje", r(12.2, 77.3, 75.6, 0.4), 8, { kind: "line-horizontal", strokeMm: 0.2, color: "#B9B0A6" }),
     text(ids.fun, "Visste du", "[[fun]]", r(10, 79, 80, 7.4), 9, { font: GARAMOND, sizePx: 26, color: INK, italic: true, species: true, wrap: true, lineHeight: 1.25 }),
-    text(ids.line, "Egen rad", "Stugans igelkott · sommaren 2026", r(10, 88.8, 80, 3), 10, { font: SANS, sizePx: 13, color: SOFT, spacing: 0.4, upper: true, alt: "Sommaren vid stugan · 2026" }),
+    text(ids.line, "Egen rad", "Stugans igelkott · sommaren 2026", r(10, 88.8, 80, 3), 10, { font: SANS, sizePx: 13, color: SOFT, spacing: 0.4, upper: true }),
   ],
 };
 
@@ -243,7 +241,7 @@ const skolplansch: StyleDef = {
       valuePt: pt(17),
     }),
     shape(ids.rule, "Linje", r(16.7, 86.4, 66.6, 0.4), 8, { kind: "line-horizontal", strokeMm: 0.2, color: "#8C7A66" }),
-    text(ids.line, "Egen rad", "Elsas fjärilar · Gotland 2026", r(12, 88, 76, 3.9), 9, { font: GARAMOND, sizePx: 30, color: SKOL_INK, italic: true, alt: "Elsas favorit · Gotland 2026" }),
+    text(ids.line, "Egen rad", "Elsas fjärilar · Gotland 2026", r(12, 88, 76, 3.9), 9, { font: GARAMOND, sizePx: 30, color: SKOL_INK, italic: true }),
   ],
 };
 
@@ -292,7 +290,7 @@ const minimal: StyleDef = {
     species(ids.figure, "Art", r(8, 36, 84, 30), 2, { layout: "figure", species: "gadda", paper: "#F2EFE7" }),
     text(ids.familyWhen, "Familj och säsong", "[[family]]  ·  [[when]]", r(8, 68.8, 84, 2.6), 5, { font: SANS, sizePx: 12, color: SOFT, spacing: 0.35, upper: true, species: true }),
     shape(ids.rule, "Linje", r(43.3, 74.8, 13.4, 0.4), 6, { kind: "line-horizontal", strokeMm: 0.25, color: "#9A9088" }),
-    text(ids.line, "Egen rad", "Eriks första gädda", r(10, 78.2, 80, 5.6), 7, { font: GARAMOND, sizePx: 46, color: INK, italic: true, alt: "Eriks favorit" }),
+    text(ids.line, "Egen rad", "Eriks första gädda", r(10, 78.2, 80, 5.6), 7, { font: GARAMOND, sizePx: 46, color: INK, italic: true }),
     text(ids.line2, "Rad 2", "Hjälmaren · 3 juni 2026", r(10, 84.9, 80, 2.8), 8, { font: SANS, sizePx: 13, color: SOFT, spacing: 0.4, upper: true }),
   ],
 };
@@ -331,7 +329,7 @@ const naturlig: StyleDef = {
       valuePt: pt(27),
     }),
     text(ids.fun, "Visste du", "[[fun]]", r(9, 80.6, 82, 5.6), 7, { font: GARAMOND, sizePx: 25, color: INK, italic: true, species: true, wrap: true, lineHeight: 1.2 }),
-    text(ids.line, "Egen rad", "Fågelbordet hos farmor", r(10, 87.4, 80, 4.4), 8, { font: GARAMOND, sizePx: 36, color: INK, italic: true, alt: "I farmors trädgård" }),
+    text(ids.line, "Egen rad", "Fågelbordet hos farmor", r(10, 87.4, 80, 4.4), 8, { font: GARAMOND, sizePx: 36, color: INK, italic: true }),
   ],
 };
 
