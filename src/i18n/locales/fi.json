@@ -65,7 +65,8 @@
     "molecule": "Molekyyli",
     "species": "Laji",
     "flowers": "Kukat",
-    "landskap": "Maakunta"
+    "landskap": "Maakunta",
+    "catch": "Saalis"
   },
   "format": {
     "backgroundColor": "Taustaväri",
@@ -535,7 +536,8 @@
     "element": "Alkuaine",
     "species": "Laji",
     "flowers": "Syntymäkukat",
-    "landskap": "Maakunta"
+    "landskap": "Maakunta",
+    "catch": "Saalis"
   },
   "editRestore": {
     "frameAdded": "Kehys on valittu. Vaihda kehys halutessasi ja paina Päivitä.",
@@ -789,5 +791,22 @@
     "hint": "Kirjoita nimet ja valitse maakunta. Jokaisella maakunnalla on oma kukkansa.",
     "hintOne": "Valitse maakunta. Kukka, eläin ja lintu tulevat mukana.",
     "regionLabel": "Maakunta {{n}}"
+  },
+  "catch": {
+    "title": "Kauden saaliit",
+    "titleOne": "Saaliisi",
+    "hint": "Valitse kala ja täytä mitat jokaiselle saaliille, enintään {{count}}.",
+    "hintOne": "Valitse kala ja täytä mitat. Taulu päivittyy heti.",
+    "angler": "Nimi",
+    "anglerPlaceholder": "Esimerkiksi Erik",
+    "fishLabel": "Kala {{n}}",
+    "weight": "Paino",
+    "length": "Pituus",
+    "date": "Päivämäärä",
+    "place": "Paikka",
+    "placePlaceholder": "Järvi, joki tai paikkakunta",
+    "add": "Lisää saalis",
+    "remove": "Poista saalis {{n}}",
+    "tooMany": "Tyyli näyttää {{count}} ensimmäistä saalista."
   }
 }

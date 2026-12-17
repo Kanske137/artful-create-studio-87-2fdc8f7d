@@ -18,10 +18,14 @@ export interface Hit {
   y1: number;
 }
 
-/** Atrappduk: ritar inget, men räknar ut var varje text hamnar. */
+/** Atrappduk: ritar inget, men räknar ut var varje text hamnar. `points`
+ *  samlar ändpunkterna för linjer och kurvor och kanterna på cirklar
+ *  (inte fillRect, som ofta fyller en klippt yta). */
 export function recorder() {
   const hits: Hit[] = [];
+  const points: Array<[number, number]> = [];
   let m: M = [1, 0, 0, 1, 0, 0];
+  const pt = (x: number, y: number) => points.push([m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]);
   const stack: Array<{ m: M; font: string; align: string; baseline: string }> = [];
   const state = { font: "10px sans-serif", textAlign: "start", textBaseline: "alphabetic" };
   const px = () => Number(/(\d+(?:\.\d+)?)px/.exec(state.font)?.[1] ?? 10);
@@ -63,6 +67,23 @@ export function recorder() {
         y1: Math.max(...pts.map((q) => q[1]!)),
       });
     },
+    moveTo: (x: number, y: number) => pt(x, y),
+    lineTo: (x: number, y: number) => pt(x, y),
+    quadraticCurveTo: (_cx: number, _cy: number, x: number, y: number) => pt(x, y),
+    bezierCurveTo: (_a: number, _b: number, _c: number, _d: number, x: number, y: number) => pt(x, y),
+    arc: (x: number, y: number, r: number) => {
+      pt(x - r, y - r);
+      pt(x + r, y + r);
+    },
+    ellipse: (x: number, y: number, rx: number, ry: number) => {
+      const r = Math.max(rx, ry);
+      pt(x - r, y - r);
+      pt(x + r, y + r);
+    },
+    strokeRect: (x: number, y: number, w: number, h: number) => {
+      pt(x, y);
+      pt(x + w, y + h);
+    },
     createLinearGradient: () => grad,
     createRadialGradient: () => grad,
     createPattern: () => null,
@@ -76,6 +97,6 @@ export function recorder() {
       return true;
     },
   }) as unknown as CanvasRenderingContext2D;
-  return { ctx, hits };
+  return { ctx, hits, points };
 }
 

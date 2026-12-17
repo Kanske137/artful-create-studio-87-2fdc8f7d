@@ -361,6 +361,11 @@ export const textDefaultsSchema = z.object({
    *  [[name]], [[month]] och [[flower]] (första personen). Lagret ska vara
    *  innehållslåst (kunden skriver namnen i panelen "Blommor"). */
   flowersText: z.boolean().optional(),
+  /** Fångsttavla: texten är ett mönster som fylls från kundens fångst —
+   *  [[title]] (Eriks gädda), [[fish]], [[latin]], [[name]], [[weight]],
+   *  [[length]], [[date]], [[daymonth]], [[year]] och [[place]]. Lagret ska
+   *  vara innehållslåst (kunden fyller i fångsten i panelen "Fångst"). */
+  catchText: z.boolean().optional(),
   /** Lodrät placering i lagret. Utelämnad ⇒ mitten (tidigare beteende).
    *  "top" behövs för rubriker vars radantal varierar (ett eller två rader). */
   valign: z.enum(["top", "middle", "bottom"]).optional(),
@@ -864,6 +869,58 @@ export const flowersDefaultsSchema = z.object({
 });
 export type FlowersDefaults = z.infer<typeof flowersDefaultsSchema>;
 
+/** Fångsttavla: en fångst (art, vikt, längd, datum och plats). */
+export const catchEntrySchema = z.object({
+  /** Fiskens id i src/lib/nature/catch.ts (gadda, abborre …). */
+  species: z.string().min(1).max(40).default("gadda"),
+  /** Vikt i kg. */
+  weight: z.number().min(0).max(500).optional(),
+  /** Längd i cm. */
+  length: z.number().min(0).max(500).optional(),
+  /** Datum ÅÅÅÅ-MM-DD. */
+  date: z.string().max(10).optional(),
+  place: z.string().max(60).optional(),
+});
+export type CatchEntry = z.infer<typeof catchEntrySchema>;
+
+/** Fångsttavla: kundens fångst ritad i kod (akvarell och tusch). Kunden fyller
+ *  i fångsten i panelen "Fångst"; alla fångstlager i stilen visar samma
+ *  fångst och textlager med catchText fylls från den. */
+export const catchDefaultsSchema = z.object({
+  /** single: fisken stort. ruler: fisken på en linjal i rätt skala. list:
+   *  flera fångster under varandra med en rad under varje. stats: vikt, längd
+   *  och dag i kolumner. table: fångstbevis med etiketter och värden. */
+  layout: z.enum(["single", "ruler", "list", "stats", "table"]).default("single"),
+  mode: z.enum(["color", "line", "vintage"]).default("color"),
+  /** Mallens exempel (kunden ändrar i panelen). */
+  catches: z.array(catchEntrySchema).min(1).max(6).default([{ species: "gadda", weight: 11.4, length: 108, date: "2027-05-14", place: "Vänern" }]),
+  /** Fiskarens namn (rubriken och fångstbeviset). */
+  angler: z.string().max(40).default("Erik"),
+  /** Högst så många fångster i stilen. */
+  maxCatches: z.number().int().min(1).max(6).default(1),
+  paper: hexColorSchema.default("#F7F4EE"),
+  /** Tusch, värden och siffror. */
+  ink: hexColorSchema.default("#2E3236"),
+  /** Etiketter och raderna under fiskarna. */
+  soft: hexColorSchema.default("#6B7176"),
+  /** Linjeteckningens tusch (bara mode line). */
+  lineColor: hexColorSchema.optional(),
+  /** Strecket vid stjärtspetsen (Måttbandet). */
+  accent: hexColorSchema.default("#B4532A"),
+  /** Linjalens färg (Måttbandet). */
+  rule: hexColorSchema.default("#E6D9B8"),
+  valueFont: z.string().min(1).default("Cormorant Garamond"),
+  valueWeight: z.number().int().min(100).max(900).default(500),
+  valueItalic: z.boolean().default(false),
+  labelFont: z.string().min(1).default("Montserrat"),
+  labelWeight: z.number().int().min(100).max(900).default(500),
+  /** Storlekar i pt på en A4-stor tavla (som textlagren). */
+  valuePt: z.number().positive().max(120).default(29),
+  labelPt: z.number().positive().max(60).default(8.6),
+  customerChoices: z.boolean().default(true),
+});
+export type CatchDefaults = z.infer<typeof catchDefaultsSchema>;
+
 // ---------- flödesgrupper (valfria fält utan hål) ----------
 // En lodrät stapel av lager inom ett område. Dolda (eller borttagna) lager
 // hoppas över och lagren under flyttar upp; `grow`-lager (t.ex. kartan) tar
@@ -992,6 +1049,11 @@ export const flowersLayerSchema = layerBase.extend({
   defaults: flowersDefaultsSchema,
 });
 
+export const catchLayerSchema = layerBase.extend({
+  type: z.literal("catch"),
+  defaults: catchDefaultsSchema,
+});
+
 export const layerSchema = z.discriminatedUnion("type", [
   mapLayerSchema,
   imageLayerSchema,
@@ -1014,6 +1076,7 @@ export const layerSchema = z.discriminatedUnion("type", [
   moleculeLayerSchema,
   speciesLayerSchema,
   flowersLayerSchema,
+  catchLayerSchema,
 ]);
 export type TemplateLayer = z.infer<typeof layerSchema>;
 export type LayerType = TemplateLayer["type"];

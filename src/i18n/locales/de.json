@@ -65,7 +65,8 @@
     "molecule": "Molekül",
     "species": "Art",
     "flowers": "Blumen",
-    "landskap": "Provinz"
+    "landskap": "Provinz",
+    "catch": "Fang"
   },
   "format": {
     "backgroundColor": "Hintergrundfarbe",
@@ -535,7 +536,8 @@
     "element": "Element",
     "species": "Art",
     "flowers": "Geburtsblumen",
-    "landskap": "Provinz"
+    "landskap": "Provinz",
+    "catch": "Fang"
   },
   "editRestore": {
     "frameAdded": "Der Rahmen ist ausgewählt. Wähle bei Bedarf einen anderen und tippe auf Aktualisieren.",
@@ -789,5 +791,22 @@
     "hint": "Gib die Namen ein und wähle eine Provinz. Jede Provinz hat ihre eigene Blume.",
     "hintOne": "Wähle eine Provinz. Blume, Tier und Vogel kommen automatisch dazu.",
     "regionLabel": "Provinz {{n}}"
+  },
+  "catch": {
+    "title": "Die Fänge der Saison",
+    "titleOne": "Dein Fang",
+    "hint": "Wähle den Fisch und trage für jeden Fang die Maße ein, höchstens {{count}}.",
+    "hintOne": "Wähle den Fisch und trage die Maße ein. Das Poster wird sofort aktualisiert.",
+    "angler": "Name",
+    "anglerPlaceholder": "Zum Beispiel Erik",
+    "fishLabel": "Fisch {{n}}",
+    "weight": "Gewicht",
+    "length": "Länge",
+    "date": "Datum",
+    "place": "Ort",
+    "placePlaceholder": "See, Fluss oder Ort",
+    "add": "Fang hinzufügen",
+    "remove": "Fang {{n}} entfernen",
+    "tooMany": "Dieser Stil zeigt die ersten {{count}} Fänge."
   }
 }

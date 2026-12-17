@@ -32,9 +32,10 @@ import { applyMoleculeSeed } from "@/lib/molecules/seed-template";
 import { applySpeciesSeed } from "@/lib/nature/seed-template";
 import { applyFlowersSeed } from "@/lib/nature/seed-flowers";
 import { applyLandskapSeed } from "@/lib/nature/seed-landskap";
+import { applyCatchSeed } from "@/lib/nature/seed-catch";
 import { applySportSeed, sportMaxChars, SPORT_PRESET_META, type SportSeedKey } from "@/lib/sport/seed-templates";
 
-type Preset = "empty" | "race" | "song" | "birth" | "periodic" | "chemlove" | "molecule" | "species" | "flowers" | "landskap" | "kidsLetter" | "kidsName" | "kidsAbc" | SportSeedKey;
+type Preset = "empty" | "race" | "song" | "birth" | "periodic" | "chemlove" | "molecule" | "species" | "flowers" | "landskap" | "catch" | "kidsLetter" | "kidsName" | "kidsAbc" | SportSeedKey;
 
 const isSportPreset = (p: Preset): p is SportSeedKey => p in SPORT_PRESET_META;
 
@@ -182,6 +183,8 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
           ? applyFlowersSeed(buildSeedTemplate(kinds))
           : preset === "landskap"
           ? applyLandskapSeed(buildSeedTemplate(kinds))
+          : preset === "catch"
+          ? applyCatchSeed(buildSeedTemplate(kinds))
           : preset === "kidsLetter"
           ? applyLetterPosterSeed(buildSeedTemplate(kinds))
           : preset === "kidsName"
@@ -201,7 +204,7 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
           ? 60
           : preset === "periodic" || preset === "chemlove"
             ? 90
-            : preset === "molecule" || preset === "species" || preset === "flowers" || preset === "landskap"
+            : preset === "molecule" || preset === "species" || preset === "flowers" || preset === "landskap" || preset === "catch"
             ? 60
             : preset === "kidsLetter" || preset === "kidsName" || preset === "kidsAbc"
               ? 120
@@ -302,6 +305,7 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
                 { id: "species", label: "Faktaplansch", hint: "Valfri art (blomma, fågel, fisk …), åtta stilar" },
                 { id: "flowers", label: "Födelseblommor", hint: "Familjens födelseblommor med namn, åtta stilar" },
                 { id: "landskap", label: "Landskapsblomma", hint: "Landskapets blomma, djur och fågel, sex stilar" },
+                { id: "catch", label: "Fångsttavla", hint: "Fisken med vikt, längd, plats och datum, fem stilar" },
                 { id: "kidsLetter", label: "Bokstavsposter med djur", hint: "Barnets bokstav, djur, sex stilar" },
                 { id: "kidsName", label: "Namntavla med djur", hint: "Namnet, egenskaper, syskon" },
                 { id: "kidsAbc", label: "ABC-tavla med namn", hint: "Alfabetet med namnet markerat" },

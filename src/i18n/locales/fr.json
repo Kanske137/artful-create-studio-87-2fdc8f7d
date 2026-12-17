@@ -65,7 +65,8 @@
     "molecule": "Molécule",
     "species": "Espèce",
     "flowers": "Fleurs",
-    "landskap": "Province"
+    "landskap": "Province",
+    "catch": "Prise"
   },
   "format": {
     "backgroundColor": "Couleur de fond",
@@ -535,7 +536,8 @@
     "element": "Élément",
     "species": "Espèce",
     "flowers": "Fleurs de naissance",
-    "landskap": "Province"
+    "landskap": "Province",
+    "catch": "Prise"
   },
   "editRestore": {
     "frameAdded": "Le cadre est sélectionné. Choisissez-en un autre si vous le souhaitez, puis appuyez sur Mettre à jour.",
@@ -789,5 +791,22 @@
     "hint": "Saisissez les prénoms et choisissez une province. Chaque province a sa propre fleur.",
     "hintOne": "Choisissez une province. Sa fleur, son animal et son oiseau s'ajoutent automatiquement.",
     "regionLabel": "Province {{n}}"
+  },
+  "catch": {
+    "title": "Les prises de la saison",
+    "titleOne": "Votre prise",
+    "hint": "Choisissez le poisson et indiquez les mesures de chaque prise, jusqu'à {{count}}.",
+    "hintOne": "Choisissez le poisson et indiquez les mesures. L'affiche se met à jour aussitôt.",
+    "angler": "Prénom",
+    "anglerPlaceholder": "Par exemple Erik",
+    "fishLabel": "Poisson {{n}}",
+    "weight": "Poids",
+    "length": "Longueur",
+    "date": "Date",
+    "place": "Lieu",
+    "placePlaceholder": "Lac, rivière ou ville",
+    "add": "Ajouter une prise",
+    "remove": "Supprimer la prise {{n}}",
+    "tooMany": "Ce style affiche les {{count}} premières prises."
   }
 }

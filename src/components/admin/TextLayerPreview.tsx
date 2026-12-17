@@ -14,6 +14,8 @@ import { moleculeTextFor } from "@/lib/molecules/apply";
 import { moleculeLangFor } from "@/lib/molecules/names";
 import { speciesTextFor } from "@/lib/nature/format";
 import { flowersTextFor } from "@/lib/nature/render-flowers";
+import { catchTextFor } from "@/lib/nature/catch";
+import { shownCatches } from "@/lib/nature/render-catch";
 import { resolveSpecies, speciesLangFor } from "@/lib/nature/species";
 
 type TextLayer = Extract<TemplateLayer, { type: "text" }>;
@@ -71,6 +73,8 @@ export default function TextLayerPreview({
   const speciesLayer = raw.speciesText ? allLayers?.find((l) => l.type === "species") : undefined;
   // Födelseblommor: visa mallens exempelnamn i stället för [[names]] ….
   const flowersLayer = raw.flowersText ? allLayers?.find((l) => l.type === "flowers") : undefined;
+  // Fångsttavla: visa mallens exempelfångst i stället för [[title]] ….
+  const catchLayer = raw.catchText ? allLayers?.find((l) => l.type === "catch") : undefined;
   const d =
     molecule && molecule.type === "molecule"
       ? { ...raw, text: moleculeTextFor(raw.text, molecule.defaults, moleculeLangFor(i18n.language)) }
@@ -78,7 +82,9 @@ export default function TextLayerPreview({
         ? { ...raw, text: speciesTextFor(raw.text, resolveSpecies(speciesLayer.defaults.species), speciesLangFor(i18n.language)) }
         : flowersLayer && flowersLayer.type === "flowers"
           ? { ...raw, text: flowersTextFor(raw.text, flowersLayer.defaults.people.slice(0, flowersLayer.defaults.maxPeople), speciesLangFor(i18n.language), flowersLayer.defaults.source) }
-          : raw;
+          : catchLayer && catchLayer.type === "catch"
+            ? { ...raw, text: catchTextFor(raw.text, shownCatches(catchLayer.defaults), catchLayer.defaults.angler, speciesLangFor(i18n.language)) }
+            : raw;
   const w = width ?? height;
   const shortPx = canvasShortPx && canvasShortPx > 0 ? canvasShortPx : Math.min(w, height) * 3;
   const place = pickPlaceFromMap(allLayers, d.linkedMapLayerId) ?? FALLBACK_PLACE;

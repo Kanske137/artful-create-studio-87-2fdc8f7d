@@ -56,7 +56,9 @@ import {
 import { raceLocaleFor, raceRenderInput, useRaceStore } from "@/stores/raceStore";
 import { songDisplayTitle, songRenderInput, useSongStore } from "@/stores/songStore";
 import { moleculeDefaultsWithChoice, moleculeTextFor } from "@/lib/molecules/apply";
-import { flowersPeople, shownSpecies } from "@/lib/nature/apply";
+import { catchFieldsUsed, catchState, flowersPeople, shownSpecies } from "@/lib/nature/apply";
+import { formatDate, formatLength, formatWeight, fishName, isCatchFish } from "@/lib/nature/catch";
+import { shownCatches } from "@/lib/nature/render-catch";
 import { flowerFor } from "@/lib/nature/render-flowers";
 import { LANDSKAP } from "@/lib/nature/landskap";
 import { isSpeciesId, speciesLangFor } from "@/lib/nature/species";
@@ -533,6 +535,28 @@ export default function EditorPage() {
     st.setFlowersPeople(flowerLayers.map((l) => l.id), next);
   }, [config, editId, landskapParam, raceTemplate]);
 
+  // Fångsttavla: djuplänk ?fisk=<id> (t.ex. från guiden om fiskar) väljer
+  // fisken för den första fångsten.
+  const fiskParam = params.get("fisk");
+  const fiskDone = useRef(false);
+  useEffect(() => {
+    if (fiskDone.current || editId || !config || !fiskParam) return;
+    const id = fiskParam.trim().toLowerCase();
+    if (!isCatchFish(id)) {
+      fiskDone.current = true;
+      return;
+    }
+    const st = useEditorStore.getState();
+    const layers = st.templateLayers();
+    const catchLayers = layers.filter((l) => l.type === "catch" && l.defaults.customerChoices !== false);
+    // Mallen är inte inläst än: försök igen när den finns.
+    if (!catchLayers.length) return;
+    fiskDone.current = true;
+    const state = catchState(layers, st.layerValues);
+    const catches = state?.catches.length ? state.catches.map((c, i) => (i === 0 ? { ...c, species: id } : c)) : [{ species: id }];
+    st.setCatch(catchLayers.map((l) => l.id), catches, state?.angler ?? "");
+  }, [config, editId, fiskParam, raceTemplate]);
+
   // Låttavla: produktsidan bestämmer startläget (Låttext-tavla → låttext,
   // Vår låt → ljudvåg). Kunden kan sedan växla fritt i editorn.
   const songModeDone = useRef(false);
@@ -770,6 +794,28 @@ export default function EditorPage() {
           return p.name.trim() ? `${p.name.trim()} (${f.sub}, ${f.name})` : `${f.sub} (${f.name})`;
         })
         .join(", ");
+    }
+
+    // Fångsttavla: fiskaren och fångsterna som tavlan visar.
+    // Bara det som stilen visar (mallens exempelvärden i andra fält tas inte med).
+    const catchLayersAll = useEditorStore.getState().templateLayers();
+    const catchInfo = catchState(catchLayersAll, layerValues);
+    if (catchInfo) {
+      const lang = speciesLangFor(i18n.language);
+      const used = catchFieldsUsed(catchLayersAll);
+      const lines = shownCatches({ catches: catchInfo.catches, maxCatches: catchInfo.max }).map((c) =>
+        [
+          fishName(c.species, lang),
+          used.has("weight") ? formatWeight(c.weight, lang) : "",
+          used.has("length") ? formatLength(c.length, lang) : "",
+          used.has("date") ? formatDate(c.date, lang) : "",
+          used.has("place") ? c.place?.trim() : "",
+        ]
+          .filter(Boolean)
+          .join(", "),
+      );
+      const who = used.has("angler") ? catchInfo.angler.trim() : "";
+      properties[t("cartProps.catch")] = `${who ? `${who}: ` : ""}${lines.join(" | ")}`;
     }
 
     track("add_to_cart", {

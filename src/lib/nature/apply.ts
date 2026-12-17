@@ -1,10 +1,12 @@
 // Faktaplansch: kundens artval läggs in i stilens artlager, och textlager med
 // speciesText fylls från arten ([[name]], [[latin]], [[fun]] …). Körs på samma
 // ställen som molekyltavlans val (editorns vy, tryckfilen och kundvagnen).
-import type { FlowerPerson, SpeciesDefaults, TemplateLayer } from "@/lib/template-schema";
+import type { CatchEntry, FlowerPerson, SpeciesDefaults, TemplateLayer } from "@/lib/template-schema";
 import type { LayerValue } from "@/stores/editorStore";
+import { catchFieldsIn, catchTextFor, type CatchField } from "./catch";
 import { speciesTextFor } from "./format";
 import { flowersTextFor } from "./render-flowers";
+import { shownCatches } from "./render-catch";
 import { isSpeciesId, resolveSpecies, type Species, type SpeciesLang } from "./species";
 
 export type SpeciesLayer = Extract<TemplateLayer, { type: "species" }>;
@@ -104,13 +106,78 @@ export function applyFlowersChoices<L extends TemplateLayer>(
   });
 }
 
-/** Kundens val i naturtavlorna: födelseblommornas personer och faktaplanschens art. */
+// ------------------------------------------------------------ fångsttavla
+
+export type CatchLayer = Extract<TemplateLayer, { type: "catch" }>;
+const isCatchLayer = (l: TemplateLayer): l is CatchLayer => l.type === "catch";
+
+export interface CatchState {
+  catches: CatchEntry[];
+  angler: string;
+  /** Högst så många fångster i stilen. */
+  max: number;
+}
+
+/** Fångsttavla: kundens fångster och namn (från första fångstlagret med ett
+ *  val), annars mallens exempel. null om stilen saknar fångstlager. */
+export function catchState(layers: TemplateLayer[], values: Record<string, LayerValue> | undefined): CatchState | null {
+  const first = layers.find(isCatchLayer);
+  if (!first) return null;
+  const max = Math.max(...layers.filter(isCatchLayer).map((l) => l.defaults.maxCatches));
+  for (const l of layers) {
+    if (!isCatchLayer(l) || l.defaults.customerChoices === false) continue;
+    const v = values?.[l.id];
+    if (v && v.kind === "catch" && v.catches?.length) return { catches: v.catches, angler: v.angler ?? first.defaults.angler, max };
+  }
+  return { catches: first.defaults.catches, angler: first.defaults.angler, max };
+}
+
+/** Fälten stilen använder (för kundpanelen): texter med [[weight]] …, och lager
+ *  som visar mått, plats eller namn. */
+export function catchFieldsUsed(layers: TemplateLayer[]): Set<CatchField> {
+  const out = new Set<CatchField>();
+  for (const l of layers) {
+    if (l.type === "text" && l.defaults.catchText) catchFieldsIn(l.defaults.text).forEach((f) => out.add(f));
+    if (isCatchLayer(l)) {
+      const lay = l.defaults.layout;
+      if (lay === "ruler") out.add("length");
+      if (lay === "stats") ["weight", "length", "date"].forEach((f) => out.add(f as CatchField));
+      if (lay === "list") ["weight", "length", "date", "place"].forEach((f) => out.add(f as CatchField));
+      if (lay === "table") ["angler", "weight", "length", "date", "place"].forEach((f) => out.add(f as CatchField));
+    }
+  }
+  return out;
+}
+
+/** Kundens fångst läggs i stilens fångstlager och textlager med catchText
+ *  fylls (fisken, måtten, datumet och platsen på kundens språk). */
+export function applyCatchChoices<L extends TemplateLayer>(
+  layers: L[],
+  values: Record<string, LayerValue> | undefined,
+  lang: SpeciesLang,
+): L[] {
+  const state = catchState(layers, values);
+  if (!state) return layers;
+  const shown = shownCatches({ catches: state.catches, maxCatches: state.max });
+  return layers.map((l) => {
+    if (isCatchLayer(l)) {
+      return l.defaults.customerChoices === false ? l : ({ ...l, defaults: { ...l.defaults, catches: state.catches, angler: state.angler } } as L);
+    }
+    if (l.type === "text" && l.defaults.catchText) {
+      return { ...l, defaults: { ...l.defaults, text: catchTextFor(l.defaults.text, shown, state.angler, lang) } } as L;
+    }
+    return l;
+  });
+}
+
+/** Kundens val i naturtavlorna: födelseblommornas personer, fångsttavlans
+ *  fångst och faktaplanschens art. */
 export function applySpeciesChoices<L extends TemplateLayer>(
   layers0: L[],
   values: Record<string, LayerValue> | undefined,
   lang: SpeciesLang,
 ): L[] {
-  const layers = applyFlowersChoices(layers0, values, lang);
+  const layers = applyCatchChoices(applyFlowersChoices(layers0, values, lang), values, lang);
   const id = shownSpeciesId(layers, values);
   if (!id) return layers;
   const s = resolveSpecies(id);

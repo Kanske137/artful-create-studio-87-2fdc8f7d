@@ -65,7 +65,8 @@
     "molecule": "Molecule",
     "species": "Species",
     "flowers": "Flowers",
-    "landskap": "Province"
+    "landskap": "Province",
+    "catch": "Catch"
   },
   "format": {
     "backgroundColor": "Background colour",
@@ -535,7 +536,8 @@
     "element": "Element",
     "species": "Species",
     "flowers": "Birth flowers",
-    "landskap": "Province"
+    "landskap": "Province",
+    "catch": "Catch"
   },
   "editRestore": {
     "frameAdded": "The frame is selected. Pick another frame if you like and press Update.",
@@ -789,5 +791,22 @@
     "hint": "Type the names and choose a province. Each province has its own flower.",
     "hintOne": "Choose a province. Its flower, animal and bird come with it.",
     "regionLabel": "Province {{n}}"
+  },
+  "catch": {
+    "title": "The season's catches",
+    "titleOne": "Your catch",
+    "hint": "Choose the fish and fill in the measurements for each catch, up to {{count}}.",
+    "hintOne": "Choose the fish and fill in the measurements. The print updates straight away.",
+    "angler": "Name",
+    "anglerPlaceholder": "For example Erik",
+    "fishLabel": "Fish {{n}}",
+    "weight": "Weight",
+    "length": "Length",
+    "date": "Date",
+    "place": "Place",
+    "placePlaceholder": "Lake, river or town",
+    "add": "Add a catch",
+    "remove": "Remove catch {{n}}",
+    "tooMany": "This style shows the first {{count}} catches."
   }
 }

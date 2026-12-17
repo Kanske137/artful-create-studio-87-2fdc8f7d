@@ -65,7 +65,8 @@
     "molecule": "Molekyle",
     "species": "Art",
     "flowers": "Blomster",
-    "landskap": "Landskab"
+    "landskap": "Landskab",
+    "catch": "Fangst"
   },
   "format": {
     "backgroundColor": "Baggrundsfarve",
@@ -535,7 +536,8 @@
     "element": "Grundstof",
     "species": "Art",
     "flowers": "Fødselsblomster",
-    "landskap": "Landskab"
+    "landskap": "Landskab",
+    "catch": "Fangst"
   },
   "editRestore": {
     "frameAdded": "Rammen er valgt. Skift ramme, hvis du vil, og tryk Opdater.",
@@ -789,5 +791,22 @@
     "hint": "Skriv navnene, og vælg landskab. Hvert landskab har sin egen blomst.",
     "hintOne": "Vælg landskab. Blomsten, dyret og fuglen følger med.",
     "regionLabel": "Landskab {{n}}"
+  },
+  "catch": {
+    "title": "Sæsonens fangster",
+    "titleOne": "Din fangst",
+    "hint": "Vælg fisk, og udfyld målene for hver fangst, højst {{count}}.",
+    "hintOne": "Vælg fisk, og udfyld målene. Plakaten opdateres med det samme.",
+    "angler": "Navn",
+    "anglerPlaceholder": "For eksempel Erik",
+    "fishLabel": "Fisk {{n}}",
+    "weight": "Vægt",
+    "length": "Længde",
+    "date": "Dato",
+    "place": "Sted",
+    "placePlaceholder": "Sø, å eller by",
+    "add": "Tilføj fangst",
+    "remove": "Fjern fangst {{n}}",
+    "tooMany": "Stilarten viser de første {{count}} fangster."
   }
 }

@@ -65,7 +65,8 @@
     "molecule": "Molekyl",
     "species": "Art",
     "flowers": "Blommor",
-    "landskap": "Landskap"
+    "landskap": "Landskap",
+    "catch": "Fångst"
   },
   "format": {
     "backgroundColor": "Bakgrundsfärg",
@@ -535,7 +536,8 @@
     "element": "Grundämne",
     "species": "Art",
     "flowers": "Födelseblommor",
-    "landskap": "Landskap"
+    "landskap": "Landskap",
+    "catch": "Fångst"
   },
   "editRestore": {
     "frameAdded": "Ramen är vald. Byt ram om du vill och tryck Uppdatera.",
@@ -789,5 +791,22 @@
     "hint": "Skriv namnen och välj landskap. Varje landskap har sin egen blomma.",
     "hintOne": "Välj landskap. Blomman, djuret och fågeln följer med.",
     "regionLabel": "Landskap {{n}}"
+  },
+  "catch": {
+    "title": "Säsongens fångster",
+    "titleOne": "Din fångst",
+    "hint": "Välj fisk och fyll i måtten för varje fångst, högst {{count}}.",
+    "hintOne": "Välj fisk och fyll i måtten. Tavlan uppdateras direkt.",
+    "angler": "Namn",
+    "anglerPlaceholder": "Till exempel Erik",
+    "fishLabel": "Fisk {{n}}",
+    "weight": "Vikt",
+    "length": "Längd",
+    "date": "Datum",
+    "place": "Plats",
+    "placePlaceholder": "Sjö, älv eller ort",
+    "add": "Lägg till fångst",
+    "remove": "Ta bort fångst {{n}}",
+    "tooMany": "Stilen visar de {{count}} första fångsterna."
   }
 }
