@@ -14,3 +14,11 @@ Faktaplansch med valfri art (grundprodukten): texter, FAQ, översättningar och 
 - build_pl.py: läser variants.txt (id<TAB>titel, numeriska id) och skriver payloads till priceListFixedPricesAdd.
 
 Prislistor: DK 31981502810, FI 31981535578, DE 32003031386, FR 32003064154.
+
+## fodelseblommor/
+Tavla med födelseblommor (produkt 11117314343258, handle fodelseblommor), dubblerad från Faktaplanschen 17 dec 2026.
+- content.py: titel, SEO, intro, beskrivning och fem FAQ på sv, en, da, fi, de och fr. Blommornas namn från editorns birth-flowers.ts, månaderna från Intl (months.json).
+- build_payloads.py faq | update <produkt-gid> <FAQ-gid x5>: FAQ-metaobjekt och productUpdate (texter, metafält, kollektioner, bilder från grenen product-images-blommor).
+- build_pl.py: fasta priser i DK, FI, DE och FR (variants.txt, priser från faktaplansch/prices.tsv).
+- build_tr.py <locale>: översättningar med digester från Shopify (digests hämtas med translatableResourcesByIds).
+- mockup_blommor.py: produktbilderna från tryckrenderarens bilder (SEED_HIRES=1).
