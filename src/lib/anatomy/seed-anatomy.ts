@@ -6,7 +6,8 @@
 //   Iristavla           Ett öga, Två blickar och Familjens ögon
 //   Hjärtslag           Hjärtslag och Första hjärtslaget
 //   Egna ord            Pappas hjärna och Mammas hjärta
-//   Examen och disputation  Examen, Spikbladet och Doktorshatten
+//   Examenstavla        Examen, Spikbladet och Doktorshatten
+//   Disputationstavla   Spikbladet, Doktorshatten och Examen (samma stilar, annan ordning)
 //
 // Anatomilagret (src/lib/anatomy/render-anatomy.ts) ritar motiven, etiketterna,
 // händerna, ögonen och EKG-kurvan. Kunden väljer i panelen "Anatomi"; textlager
@@ -618,8 +619,11 @@ export const applyIrisSeed = (base: Template) => apply(base, IRIS_STYLES, "an-ir
 export const applyHeartbeatSeed = (base: Template) => apply(base, HEARTBEAT_STYLES, "an-hjartslag", ["portrait"], "portrait");
 /** Egna ord: hjärnan eller hjärtat med egna etiketter. */
 export const applyOwnWordsSeed = (base: Template) => apply(base, OWN_WORDS_STYLES, "an-egna-ord", ["portrait"], "portrait");
-/** Examen och disputation: kransen, spikbladet och doktorshatten. */
+/** Examenstavla: kransen först, sedan spikbladet och doktorshatten. */
 export const applyAcademicSeed = (base: Template) => apply(base, ACADEMIC_STYLES, "an-examen", ["portrait"], "portrait");
+/** Disputationstavla: samma tre stilar med spikbladet och doktorshatten först. */
+export const DISPUTATION_STYLES: StyleDef[] = [spikbladet, doktorshatten, examen];
+export const applyDisputationSeed = (base: Template) => apply(base, DISPUTATION_STYLES, "an-disputation", ["portrait"], "portrait");
 
 export const ANATOMY_SEEDS = {
   anatomyPlate: { label: "Anatomisk plansch", hint: "Hjärtat, hjärnan, lungorna, handen eller tänderna med namn, sju stilar", apply: applyAnatomyPlateSeed, styles: PLATE_STYLES },
@@ -627,6 +631,7 @@ export const ANATOMY_SEEDS = {
   iris: { label: "Iristavla", hint: "Ett öga, två blickar eller familjens ögon, tre stilar", apply: applyIrisSeed, styles: IRIS_STYLES },
   heartbeat: { label: "Hjärtslag", hint: "EKG-linje med hjärta eller bebisens första hjärtslag, två stilar", apply: applyHeartbeatSeed, styles: HEARTBEAT_STYLES },
   ownWords: { label: "Egna ord", hint: "Hjärnan eller hjärtat med egna etiketter, två stilar", apply: applyOwnWordsSeed, styles: OWN_WORDS_STYLES },
-  academic: { label: "Examen och disputation", hint: "Lagerkransen, spikbladet och doktorshatten, tre stilar", apply: applyAcademicSeed, styles: ACADEMIC_STYLES },
+  academic: { label: "Examenstavla", hint: "Lagerkransen med motiv, spikbladet och doktorshatten, tre stilar", apply: applyAcademicSeed, styles: ACADEMIC_STYLES },
+  disputation: { label: "Disputationstavla", hint: "Spikbladet, doktorshatten och lagerkransen, tre stilar", apply: applyDisputationSeed, styles: DISPUTATION_STYLES },
 } as const;
 export type AnatomySeedKey = keyof typeof ANATOMY_SEEDS;

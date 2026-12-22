@@ -55,6 +55,7 @@ describe("anatomins startmallar", () => {
       ["Hjärtslag", "Första hjärtslaget"],
       ["Pappas hjärna", "Mammas hjärta"],
       ["Examen", "Spikbladet", "Doktorshatten"],
+      ["Spikbladet", "Doktorshatten", "Examen"],
     ]);
     expect(template("xray").orientations).toEqual(["portrait", "landscape"]);
     for (const k of KEYS.filter((x) => x !== "xray")) expect(template(k).orientations, k).toEqual(["portrait"]);
@@ -148,6 +149,7 @@ describe("anatomins startmallar", () => {
     expect(has("heartbeat")).toEqual([true, true]);
     expect(has("ownWords")).toEqual([true, true]);
     expect(has("academic")).toEqual([true, false, false]);
+    expect(has("disputation")).toEqual([false, false, true]);
   });
 });
 
