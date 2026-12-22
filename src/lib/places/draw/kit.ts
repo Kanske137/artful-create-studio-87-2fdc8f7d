@@ -12,6 +12,7 @@ export const V = (x: number, y: number): P => ({ x, y });
 export type PlaceMode = "line" | "wash" | "night" | "retro";
 export type Mat =
   | "stone"
+  | "stoneDark"
   | "limestone"
   | "brick"
   | "slate"
@@ -44,7 +45,7 @@ export const LOOKS: Record<PlaceMode, Look> = {
     paper: "#F7F3EC",
     lw: 1.25,
     mats: {
-      stone: "#F7F3EC", limestone: "#F7F3EC", brick: "#F7F3EC", slate: "#F7F3EC", copper: "#F7F3EC", concrete: "#F7F3EC", concreteDark: "#F7F3EC",
+      stone: "#F7F3EC", stoneDark: "#F7F3EC", limestone: "#F7F3EC", brick: "#F7F3EC", slate: "#F7F3EC", copper: "#F7F3EC", concrete: "#F7F3EC", concreteDark: "#F7F3EC",
       plaster: "#F7F3EC", roof: "#F7F3EC", tree: "#F7F3EC", treeDark: "#F7F3EC", glass: "#F7F3EC", metal: "#F7F3EC",
     },
   },
@@ -54,7 +55,7 @@ export const LOOKS: Record<PlaceMode, Look> = {
     paper: "#F8F4EC",
     lw: 1.05,
     mats: {
-      stone: "#CDBFA6", limestone: "#C9C3B6", brick: "#B5553F", slate: "#5E6670", copper: "#7FB59B", concrete: "#E2DED5", concreteDark: "#B8B3A8",
+      stone: "#CDBFA6", stoneDark: "#9C9A93", limestone: "#CFC9BC", brick: "#B4573F", slate: "#5E6670", copper: "#8DC1A8", concrete: "#ECE9E2", concreteDark: "#A9A69F",
       plaster: "#E9D9B8", roof: "#A65E46", tree: "#86A86F", treeDark: "#5E8A5A", glass: "#5D6E7A", metal: "#8D949A",
     },
   },
@@ -65,7 +66,7 @@ export const LOOKS: Record<PlaceMode, Look> = {
     lw: 1.0,
     light: "#FFD27A",
     mats: {
-      stone: "#18233A", limestone: "#17223A", brick: "#1D2236", slate: "#0F1729", copper: "#15283A", concrete: "#1C2840", concreteDark: "#141E33",
+      stone: "#18233A", stoneDark: "#141D31", limestone: "#17223A", brick: "#1D2236", slate: "#0F1729", copper: "#15283A", concrete: "#1C2840", concreteDark: "#141E33",
       plaster: "#1A2540", roof: "#121B2F", tree: "#0E1A24", treeDark: "#0B1620", glass: "#0B1220", metal: "#2A3650",
     },
   },
@@ -75,7 +76,7 @@ export const LOOKS: Record<PlaceMode, Look> = {
     paper: "#F4E6C8",
     lw: 0,
     mats: {
-      stone: "#E7C9A0", limestone: "#E3D6BC", brick: "#C9553C", slate: "#34505A", copper: "#5E9C88", concrete: "#F6EEDC", concreteDark: "#D9CDB2",
+      stone: "#E7C9A0", stoneDark: "#8C8A84", limestone: "#E3D6BC", brick: "#C9553C", slate: "#34505A", copper: "#5E9C88", concrete: "#F6EEDC", concreteDark: "#D9CDB2",
       plaster: "#F1DDB5", roof: "#B8573F", tree: "#3F7A62", treeDark: "#2D5E4C", glass: "#23403F", metal: "#23403F",
     },
   },
