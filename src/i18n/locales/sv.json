@@ -67,7 +67,11 @@
     "flowers": "Blommor",
     "landskap": "Landskap",
     "catch": "Fångst",
-    "birds": "Fåglar"
+    "birds": "Fåglar",
+    "anatomy": "Anatomi",
+    "hands": "Händer",
+    "eyes": "Ögon",
+    "pulse": "Puls"
   },
   "format": {
     "backgroundColor": "Bakgrundsfärg",
@@ -539,7 +543,8 @@
     "flowers": "Födelseblommor",
     "landskap": "Landskap",
     "catch": "Fångst",
-    "birds": "Fåglar"
+    "birds": "Fåglar",
+    "anatomy": "Anatomi"
   },
   "editRestore": {
     "frameAdded": "Ramen är vald. Byt ram om du vill och tryck Uppdatera.",
@@ -823,5 +828,55 @@
     "remove": "Ta bort fågel {{n}}",
     "up": "Flytta fågel {{n}} uppåt",
     "tooMany": "Stilen visar de {{count}} första fåglarna."
+  },
+  "anatomy": {
+    "motifTitle": "Motiv",
+    "motifs": {
+      "hand": "Handen",
+      "heart": "Hjärtat",
+      "lungs": "Lungorna",
+      "brain": "Hjärnan",
+      "teeth": "Tänderna",
+      "iris": "Ögat"
+    },
+    "noMotif": "Bara kransen",
+    "labelsTitle": "Namnen på delarna",
+    "labels": {
+      "latin": "Latin",
+      "local": "Svenska",
+      "none": "Inga namn"
+    },
+    "ownTitle": "Dina egna ord",
+    "ownHint": "Skriv det som ska stå vid strecken, ett per rad. Tomma rader syns inte på tavlan.",
+    "ownLabel": "Rad {{n}}",
+    "ownClear": "Töm exemplen och skriv egna",
+    "ringTitle": "Texten runt medaljongen",
+    "ringTop": "Överst",
+    "ringBottom": "Nederst",
+    "handTitle": "Handen",
+    "handsTitle": "Händerna",
+    "eyeTitle": "Ögat",
+    "eyesTitle": "Ögonen",
+    "handsHint": "Ålder och kön ger handen rätt storlek och benålder, som på en riktig röntgenbild.",
+    "peopleHint": "Upp till {{count}} personer, i den här ordningen.",
+    "person": "Person {{n}}",
+    "eyeN": "Öga {{n}}",
+    "reachAdult": "Den vuxnas hand",
+    "reachBaby": "Bebisens hand",
+    "name": "Namn",
+    "namePlaceholder": "Till exempel Elsa",
+    "age": "Ålder",
+    "ageUnit": "Enhet",
+    "units": {
+      "years": "år",
+      "months": "månader",
+      "weeks": "veckor"
+    },
+    "female": "Flicka eller kvinna",
+    "eye": "Ögonfärg",
+    "add": "Lägg till person",
+    "remove": "Ta bort person {{n}}",
+    "bpmTitle": "Puls",
+    "bpmHint": "Slag per minut, till exempel från ultraljudet eller pulsklockan."
   }
 }

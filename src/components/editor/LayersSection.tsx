@@ -27,7 +27,7 @@ import {
   Grid3x3,
   PawPrint,
   Atom,
-  Leaf, Flower2, Fish, Bird } from "lucide-react";
+  Leaf, Flower2, Fish, Bird, HeartPulse } from "lucide-react";
 import {
   DndContext,
   closestCenter,
@@ -113,6 +113,7 @@ const LAYER_TYPE_ICON: Record<TemplateLayer["type"], LucideIcon> = {
   flowers: Flower2,
   catch: Fish,
   birds: Bird,
+  anatomy: HeartPulse,
 };
 
 const MAX_LAYERS = 12;

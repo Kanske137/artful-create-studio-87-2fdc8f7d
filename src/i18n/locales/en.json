@@ -67,7 +67,11 @@
     "flowers": "Flowers",
     "landskap": "Province",
     "catch": "Catch",
-    "birds": "Birds"
+    "birds": "Birds",
+    "anatomy": "Anatomy",
+    "hands": "Hands",
+    "eyes": "Eyes",
+    "pulse": "Pulse"
   },
   "format": {
     "backgroundColor": "Background colour",
@@ -539,7 +543,8 @@
     "flowers": "Birth flowers",
     "landskap": "Province",
     "catch": "Catch",
-    "birds": "Birds"
+    "birds": "Birds",
+    "anatomy": "Anatomy"
   },
   "editRestore": {
     "frameAdded": "The frame is selected. Pick another frame if you like and press Update.",
@@ -823,5 +828,55 @@
     "remove": "Remove bird {{n}}",
     "up": "Move bird {{n}} up",
     "tooMany": "This style shows the first {{count}} birds."
+  },
+  "anatomy": {
+    "motifTitle": "Motif",
+    "motifs": {
+      "hand": "Hand",
+      "heart": "Heart",
+      "lungs": "Lungs",
+      "brain": "Brain",
+      "teeth": "Teeth",
+      "iris": "Eye"
+    },
+    "noMotif": "Just the wreath",
+    "labelsTitle": "Names of the parts",
+    "labels": {
+      "latin": "Latin",
+      "local": "English",
+      "none": "No names"
+    },
+    "ownTitle": "Your own words",
+    "ownHint": "Write what goes by each line, one per row. Empty rows don't appear on the print.",
+    "ownLabel": "Row {{n}}",
+    "ownClear": "Clear the examples and write your own",
+    "ringTitle": "Text around the medallion",
+    "ringTop": "Top",
+    "ringBottom": "Bottom",
+    "handTitle": "The hand",
+    "handsTitle": "The hands",
+    "eyeTitle": "The eye",
+    "eyesTitle": "The eyes",
+    "handsHint": "Age and sex give the hand the right size and bone age, just like a real X-ray.",
+    "peopleHint": "Up to {{count}} people, in this order.",
+    "person": "Person {{n}}",
+    "eyeN": "Eye {{n}}",
+    "reachAdult": "The adult's hand",
+    "reachBaby": "The baby's hand",
+    "name": "Name",
+    "namePlaceholder": "For example Elsa",
+    "age": "Age",
+    "ageUnit": "Unit",
+    "units": {
+      "years": "years",
+      "months": "months",
+      "weeks": "weeks"
+    },
+    "female": "Girl or woman",
+    "eye": "Eye colour",
+    "add": "Add a person",
+    "remove": "Remove person {{n}}",
+    "bpmTitle": "Pulse",
+    "bpmHint": "Beats per minute, for example from the ultrasound or your sports watch."
   }
 }

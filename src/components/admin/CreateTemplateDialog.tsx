@@ -34,11 +34,13 @@ import { applyFlowersSeed } from "@/lib/nature/seed-flowers";
 import { applyLandskapSeed } from "@/lib/nature/seed-landskap";
 import { applyCatchSeed } from "@/lib/nature/seed-catch";
 import { applyBirdsSeed } from "@/lib/nature/seed-birds";
+import { ANATOMY_SEEDS, type AnatomySeedKey } from "@/lib/anatomy/seed-anatomy";
 import { applySportSeed, sportMaxChars, SPORT_PRESET_META, type SportSeedKey } from "@/lib/sport/seed-templates";
 
-type Preset = "empty" | "race" | "song" | "birth" | "periodic" | "chemlove" | "molecule" | "species" | "flowers" | "landskap" | "catch" | "birds" | "kidsLetter" | "kidsName" | "kidsAbc" | SportSeedKey;
+type Preset = "empty" | "race" | "song" | "birth" | "periodic" | "chemlove" | "molecule" | "species" | "flowers" | "landskap" | "catch" | "birds" | "kidsLetter" | "kidsName" | "kidsAbc" | AnatomySeedKey | SportSeedKey;
 
 const isSportPreset = (p: Preset): p is SportSeedKey => p in SPORT_PRESET_META;
+const isAnatomyPreset = (p: Preset): p is AnatomySeedKey => p in ANATOMY_SEEDS;
 
 interface Props {
   open: boolean;
@@ -194,6 +196,8 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
           ? applyNameBoardSeed(buildSeedTemplate(kinds))
           : preset === "kidsAbc"
           ? applyAbcSeed(buildSeedTemplate(kinds))
+          : isAnatomyPreset(preset)
+          ? ANATOMY_SEEDS[preset].apply(buildSeedTemplate(kinds))
           : isSportPreset(preset)
           ? applySportSeed(buildSeedTemplate(kinds), preset)
           : buildSeedTemplate(kinds);
@@ -207,7 +211,7 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
           ? 60
           : preset === "periodic" || preset === "chemlove"
             ? 90
-            : preset === "molecule" || preset === "species" || preset === "flowers" || preset === "landskap" || preset === "catch" || preset === "birds"
+            : preset === "molecule" || preset === "species" || preset === "flowers" || preset === "landskap" || preset === "catch" || preset === "birds" || isAnatomyPreset(preset)
             ? 60
             : preset === "kidsLetter" || preset === "kidsName" || preset === "kidsAbc"
               ? 120
@@ -313,6 +317,7 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
                 { id: "kidsLetter", label: "Bokstavsposter med djur", hint: "Barnets bokstav, djur, sex stilar" },
                 { id: "kidsName", label: "Namntavla med djur", hint: "Namnet, egenskaper, syskon" },
                 { id: "kidsAbc", label: "ABC-tavla med namn", hint: "Alfabetet med namnet markerat" },
+                ...(Object.keys(ANATOMY_SEEDS) as AnatomySeedKey[]).map((k) => ({ id: k, label: ANATOMY_SEEDS[k].label, hint: ANATOMY_SEEDS[k].hint })),
                 ...(Object.keys(SPORT_PRESET_META) as SportSeedKey[]).map((k) => ({
                   id: k,
                   label: SPORT_PRESET_META[k].label,
@@ -331,6 +336,7 @@ export default function CreateTemplateDialog({ open, onOpenChange }: Props) {
                     if (p.id === "kidsLetter" && !title.trim()) setTitle("Bokstavsposter med djur");
                     if (p.id === "kidsName" && !title.trim()) setTitle("Namntavla med djur");
                     if (p.id === "kidsAbc" && !title.trim()) setTitle("ABC-tavla med namn");
+                    if (isAnatomyPreset(p.id) && !title.trim()) setTitle(ANATOMY_SEEDS[p.id].label);
                     if (p.id === "birth") {
                       if (!title.trim()) setTitle("Födelsetavla");
                       // Version 1 är poster; övriga material kan kryssas i igen.

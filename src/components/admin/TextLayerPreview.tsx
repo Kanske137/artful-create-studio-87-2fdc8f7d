@@ -17,6 +17,8 @@ import { flowersTextFor } from "@/lib/nature/render-flowers";
 import { catchTextFor } from "@/lib/nature/catch";
 import { shownCatches } from "@/lib/nature/render-catch";
 import { birdsTextFor } from "@/lib/nature/garden-birds";
+import { anatomyTextFor } from "@/lib/anatomy/labels";
+import { shownMotif } from "@/lib/anatomy/render-anatomy";
 import { shownBirds } from "@/lib/nature/render-birds";
 import { resolveSpecies, speciesLangFor } from "@/lib/nature/species";
 
@@ -79,6 +81,8 @@ export default function TextLayerPreview({
   const catchLayer = raw.catchText ? allLayers?.find((l) => l.type === "catch") : undefined;
   // Fågelplansch: visa mallens exempelfåglar i stället för [[figs]] ….
   const birdsLayer = raw.birdsText ? allLayers?.find((l) => l.type === "birds") : undefined;
+  // Anatomi: visa mallens motiv i stället för [[latin]] ….
+  const anatomyLayer = raw.anatomyText ? allLayers?.find((l) => l.type === "anatomy") : undefined;
   const d =
     molecule && molecule.type === "molecule"
       ? { ...raw, text: moleculeTextFor(raw.text, molecule.defaults, moleculeLangFor(i18n.language)) }
@@ -90,7 +94,9 @@ export default function TextLayerPreview({
             ? { ...raw, text: catchTextFor(raw.text, shownCatches(catchLayer.defaults), catchLayer.defaults.angler, speciesLangFor(i18n.language)) }
             : birdsLayer && birdsLayer.type === "birds"
               ? { ...raw, text: birdsTextFor(raw.text, shownBirds(birdsLayer.defaults), speciesLangFor(i18n.language)) }
-              : raw;
+              : anatomyLayer && anatomyLayer.type === "anatomy"
+                ? { ...raw, text: anatomyTextFor(raw.text, shownMotif(anatomyLayer.defaults), anatomyLayer.defaults.bpm, speciesLangFor(i18n.language)) }
+                : raw;
   const w = width ?? height;
   const shortPx = canvasShortPx && canvasShortPx > 0 ? canvasShortPx : Math.min(w, height) * 3;
   const place = pickPlaceFromMap(allLayers, d.linkedMapLayerId) ?? FALLBACK_PLACE;

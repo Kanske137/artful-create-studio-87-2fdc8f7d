@@ -18,6 +18,7 @@ import { SpeciesLayerView } from "@/components/editor/layers/SpeciesLayerView";
 import { FlowersLayerView } from "@/components/editor/layers/FlowersLayerView";
 import { CatchLayerView } from "@/components/editor/layers/CatchLayerView";
 import { BirdsLayerView } from "@/components/editor/layers/BirdsLayerView";
+import { AnatomyLayerView } from "@/components/editor/layers/AnatomyLayerView";
 import { applySpeciesChoices, speciesChoice } from "@/lib/nature/apply";
 import { speciesLangFor } from "@/lib/nature/species";
 import { elementsSourceText } from "@/lib/elements/render-elements";
@@ -132,6 +133,9 @@ export default function TemplateThumbnail({
   // Fågelplansch: stilbilderna visar kundens fåglar (samma lager-id i alla stilar).
   const birdsId = layout?.layers.find((l) => l.type === "birds")?.id;
   const birdsValue = useEditorStore((s) => (birdsId ? s.layerValues[birdsId] : undefined));
+  // Anatomi: stilbilderna visar kundens val (samma lager-id i alla stilar).
+  const anatomyId = layout?.layers.find((l) => l.type === "anatomy")?.id;
+  const anatomyValue = useEditorStore((s) => (anatomyId ? s.layerValues[anatomyId] : undefined));
   const layers = useMemo(() => {
     if (!layout) return [];
     let base = layout.layers;
@@ -153,6 +157,9 @@ export default function TemplateThumbnail({
     if (birdsId) {
       base = applySpeciesChoices(base, birdsValue ? { [birdsId]: birdsValue } : undefined, speciesLang);
     }
+    if (anatomyId) {
+      base = applySpeciesChoices(base, anatomyValue ? { [anatomyId]: anatomyValue } : undefined, speciesLang);
+    }
     if (isBirth) {
       const placed = placeBirthLayout(layout.layers, layout.flow, placement, birthChildren.length);
       const hidden = (id: string) => !!hiddenLayerIds[id];
@@ -161,7 +168,7 @@ export default function TemplateThumbnail({
       base = composeBirthLayers(flowed, birth, birthFrontWcm, birthFrontHcm, layout.background.color);
     }
     return [...base].sort((a, b) => a.zIndex - b.zIndex);
-  }, [layout, isBirth, placement, hiddenLayerIds, birth, birthChildren.length, birthFrontWcm, birthFrontHcm, moleculeId, moleculeValue, moleculeLang, speciesPick, speciesLang, flowersId, flowersValue, catchId, catchValue, birdsId, birdsValue]);
+  }, [layout, isBirth, placement, hiddenLayerIds, birth, birthChildren.length, birthFrontWcm, birthFrontHcm, moleculeId, moleculeValue, moleculeLang, speciesPick, speciesLang, flowersId, flowersValue, catchId, catchValue, birdsId, birdsValue, anatomyId, anatomyValue]);
 
   const containerStyle: React.CSSProperties = fill
     ? { background: layout?.background.color }
@@ -273,6 +280,13 @@ export default function TemplateThumbnail({
           return (
             <div key={layer.id} style={style}>
               <CatchLayerView layer={layer} lang={speciesLang} canvasShortPx={Math.min(width, height)} />
+            </div>
+          );
+        }
+        if (layer.type === "anatomy") {
+          return (
+            <div key={layer.id} style={style}>
+              <AnatomyLayerView layer={layer} lang={speciesLang} canvasShortPx={Math.min(width, height)} />
             </div>
           );
         }

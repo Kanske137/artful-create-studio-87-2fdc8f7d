@@ -20,20 +20,30 @@ export interface Hit {
 
 /** Atrappduk: ritar inget, men räknar ut var varje text hamnar. `points`
  *  samlar ändpunkterna för linjer och kurvor och kanterna på cirklar
- *  (inte fillRect, som ofta fyller en klippt yta). */
+ *  (inte fillRect, som ofta fyller en klippt yta). Punkter utanför en
+ *  klippning (clip) räknas inte, eftersom de inte syns. */
 export function recorder() {
   const hits: Hit[] = [];
   const points: Array<[number, number]> = [];
   let m: M = [1, 0, 0, 1, 0, 0];
-  const pt = (x: number, y: number) => points.push([m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]);
-  const stack: Array<{ m: M; font: string; align: string; baseline: string }> = [];
+  type Box = [number, number, number, number];
+  let clipBox: Box | null = null;
+  let pathPts: Array<[number, number]> = [];
+  const tp = (x: number, y: number): [number, number] => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+  const pt = (x: number, y: number) => {
+    const q = tp(x, y);
+    pathPts.push(q);
+    if (clipBox && (q[0] < clipBox[0] - 0.01 || q[0] > clipBox[2] + 0.01 || q[1] < clipBox[1] - 0.01 || q[1] > clipBox[3] + 0.01)) return;
+    points.push(q);
+  };
+  const stack: Array<{ m: M; font: string; align: string; baseline: string; clip: Box | null }> = [];
   const state = { font: "10px sans-serif", textAlign: "start", textBaseline: "alphabetic" };
   const px = () => Number(/(\d+(?:\.\d+)?)px/.exec(state.font)?.[1] ?? 10);
   const width = (t: string) => [...t].length * px() * 0.56;
   const noop = () => undefined;
   const grad = { addColorStop: noop };
   const target: Record<string, unknown> = {
-    save: () => stack.push({ m, font: state.font, align: state.textAlign, baseline: state.textBaseline }),
+    save: () => stack.push({ m, font: state.font, align: state.textAlign, baseline: state.textBaseline, clip: clipBox }),
     restore: () => {
       const s = stack.pop();
       if (s) {
@@ -41,7 +51,27 @@ export function recorder() {
         state.font = s.font;
         state.textAlign = s.align;
         state.textBaseline = s.baseline;
+        clipBox = s.clip;
       }
+    },
+    beginPath: () => {
+      pathPts = [];
+    },
+    rect: (x: number, y: number, w: number, h: number) => {
+      for (const [u, v] of [
+        [x, y],
+        [x + w, y],
+        [x, y + h],
+        [x + w, y + h],
+      ] as const)
+        pathPts.push(tp(u, v));
+    },
+    clip: () => {
+      if (!pathPts.length) return;
+      const xs = pathPts.map((q) => q[0]);
+      const ys = pathPts.map((q) => q[1]);
+      const b: Box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      clipBox = clipBox ? [Math.max(clipBox[0], b[0]), Math.max(clipBox[1], b[1]), Math.min(clipBox[2], b[2]), Math.min(clipBox[3], b[3])] : b;
     },
     translate: (x: number, y: number) => (m = mul(m, [1, 0, 0, 1, x, y])),
     rotate: (a: number) => (m = mul(m, [Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0])),

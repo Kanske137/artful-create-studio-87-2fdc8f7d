@@ -198,39 +198,34 @@ describe("fågellagret", () => {
   ];
   const seedLayers = BIRDS_STYLES.flatMap((s) => s.layers.filter((l): l is BirdsLayer => l.type === "birds").map((l) => ({ style: s.name, layer: l })));
 
-  it("hamnar inom lagrets ruta för alla stilar, språk, antal och storlekar", () => {
+  // En kontroll per stil (jämförs utan expect per punkt), så att ingen enskild
+  // kontroll blir så lång att testkörningen tappar kontakten med arbetaren.
+  it.each(seedLayers)("hamnar inom lagrets ruta: $style (alla språk, antal och storlekar)", ({ style, layer }) => {
     let checked = 0;
-    for (const { style, layer } of seedLayers) {
-      for (const f of FRONTS) {
-        const rect = { x: (layer.xPct / 100) * f.w, y: (layer.yPct / 100) * f.h, w: (layer.wPct / 100) * f.w, h: (layer.hPct / 100) * f.h };
-        const shortPx = Math.min(f.w, f.h);
-        for (let n = 1; n <= layer.defaults.maxBirds; n++) {
-          for (const [si, set] of SETS.entries()) {
-            const d: BirdsDefaults = { ...layer.defaults, birds: set.slice(0, n) };
-            for (const lang of SPECIES_LANGS) {
-              const { ctx, hits, points } = recorder();
-              drawBirdsLayer(ctx, rect, d, { lang, shortPx });
-              const tol = Math.max(0.5, rect.w * 0.004);
-              for (const h of hits) {
-                const msg = `${style} ${f.w}px n=${n} set=${si} ${lang} "${h.text}"`;
-                expect(h.x0, msg).toBeGreaterThanOrEqual(rect.x - 0.5);
-                expect(h.x1, msg).toBeLessThanOrEqual(rect.x + rect.w + 0.5);
-                expect(h.y0, msg).toBeGreaterThanOrEqual(rect.y - 0.5);
-                expect(h.y1, msg).toBeLessThanOrEqual(rect.y + rect.h + 0.5);
-                checked++;
-              }
-              for (const [x, y] of points) {
-                const msg = `${style} ${f.w}px n=${n} set=${si} ${lang} (${x.toFixed(1)}, ${y.toFixed(1)})`;
-                expect(x, msg).toBeGreaterThanOrEqual(rect.x - tol);
-                expect(x, msg).toBeLessThanOrEqual(rect.x + rect.w + tol);
-                expect(y, msg).toBeGreaterThanOrEqual(rect.y - tol);
-                expect(y, msg).toBeLessThanOrEqual(rect.y + rect.h + tol);
-              }
+    const bad: string[] = [];
+    for (const f of FRONTS) {
+      const rect = { x: (layer.xPct / 100) * f.w, y: (layer.yPct / 100) * f.h, w: (layer.wPct / 100) * f.w, h: (layer.hPct / 100) * f.h };
+      const shortPx = Math.min(f.w, f.h);
+      const tol = Math.max(0.5, rect.w * 0.004);
+      for (let n = 1; n <= layer.defaults.maxBirds; n++) {
+        for (const [si, set] of SETS.entries()) {
+          const d: BirdsDefaults = { ...layer.defaults, birds: set.slice(0, n) };
+          for (const lang of SPECIES_LANGS) {
+            const { ctx, hits, points } = recorder();
+            drawBirdsLayer(ctx, rect, d, { lang, shortPx });
+            for (const h of hits) {
+              checked++;
+              if (h.x0 < rect.x - 0.5 || h.x1 > rect.x + rect.w + 0.5 || h.y0 < rect.y - 0.5 || h.y1 > rect.y + rect.h + 0.5) bad.push(`${style} ${f.w}px n=${n} set=${si} ${lang} "${h.text}"`);
+            }
+            checked += points.length;
+            for (const [x, y] of points) {
+              if (x < rect.x - tol || x > rect.x + rect.w + tol || y < rect.y - tol || y > rect.y + rect.h + tol) bad.push(`${style} ${f.w}px n=${n} set=${si} ${lang} (${x.toFixed(1)}, ${y.toFixed(1)})`);
             }
           }
         }
       }
     }
+    expect(bad.slice(0, 20)).toEqual([]);
     expect(checked).toBeGreaterThan(1000);
-  }, 300_000);
+  }, 120_000);
 });

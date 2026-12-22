@@ -5,6 +5,7 @@ import type { BirdEntry, CatchEntry, FlowerPerson, SpeciesDefaults, TemplateLaye
 import type { LayerValue } from "@/stores/editorStore";
 import { catchFieldsIn, catchTextFor, type CatchField } from "./catch";
 import { birdsTextFor } from "./garden-birds";
+import { applyAnatomyChoices } from "@/lib/anatomy/apply";
 import { shownBirds } from "./render-birds";
 import { speciesTextFor } from "./format";
 import { flowersTextFor } from "./render-flowers";
@@ -229,7 +230,7 @@ export function applySpeciesChoices<L extends TemplateLayer>(
   values: Record<string, LayerValue> | undefined,
   lang: SpeciesLang,
 ): L[] {
-  const layers = applyBirdsChoices(applyCatchChoices(applyFlowersChoices(layers0, values, lang), values, lang), values, lang);
+  const layers = applyAnatomyChoices(applyBirdsChoices(applyCatchChoices(applyFlowersChoices(layers0, values, lang), values, lang), values, lang), values, lang);
   const id = shownSpeciesId(layers, values);
   if (!id) return layers;
   const s = resolveSpecies(id);

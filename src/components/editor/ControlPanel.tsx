@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Image as ImageIcon, Images, Sparkles, MapPin, Palette, Type, Ruler, Layers, Star, Route, PenLine, Music, Baby, Smile, Shirt, PersonStanding, PawPrint, Atom, Leaf, Flower2, Fish, Bird, type LucideIcon } from "lucide-react";
+import { Image as ImageIcon, Images, Sparkles, MapPin, Palette, Type, Ruler, Layers, Star, Route, PenLine, Music, Baby, Smile, Shirt, PersonStanding, PawPrint, Atom, Leaf, Flower2, Fish, Bird, HeartPulse, Hand, Eye, Activity, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,6 +33,8 @@ import { SpeciesSection } from "./SpeciesSection";
 import { FlowersSection } from "./FlowersSection";
 import { CatchSection } from "./CatchSection";
 import { BirdsSection } from "./BirdsSection";
+import { AnatomySection } from "./AnatomySection";
+import { hasAnatomyFields } from "@/lib/anatomy/apply";
 import { useSongStore } from "@/stores/songStore";
 import { songModeOfLayout } from "@/lib/song/products";
 import { Loader2, Search } from "lucide-react";
@@ -149,7 +151,8 @@ export type SectionId =
   | "art"
   | "blommor"
   | "fangst"
-  | "faglar";
+  | "faglar"
+  | "anatomi";
 
 export interface SectionMeta {
   id: SectionId;
@@ -157,7 +160,7 @@ export interface SectionMeta {
   icon: LucideIcon;
 }
 
-const SECTION_ORDER: SectionId[] = ["lat", "barn", "utseende", "klader", "pose", "lopp", "loppinfo", "motiv", "lager", "bild", "forvandling", "karta", "stjarnhimmel", "stil", "molekyl", "art", "blommor", "fangst", "faglar", "text", "barnval", "format"];
+const SECTION_ORDER: SectionId[] = ["lat", "barn", "utseende", "klader", "pose", "lopp", "loppinfo", "motiv", "lager", "bild", "forvandling", "karta", "stjarnhimmel", "stil", "molekyl", "art", "blommor", "fangst", "faglar", "anatomi", "text", "barnval", "format"];
 
 const SECTION_META: Record<SectionId, { labelKey: string; icon: LucideIcon }> = {
   motiv: { labelKey: "section.variant", icon: Images },
@@ -182,6 +185,7 @@ const SECTION_META: Record<SectionId, { labelKey: string; icon: LucideIcon }> = 
   blommor: { labelKey: "section.flowers", icon: Flower2 },
   fangst: { labelKey: "section.catch", icon: Fish },
   faglar: { labelKey: "section.birds", icon: Bird },
+  anatomi: { labelKey: "section.anatomy", icon: HeartPulse },
 };
 
 /** Computes which sections are available for the currently loaded template. */
@@ -228,6 +232,8 @@ export function useAvailableSections(): SectionMeta[] {
       blommor: layers.some((l) => l.type === "flowers" && l.defaults.customerChoices !== false),
       fangst: layers.some((l) => l.type === "catch" && l.defaults.customerChoices !== false),
       faglar: layers.some((l) => l.type === "birds" && l.defaults.customerChoices !== false),
+      // Anatomi: bara när stilen har något att välja (inte Samlingen, hatten eller spikbladet).
+      anatomi: layers.some((l) => l.type === "anatomy" && hasAnatomyFields(l.defaults)),
       lopp: isRace,
       loppinfo: isRace,
       motiv: (template?.contentVariants?.length ?? 0) > 0,
@@ -251,10 +257,21 @@ export function useAvailableSections(): SectionMeta[] {
     };
     // Landskapsblommorna använder blomlagret men heter "Landskap" i panelen.
     const regionFlowers = layers.some((l) => l.type === "flowers" && l.defaults.source === "region");
+    // Anatomi heter efter det kunden väljer: händerna, ögonen eller pulsen.
+    const anatomyKind = layers.find((l) => l.type === "anatomy")?.defaults;
+    const kind = anatomyKind && "kind" in anatomyKind ? anatomyKind.kind : undefined;
+    const anatomyMeta =
+      kind === "xray"
+        ? { labelKey: "section.hands", icon: Hand }
+        : kind === "iris"
+          ? { labelKey: "section.eyes", icon: Eye }
+          : kind === "ecg"
+            ? { labelKey: "section.pulse", icon: Activity }
+            : SECTION_META.anatomi;
     return SECTION_ORDER.filter((id) => flags[id]).map((id) => ({
       id,
-      labelKey: id === "blommor" && regionFlowers ? "section.landskap" : SECTION_META[id].labelKey,
-      icon: id === "blommor" && regionFlowers ? MapPin : SECTION_META[id].icon,
+      labelKey: id === "blommor" && regionFlowers ? "section.landskap" : id === "anatomi" ? anatomyMeta.labelKey : SECTION_META[id].labelKey,
+      icon: id === "blommor" && regionFlowers ? MapPin : id === "anatomi" ? anatomyMeta.icon : SECTION_META[id].icon,
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [template, layoutId, templateLayers, config?.is_freeform]);
@@ -335,6 +352,8 @@ export function ControlPanel({ configs, activeHandle, activeProductType, onProdu
       return <CatchSection />;
     case "faglar":
       return <BirdsSection />;
+    case "anatomi":
+      return <AnatomySection />;
     case "lopp":
       return <RacePickerPanel />;
     case "loppinfo":

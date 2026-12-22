@@ -67,7 +67,11 @@
     "flowers": "Blomster",
     "landskap": "Landskab",
     "catch": "Fangst",
-    "birds": "Fugle"
+    "birds": "Fugle",
+    "anatomy": "Anatomi",
+    "hands": "Hænder",
+    "eyes": "Øjne",
+    "pulse": "Puls"
   },
   "format": {
     "backgroundColor": "Baggrundsfarve",
@@ -539,7 +543,8 @@
     "flowers": "Fødselsblomster",
     "landskap": "Landskab",
     "catch": "Fangst",
-    "birds": "Fugle"
+    "birds": "Fugle",
+    "anatomy": "Anatomi"
   },
   "editRestore": {
     "frameAdded": "Rammen er valgt. Skift ramme, hvis du vil, og tryk Opdater.",
@@ -823,5 +828,55 @@
     "remove": "Fjern fugl {{n}}",
     "up": "Flyt fugl {{n}} op",
     "tooMany": "Stilen viser de første {{count}} fugle."
+  },
+  "anatomy": {
+    "motifTitle": "Motiv",
+    "motifs": {
+      "hand": "Hånden",
+      "heart": "Hjertet",
+      "lungs": "Lungerne",
+      "brain": "Hjernen",
+      "teeth": "Tænderne",
+      "iris": "Øjet"
+    },
+    "noMotif": "Kun kransen",
+    "labelsTitle": "Navnene på delene",
+    "labels": {
+      "latin": "Latin",
+      "local": "Dansk",
+      "none": "Ingen navne"
+    },
+    "ownTitle": "Dine egne ord",
+    "ownHint": "Skriv det, der skal stå ved stregerne, ét pr. linje. Tomme linjer vises ikke på plakaten.",
+    "ownLabel": "Linje {{n}}",
+    "ownClear": "Ryd eksemplerne og skriv dine egne",
+    "ringTitle": "Teksten rundt om medaljonen",
+    "ringTop": "Øverst",
+    "ringBottom": "Nederst",
+    "handTitle": "Hånden",
+    "handsTitle": "Hænderne",
+    "eyeTitle": "Øjet",
+    "eyesTitle": "Øjnene",
+    "handsHint": "Alder og køn giver hånden den rigtige størrelse og knoglealder, ligesom på et rigtigt røntgenbillede.",
+    "peopleHint": "Op til {{count}} personer, i denne rækkefølge.",
+    "person": "Person {{n}}",
+    "eyeN": "Øje {{n}}",
+    "reachAdult": "Den voksnes hånd",
+    "reachBaby": "Babyens hånd",
+    "name": "Navn",
+    "namePlaceholder": "For eksempel Elsa",
+    "age": "Alder",
+    "ageUnit": "Enhed",
+    "units": {
+      "years": "år",
+      "months": "måneder",
+      "weeks": "uger"
+    },
+    "female": "Pige eller kvinde",
+    "eye": "Øjenfarve",
+    "add": "Tilføj person",
+    "remove": "Fjern person {{n}}",
+    "bpmTitle": "Puls",
+    "bpmHint": "Slag pr. minut, for eksempel fra scanningen eller pulsuret."
   }
 }

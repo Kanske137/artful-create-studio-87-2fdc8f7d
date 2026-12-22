@@ -4,6 +4,7 @@ import type { Orientation, ProductConfig } from "@/lib/product-config";
 import { getEffectiveSizes } from "@/lib/product-config";
 import type { DesignSource } from "@/lib/print-pipeline";
 import type { BirdEntry, CatchEntry, FlowerPerson, ProductOptions, Template, TemplateLayer } from "@/lib/template-schema";
+import type { AnatomyChoice } from "@/lib/anatomy/apply";
 import { getActiveLayoutBlock, getAllLayouts } from "@/lib/template-schema";
 import { applyFlowLayout } from "@/lib/flow-layout";
 import type { Bounds } from "@/lib/race/types";
@@ -198,6 +199,13 @@ export interface BirdsLayerValue {
   birds?: BirdEntry[];
 }
 
+/** Anatomi: kundens val (motiv, etiketter, personer, puls …). Sätts på alla
+ *  anatomilager i stilen; utelämnade fält ⇒ mallens exempel. */
+export interface AnatomyLayerValue {
+  kind: "anatomy";
+  choice: AnatomyChoice;
+}
+
 export interface MoleculeLayerValue {
   kind: "molecule";
   molecule?: string;
@@ -216,7 +224,8 @@ export type LayerValue =
   | SpeciesLayerValue
   | FlowersLayerValue
   | CatchLayerValue
-  | BirdsLayerValue;
+  | BirdsLayerValue
+  | AnatomyLayerValue;
 
 /** Per-aiPhoto-layer customer state. The customer's selfie/pet photo lives
  *  here keyed by layer id, so multiple aiPhoto layers in one template are
@@ -445,6 +454,8 @@ export interface EditorState {
   setCatch: (ids: string[], catches: CatchEntry[], angler: string) => void;
   /** Fågelplansch: kundens fåglar på alla fågellager i stilen. */
   setBirds: (ids: string[], birds: BirdEntry[]) => void;
+  /** Anatomi: kundens val på alla anatomilager i stilen (slås ihop med tidigare val). */
+  setAnatomy: (ids: string[], choice: AnatomyChoice) => void;
 
   // ---------- map icons (customer-placeable) ----------
   /** Transient: when set, clicking on a map layer drops this icon at the
@@ -1313,6 +1324,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         if (newLayer?.type === "birds") layerValues[newId] = oldVal;
         continue;
       }
+      if (oldVal.kind === "anatomy") {
+        // Anatomi: valen följer med till nästa stil (det stilen inte har ignoreras).
+        if (newLayer?.type === "anatomy") layerValues[newId] = oldVal;
+        continue;
+      }
       if (oldVal.kind === "species") {
         // Faktaplansch: vald art följer med (stilar som bara tar växter visar
         // sin egen art tills kunden väljer en växt).
@@ -1925,6 +1941,16 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const state = get();
     const next = { ...state.layerValues };
     for (const id of ids) next[id] = { kind: "catch", catches: catches.map((c) => ({ ...c })), angler };
+    set({ layerValues: next });
+  },
+  setAnatomy: (ids, choice) => {
+    const state = get();
+    const next = { ...state.layerValues };
+    for (const id of ids) {
+      const prev = next[id];
+      const base = prev && prev.kind === "anatomy" ? prev.choice : {};
+      next[id] = { kind: "anatomy", choice: { ...base, ...choice } };
+    }
     set({ layerValues: next });
   },
   setBirds: (ids, birds) => {

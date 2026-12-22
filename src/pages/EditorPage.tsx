@@ -57,6 +57,8 @@ import { raceLocaleFor, raceRenderInput, useRaceStore } from "@/stores/raceStore
 import { songDisplayTitle, songRenderInput, useSongStore } from "@/stores/songStore";
 import { moleculeDefaultsWithChoice, moleculeTextFor } from "@/lib/molecules/apply";
 import { birdsState, catchFieldsUsed, catchState, flowersPeople, shownSpecies } from "@/lib/nature/apply";
+import { anatomyState, anatomySummary, hasAnatomyFields } from "@/lib/anatomy/apply";
+import { motifFromParam } from "@/lib/anatomy/labels";
 import { formatDate, formatLength, formatWeight, fishName, isCatchFish } from "@/lib/nature/catch";
 import { shownCatches } from "@/lib/nature/render-catch";
 import { birdName, isGardenBird } from "@/lib/nature/garden-birds";
@@ -583,6 +585,26 @@ export default function EditorPage() {
     st.setBirds(birdLayers.map((l) => l.id), next);
   }, [config, editId, fagelParam, raceTemplate]);
 
+  // Anatomi: djuplänk ?motiv=hjarta (eller heart, hjarna, lungor, hand, tander,
+  // oga) väljer motivet när stilen har det.
+  const motivParam = params.get("motiv");
+  const motivDone = useRef(false);
+  useEffect(() => {
+    if (motivDone.current || editId || !config || !motivParam) return;
+    const motif = motifFromParam(motivParam);
+    if (!motif) {
+      motivDone.current = true;
+      return;
+    }
+    const st = useEditorStore.getState();
+    const layers = st.templateLayers();
+    const anatomyLayers = layers.filter((l) => l.type === "anatomy" && l.defaults.customerChoices !== false);
+    // Mallen är inte inläst än: försök igen när den finns.
+    if (!anatomyLayers.length) return;
+    motivDone.current = true;
+    st.setAnatomy(anatomyLayers.map((l) => l.id), { motif, noMotif: false });
+  }, [config, editId, motivParam, raceTemplate]);
+
   // Låttavla: produktsidan bestämmer startläget (Låttext-tavla → låttext,
   // Vår låt → ljudvåg). Kunden kan sedan växla fritt i editorn.
   const songModeDone = useRef(false);
@@ -854,6 +876,14 @@ export default function EditorPage() {
           return `${i + 1}. ${birdName(b.species, lang)}${who ? ` (${who})` : ""}`;
         })
         .join(", ");
+    }
+
+    // Anatomi: motivet, personerna eller pulsen som tavlan visar.
+    const anatomyLang = speciesLangFor(i18n.language);
+    const anatomyInfo = anatomyState(catchLayersAll, layerValues, anatomyLang);
+    if (anatomyInfo && hasAnatomyFields(anatomyInfo.layer.defaults)) {
+      const summary = anatomySummary(anatomyInfo.merged, anatomyLang);
+      if (summary) properties[t("cartProps.anatomy")] = summary;
     }
 
     track("add_to_cart", {

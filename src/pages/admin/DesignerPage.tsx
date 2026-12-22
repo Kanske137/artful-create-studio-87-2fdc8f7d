@@ -636,6 +636,9 @@ export default function DesignerPage() {
               <Button size="sm" variant="outline" onClick={() => addLayer("birds")}>
                 Fåglar
               </Button>
+              <Button size="sm" variant="outline" onClick={() => addLayer("anatomy")}>
+                Anatomi
+              </Button>
               <Button size="sm" variant="outline" onClick={() => addLayer("backdrop")}>
                 Bakgrundsdekor
               </Button>

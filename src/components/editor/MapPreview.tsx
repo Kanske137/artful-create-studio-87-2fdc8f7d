@@ -26,6 +26,7 @@ import { SpeciesLayerView } from "./layers/SpeciesLayerView";
 import { FlowersLayerView } from "./layers/FlowersLayerView";
 import { CatchLayerView } from "./layers/CatchLayerView";
 import { BirdsLayerView } from "./layers/BirdsLayerView";
+import { AnatomyLayerView } from "./layers/AnatomyLayerView";
 import { applySpeciesChoices } from "@/lib/nature/apply";
 import { speciesLangFor } from "@/lib/nature/species";
 import { applyKidsChoices, kidsLangOf, kidsSourceTexts } from "@/lib/kids/render-kids";
@@ -1325,6 +1326,14 @@ export function MapPreview({
             return (
               <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
                 <CatchLayerView layer={l} lang={speciesLangFor(i18n.language)} canvasShortPx={frontShortPx} />
+              </div>
+            );
+          }
+
+          if (l.type === "anatomy") {
+            return (
+              <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
+                <AnatomyLayerView layer={l} lang={speciesLangFor(i18n.language)} canvasShortPx={frontShortPx} />
               </div>
             );
           }

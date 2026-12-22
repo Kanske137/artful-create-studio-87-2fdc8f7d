@@ -67,7 +67,11 @@
     "flowers": "Blumen",
     "landskap": "Provinz",
     "catch": "Fang",
-    "birds": "Vögel"
+    "birds": "Vögel",
+    "anatomy": "Anatomie",
+    "hands": "Hände",
+    "eyes": "Augen",
+    "pulse": "Puls"
   },
   "format": {
     "backgroundColor": "Hintergrundfarbe",
@@ -539,7 +543,8 @@
     "flowers": "Geburtsblumen",
     "landskap": "Provinz",
     "catch": "Fang",
-    "birds": "Vögel"
+    "birds": "Vögel",
+    "anatomy": "Anatomie"
   },
   "editRestore": {
     "frameAdded": "Der Rahmen ist ausgewählt. Wähle bei Bedarf einen anderen und tippe auf Aktualisieren.",
@@ -823,5 +828,55 @@
     "remove": "Vogel {{n}} entfernen",
     "up": "Vogel {{n}} nach oben",
     "tooMany": "Dieser Stil zeigt die ersten {{count}} Vögel."
+  },
+  "anatomy": {
+    "motifTitle": "Motiv",
+    "motifs": {
+      "hand": "Hand",
+      "heart": "Herz",
+      "lungs": "Lunge",
+      "brain": "Gehirn",
+      "teeth": "Zähne",
+      "iris": "Auge"
+    },
+    "noMotif": "Nur der Kranz",
+    "labelsTitle": "Namen der Teile",
+    "labels": {
+      "latin": "Latein",
+      "local": "Deutsch",
+      "none": "Keine Namen"
+    },
+    "ownTitle": "Deine eigenen Worte",
+    "ownHint": "Schreib, was an den Linien stehen soll, eins pro Zeile. Leere Zeilen erscheinen nicht auf dem Poster.",
+    "ownLabel": "Zeile {{n}}",
+    "ownClear": "Beispiele leeren und eigene schreiben",
+    "ringTitle": "Text rund um das Medaillon",
+    "ringTop": "Oben",
+    "ringBottom": "Unten",
+    "handTitle": "Die Hand",
+    "handsTitle": "Die Hände",
+    "eyeTitle": "Das Auge",
+    "eyesTitle": "Die Augen",
+    "handsHint": "Alter und Geschlecht geben der Hand die richtige Größe und das richtige Knochenalter, wie auf einem echten Röntgenbild.",
+    "peopleHint": "Bis zu {{count}} Personen, in dieser Reihenfolge.",
+    "person": "Person {{n}}",
+    "eyeN": "Auge {{n}}",
+    "reachAdult": "Die Hand des Erwachsenen",
+    "reachBaby": "Die Hand des Babys",
+    "name": "Name",
+    "namePlaceholder": "Zum Beispiel Elsa",
+    "age": "Alter",
+    "ageUnit": "Einheit",
+    "units": {
+      "years": "Jahre",
+      "months": "Monate",
+      "weeks": "Wochen"
+    },
+    "female": "Mädchen oder Frau",
+    "eye": "Augenfarbe",
+    "add": "Person hinzufügen",
+    "remove": "Person {{n}} entfernen",
+    "bpmTitle": "Puls",
+    "bpmHint": "Schläge pro Minute, zum Beispiel vom Ultraschall oder von deiner Pulsuhr."
   }
 }

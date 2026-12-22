@@ -370,6 +370,10 @@ export const textDefaultsSchema = z.object({
    *  [[figs]] (figurernas nummer, "1–4") och [[birds]] ("talgoxe, blåmes och
    *  domherre"). Lagret ska vara innehållslåst om det bara består av mönstret. */
   birdsText: z.boolean().optional(),
+  /** Anatomi: texten är ett mönster som fylls från anatomilagret — [[latin]]
+   *  (Cor, Cerebrum …), [[latinview]], [[motif]] och [[view]] på kundens språk
+   *  och [[bpm]] (pulsen). Lagret ska vara innehållslåst. */
+  anatomyText: z.boolean().optional(),
   /** Lodrät placering i lagret. Utelämnad ⇒ mitten (tidigare beteende).
    *  "top" behövs för rubriker vars radantal varierar (ett eller två rader). */
   valign: z.enum(["top", "middle", "bottom"]).optional(),
@@ -973,6 +977,88 @@ export const birdsDefaultsSchema = z.object({
 });
 export type BirdsDefaults = z.infer<typeof birdsDefaultsSchema>;
 
+/** Anatomi: en person på röntgen- och iristavlan. */
+export const anatomyPersonSchema = z.object({
+  name: z.string().max(40).optional(),
+  /** Ålder i år (decimaler för bebisar). Röntgen ritar handen med rätt benålder. */
+  age: z.number().min(0).max(110).optional(),
+  /** Enheten som kunden skrev åldern i; skrivs så på tavlan (annars väljs den efter åldern). */
+  ageUnit: z.enum(["years", "months", "weeks"]).optional(),
+  /** Flickor mognar tidigare och vuxna kvinnor har en mindre hand. */
+  female: z.boolean().optional(),
+  /** Ögonfärg på iristavlan. */
+  eye: z.enum(["blue", "green", "brown", "hazel", "gray"]).optional(),
+});
+export type AnatomyPerson = z.infer<typeof anatomyPersonSchema>;
+
+const anatomyMotifEnum = z.enum(["hand", "heart", "lungs", "brain", "teeth", "iris"]);
+
+/** Anatomi: motiv ritade i kod (src/lib/anatomy). Samma lagertyp ritar alla
+ *  sex produkterna; kind bestämmer vad lagret visar och vad kunden väljer i
+ *  panelen "Anatomi". */
+export const anatomyDefaultsSchema = z.object({
+  /** plate: ett motiv med etiketter (Anatomisk plansch, Egna ord) eller i en
+   *  medaljong. collection: sex motiv i rutnät. xray: röntgade händer. iris:
+   *  ögon. ecg: hjärtslag. wreath: lagerkrans kring ett motiv (Examen). hat:
+   *  doktorshatt med krans. thesis: spikbladet med spiken (texterna ligger i
+   *  egna textlager ovanpå). */
+  kind: z.enum(["plate", "collection", "xray", "iris", "ecg", "wreath", "hat", "thesis"]).default("plate"),
+  motif: anatomyMotifEnum.default("heart"),
+  /** Motiven kunden får välja mellan (tom ⇒ bara stilens motiv). */
+  motifs: z.array(anatomyMotifEnum).max(6).default([]),
+  /** Tavlan utan motiv i kransen (Examen). */
+  allowNoMotif: z.boolean().default(false),
+  noMotif: z.boolean().default(false),
+  look: z.enum(["color", "line", "vintage", "engraving", "blueprint"]).default("color"),
+  /** Hjärnans lober i olika färger (Skolplansch). */
+  lobes: z.boolean().default(false),
+  /** latin, local (kundens språk), own (egna ord) eller none. */
+  labels: z.enum(["latin", "local", "own", "none"]).default("latin"),
+  /** Kunden väljer mellan latin, sitt språk och inga etiketter. */
+  labelChoice: z.boolean().default(true),
+  /** Egna etiketter i ankarnas ordning (Egna ord). */
+  ownLabels: z.array(z.string().max(40)).max(10).default([]),
+  /** Medaljong: motivet i en cirkel med text längs kanten. */
+  medallion: z.boolean().default(false),
+  ringTop: z.string().max(80).default(""),
+  ringBottom: z.string().max(60).default(""),
+  /** Röntgen och iris: personerna. */
+  people: z.array(anatomyPersonSchema).min(1).max(6).default([{ name: "Elsa", age: 7, female: true, eye: "blue" }]),
+  maxPeople: z.number().int().min(1).max(6).default(1),
+  /** one: en hand eller ett öga. row: händerna i rad. reach: förälderns och
+   *  barnets händer mot varandra. duo: två ögon som flyter ihop. grid: ögonen
+   *  i rutnät med namn. */
+  arrangement: z.enum(["one", "row", "reach", "duo", "grid"]).default("one"),
+  /** Röntgen: hörntexterna (namn, ålder, sida) som på en röntgenbild. */
+  xrayText: z.boolean().default(true),
+  /** Röntgen: vänster hand (speglad) i stället för höger. */
+  leftHand: z.boolean().default(false),
+  /** Röntgen: lagret fyller sin ruta med film (annars syns mallens mörka bakgrund). */
+  filmFill: z.boolean().default(false),
+  /** EKG: puls, var hjärtat sitter (0–1) och om kurvan ligger på EKG-papper. */
+  bpm: z.number().int().min(30).max(220).default(64),
+  heartAt: z.number().min(0.15).max(0.9).default(0.66),
+  ecg: z.enum(["line", "strip"]).default("line"),
+  paper: hexColorSchema.default("#F5F0E6"),
+  ink: hexColorSchema.default("#2E2620"),
+  soft: hexColorSchema.default("#6A5A4A"),
+  /** EKG-linjen, kransens guld. */
+  accent: hexColorSchema.default("#B0302A"),
+  labelFont: z.string().min(1).default("Cormorant Garamond"),
+  labelWeight: z.number().int().min(100).max(900).default(500),
+  labelItalic: z.boolean().default(true),
+  nameFont: z.string().min(1).default("Cormorant Garamond"),
+  nameWeight: z.number().int().min(100).max(900).default(500),
+  nameItalic: z.boolean().default(true),
+  monoFont: z.string().min(1).default("JetBrains Mono"),
+  /** Storlekar i pt på en A4-stor tavla (som textlagren). */
+  labelPt: z.number().positive().max(80).default(12.6),
+  namePt: z.number().positive().max(120).default(22),
+  monoPt: z.number().positive().max(40).default(9.2),
+  customerChoices: z.boolean().default(true),
+});
+export type AnatomyDefaults = z.infer<typeof anatomyDefaultsSchema>;
+
 // ---------- flödesgrupper (valfria fält utan hål) ----------
 // En lodrät stapel av lager inom ett område. Dolda (eller borttagna) lager
 // hoppas över och lagren under flyttar upp; `grow`-lager (t.ex. kartan) tar
@@ -1111,6 +1197,11 @@ export const birdsLayerSchema = layerBase.extend({
   defaults: birdsDefaultsSchema,
 });
 
+export const anatomyLayerSchema = layerBase.extend({
+  type: z.literal("anatomy"),
+  defaults: anatomyDefaultsSchema,
+});
+
 export const layerSchema = z.discriminatedUnion("type", [
   mapLayerSchema,
   imageLayerSchema,
@@ -1135,6 +1226,7 @@ export const layerSchema = z.discriminatedUnion("type", [
   flowersLayerSchema,
   catchLayerSchema,
   birdsLayerSchema,
+  anatomyLayerSchema,
 ]);
 export type TemplateLayer = z.infer<typeof layerSchema>;
 export type LayerType = TemplateLayer["type"];

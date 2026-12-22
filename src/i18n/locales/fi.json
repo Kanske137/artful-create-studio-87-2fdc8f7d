@@ -67,7 +67,11 @@
     "flowers": "Kukat",
     "landskap": "Maakunta",
     "catch": "Saalis",
-    "birds": "Linnut"
+    "birds": "Linnut",
+    "anatomy": "Anatomia",
+    "hands": "Kädet",
+    "eyes": "Silmät",
+    "pulse": "Syke"
   },
   "format": {
     "backgroundColor": "Taustaväri",
@@ -539,7 +543,8 @@
     "flowers": "Syntymäkukat",
     "landskap": "Maakunta",
     "catch": "Saalis",
-    "birds": "Linnut"
+    "birds": "Linnut",
+    "anatomy": "Anatomia"
   },
   "editRestore": {
     "frameAdded": "Kehys on valittu. Vaihda kehys halutessasi ja paina Päivitä.",
@@ -823,5 +828,55 @@
     "remove": "Poista lintu {{n}}",
     "up": "Siirrä lintua {{n}} ylöspäin",
     "tooMany": "Tämä tyyli näyttää ensimmäiset {{count}} lintua."
+  },
+  "anatomy": {
+    "motifTitle": "Aihe",
+    "motifs": {
+      "hand": "Käsi",
+      "heart": "Sydän",
+      "lungs": "Keuhkot",
+      "brain": "Aivot",
+      "teeth": "Hampaat",
+      "iris": "Silmä"
+    },
+    "noMotif": "Pelkkä seppele",
+    "labelsTitle": "Osien nimet",
+    "labels": {
+      "latin": "Latina",
+      "local": "Suomi",
+      "none": "Ei nimiä"
+    },
+    "ownTitle": "Omat sanasi",
+    "ownHint": "Kirjoita viivojen viereen tulevat sanat, yksi riville. Tyhjät rivit eivät näy taulussa.",
+    "ownLabel": "Rivi {{n}}",
+    "ownClear": "Tyhjennä esimerkit ja kirjoita omat",
+    "ringTitle": "Teksti medaljongin ympärillä",
+    "ringTop": "Ylhäällä",
+    "ringBottom": "Alhaalla",
+    "handTitle": "Käsi",
+    "handsTitle": "Kädet",
+    "eyeTitle": "Silmä",
+    "eyesTitle": "Silmät",
+    "handsHint": "Ikä ja sukupuoli antavat kädelle oikean koon ja luuston iän, kuten oikeassa röntgenkuvassa.",
+    "peopleHint": "Enintään {{count}} henkilöä, tässä järjestyksessä.",
+    "person": "Henkilö {{n}}",
+    "eyeN": "Silmä {{n}}",
+    "reachAdult": "Aikuisen käsi",
+    "reachBaby": "Vauvan käsi",
+    "name": "Nimi",
+    "namePlaceholder": "Esimerkiksi Elsa",
+    "age": "Ikä",
+    "ageUnit": "Yksikkö",
+    "units": {
+      "years": "vuotta",
+      "months": "kuukautta",
+      "weeks": "viikkoa"
+    },
+    "female": "Tyttö tai nainen",
+    "eye": "Silmien väri",
+    "add": "Lisää henkilö",
+    "remove": "Poista henkilö {{n}}",
+    "bpmTitle": "Syke",
+    "bpmHint": "Lyöntiä minuutissa, esimerkiksi ultraäänestä tai sykemittarista."
   }
 }

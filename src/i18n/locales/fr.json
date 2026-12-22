@@ -67,7 +67,11 @@
     "flowers": "Fleurs",
     "landskap": "Province",
     "catch": "Prise",
-    "birds": "Oiseaux"
+    "birds": "Oiseaux",
+    "anatomy": "Anatomie",
+    "hands": "Mains",
+    "eyes": "Yeux",
+    "pulse": "Pouls"
   },
   "format": {
     "backgroundColor": "Couleur de fond",
@@ -539,7 +543,8 @@
     "flowers": "Fleurs de naissance",
     "landskap": "Province",
     "catch": "Prise",
-    "birds": "Oiseaux"
+    "birds": "Oiseaux",
+    "anatomy": "Anatomie"
   },
   "editRestore": {
     "frameAdded": "Le cadre est sélectionné. Choisissez-en un autre si vous le souhaitez, puis appuyez sur Mettre à jour.",
@@ -823,5 +828,55 @@
     "remove": "Retirer l'oiseau {{n}}",
     "up": "Monter l'oiseau {{n}}",
     "tooMany": "Ce style affiche les {{count}} premiers oiseaux."
+  },
+  "anatomy": {
+    "motifTitle": "Motif",
+    "motifs": {
+      "hand": "Main",
+      "heart": "Cœur",
+      "lungs": "Poumons",
+      "brain": "Cerveau",
+      "teeth": "Dents",
+      "iris": "Œil"
+    },
+    "noMotif": "Seulement la couronne",
+    "labelsTitle": "Noms des parties",
+    "labels": {
+      "latin": "Latin",
+      "local": "Français",
+      "none": "Sans noms"
+    },
+    "ownTitle": "Vos propres mots",
+    "ownHint": "Écrivez ce qui doit figurer à chaque trait, un par ligne. Les lignes vides n'apparaissent pas sur l'affiche.",
+    "ownLabel": "Ligne {{n}}",
+    "ownClear": "Effacer les exemples et écrire les vôtres",
+    "ringTitle": "Texte autour du médaillon",
+    "ringTop": "En haut",
+    "ringBottom": "En bas",
+    "handTitle": "La main",
+    "handsTitle": "Les mains",
+    "eyeTitle": "L'œil",
+    "eyesTitle": "Les yeux",
+    "handsHint": "L'âge et le sexe donnent à la main la bonne taille et le bon âge osseux, comme sur une vraie radiographie.",
+    "peopleHint": "Jusqu'à {{count}} personnes, dans cet ordre.",
+    "person": "Personne {{n}}",
+    "eyeN": "Œil {{n}}",
+    "reachAdult": "La main de l'adulte",
+    "reachBaby": "La main du bébé",
+    "name": "Prénom",
+    "namePlaceholder": "Par exemple Elsa",
+    "age": "Âge",
+    "ageUnit": "Unité",
+    "units": {
+      "years": "ans",
+      "months": "mois",
+      "weeks": "semaines"
+    },
+    "female": "Fille ou femme",
+    "eye": "Couleur des yeux",
+    "add": "Ajouter une personne",
+    "remove": "Retirer la personne {{n}}",
+    "bpmTitle": "Pouls",
+    "bpmHint": "Battements par minute, par exemple d'après l'échographie ou votre montre cardio."
   }
 }
