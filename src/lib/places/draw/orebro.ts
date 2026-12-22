@@ -3,134 +3,335 @@
 // Alla mått i meter, origo på marken mitt under byggnaden.
 import { type Pen, type P, V, winShape } from "./kit";
 
-/** Vattentornet Svampen (1958), efter kända mått: 58 m högt, hatten 45,5 m
- * i diameter och skaftet 10,5 m vid marken (Wikipedia, Länsstyrelsen Örebro).
- * Profilen är uppmätt på fotot "Svampen nästan klar 2" (1957, Örebro
- * stadsarkiv, fri från upphovsrätt): skaftet är rakt till cirka 27 m och vidgas
- * sedan i en svängd trumpetform till hattens underkant vid 45,8 m. Ovanpå:
- * kantbandet, terrassen med nätburen (2012), kaféets glasade paviljong under ett
- * lågt koniskt tak, en räfflad trumma och antennmasten. */
+/** Vattentornet Svampen (1958, Sune Lindström och Poul Kyhl vid VBB).
+ *
+ * Tornet är byggt som en 3D-modell och ritas i perspektiv från en kameraplats,
+ * så som det ser ut på fotografier. Modellen är uppmätt, inte gissad: profilen
+ * och kamerorna passades samtidigt mot silhuetterna i två foton tagna från olika
+ * avstånd och höjder (Bergkällebacken 2022 och ett teleobjektivfoto 2014,
+ * Wikimedia Commons) och kontrollerades sedan mot hattens vecklinjer och
+ * kantbandets hörn, som hamnar på 2 px när. Skalan sätts av hattens diameter,
+ * 46 m (Structurae). Resultat:
+ * - skaftet är 10,6 m brett och rakt upp till cirka 33 m,
+ * - därefter en tät avrundning och en rak kon, 33,7° från horisontalen,
+ * - kantbandet sitter mellan 46,1 och 47,1 m,
+ * - hatt och skaft är veckade i 32 ytor (16 veck) som går obrutna från marken
+ *   ut till kanten, och kantbandet är en 32-hörning.
+ * Ovanpå hatten: en smal paviljong med fönsterband och kupol, cirka 58 m, och
+ * antennmasten. Från marken nära tornet döljs paviljongen av hattens kant, precis
+ * som på fotona; den syns först på några hundra meters avstånd. */
 export const SVAMPEN = {
-  R: 22.75, // hattens radie
-  RS: 5.25, // skaftets radie
-  Y0: 27, // där skaftet börjar vidgas
-  Y1: 45.8, // hattens underkant
-  RIM: 48.4, // kantbandets överkant (terrassen)
-  EAVES: 50.6, // paviljongtakets takfot
-  ROOF: 55.6, // takets topp vid trumman
-  DRUM: 56.9, // trummans överkant
+  R: 23.0, // hattens radie till hörnen (diameter 46 m)
+  RS: 5.29, // skaftets radie till räfflornas kanter
+  SLOPE: 1.499, // undersidans lutning dr/dz
+  ZC: 34.25, // där konens förlängning möter skaftet
+  W: 1.04, // avrundningens bredd mellan skaft och kon
+  Z1: 46.07, // kantbandets underkant
+  Z2: 47.06, // kantbandets överkant
+  N: 32, // ytor runt om (16 veck)
+  PHASE: 10.13, // hörnens vinkel i grader
+  PAV_R: 2.6, // paviljongen mitt på taket; syns bara på längre håll och dess nedre del är dold på alla foton
+  ROOF: 55.6, // trummans underkant
+  DRUM: 56.9, // trummans överkant, fönsterbandet
+  DRUM_R: 2.3,
   TOP: 58, // högsta punkt utan antenn
-  MAST: 75, // antennens topp
+  MAST: 76.5, // antennens topp
 };
 
-export function svampenRadius(y: number) {
-  const { R, RS, Y0, Y1 } = SVAMPEN;
-  if (y <= Y0) return RS;
-  const t = Math.min(1, (y - Y0) / (Y1 - Y0));
-  const K = 2.5;
-  return RS + (R - RS) * ((Math.exp(K * t) - 1) / (Math.exp(K) - 1));
+export interface PlaceView {
+  /** Avstånd längs marken från kameran till tornets mittaxel (m). */
+  dist: number;
+  /** Kamerans höjd över marken vid tornets fot (m). */
+  eye: number;
+  /** Kamerans lutning uppåt (radianer). */
+  pitch: number;
+  /** Var runt tornet vi står (grader). Flyttar bara vecklinjerna. */
+  turn: number;
 }
 
-export function drawSvampen(p: Pen, cx = 0) {
-  const { R, Y0, Y1, RIM, EAVES, ROOF, DRUM, TOP, MAST } = SVAMPEN;
-  const L = p.look;
-  const ys: number[] = [];
-  for (let y = 0; y < Y0; y += 3) ys.push(y);
-  for (let y = Y0; y <= Y1 + 1e-6; y += 0.25) ys.push(Math.min(y, Y1));
-  const body: P[] = [...ys.map((y) => V(cx + svampenRadius(y), y)), ...ys.map((y) => V(cx - svampenRadius(y), y)).reverse()];
-  // Antennen bakom allt.
-  const mc = L.mode === "retro" ? L.ink : undefined;
-  p.line([V(cx, DRUM), V(cx, MAST)], { lw: 1.1, alpha: L.mode === "night" ? 0.6 : 0.9, color: mc });
-  for (const [y, w] of [
-    [MAST - 4.5, 1.6],
-    [MAST - 2.2, 1.1],
-  ] as const)
-    p.line([V(cx - w, y), V(cx + w, y)], { lw: 0.8, alpha: L.mode === "night" ? 0.55 : 0.85, color: mc });
-  // Kaféets glasväggar under taket.
-  const glass = [V(cx - 11.6, RIM), V(cx + 11.6, RIM), V(cx + 11.6, EAVES), V(cx - 11.6, EAVES)];
-  p.shape(glass, "glass", { alpha: L.mode === "line" ? 1 : 0.85 });
-  for (let x = cx - 10.4; x < cx + 11; x += 2.3) p.line([V(x, RIM), V(x, EAVES)], { lw: 0.5, alpha: L.mode === "night" ? 0.3 : 0.55 });
-  if (L.mode === "night") for (let x = cx - 9.5; x < cx + 9.6; x += 2.3) p.window(x + 0.1, RIM + 0.4, 1.7, 1.5, "rect", true);
-  // Paviljongens låga, koniska tak.
-  const roof = [V(cx - 14.2, EAVES), V(cx + 14.2, EAVES), V(cx + 14.2, EAVES + 0.4), V(cx + 2.3, ROOF), V(cx - 2.3, ROOF), V(cx - 14.2, EAVES + 0.4)];
-  p.shape(roof, "concrete");
-  p.shade(roof, cx, cx + 14.2, { strength: 0.6 });
-  // Trumman med räfflor.
-  const drum = [V(cx - 2.3, ROOF), V(cx + 2.3, ROOF), V(cx + 2.3, DRUM), V(cx - 2.3, DRUM)];
-  p.shape(drum, "concrete");
-  for (let a = -1.3; a <= 1.31; a += 0.26) p.line([V(cx + 2.3 * Math.sin(a), ROOF + 0.1), V(cx + 2.3 * Math.sin(a), DRUM - 0.1)], { lw: 0.4, alpha: 0.5 });
-  p.shape([V(cx - 2.5, DRUM), V(cx + 2.5, DRUM), V(cx + 1.2, TOP), V(cx - 1.2, TOP)], "concrete");
-  // Nätburen längs kanten (sedan 2012): stolpar som lutar inåt och tre räcken.
-  const CAGE = 2.8;
-  const post = (a: number, k: number) => V(cx + (R - 0.3 - 0.9 * k * k) * Math.sin(a), RIM + CAGE * k);
-  if (L.mode !== "line" && L.mode !== "retro") {
-    const band = [post(-Math.PI / 2, 0), post(Math.PI / 2, 0), post(Math.PI / 2, 1), post(-Math.PI / 2, 1)];
-    p.path(band);
-    p.ctx.fillStyle = L.mode === "night" ? "rgba(140,160,190,0.10)" : "rgba(120,124,128,0.16)";
-    p.ctx.fill();
-  }
-  for (let a = -Math.PI / 2 + 0.05; a < Math.PI / 2; a += Math.PI / 26) {
-    const pts = [0, 0.25, 0.5, 0.75, 1].map((k) => post(a, k));
-    p.line(pts, { lw: 0.45, alpha: L.mode === "night" ? 0.35 : 0.6, color: mc });
-  }
-  for (const k of [0.33, 0.66, 1]) p.line([post(-Math.PI / 2, k), post(Math.PI / 2, k)], { lw: 0.55, alpha: L.mode === "night" ? 0.4 : 0.7, color: mc });
-  // Skaftet och hattens undersida.
-  p.shape(body, "concrete");
-  // Räfflorna: tjugo ribbor runt om. På skaftet är fårorna smala, under
-  // hatten är de mörka fälten lika breda som ribborna.
-  const N = 20;
-  const span = (Math.PI * 2) / N;
-  const darkHalf = (y: number) => {
-    const t = y <= Y0 ? 0 : Math.min(1, (y - Y0) / (Y1 - Y0));
-    return (span / 2) * (0.32 + 0.66 * Math.pow(t, 0.8));
+/** Som på de flesta fotona: från parken, ungefär 100 m bort, i ögonhöjd. */
+export const SVAMPEN_VIEW: PlaceView = { dist: 100, eye: 1.7, pitch: 0.12, turn: 0 };
+
+const softplus = (t: number) => Math.max(t, 0) + Math.log1p(Math.exp(-Math.abs(t)));
+const logistic = (t: number) => 0.5 * (1 + Math.tanh(0.5 * t));
+const RIM_W = 0.12;
+
+/** Radien till vecklinjerna (hörnen) på höjden z. */
+export function svampenRadius(z: number) {
+  const { R, RS, SLOPE, ZC, W } = SVAMPEN;
+  const cone = RS + SLOPE * W * softplus((z - ZC) / W);
+  return R - RIM_W * softplus((R - cone) / RIM_W);
+}
+
+function svampenSlope(z: number) {
+  const { R, RS, SLOPE, ZC, W } = SVAMPEN;
+  const cone = RS + SLOPE * W * softplus((z - ZC) / W);
+  return logistic((R - cone) / RIM_W) * SLOPE * logistic((z - ZC) / W);
+}
+
+type V3 = [number, number, number];
+
+/** Perspektiv: kameran står på (-dist, 0, eye) och tittar mot axeln. Resultatet
+ * är ritmeter: 1 enhet är ungefär 1 m vid tornets mitt, foten på y = 0. */
+function makeCamera(v: PlaceView, cx: number) {
+  const cp = Math.cos(v.pitch);
+  const sn = Math.sin(v.pitch);
+  const raw = (q: V3) => {
+    const vx = q[0] + v.dist;
+    const vy = q[1];
+    const vz = q[2] - v.eye;
+    const zc = cp * vx + sn * vz;
+    return [-vy / zc, (-sn * vx + cp * vz) / zc];
   };
+  const K = v.dist;
+  const b0 = raw([-SVAMPEN.RS, 0, 0])[1];
+  const pt = (q: V3): P => {
+    const [a, b] = raw(q);
+    return V(cx + a * K, (b - b0) * K);
+  };
+  const eye: V3 = [-v.dist, 0, v.eye];
+  return { pt, eye };
+}
+
+/** Konturen av en rotationskropp med profilen r(z), r'(z) mellan z0 och z1. */
+function revolveOutline(
+  cam: ReturnType<typeof makeCamera>,
+  r: (z: number) => number,
+  dr: (z: number) => number,
+  zs: number[],
+  ringN = 96,
+): P[] {
+  const D = -cam.eye[0];
+  const hc = cam.eye[2];
+  const left: P[] = [];
+  const right: P[] = [];
+  for (const z of zs) {
+    const rr = r(z);
+    const ct = (dr(z) * (z - hc) - rr) / D;
+    if (Math.abs(ct) > 1) continue;
+    const th = Math.acos(ct);
+    left.push(cam.pt([rr * Math.cos(th), rr * Math.sin(th), z]));
+    right.push(cam.pt([rr * Math.cos(th), -rr * Math.sin(th), z]));
+  }
+  const ring = (z: number, upper: boolean) => {
+    const pts: P[] = [];
+    for (let k = 0; k < ringN; k++) {
+      const a = (2 * Math.PI * k) / ringN;
+      pts.push(cam.pt([r(z) * Math.cos(a), r(z) * Math.sin(a), z]));
+    }
+    let il = 0;
+    let ir = 0;
+    pts.forEach((q, i) => {
+      if (q.x < pts[il].x) il = i;
+      if (q.x > pts[ir].x) ir = i;
+    });
+    const chain = (from: number, to: number, dir: number) => {
+      const out: P[] = [];
+      for (let i = from; ; i = (i + dir + ringN) % ringN) {
+        out.push(pts[i]);
+        if (i === to) break;
+      }
+      return out;
+    };
+    const a = chain(il, ir, 1);
+    const b = chain(il, ir, -1);
+    const mean = (c: P[]) => c.reduce((s, q) => s + q.y, 0) / c.length;
+    return (mean(a) > mean(b)) === upper ? a : b;
+  };
+  // vänster sida är den med mindre x
+  const L = left[0] && right[0] && left[0].x > right[0].x ? right : left;
+  const R = L === left ? right : left;
+  const top = ring(zs[zs.length - 1], true);
+  const bottom = ring(zs[0], false);
+  return [...L, ...top, ...R.reverse(), ...bottom.reverse()];
+}
+
+const hex = (c: string) => {
+  const n = parseInt(c.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const mix = (a: string, b: string, t: number) => {
+  const x = hex(a);
+  const y = hex(b);
+  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(",")})`;
+};
+
+export function drawSvampen(p: Pen, cx = 0, view: Partial<PlaceView> = {}) {
+  const S = SVAMPEN;
+  const v: PlaceView = { ...SVAMPEN_VIEW, ...view };
+  const cam = makeCamera(v, cx);
+  const L = p.look;
   const c = p.ctx;
+  const night = L.mode === "night";
+  const mc = L.mode === "retro" ? L.ink : undefined;
+
+  // 1. Antennmasten och paviljongen ligger bakom hatten och ritas först.
+  p.line([cam.pt([0, 0, S.TOP]), cam.pt([0, 0, S.MAST])], { lw: 1.1, alpha: night ? 0.6 : 0.9, color: mc });
+  for (const [z, w] of [
+    [S.MAST - 4.5, 1.6],
+    [S.MAST - 2.2, 1.1],
+  ] as const)
+    p.line([cam.pt([0, -w, z]), cam.pt([0, w, z])], { lw: 0.8, alpha: night ? 0.55 : 0.85, color: mc });
+  const pav = [
+    [S.PAV_R, S.Z2],
+    [S.PAV_R, S.ROOF],
+    [S.DRUM_R, S.ROOF],
+    [S.DRUM_R, S.DRUM],
+    [1.2, S.TOP],
+  ];
+  const pr = (z: number) => {
+    for (let i = 1; i < pav.length; i++) if (z <= pav[i][1]) {
+      const [r0, z0] = pav[i - 1];
+      const [r1, z1] = pav[i];
+      return z1 === z0 ? r1 : r0 + ((r1 - r0) * (z - z0)) / (z1 - z0);
+    }
+    return 1.2;
+  };
+  const pdr = (z: number) => {
+    for (let i = 1; i < pav.length; i++) if (z < pav[i][1]) {
+      const [r0, z0] = pav[i - 1];
+      const [r1, z1] = pav[i];
+      return z1 === z0 ? 0 : (r1 - r0) / (z1 - z0);
+    }
+    return 0;
+  };
+  const pzs: number[] = [];
+  for (let z = S.Z2; z <= S.TOP + 1e-6; z += 0.1) pzs.push(z);
+  p.shape(revolveOutline(cam, pr, pdr, pzs), "concrete", { lw: L.lw * 0.8 });
+  for (let k = 0; k < 18; k++) {
+    const a = (2 * Math.PI * (k + 0.5)) / 18;
+    if (Math.cos(a) > -0.25) continue;
+    const r = S.DRUM_R + 0.02;
+    const q = [cam.pt([r * Math.cos(a - 0.07), r * Math.sin(a - 0.07), S.ROOF + 0.35]), cam.pt([r * Math.cos(a + 0.07), r * Math.sin(a + 0.07), S.ROOF + 0.35]), cam.pt([r * Math.cos(a + 0.07), r * Math.sin(a + 0.07), S.DRUM - 0.3]), cam.pt([r * Math.cos(a - 0.07), r * Math.sin(a - 0.07), S.DRUM - 0.3])];
+    p.shape(q, "glass", { stroke: false });
+  }
+
+  // 2. Kroppen: konturen först (materialets grund och tusch).
+  const zs: number[] = [];
+  for (let z = 0; z < 30; z += 1.5) zs.push(z);
+  for (let z = 30; z < S.ZC + 4; z += 0.2) zs.push(z);
+  for (let z = S.ZC + 4; z < S.Z1 - 0.6; z += 0.5) zs.push(z);
+  for (let z = S.Z1 - 0.6; z < S.Z2; z += 0.05) zs.push(z);
+  zs.push(S.Z2);
+  const outline = revolveOutline(cam, svampenRadius, svampenSlope, zs, 4 * S.N);
+  p.shape(outline, "concrete", { stroke: false });
+
+  // 3. Ytorna, längst bort först. Vartannat fält ligger i skugga som på fotona.
+  const N = S.N;
+  const step = (2 * Math.PI) / N;
+  const a0 = ((S.PHASE + v.turn) * Math.PI) / 180;
+  const base = L.mats.concrete;
+  const dark = L.mats.concreteDark;
+  const ink = L.ink;
+  // Undersidan ligger i skugga; övergången från skaftet är mjuk genom avrundningen.
+  const underK = (z: number) => Math.min(1, Math.max(0, (z - (S.ZC - 2.5)) / 4));
+  const tone = (k: number, z: number) => {
+    const u = underK(z);
+    const fascia = z >= S.Z1 - 1e-6;
+    if (L.mode === "line") return k % 2 ? mix(L.paper, ink, 0.08 + 0.1 * u) : mix(L.paper, ink, 0.03 * u);
+    if (night) return fascia ? mix(base, "#FFFFFF", 0.12) : k % 2 ? mix(dark, "#9FB3CF", 0.12 + 0.2 * u) : mix(base, "#9FB3CF", 0.22 + 0.28 * u);
+    if (fascia) return mix(base, "#FFFFFF", 0.25);
+    if (L.mode === "retro") return k % 2 ? dark : base;
+    return k % 2 ? mix(base, dark, 0.45 + 0.6 * u) : mix(base, dark, 0.06 + 0.32 * u);
+  };
+  const lineCol = L.mode === "retro" ? null : mix(L.mode === "line" ? L.paper : base, ink, L.mode === "line" ? 0.55 : night ? 0.35 : 0.4);
+  const quads: { d: number; pts: P[]; fill: string; edges: [P, P][] }[] = [];
+  const all = [...zs];
+  for (let k = 0; k < N; k++) {
+    const ka = a0 + k * step;
+    const kb = ka + step;
+    const am = ka + step / 2;
+    for (let j = 0; j < all.length - 1; j++) {
+      const z0 = all[j];
+      const z1 = all[j + 1];
+      const r0 = svampenRadius(z0);
+      const r1 = svampenRadius(z1);
+      const zm = (z0 + z1) / 2;
+      const rm = svampenRadius(zm) * Math.cos(step / 2);
+      const n: V3 = [Math.cos(am), Math.sin(am), -svampenSlope(zm)];
+      const pm: V3 = [rm * Math.cos(am), rm * Math.sin(am), zm];
+      const to: V3 = [cam.eye[0] - pm[0], cam.eye[1] - pm[1], cam.eye[2] - pm[2]];
+      if (n[0] * to[0] + n[1] * to[1] + n[2] * to[2] <= 0) continue;
+      const q00 = cam.pt([r0 * Math.cos(ka), r0 * Math.sin(ka), z0]);
+      const q01 = cam.pt([r0 * Math.cos(kb), r0 * Math.sin(kb), z0]);
+      const q11 = cam.pt([r1 * Math.cos(kb), r1 * Math.sin(kb), z1]);
+      const q10 = cam.pt([r1 * Math.cos(ka), r1 * Math.sin(ka), z1]);
+      quads.push({
+        d: Math.hypot(to[0], to[1], to[2]),
+        pts: [q00, q01, q11, q10],
+        fill: tone(k, zm),
+        edges: [
+          [q00, q10],
+          [q01, q11],
+        ],
+      });
+    }
+  }
+  quads.sort((x, y) => y.d - x.d);
   c.save();
-  p.path(body);
+  p.path(outline);
   c.clip();
-  for (let k = -N / 2; k <= N / 2; k++) {
-    const mid = k * span;
-    const edge = (y: number, sgn: number) => V(cx + svampenRadius(y) * Math.sin(Math.max(-Math.PI / 2, Math.min(Math.PI / 2, mid + sgn * darkHalf(y)))), y);
-    const band = [...ys.map((y) => edge(y, -1)), ...ys.map((y) => edge(y, 1)).reverse()];
-    p.path(band);
-    // Fälten mörknar uppåt: smala fåror på skaftet, grå fält under hatten.
-    const [rgb, a0, a1] =
-      L.mode === "line" ? ["43,39,35", 0.04, 0.15] : L.mode === "night" ? ["4,8,18", 0.35, 0.8] : L.mode === "retro" ? ["35,64,63", 0.12, 0.42] : ["120,126,132", 0.28, 0.88];
-    const gr = c.createLinearGradient(0, p.Y(0), 0, p.Y(Y1));
-    gr.addColorStop(0, `rgba(${rgb},${a0})`);
-    gr.addColorStop(Y0 / Y1, `rgba(${rgb},${a0})`);
-    gr.addColorStop(1, `rgba(${rgb},${a1})`);
-    c.fillStyle = gr;
+  c.lineJoin = "round";
+  for (const q of quads) {
+    p.path(q.pts);
+    c.fillStyle = q.fill;
     c.fill();
-    for (const sgn of [-1, 1]) p.line(ys.map((y) => edge(y, sgn)), { lw: 0.45, alpha: L.mode === "line" ? 0.6 : L.mode === "night" ? 0.25 : 0.3 });
+    c.strokeStyle = q.fill;
+    c.lineWidth = 0.7;
+    c.stroke();
+    if (lineCol) {
+      c.strokeStyle = lineCol;
+      c.lineWidth = L.mode === "line" ? 0.55 : 0.45;
+      for (const [e0, e1] of q.edges) {
+        c.beginPath();
+        c.moveTo(p.X(e0.x), p.Y(e0.y));
+        c.lineTo(p.X(e1.x), p.Y(e1.y));
+        c.stroke();
+      }
+    }
+  }
+  // Kantbandets underkant som en tunn skuggrand, bara på den synliga närsidan.
+  if (lineCol) {
+    const ring: P[] = [];
+    for (let k = 0; k <= 4 * N; k++) {
+      const a = a0 + (k * step) / 4;
+      if (Math.cos(a) < -Math.min(0.98, S.R / v.dist)) ring.push(cam.pt([S.R * Math.cos(a), S.R * Math.sin(a), S.Z1]));
+    }
+    if (ring.length > 1) p.line(ring, { lw: 0.6, alpha: L.mode === "line" ? 0.7 : 0.45 });
+  }
+  // Akvarell: några lätta, ojämna lager ovanpå för pappersstruktur.
+  if (L.mode === "wash") {
+    c.fillStyle = mix(base, dark, 0.5);
+    for (let k = 1; k <= 3; k++) {
+      c.globalAlpha = 0.06;
+      p.path(outline.map((q, i) => V(q.x + (Math.sin(i * 1.7 + k * 3.1) + (p.r() - 0.5)) * 0.18 * k, q.y + (Math.cos(i * 2.3 + k) + (p.r() - 0.5)) * 0.18 * k)));
+      c.fill();
+    }
+    c.globalAlpha = 1;
   }
   c.restore();
-  // Undersidan vetter nedåt och ligger i skugga, mest ute vid kanten.
-  if (L.mode !== "line") {
+  if (L.mode !== "line") p.shade(outline, cx + 2, cx + 26, { strength: 0.45 });
+
+  // 4. Entrén vid foten: ett tunt skärmtak och dörren mitt fram.
+  const front = (a: number, r: number, z: number) => cam.pt([-r * Math.cos(a), r * Math.sin(a), z]);
+  const canopy: P[] = [];
+  for (let a = -0.95; a <= 0.951; a += 0.05) canopy.push(front(a, S.RS + 0.9, 3.75));
+  for (let a = 0.95; a >= -0.951; a -= 0.05) canopy.push(front(a, S.RS + 0.9, 3.5));
+  p.shape(canopy, "concrete", { lw: L.lw * 0.7 });
+  const door = [front(-0.17, S.RS + 0.05, 0), front(0.02, S.RS + 0.05, 0), front(0.02, S.RS + 0.05, 2.5), front(-0.17, S.RS + 0.05, 2.5)];
+  p.shape(door, "glass", { lw: L.lw * 0.6 });
+
+  // 5. Tuschkonturen sist.
+  if (L.lw > 0) {
+    p.path(outline);
     c.save();
-    p.path(body);
-    c.clip();
-    const g = c.createLinearGradient(0, p.Y(Y0), 0, p.Y(Y1));
-    const dark = L.mode === "night" ? "0,0,0" : L.mode === "retro" ? "35,64,63" : "40,36,30";
-    g.addColorStop(0, `rgba(${dark},0)`);
-    g.addColorStop(1, `rgba(${dark},${L.mode === "retro" ? 0.18 : 0.22})`);
-    c.fillStyle = g;
-    c.fillRect(p.X(cx - R), p.Y(Y1), 2 * R * p.S, (Y1 - Y0) * p.S);
+    c.strokeStyle = L.ink;
+    c.globalAlpha = night ? 0.55 : L.mode === "wash" ? 0.85 : 1;
+    c.lineWidth = L.lw;
+    c.lineJoin = "round";
+    c.stroke();
     c.restore();
   }
-  p.shade(body, cx, cx + R, { strength: 0.85 });
-  // Kantbandet: en tjock, något rundad läpp.
-  const rim: P[] = [];
-  for (let i = 0; i <= 8; i++) {
-    const y = Y1 + ((RIM - Y1) * i) / 8;
-    rim.push(V(cx + R + 0.35 * Math.sin((Math.PI * i) / 8), y));
-  }
-  const rimPts = [...rim, ...rim.map((q) => V(2 * cx - q.x, q.y)).reverse()];
-  p.shape(rimPts, "concrete");
-  p.line([V(cx - R + 0.4, Y1 + 0.25), V(cx + R - 0.4, Y1 + 0.25)], { lw: 0.5, alpha: L.mode === "night" ? 0.25 : 0.4 });
-  p.shade(rimPts, cx + R * 0.35, cx + R + 0.4, { strength: 0.5 });
-  // Dörren vid foten.
-  p.window(cx - 0.4, 0, 1.4, 2.5, "rect", true);
 }
 
 /** Örebro slott: långa slottslängan med branta skiffertak, takkupor och en
@@ -374,7 +575,7 @@ export function drawNicolai(p: Pen, cx = 0) {
 }
 
 export const LANDMARKS = {
-  svampen: { draw: drawSvampen, w: 46.2, h: 75, name: "Svampen", year: 1958 },
+  svampen: { draw: drawSvampen, w: 45, h: 71.4, name: "Svampen", year: 1958 },
   slottet: { draw: drawSlottet, w: 76, h: 42, name: "Örebro slott", year: 1627 },
   nicolai: { draw: drawNicolai, w: 60, h: 60.3, name: "S:t Nicolai kyrka", year: 1300 },
 } as const;
