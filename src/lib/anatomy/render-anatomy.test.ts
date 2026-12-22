@@ -53,7 +53,7 @@ describe("anatomins startmallar", () => {
       ["Handen", "Familjens händer", "Hej, lilla du", "Liggande med text"],
       ["Ett öga", "Två blickar", "Familjens ögon"],
       ["Hjärtslag", "Första hjärtslaget"],
-      ["Pappas hjärna", "Mammas hjärta"],
+      ["Mammas hjärta", "Pappas hjärna"],
       ["Examen", "Spikbladet", "Doktorshatten"],
       ["Spikbladet", "Doktorshatten", "Examen"],
     ]);

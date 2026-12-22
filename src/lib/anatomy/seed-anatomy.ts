@@ -5,7 +5,7 @@
 //   Röntgentavla        Handen, Familjens händer, Hej lilla du och Liggande med text
 //   Iristavla           Ett öga, Två blickar och Familjens ögon
 //   Hjärtslag           Hjärtslag och Första hjärtslaget
-//   Egna ord            Pappas hjärna och Mammas hjärta
+//   Egna ord            Mammas hjärta och Pappas hjärna
 //   Examenstavla        Examen, Spikbladet och Doktorshatten
 //   Disputationstavla   Spikbladet, Doktorshatten och Examen (samma stilar, annan ordning)
 //
@@ -512,7 +512,7 @@ const mammasHjarta: StyleDef = {
   ],
 };
 
-export const OWN_WORDS_STYLES: StyleDef[] = [pappasHjarna, mammasHjarta];
+export const OWN_WORDS_STYLES: StyleDef[] = [mammasHjarta, pappasHjarna];
 
 // ============================================================ Examen och disputation
 
@@ -630,7 +630,7 @@ export const ANATOMY_SEEDS = {
   xray: { label: "Röntgentavla", hint: "Händerna som röntgenbilder med rätt benålder, fyra stilar", apply: applyXraySeed, styles: XRAY_STYLES },
   iris: { label: "Iristavla", hint: "Ett öga, två blickar eller familjens ögon, tre stilar", apply: applyIrisSeed, styles: IRIS_STYLES },
   heartbeat: { label: "Hjärtslag", hint: "EKG-linje med hjärta eller bebisens första hjärtslag, två stilar", apply: applyHeartbeatSeed, styles: HEARTBEAT_STYLES },
-  ownWords: { label: "Egna ord", hint: "Hjärnan eller hjärtat med egna etiketter, två stilar", apply: applyOwnWordsSeed, styles: OWN_WORDS_STYLES },
+  ownWords: { label: "Mammas hjärta och pappas hjärna", hint: "Hjärtat eller hjärnan med egna ord, två stilar", apply: applyOwnWordsSeed, styles: OWN_WORDS_STYLES },
   academic: { label: "Examenstavla", hint: "Lagerkransen med motiv, spikbladet och doktorshatten, tre stilar", apply: applyAcademicSeed, styles: ACADEMIC_STYLES },
   disputation: { label: "Disputationstavla", hint: "Spikbladet, doktorshatten och lagerkransen, tre stilar", apply: applyDisputationSeed, styles: DISPUTATION_STYLES },
 } as const;
