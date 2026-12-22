@@ -1,0 +1,366 @@
+[
+ {
+  "tag": "ap-Äkta färger",
+  "product": "anatomyPlate",
+  "style": "Äkta färger",
+  "o": "portrait"
+ },
+ {
+  "tag": "ap-Skolplansch",
+  "product": "anatomyPlate",
+  "style": "Skolplansch",
+  "o": "portrait"
+ },
+ {
+  "tag": "ap-Anatomibok",
+  "product": "anatomyPlate",
+  "style": "Anatomibok",
+  "o": "portrait"
+ },
+ {
+  "tag": "ap-Ritning",
+  "product": "anatomyPlate",
+  "style": "Ritning",
+  "o": "portrait"
+ },
+ {
+  "tag": "ap-Medaljong",
+  "product": "anatomyPlate",
+  "style": "Medaljong",
+  "o": "portrait"
+ },
+ {
+  "tag": "ap-Tandkarta",
+  "product": "anatomyPlate",
+  "style": "Tandkarta",
+  "o": "portrait"
+ },
+ {
+  "tag": "ap-Samling",
+  "product": "anatomyPlate",
+  "style": "Samling",
+  "o": "portrait"
+ },
+ {
+  "tag": "ap-motiv-brain",
+  "product": "anatomyPlate",
+  "style": "Äkta färger",
+  "o": "portrait",
+  "choice": {
+   "motif": "brain"
+  }
+ },
+ {
+  "tag": "ap-motiv-lungs",
+  "product": "anatomyPlate",
+  "style": "Äkta färger",
+  "o": "portrait",
+  "choice": {
+   "motif": "lungs"
+  }
+ },
+ {
+  "tag": "ap-motiv-hand",
+  "product": "anatomyPlate",
+  "style": "Äkta färger",
+  "o": "portrait",
+  "choice": {
+   "motif": "hand"
+  }
+ },
+ {
+  "tag": "ap-motiv-teeth",
+  "product": "anatomyPlate",
+  "style": "Äkta färger",
+  "o": "portrait",
+  "choice": {
+   "motif": "teeth"
+  }
+ },
+ {
+  "tag": "x-Handen-portrait",
+  "product": "xray",
+  "style": "Handen",
+  "o": "portrait"
+ },
+ {
+  "tag": "x-Handen-landscape",
+  "product": "xray",
+  "style": "Handen",
+  "o": "landscape"
+ },
+ {
+  "tag": "x-Familjens händer-portrait",
+  "product": "xray",
+  "style": "Familjens händer",
+  "o": "portrait"
+ },
+ {
+  "tag": "x-Familjens händer-landscape",
+  "product": "xray",
+  "style": "Familjens händer",
+  "o": "landscape"
+ },
+ {
+  "tag": "x-Hej, lilla du-portrait",
+  "product": "xray",
+  "style": "Hej, lilla du",
+  "o": "portrait"
+ },
+ {
+  "tag": "x-Hej, lilla du-landscape",
+  "product": "xray",
+  "style": "Hej, lilla du",
+  "o": "landscape"
+ },
+ {
+  "tag": "x-Liggande med text-portrait",
+  "product": "xray",
+  "style": "Liggande med text",
+  "o": "portrait"
+ },
+ {
+  "tag": "x-Liggande med text-landscape",
+  "product": "xray",
+  "style": "Liggande med text",
+  "o": "landscape"
+ },
+ {
+  "tag": "x-benalder",
+  "product": "xray",
+  "style": "Familjens händer",
+  "o": "landscape",
+  "choice": {
+   "people": [
+    {
+     "name": "",
+     "age": 0.5,
+     "ageUnit": "months"
+    },
+    {
+     "name": "",
+     "age": 2
+    },
+    {
+     "name": "",
+     "age": 6,
+     "female": true
+    },
+    {
+     "name": "",
+     "age": 12
+    },
+    {
+     "name": "",
+     "age": 35,
+     "female": true
+    }
+   ]
+  },
+  "values": {
+   "an-heading": "Händer som växer",
+   "an-line": "Rätt benålder från sex månader till vuxen"
+  }
+ },
+ {
+  "tag": "i-Ett öga",
+  "product": "iris",
+  "style": "Ett öga",
+  "o": "portrait"
+ },
+ {
+  "tag": "i-Två blickar",
+  "product": "iris",
+  "style": "Två blickar",
+  "o": "portrait"
+ },
+ {
+  "tag": "i-Familjens ögon",
+  "product": "iris",
+  "style": "Familjens ögon",
+  "o": "portrait"
+ },
+ {
+  "tag": "i-farg-green",
+  "product": "iris",
+  "style": "Ett öga",
+  "o": "portrait",
+  "choice": {
+   "people": [
+    {
+     "name": "Elsa",
+     "eye": "green"
+    }
+   ]
+  },
+  "values": {
+   "an-line": "Gröna ögon  ·  2027"
+  }
+ },
+ {
+  "tag": "i-farg-brown",
+  "product": "iris",
+  "style": "Ett öga",
+  "o": "portrait",
+  "choice": {
+   "people": [
+    {
+     "name": "Elsa",
+     "eye": "brown"
+    }
+   ]
+  },
+  "values": {
+   "an-line": "Bruna ögon  ·  2027"
+  }
+ },
+ {
+  "tag": "i-farg-hazel",
+  "product": "iris",
+  "style": "Ett öga",
+  "o": "portrait",
+  "choice": {
+   "people": [
+    {
+     "name": "Elsa",
+     "eye": "hazel"
+    }
+   ]
+  },
+  "values": {
+   "an-line": "Nötbruna ögon  ·  2027"
+  }
+ },
+ {
+  "tag": "i-farg-gray",
+  "product": "iris",
+  "style": "Ett öga",
+  "o": "portrait",
+  "choice": {
+   "people": [
+    {
+     "name": "Elsa",
+     "eye": "gray"
+    }
+   ]
+  },
+  "values": {
+   "an-line": "Grå ögon  ·  2027"
+  }
+ },
+ {
+  "tag": "h-Hjärtslag",
+  "product": "heartbeat",
+  "style": "Hjärtslag",
+  "o": "portrait"
+ },
+ {
+  "tag": "h-Första hjärtslaget",
+  "product": "heartbeat",
+  "style": "Första hjärtslaget",
+  "o": "portrait"
+ },
+ {
+  "tag": "e-Mammas hjärta",
+  "product": "ownWords",
+  "style": "Mammas hjärta",
+  "o": "portrait"
+ },
+ {
+  "tag": "e-Pappas hjärna",
+  "product": "ownWords",
+  "style": "Pappas hjärna",
+  "o": "portrait"
+ },
+ {
+  "tag": "ex-Examen",
+  "product": "academic",
+  "style": "Examen",
+  "o": "portrait"
+ },
+ {
+  "tag": "ex-Spikbladet",
+  "product": "academic",
+  "style": "Spikbladet",
+  "o": "portrait"
+ },
+ {
+  "tag": "ex-Doktorshatten",
+  "product": "academic",
+  "style": "Doktorshatten",
+  "o": "portrait"
+ },
+ {
+  "tag": "ex-motiv-brain",
+  "product": "academic",
+  "style": "Examen",
+  "o": "portrait",
+  "choice": {
+   "motif": "brain"
+  },
+  "values": {
+   "an-sub": "Läkarexamen"
+  }
+ },
+ {
+  "tag": "ex-motiv-teeth",
+  "product": "academic",
+  "style": "Examen",
+  "o": "portrait",
+  "choice": {
+   "motif": "teeth"
+  },
+  "values": {
+   "an-sub": "Tandläkarexamen"
+  }
+ },
+ {
+  "tag": "ex-motiv-iris",
+  "product": "academic",
+  "style": "Examen",
+  "o": "portrait",
+  "choice": {
+   "motif": "iris"
+  },
+  "values": {
+   "an-sub": "Optikerexamen"
+  }
+ },
+ {
+  "tag": "ex-motiv-hand",
+  "product": "academic",
+  "style": "Examen",
+  "o": "portrait",
+  "choice": {
+   "motif": "hand"
+  },
+  "values": {
+   "an-sub": "Fysioterapeutexamen"
+  }
+ },
+ {
+  "tag": "ex-motiv-lungs",
+  "product": "academic",
+  "style": "Examen",
+  "o": "portrait",
+  "choice": {
+   "motif": "lungs"
+  },
+  "values": {
+   "an-sub": "Sjuksköterskeexamen"
+  }
+ },
+ {
+  "tag": "ex-motiv-ingen",
+  "product": "academic",
+  "style": "Examen",
+  "o": "portrait",
+  "choice": {
+   "noMotif": true
+  },
+  "values": {
+   "an-sub": "Civilingenjörsexamen",
+   "an-line2": "Ad astra per aspera"
+  }
+ }
+]

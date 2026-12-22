@@ -46,3 +46,11 @@ Fågelplansch med svenska fåglar (produkt 11117586121050, handle fagelplansch),
 - build_pl.py: fasta priser i DK, FI, DE och FR (variants.txt, priser från faktaplansch/prices.tsv).
 - build_tr.py <locale>: översättningar med digester från Shopify (digests hämtas med translatableResourcesByIds).
 - mockup_fagel.py [x0 y0 sida]: produktbilderna från tryckrenderarens bilder (SEED_HIRES=1), planschen med alla tjugo fåglar och detaljbilden.
+
+## anatomi/
+Anatomispåret: sju produkter dubblerade från Faktaplanschen 22 dec 2026 (id i ids.md): Anatomisk plansch, Röntgentavla, Iristavla, Hjärtslag tavla, Mammas hjärta och pappas hjärna, Examenstavla och Disputationstavla.
+- content.py: titel, SEO, intro, beskrivning, taggar, kollektioner, presenttillfällen, bilder med alt-texter och 28 FAQ på sv, en, da, fi, de och fr.
+- build_payloads.py update: productUpdate per produkt (texter, metafält, kollektioner, bilder från grenen product-images-anatomi).
+- build_payloads.py prices: fasta priser i DK, FI, DE och FR i en mutation per produkt. Dokumentet får vara högst 16 384 tecken, så priserna skickas som variabler.
+- build_tr.py <locale>: översättningar med digester från Shopify (digests.json hämtas med translatableResourcesByIds), två anrop per språk.
+- mockup_anatomi.py och jobs.json: produktbilderna från tryckrenderarens bilder (zz-anatomy-prod-render).
