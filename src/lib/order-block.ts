@@ -15,11 +15,27 @@ export type OrderBlockReason =
   | "songTexts"
   | "songLyricsReview"
   | "exampleTexts"
+  | "starDate"
   | "birth"
   | "birthFit";
 
 /** Panelflikar som en spärr kan peka på (delmängd av ControlPanel.SectionId). */
-export type OrderBlockSection = "bild" | "forvandling" | "karta" | "stjarnhimmel" | "text" | "lopp" | "lat" | "lager" | "barn" | "plats";
+export type OrderBlockSection =
+  | "bild"
+  | "forvandling"
+  | "karta"
+  | "stjarnhimmel"
+  | "text"
+  | "lopp"
+  | "loppinfo"
+  | "lat"
+  | "lager"
+  | "barn"
+  | "blommor"
+  | "fangst"
+  | "faglar"
+  | "anatomi"
+  | "plats";
 
 export interface OrderBlockTarget {
   /** Lagrets id. Fälten i panelen bär samma id i data-layer-id. */
@@ -30,6 +46,16 @@ export interface OrderBlockTarget {
   labelKey?: string;
   /** Panelfliken där fältet finns. */
   section: OrderBlockSection;
+  /** Exempel: det som visas nu. Kunden kan bekräfta att det stämmer
+   *  (editorStore.confirmExamples), och då spärrar fältet inte längre. */
+  sig?: string;
+}
+
+/** Kan kunden svara "det stämmer" i stället för att ändra? Ett tomt fält som
+ *  visar "Ditt namn" kan aldrig stämma och saknar därför sig. */
+export function canConfirmOrderBlock(d: OrderBlockDetails): boolean {
+  if (d.reason === "customize") return true;
+  return (d.reason === "exampleTexts" || d.reason === "songTexts" || d.reason === "starDate") && d.targets.every((x) => x.sig !== undefined);
 }
 
 export interface OrderBlockDetails {
@@ -58,8 +84,11 @@ export function orderBlockHintKey(reason: OrderBlockDetails["reason"]): string {
     case "songLyrics":
       return "cartAdd.blockedSongLyrics";
     case "songTexts":
-    case "exampleTexts":
       return "cartAdd.blockedSongTexts";
+    case "exampleTexts":
+      return "cartAdd.blockedExamples";
+    case "starDate":
+      return "cartAdd.blockedStarDate";
     case "songLyricsReview":
       return "cartAdd.blockedSongLyricsReview";
     case "birth":
@@ -77,10 +106,12 @@ export function orderBlockHintKey(reason: OrderBlockDetails["reason"]): string {
 export function orderBlockListKey(reason: OrderBlockDetails["reason"]): string | null {
   switch (reason) {
     case "customize":
+    case "starDate":
       return "cartAdd.listCustomize";
     case "songTexts":
-    case "exampleTexts":
       return "cartAdd.listSongTexts";
+    case "exampleTexts":
+      return "cartAdd.listExamples";
     case "photo":
     case "photoMulti":
     case "demo":

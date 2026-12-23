@@ -11,7 +11,9 @@ import { useResultActionsStore } from "@/stores/resultActionsStore";
 import { useRaceStore } from "@/stores/raceStore";
 import { useSongStore } from "@/stores/songStore";
 import { useBirthStore } from "@/stores/birthStore";
+import { track } from "@/lib/analytics";
 import {
+  canConfirmOrderBlock,
   highlightOrderBlockTargets,
   orderBlockHintKey,
   orderBlockListKey,
@@ -41,6 +43,8 @@ export function OrderBlockNotice() {
   useBirthStore((s) => s.children);
   useBirthStore((s) => s.placement);
   useEditorStore((s) => s.size);
+  useEditorStore((s) => s.confirmedExamples);
+  const confirmExamples = useEditorStore((s) => s.confirmExamples);
   const current = useEditorStore((s) => s.orderBlockDetails)();
   const stillBlocked = !!notice && !!current;
 
@@ -63,9 +67,22 @@ export function OrderBlockNotice() {
   const listed = details.targets.slice(0, MAX_LISTED);
   const more = details.targets.length - listed.length;
 
+  // Två fält med samma namn (två stjärnhimlar) får ett nummer.
+  const labelOf = (x: OrderBlockTarget) => (x.labelKey ? t(x.labelKey) : x.label);
+  const labels = details.targets.map(labelOf);
+  const numbered = (i: number) =>
+    labels.filter((l) => l === labels[i]).length > 1
+      ? `${labels[i]} ${labels.slice(0, i + 1).filter((l) => l === labels[i]).length}`
+      : labels[i];
+
   const goTo = (target: OrderBlockTarget) => {
     openSection(target.section);
     highlightOrderBlockTargets([target.layerId]);
+  };
+  // En hund kan heta Bella: kunden kan svara att exemplen stämmer.
+  const confirm = () => {
+    track("order_examples_confirmed", { reason: details.reason, fields: details.targets.length });
+    confirmExamples();
   };
 
   return (
@@ -91,14 +108,14 @@ export function OrderBlockNotice() {
             <div className="space-y-1">
               <p className="text-xs font-medium text-amber-900/80">{t(listKey)}</p>
               <ul className="flex flex-wrap gap-1.5">
-                {listed.map((x) => (
+                {listed.map((x, i) => (
                   <li key={x.layerId}>
                     <button
                       type="button"
                       onClick={() => goTo(x)}
                       className="rounded-full border border-amber-300 bg-white px-2.5 py-0.5 text-xs font-medium text-amber-950 hover:bg-amber-100"
                     >
-                      {x.labelKey ? t(x.labelKey) : x.label}
+                      {numbered(i)}
                     </button>
                   </li>
                 ))}
@@ -107,6 +124,16 @@ export function OrderBlockNotice() {
                 )}
               </ul>
             </div>
+          )}
+          {canConfirmOrderBlock(details) && (
+            <button
+              type="button"
+              onClick={confirm}
+              data-testid="order-block-confirm"
+              className="text-left text-xs font-medium underline underline-offset-2 hover:no-underline"
+            >
+              {t("cartAdd.confirmExamples")}
+            </button>
           )}
         </div>
       </div>

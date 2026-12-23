@@ -43,7 +43,7 @@ export function FlowersSection() {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 rounded-xl" data-layer-id={first.id}>
       <div>
         <h3 className="text-sm font-medium">{t(max === 1 ? `${k}.titleOne` : `${k}.title`)}</h3>
         <p className="mt-1 text-xs text-muted-foreground">{t(max === 1 ? `${k}.hintOne` : `${k}.hint`)}</p>

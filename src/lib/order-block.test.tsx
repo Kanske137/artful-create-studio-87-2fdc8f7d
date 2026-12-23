@@ -8,7 +8,9 @@ import "@/i18n";
 import i18n from "@/i18n";
 import { useEditorStore } from "@/stores/editorStore";
 import { applySportSeed, type SportSeedKey } from "@/lib/sport/seed-templates";
+import { OrderBlockNotice } from "@/components/editor/OrderBlockNotice";
 import { StickyCta } from "@/components/editor/StickyCta";
+import { useOrderBlockStore } from "@/stores/orderBlockStore";
 import type { Template } from "@/lib/template-schema";
 import type { ProductConfig } from "@/lib/product-config";
 
@@ -62,15 +64,21 @@ describe("orderBlockDetails", () => {
     expect(d?.targets[0]?.label).toBe("Foto");
   });
 
-  it("matchtavlan: listar textfälten och släpper spärren när ett fält ändras", () => {
+  it("matchtavlan: listar exemplen och släpper spärren först när alla är bytta", () => {
     load("matchtavla");
     const d = st().orderBlockDetails();
-    expect(d?.reason).toBe("customize");
+    expect(d?.reason).toBe("exampleTexts");
     expect(d?.section).toBe("text");
     const labels = d!.targets.map((x) => x.label);
     expect(labels).toContain("Hemmalag");
     expect(labels).toContain("Bortalag");
+    // Rubriken "En dag att minnas" passar alla matcher.
+    expect(labels).not.toContain("Rubrik");
     act(() => st().setLayerText("mt-home", "IFK Byn"));
+    expect(st().orderBlockDetails()!.targets.map((x) => x.label)).toEqual(labels.filter((x) => x !== "Hemmalag"));
+    act(() => {
+      for (const x of st().orderBlockDetails()!.targets) st().setLayerText(x.layerId, "Vår match");
+    });
     expect(st().orderBlockDetails()).toBeNull();
   });
 
@@ -80,6 +88,27 @@ describe("orderBlockDetails", () => {
     const labels = st().orderBlockDetails()!.targets.map((x) => x.label);
     expect(labels).not.toContain("Hemmalag");
     await i18n.changeLanguage("sv");
+  });
+});
+
+describe("OrderBlockNotice", () => {
+  it("kunden kan svara att exemplen stämmer, och då försvinner rutan", async () => {
+    await i18n.changeLanguage("sv");
+    load("matchtavla");
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    act(() => useOrderBlockStore.getState().show(st().orderBlockDetails()!));
+    act(() => root.render(<OrderBlockNotice />));
+    expect(host.textContent).toContain("Exempel som står kvar:");
+    expect(host.textContent).toContain("Hemmalag");
+    const confirm = host.querySelector<HTMLButtonElement>('[data-testid="order-block-confirm"]')!;
+    expect(confirm.textContent).toBe("Det stämmer, behåll det så här");
+    act(() => confirm.click());
+    expect(st().orderBlockReason()).toBeNull();
+    expect(host.querySelector('[data-testid="order-block-notice"]')).toBeNull();
+    act(() => root.unmount());
+    host.remove();
   });
 });
 

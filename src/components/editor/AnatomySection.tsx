@@ -185,7 +185,7 @@ export function AnatomySection() {
       )}
 
       {f.ring && (
-        <div className="space-y-2">
+        <div className="space-y-2 rounded-xl" data-layer-id={`${ids[0]}:ring`}>
           <h3 className="text-sm font-medium">{t("anatomy.ringTitle")}</h3>
           {(["ringTop", "ringBottom"] as const).map((k) => (
             <label key={k} className="block text-xs text-muted-foreground">
@@ -203,7 +203,7 @@ export function AnatomySection() {
       )}
 
       {pf && (
-        <div className="space-y-2">
+        <div className="space-y-2 rounded-xl" data-layer-id={`${ids[0]}:people`}>
           <div>
             <h3 className="text-sm font-medium">{t(d.kind === "xray" ? (pf.max > 1 ? "anatomy.handsTitle" : "anatomy.handTitle") : pf.max > 1 ? "anatomy.eyesTitle" : "anatomy.eyeTitle")}</h3>
             {pf.age && <p className="mt-1 text-xs text-muted-foreground">{t("anatomy.handsHint")}</p>}
@@ -262,7 +262,7 @@ export function AnatomySection() {
       )}
 
       {f.bpm && (
-        <div className="space-y-2">
+        <div className="space-y-2 rounded-xl" data-layer-id={`${ids[0]}:bpm`}>
           <div>
             <h3 className="text-sm font-medium">{t("anatomy.bpmTitle")}</h3>
             <p className="mt-1 text-xs text-muted-foreground">{t("anatomy.bpmHint")}</p>

@@ -311,10 +311,14 @@
     "blockedSong": "Välj en låt innan du beställer",
     "blockedSongLyrics": "Lägg till låttexten innan du beställer – exempeltexten trycks inte",
     "blockedSongTexts": "Skriv dina egna texter – eller dölj raderna – innan du beställer",
+    "blockedExamples": "Byt exemplen mot dina egna uppgifter – eller ta bort raderna – innan du beställer",
+    "blockedStarDate": "Välj datum för stjärnhimlen innan du beställer",
     "blockedSongLyricsReview": "Bekräfta att du har läst igenom låttexten innan du beställer",
     "blockedTitle": "Innan du kan beställa",
     "listCustomize": "Ändra minst ett av fälten:",
     "listSongTexts": "Skriv egen text eller dölj raden:",
+    "listExamples": "Exempel som står kvar:",
+    "confirmExamples": "Det stämmer, behåll det så här",
     "listPhoto": "Bild saknas i:",
     "listMore": "+{{count}} till",
     "blockedBirth": "Fyll i namn och längd innan du beställer",
@@ -889,5 +893,14 @@
     "ownText": "Händelse",
     "dateTitle": "Datum i poststämpeln",
     "dateHint": "Till exempel inflyttningsdagen, 14.6.27."
+  },
+  "examples": {
+    "flowers": "Namn och månader",
+    "regions": "Namn och landskap",
+    "catch": "Din fångst",
+    "birds": "Fåglarnas namn",
+    "people": "Personerna",
+    "ring": "Texten i ringen",
+    "bpm": "Pulsen"
   }
 }

@@ -311,10 +311,14 @@
     "blockedSong": "Valitse kappale ennen tilaamista",
     "blockedSongLyrics": "Lisää sanoitus ennen tilaamista – esimerkkitekstiä ei tulosteta",
     "blockedSongTexts": "Kirjoita omat tekstisi – tai piilota rivit – ennen tilaamista",
+    "blockedExamples": "Vaihda esimerkit omiin tietoihisi – tai poista rivit – ennen tilaamista",
+    "blockedStarDate": "Valitse tähtitaivaan päivämäärä ennen tilaamista",
     "blockedSongLyricsReview": "Vahvista, että olet lukenut sanoituksen ennen tilaamista",
     "blockedTitle": "Ennen kuin voit tilata",
     "listCustomize": "Muuta vähintään yhtä näistä kentistä:",
     "listSongTexts": "Kirjoita oma teksti tai piilota rivi:",
+    "listExamples": "Esimerkkejä jäljellä:",
+    "confirmExamples": "Tiedot ovat oikein, pidä ne näin",
     "listPhoto": "Kuva puuttuu:",
     "listMore": "+{{count}} lisää",
     "blockedBirth": "Täytä nimi ja pituus ennen tilaamista",
@@ -889,5 +893,14 @@
     "ownText": "Tapahtuma",
     "dateTitle": "Postileiman päivämäärä",
     "dateHint": "Esimerkiksi muuttopäivä, 14.6.27."
+  },
+  "examples": {
+    "flowers": "Nimet ja kuukaudet",
+    "regions": "Nimet ja maakunnat",
+    "catch": "Saaliisi",
+    "birds": "Lintujen nimet",
+    "people": "Henkilöt",
+    "ring": "Renkaan teksti",
+    "bpm": "Syke"
   }
 }

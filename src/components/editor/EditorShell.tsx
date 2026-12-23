@@ -11,6 +11,7 @@ import { AiBusyOverlay } from "./AiBusyOverlay";
 import { OrderBlockNotice } from "./OrderBlockNotice";
 import { useIsAnyAiBusy } from "@/stores/aiBusyStore";
 import { useResultActionsStore } from "@/stores/resultActionsStore";
+import { useDesktopLayout } from "@/hooks/useDesktopLayout";
 import { useParentViewport } from "@/hooks/useParentViewport";
 
 interface Props {
@@ -29,6 +30,7 @@ export function EditorShell({ configs, activeHandle, activeProductType, onProduc
   const [mobileOpen, setMobileOpen] = useState(false);
   const [snap, setSnap] = useState<number | string | null>("content");
   const isAiBusy = useIsAnyAiBusy();
+  const desktop = useDesktopLayout();
   const { visibleTop, visibleHeight } = useParentViewport();
   const pendingSection = useResultActionsStore((s) => s.pendingSection);
   const consumePendingSection = useResultActionsStore((s) => s.consumePendingSection);
@@ -151,7 +153,7 @@ export function EditorShell({ configs, activeHandle, activeProductType, onProduc
           scroll och `overscroll-behavior: contain` stoppar scroll-chaining
           till parent. */}
       <Drawer
-        open={mobileOpen && !isAiBusy}
+        open={mobileOpen && !isAiBusy && !desktop}
         onOpenChange={(o) => !isAiBusy && setMobileOpen(o)}
         snapPoints={["content", 0.95]}
         activeSnapPoint={snap}

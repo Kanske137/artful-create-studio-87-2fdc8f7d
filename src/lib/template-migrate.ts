@@ -243,6 +243,14 @@ function convertCanvasLayoutToFront(template: Template): NonNullable<Template["c
 }
 
 
+type LayoutBlock = { portrait: OrientationLayout; landscape: OrientationLayout };
+
+/** Har posterns layout en stjärnhimmel som canvasens saknar? */
+function lacksStarmap(poster: LayoutBlock, canvas: LayoutBlock): boolean {
+  const has = (o?: OrientationLayout) => !!o?.layers.some((l) => l.type === "starmap");
+  return (has(poster.portrait) && !has(canvas.portrait)) || (has(poster.landscape) && !has(canvas.landscape));
+}
+
 function migrateTemplate(template: Template): Template {
   const orientations: Array<keyof Template["defaultLayout"]> = ["portrait", "landscape"];
   let next = template;
@@ -267,6 +275,11 @@ function migrateTemplate(template: Template): Template {
       coordSpace: cl.coordSpace,
     };
     next = { ...next, canvasLayout: migrated };
+  }
+  // Stjärnhimlarnas canvaslayout var en platshållare från innan stjärnlagret
+  // fanns ("Funktion kommer snart"). Posterns layout används i stället.
+  if (next.canvasLayout && lacksStarmap(next.defaultLayout, next.canvasLayout)) {
+    next = { ...next, canvasLayout: undefined };
   }
   // Seed canvasLayout from defaultLayout when canvas is enabled but no
   // canvas-specific layout exists yet (legacy templates). Admin can then

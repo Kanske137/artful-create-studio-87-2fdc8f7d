@@ -306,10 +306,14 @@
     "blockedSong": "Choose a song before you order",
     "blockedSongLyrics": "Add the lyrics before you order – the sample text isn't printed",
     "blockedSongTexts": "Write your own texts – or hide the lines – before you order",
+    "blockedExamples": "Replace the examples with your own details – or remove the lines – before you order",
+    "blockedStarDate": "Choose the date for the star map before you order",
     "blockedSongLyricsReview": "Confirm that you have read the lyrics before you order",
     "blockedTitle": "Before you can order",
     "listCustomize": "Change at least one of these:",
     "listSongTexts": "Write your own text or hide the line:",
+    "listExamples": "Examples still there:",
+    "confirmExamples": "That's right, keep it as it is",
     "listPhoto": "Photo missing in:",
     "listMore": "+{{count}} more",
     "blockedBirth": "Fill in name and length before you order",
@@ -889,5 +893,14 @@
     "ownText": "Event",
     "dateTitle": "Date in the postmark",
     "dateHint": "For example your moving day, 14.6.27."
+  },
+  "examples": {
+    "flowers": "Names and months",
+    "regions": "Names and provinces",
+    "catch": "Your catch",
+    "birds": "The birds' names",
+    "people": "The people",
+    "ring": "The text in the ring",
+    "bpm": "The pulse"
   }
 }

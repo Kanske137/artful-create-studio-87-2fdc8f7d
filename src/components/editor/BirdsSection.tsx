@@ -38,7 +38,7 @@ export function BirdsSection() {
   const nextSpecies = () => options.find((o) => !birds.some((b) => b.species === o.id))?.id ?? options[0]!.id;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 rounded-xl" data-layer-id={ids[0]}>
       <div>
         <h3 className="text-sm font-medium">{t("birds.title")}</h3>
         <p className="mt-1 text-xs text-muted-foreground">{t(named ? "birds.hintBranch" : "birds.hint", { count: max })}</p>

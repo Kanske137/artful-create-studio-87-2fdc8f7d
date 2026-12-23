@@ -9,7 +9,7 @@ import type { PlaceChoice } from "@/lib/places/apply";
 import { getActiveLayoutBlock, getAllLayouts } from "@/lib/template-schema";
 import { applyFlowLayout } from "@/lib/flow-layout";
 import type { Bounds } from "@/lib/race/types";
-import { useRaceStore } from "@/stores/raceStore";
+import { raceLocaleFor, useRaceStore } from "@/stores/raceStore";
 import { useSongStore } from "@/stores/songStore";
 import { birthRenderInput, isValidBirthLength, useBirthStore } from "@/stores/birthStore";
 import { birthLayoutForLayers, composeBirthLayers, frontSizeCm } from "@/lib/birth/layout";
@@ -39,8 +39,9 @@ import {
   saveFaceSwapCache,
 } from "@/lib/face-swap-cache";
 import { track } from "@/lib/analytics";
-import type { OrderBlockDetails, OrderBlockTarget } from "@/lib/order-block";
-import { untouchedExamples } from "@/lib/places/examples";
+import { canConfirmOrderBlock, type OrderBlockDetails, type OrderBlockTarget } from "@/lib/order-block";
+import { speciesLangFor } from "@/lib/nature/species";
+import { markExampleTexts, untouchedExamples, untouchedStarDates, type ExampleContext } from "@/lib/example-texts";
 
 /** Namn på lager som kunden lägger till själv (fri mall), på kundens språk. */
 const FREEFORM_LAYER_NAME_KEY: Record<string, string> = {
@@ -518,7 +519,9 @@ export interface EditorState {
    *     admin-referensen med modellens ansikte)
    *   - "photo"/"photoMulti": foto-lager saknar kunduppladdning (skulle
    *     trycka placeholder-exempelbilden)
-   *   - "exampleTexts": en personlig exempelrad (exampleText) är orörd
+   *   - "exampleTexts": mallens exempelnamn, datum eller andra uppgifter är
+   *     orörda och inte bekräftade (src/lib/example-texts.ts)
+   *   - "starDate": stjärnhimlen visar fortfarande mallens datum
    *   - "customize": mall utan bildlager (t.ex. karttavla) där kunden inte
    *     ändrat någon parameter alls från default
    *  Freeform-mallar hanteras separat via hasDesignContent(). */
@@ -535,12 +538,17 @@ export interface EditorState {
     | "songTexts"
     | "songLyricsReview"
     | "exampleTexts"
+    | "starDate"
     | "birth"
     | "birthFit"
     | null;
   /** Samma spärr som orderBlockReason, plus vilken panelflik och exakt vilka
    *  fält kunden behöver ändra. null = OK att beställa. */
   orderBlockDetails: () => OrderBlockDetails | null;
+  /** Exempel som kunden har bekräftat stämmer (fältets id → det som visades). */
+  confirmedExamples: Record<string, string>;
+  /** "Det stämmer, behåll det så här": bekräftar det spärren pekar på nu. */
+  confirmExamples: () => void;
 
   // ---------- legacy globals (derived getters; mutators apply to first layer) ----------
   // These setters/getters keep older code (EditorPage cart payload, snapshot
@@ -638,6 +646,33 @@ function applyVariantTextInPlace(
       values[layerId] = { ...cur, text: ov.text, overrideText: ov.text };
     }
   }
+}
+
+/** Lager vars värde bara finns när kunden har gjort ett val i panelen. */
+const CHOICE_KINDS: ReadonlySet<LayerValue["kind"]> = new Set(["kids", "species", "flowers", "catch", "birds", "anatomy", "place", "molecule"]);
+
+function exampleContext(state: EditorState, layers: TemplateLayer[]): ExampleContext {
+  return {
+    layers,
+    values: state.layerValues,
+    portrait: state.orientation !== "landscape",
+    lang: speciesLangFor(i18n.language),
+    race: { ...useRaceStore.getState(), locale: raceLocaleFor(i18n.language) },
+    confirmed: state.confirmedExamples,
+  };
+}
+
+/** Låttavla: mallens exempelrader ("Anna & Erik", datum, egen rad) som är
+ *  orörda och inte bekräftade. */
+function untouchedSongTexts(state: EditorState, layers: TemplateLayer[]): OrderBlockTarget[] {
+  return layers.flatMap((l) => {
+    if (l.type !== "text" || l.defaults.songField || l.locks.content || !l.defaults.text.trim()) return [];
+    const v = state.layerValues[l.id];
+    if (v?.kind !== "text" || !v.visible || v.overrideText !== null) return [];
+    const sig = v.text.trim().toLowerCase();
+    if (state.confirmedExamples[l.id] === sig) return [];
+    return [{ layerId: l.id, label: (l.name ?? "").trim() || l.id, section: "text" as const, sig }];
+  });
 }
 
 function hydrateLayerValues(
@@ -823,6 +858,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   productOptions: null,
   layerValues: {},
   textStash: {},
+  confirmedExamples: {},
   manualSumIds: {},
   layerTransforms: {},
   layoutId: null,
@@ -926,7 +962,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const rawTemplate = (config as unknown as { template?: unknown }).template;
     // Mallen skrivs på svenska i admin; kunden får den på sitt språk. Allt
     // nedströms (förhandsvisning, tryckfil, kundvagnsbild) läser denna kopia.
-    const template = localizeTemplate(resolveTemplate(config, rawTemplate).template, i18n.language, TEMPLATE_STRINGS);
+    // Exempelraderna märks på den svenska texten, före översättningen.
+    const template = localizeTemplate(markExampleTexts(resolveTemplate(config, rawTemplate).template), i18n.language, TEMPLATE_STRINGS);
     const productOptions = template.productOptions;
 
     // Effective sizes (legacy `config.sizes` if present, otherwise derived
@@ -1103,6 +1140,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       productOptions,
       orientation,
       textStash: sameTemplate ? state.textStash : {},
+      confirmedExamples: sameTemplate ? state.confirmedExamples : {},
       manualSumIds: sameTemplate ? state.manualSumIds : {},
       hiddenLayerIds: nextHiddenLayerIds,
       contentVariantId: nextContentVariantId,
@@ -2251,7 +2289,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (layers.length === 0) return null;
 
     // Lopptavla: ett lopp (eller en GPX-fil) måste vara valt innan något annat.
-    if (state.template.productOptions.raceOptions?.enabled) {
+    const raceEnabled = !!state.template.productOptions.raceOptions?.enabled;
+    if (raceEnabled) {
       const race = useRaceStore.getState();
       if (!race.route) return "race";
       // Förvalt exempellopp: kunden måste välja lopp eller fylla i något först.
@@ -2271,12 +2310,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       }
       // Mallens exempelrader ("Anna & Erik", datum) får aldrig tryckas:
       // kunden skriver egna eller döljer raden.
-      const untouchedExample = layers.some((l) => {
-        if (l.type !== "text" || l.defaults.songField || l.locks.content || !l.defaults.text.trim()) return false;
-        const v = state.layerValues[l.id];
-        return v?.kind === "text" && v.visible && v.overrideText === null;
-      });
-      if (untouchedExample) return "songTexts";
+      if (untouchedSongTexts(state, layers).length) return "songTexts";
     }
 
     // Födelsetavla: varje barn behöver namn och en rimlig längd (figuren
@@ -2321,17 +2355,22 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       }
     }
 
-    // Personliga exempelrader ("Familjen Lindgren") trycks aldrig orörda.
-    if (untouchedExamples(layers, state.layerValues, state.orientation !== "landscape").length) return "exampleTexts";
+    // Mallens exempel ("Familjen Lindgren", 12 juni 2024, BUDDY) trycks aldrig
+    // av misstag, och en stjärnhimmel visar alltid kundens eget datum.
+    const examples = exampleContext(state, layers);
+    if (untouchedStarDates(examples).length) return "starDate";
+    if (!songEnabled && untouchedExamples(examples).length) return "exampleTexts";
 
     // 3) Mallar utan bildlager (karttavlor m.fl.): kräv att kunden ändrat
     //    NÅGON parameter från default innan beställning.
     const hasImageLayers = layers.some((l) => l.type === "photo" || l.type === "aiPhoto");
-    // Låttavla och födelsetavla: vald låt eller ifyllda barn räknas redan som personalisering.
-    if (!songEnabled && !birthEnabled && !hasImageLayers && layers.some((l) => l.type === "map" || l.type === "text")) {
+    // Låttavla, födelsetavla och löpartavla: vald låt, ifyllda barn eller valt
+    // lopp räknas redan som personalisering.
+    if (!songEnabled && !birthEnabled && !raceEnabled && !hasImageLayers && layers.some((l) => l.type === "map" || l.type === "text")) {
       const block = getActiveLayoutBlock(state.template, state.config?.product_type, state.layoutId)[state.orientation];
       const defaultBg = block?.background?.color;
       const customized =
+        Object.keys(state.confirmedExamples).length > 0 ||
         Object.keys(state.layerTransforms).length > 0 ||
         !state.whiteMarginEnabled ||
         (!!defaultBg && state.posterBgColor !== defaultBg) ||
@@ -2360,7 +2399,18 @@ export const useEditorStore = create<EditorState>((set, get) => ({
               !v.visible
             );
           }
-          return false;
+          if (l.type === "starmap" && v?.kind === "starmap") {
+            const d = l.defaults;
+            return (
+              v.dateISO !== d.dateISO ||
+              v.timeHHMM !== (d.timeHHMM ?? "22:00") ||
+              Math.abs(d.center[0]! - v.center[0]) > 1e-6 ||
+              Math.abs(d.center[1]! - v.center[1]) > 1e-6
+            );
+          }
+          // Blommor, fångst, fåglar, art, molekyl, barnmotiv, anatomi och platser
+          // har ett värde först när kunden har valt något i panelen.
+          return !!v && CHOICE_KINDS.has(v.kind);
         });
       if (!customized) return "customize";
     }
@@ -2394,20 +2444,14 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       case "birth":
       case "birthFit":
         return { reason, section: "barn", targets: [] };
-      case "songTexts": {
-        const targets = layers
-          .filter((l) => {
-            if (l.type !== "text" || l.defaults.songField || l.locks.content || !l.defaults.text.trim()) return false;
-            const v = state.layerValues[l.id];
-            return v?.kind === "text" && v.visible && v.overrideText === null;
-          })
-          .map((l) => target(l, "text"));
-        return { reason, section: "text", targets };
-      }
+      case "songTexts":
+        return { reason, section: "text", targets: untouchedSongTexts(state, layers) };
       case "exampleTexts": {
-        const targets = untouchedExamples(layers, state.layerValues, state.orientation !== "landscape");
+        const targets = untouchedExamples(exampleContext(state, layers));
         return { reason, section: targets[0]?.section ?? "text", targets };
       }
+      case "starDate":
+        return { reason, section: "stjarnhimmel", targets: untouchedStarDates(exampleContext(state, layers)) };
       case "demo": {
         const targets = layers
           .filter((l) => {
@@ -2455,6 +2499,16 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       }
     }
     return { reason, section: null, targets: [] };
+  },
+  confirmExamples: () => {
+    const details = get().orderBlockDetails();
+    if (!details || !canConfirmOrderBlock(details)) return;
+    const confirmed = { ...get().confirmedExamples };
+    for (const x of details.targets) if (x.sig !== undefined) confirmed[x.layerId] = x.sig;
+    // "customize" pekar ut hela designen: den som bor i Stockholm kan vilja ha
+    // mallens karta precis som den är.
+    if (details.reason === "customize") confirmed.design = "ok";
+    set({ confirmedExamples: confirmed });
   },
   hasDesignContent: () => {
     const state = get();

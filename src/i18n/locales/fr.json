@@ -311,10 +311,14 @@
     "blockedSong": "Choisissez une chanson avant de commander",
     "blockedSongLyrics": "Ajoutez les paroles avant de commander : le texte d'exemple n'est pas imprimé",
     "blockedSongTexts": "Écrivez vos propres textes, ou masquez les lignes, avant de commander",
+    "blockedExamples": "Remplacez les exemples par vos informations, ou supprimez les lignes, avant de commander",
+    "blockedStarDate": "Choisissez la date du ciel étoilé avant de commander",
     "blockedSongLyricsReview": "Confirmez que vous avez relu les paroles avant de commander",
     "blockedTitle": "Avant de pouvoir commander",
     "listCustomize": "Modifiez au moins un de ces champs :",
     "listSongTexts": "Écrivez votre texte ou masquez la ligne :",
+    "listExamples": "Exemples encore présents :",
+    "confirmExamples": "C'est correct, garder tel quel",
     "listPhoto": "Image manquante dans :",
     "listMore": "+{{count}} autres",
     "blockedBirth": "Indiquez le prénom et la taille avant de commander",
@@ -889,5 +893,14 @@
     "ownText": "Événement",
     "dateTitle": "Date du cachet postal",
     "dateHint": "Par exemple le jour de votre emménagement, 14.6.27."
+  },
+  "examples": {
+    "flowers": "Prénoms et mois",
+    "regions": "Prénoms et provinces",
+    "catch": "Votre prise",
+    "birds": "Les noms des oiseaux",
+    "people": "Les personnes",
+    "ring": "Le texte de l'anneau",
+    "bpm": "Le pouls"
   }
 }

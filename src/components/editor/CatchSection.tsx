@@ -67,7 +67,7 @@ export function CatchSection() {
   const fishOptions = [...CATCH_FISH].sort((a, b) => a.names[lang].localeCompare(b.names[lang], i18n.language));
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 rounded-xl" data-layer-id={ids[0]}>
       <div>
         <h3 className="text-sm font-medium">{t(max === 1 ? "catch.titleOne" : "catch.title")}</h3>
         <p className="mt-1 text-xs text-muted-foreground">{t(max === 1 ? "catch.hintOne" : "catch.hint", { count: max })}</p>

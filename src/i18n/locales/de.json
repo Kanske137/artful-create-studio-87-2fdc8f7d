@@ -311,10 +311,14 @@
     "blockedSong": "Wähle einen Song, bevor du bestellst",
     "blockedSongLyrics": "Füge den Songtext hinzu, bevor du bestellst – der Beispieltext wird nicht gedruckt",
     "blockedSongTexts": "Schreib deine eigenen Texte – oder blende die Zeilen aus –, bevor du bestellst",
+    "blockedExamples": "Ersetze die Beispiele durch deine eigenen Angaben – oder entferne die Zeilen –, bevor du bestellst",
+    "blockedStarDate": "Wähle das Datum für den Sternenhimmel, bevor du bestellst",
     "blockedSongLyricsReview": "Bestätige, dass du den Songtext gelesen hast, bevor du bestellst",
     "blockedTitle": "Bevor du bestellen kannst",
     "listCustomize": "Ändere mindestens eines davon:",
     "listSongTexts": "Schreib deinen eigenen Text oder blende die Zeile aus:",
+    "listExamples": "Diese Beispiele stehen noch da:",
+    "confirmExamples": "Das stimmt so, nichts ändern",
     "listPhoto": "Foto fehlt in:",
     "listMore": "+{{count}} weitere",
     "blockedBirth": "Gib Name und Größe ein, bevor du bestellst",
@@ -889,5 +893,14 @@
     "ownText": "Ereignis",
     "dateTitle": "Datum im Poststempel",
     "dateHint": "Zum Beispiel der Einzugstag, 14.6.27."
+  },
+  "examples": {
+    "flowers": "Namen und Monate",
+    "regions": "Namen und Provinzen",
+    "catch": "Dein Fang",
+    "birds": "Die Namen der Vögel",
+    "people": "Die Personen",
+    "ring": "Der Text im Ring",
+    "bpm": "Der Puls"
   }
 }

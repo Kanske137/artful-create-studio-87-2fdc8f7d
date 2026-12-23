@@ -363,6 +363,8 @@ export function RaceDetailsPanel() {
   const fieldsInTemplate = new Set(
     layers.flatMap((l) => (l.type === "text" && l.defaults.raceField ? [l.defaults.raceField as RaceTextField] : [])),
   );
+  /** Fältets lager, så att beställningsspärren kan markera rutan. */
+  const layerIdOf = (f: RaceTextField) => layers.find((l) => l.type === "text" && l.defaults.raceField === f)?.id;
   const statsLayer = layers.find((l): l is Extract<TemplateLayer, { type: "raceStats" }> => l.type === "raceStats");
   const statsVisible = !!statsLayer && !hiddenLayerIds[statsLayer.id];
   const statKeys: RaceStatKey[] = statsLayer?.defaults.items ?? [];
@@ -385,7 +387,7 @@ export function RaceDetailsPanel() {
       <div className="space-y-3">
         <SectionHeading>{t("race.fieldsTitle")}</SectionHeading>
         {fieldsInTemplate.has("title") && (
-          <div className="space-y-1">
+          <div className="space-y-1 rounded-xl" data-layer-id={layerIdOf("title")}>
             <Label className="text-xs">{t("race.title")}</Label>
             <Input
               value={fields.title}
@@ -402,14 +404,14 @@ export function RaceDetailsPanel() {
           </div>
         )}
         {fieldsInTemplate.has("runnerName") && (
-          <div className="space-y-1">
+          <div className="space-y-1 rounded-xl" data-layer-id={layerIdOf("runnerName")}>
             <Label className="text-xs">{t("race.runnerName")}</Label>
             <Input value={fields.runnerName} onChange={(e) => setField("runnerName", e.target.value)} maxLength={40} />
           </div>
         )}
         <div className="grid grid-cols-2 gap-3">
           {(fieldsInTemplate.has("date") || fieldsInTemplate.has("subtitle")) && (
-            <div className="space-y-1">
+            <div className="space-y-1 rounded-xl" data-layer-id={layerIdOf("subtitle")}>
               <Label className="text-xs">{t("race.date")}</Label>
               <Input type="date" value={fields.dateISO} onChange={(e) => setField("dateISO", e.target.value)} />
             </div>
@@ -465,7 +467,7 @@ export function RaceDetailsPanel() {
         </div>
         {timeInvalid && <p className="text-xs text-destructive">{t("race.finishTimeInvalid")}</p>}
         {fieldsInTemplate.has("customLine") && (
-          <div className="space-y-1">
+          <div className="space-y-1 rounded-xl" data-layer-id={layerIdOf("customLine")}>
             <Label className="text-xs">{t("race.customLine")}</Label>
             <Input
               value={fields.customLine}

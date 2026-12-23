@@ -73,8 +73,9 @@ type SnapshotState = Pick<
   | "aiPhotoSelectedRefUrl"
 > &
   // Valfria: saknas i designer sparade före sporttavlorna (textStash,
-  // manualSumIds) respektive före Originalfoto i AI-mallarna (11 dec 2026).
-  Partial<Pick<EditorState, "textStash" | "manualSumIds" | "aiPhotoOriginalUrls">>;
+  // manualSumIds), före Originalfoto i AI-mallarna (11 dec 2026) respektive
+  // före bekräftade exempel (24 dec 2026).
+  Partial<Pick<EditorState, "textStash" | "manualSumIds" | "aiPhotoOriginalUrls" | "confirmedExamples">>;
 
 type RaceSnapshot = Pick<
   ReturnType<typeof useRaceStore.getState>,
@@ -260,6 +261,7 @@ export async function saveDesignSnapshot(designId: string): Promise<boolean> {
         aiPhotoSelectedRefUrl: s.aiPhotoSelectedRefUrl,
         aiPhotoOriginalUrls: s.aiPhotoOriginalUrls,
         textStash: s.textStash,
+        confirmedExamples: s.confirmedExamples,
         manualSumIds: s.manualSumIds,
       },
       photos: Object.fromEntries(photoList),
