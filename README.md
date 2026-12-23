@@ -54,3 +54,11 @@ Anatomispåret: sju produkter dubblerade från Faktaplanschen 22 dec 2026 (id i 
 - build_payloads.py prices: fasta priser i DK, FI, DE och FR i en mutation per produkt. Dokumentet får vara högst 16 384 tecken, så priserna skickas som variabler.
 - build_tr.py <locale>: översättningar med digester från Shopify (digests.json hämtas med translatableResourcesByIds), två anrop per språk.
 - mockup_anatomi.py och jobs.json: produktbilderna från tryckrenderarens bilder (zz-anatomy-prod-render).
+
+## orebro-tavla/
+Örebro tavla med Svampen eller Örebro slott (produkt 11128093049178, handle orebro-tavla), dubblerad från Faktaplanschen 23 dec 2026. Mönstret för nästa städer.
+- content.py: titel, SEO, intro, beskrivning, bilder med alt-texter och fyra FAQ på sv, en, da, fi och de. Franska saknas med flit: platser säljs inte i Frankrike.
+- build_payloads.py update: productUpdate (texter, metafält, kollektioner, bilder från grenen product-images-platser). Taggen inflyttning ger den smarta kollektionen Inflyttningspresenter.
+- build_payloads.py prices: fasta priser i DK, FI och DE i en mutation (variants.json, priser från faktaplansch/prices.tsv).
+- build_tr.py <locale>: översättningar med digester från Shopify (digests.json), ett anrop per språk.
+- mockup_platser.py: produktbilderna från tryckrenderarens bilder (SEED_HIRES=1).
