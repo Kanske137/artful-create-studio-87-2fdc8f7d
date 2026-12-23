@@ -71,7 +71,8 @@
     "anatomy": "Anatomy",
     "hands": "Hands",
     "eyes": "Eyes",
-    "pulse": "Pulse"
+    "pulse": "Pulse",
+    "place": "Place"
   },
   "format": {
     "backgroundColor": "Background colour",
@@ -544,7 +545,8 @@
     "landskap": "Province",
     "catch": "Catch",
     "birds": "Birds",
-    "anatomy": "Anatomy"
+    "anatomy": "Anatomy",
+    "place": "Place"
   },
   "editRestore": {
     "frameAdded": "The frame is selected. Pick another frame if you like and press Update.",
@@ -878,5 +880,14 @@
     "remove": "Remove person {{n}}",
     "bpmTitle": "Pulse",
     "bpmHint": "Beats per minute, for example from the ultrasound or your sports watch."
+  },
+  "place": {
+    "title": "Choose a place",
+    "ownTitle": "Your own event on the timeline",
+    "ownHint": "A year and a short line, for example when you moved here. Leave both fields empty to skip it.",
+    "ownYear": "Year",
+    "ownText": "Event",
+    "dateTitle": "Date in the postmark",
+    "dateHint": "For example your moving day, 14.6.27."
   }
 }

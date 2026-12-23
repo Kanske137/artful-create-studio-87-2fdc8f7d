@@ -45,6 +45,7 @@ const typeLabel: Record<TemplateLayer["type"], string> = {
   catch: "Fångst",
   birds: "Fåglar",
   anatomy: "Anatomi",
+  place: "Plats",
 };
 
 export default function LayerList({

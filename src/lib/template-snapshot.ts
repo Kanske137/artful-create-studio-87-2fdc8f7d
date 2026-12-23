@@ -21,7 +21,7 @@ import { getMapboxToken, styleUrl } from "./mapbox";
 import type { Template, TemplateLayer, TextSpan } from "./template-schema";
 import { getActiveLayoutBlock, applyContentVariant } from "./template-schema";
 import type { LayerValue, MapIcon } from "@/stores/editorStore";
-import { getActiveMarginInsetsPct, expandRectForRemovedMargin } from "./layer-utils";
+import { getActiveMarginInsetsPct, expandRectForRemovedMargin, layerFillsWrap } from "./layer-utils";
 import { isAiPhotoOriginal } from "./ai-photo-original";
 import {
   buildEffectiveTextWithSpans,
@@ -59,6 +59,7 @@ import { drawFlowersLayer, ensureFlowersFonts } from "./nature/render-flowers";
 import { drawCatchLayer, ensureCatchFonts } from "./nature/render-catch";
 import { drawBirdsLayer, ensureBirdsFonts } from "./nature/render-birds";
 import { drawAnatomyLayer, ensureAnatomyFonts } from "./anatomy/render-anatomy";
+import { drawPlaceLayer, ensurePlaceFonts } from "./places/render-place";
 import { speciesLangFor } from "./nature/species";
 import { drawBackdrop } from "./elements/render-backdrop";
 import { drawSplits } from "./race/render-splits";
@@ -1053,16 +1054,11 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
       w: (eff.wPct / 100) * frontPxW,
       h: (eff.hPct / 100) * frontPxH,
     };
-    // Bleed/wrap extension: front-relative full-bleed media (map / image /
-    // photo / aiPhoto) that touches a front edge gets extended into the
-    // wrap+bleed band so canvas edges never look empty regardless of size.
+    // Bleed/wrap extension: front-relative full-bleed layers (layerFillsWrap)
+    // that touch a front edge get extended into the wrap+bleed band so canvas
+    // edges never look empty regardless of size.
     const BLEED_EPS = 0.5;
-    const bleedEligible =
-      layer.type === "map" || layer.type === "image" ||
-      layer.type === "photo" || layer.type === "aiPhoto" ||
-      // Barnmotivets bakgrund och kullar fyller utfallet och canvasens kant;
-      // själva motivet placeras efter framsidan (frontRect).
-      layer.type === "kids";
+    const bleedEligible = layerFillsWrap(layer);
     // Lagrets egen yta före utfallsförlängningen — motsvarar editorns ruta.
     const frontRect: PxRect = { ...rect };
     if (wrapPxExtra > 0 && bleedEligible) {
@@ -1367,7 +1363,7 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
       }
     } else if (layer.type === "backdrop") {
       drawClipped(ctx, rect, () =>
-        drawBackdrop(ctx, rect, layer.defaults, Math.min(frontPxW, frontPxH), Math.min(frontWcm, frontHcm) * 10),
+        drawBackdrop(ctx, rect, layer.defaults, Math.min(frontPxW, frontPxH), Math.min(frontWcm, frontHcm) * 10, undefined, frontRect),
       );
     } else if (layer.type === "molecule") {
       // Molekyltavla: samma ritning som editorns MoleculeLayerView.
@@ -1399,6 +1395,11 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
       await ensureAnatomyFonts(layer.defaults);
       const shortPx = Math.min(frontPxW, frontPxH);
       drawClipped(ctx, rect, () => drawAnatomyLayer(ctx, rect, layer.defaults, { lang: speciesLangFor(input.locale ?? "sv"), shortPx }));
+    } else if (layer.type === "place") {
+      // Platser: samma ritning som editorns PlaceLayerView.
+      await ensurePlaceFonts(layer.defaults);
+      const shortPx = Math.min(frontPxW, frontPxH);
+      drawClipped(ctx, rect, () => drawPlaceLayer(ctx, frontRect, layer.defaults, { lang: speciesLangFor(input.locale ?? "sv"), shortPx }, rect));
     } else if (layer.type === "birds") {
       // Fågelplansch: samma ritning som editorns BirdsLayerView.
       await ensureBirdsFonts(layer.defaults);

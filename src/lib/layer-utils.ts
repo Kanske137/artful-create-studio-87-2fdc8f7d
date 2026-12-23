@@ -12,6 +12,7 @@ import {
   catchDefaultsSchema,
   birdsDefaultsSchema,
   anatomyDefaultsSchema,
+  placeDefaultsSchema,
   type LayerType,
   type TemplateLayer,
 } from "@/lib/template-schema";
@@ -140,6 +141,17 @@ function isLine(l: TemplateLayer): l is LineLayer {
 }
 
 /** Thickness as a % of the canvas short side, matching what's rendered. */
+/**
+ * Lager som förlängs ut i canvasens vikta kant när de når framsidans kant:
+ * kartor och bilder, barnmotivens bakgrund och kullar, platsernas himmel, mark
+ * och vatten, och papperets ton. Motiven placeras alltid efter framsidan.
+ * Samma regel i editorn (MapPreview) och tryckfilen (template-snapshot).
+ */
+export function layerFillsWrap(l: TemplateLayer): boolean {
+  if (l.type === "backdrop") return l.defaults.kind === "paper";
+  return l.type === "map" || l.type === "image" || l.type === "photo" || l.type === "aiPhoto" || l.type === "kids" || l.type === "place";
+}
+
 export function lineThicknessPct(line: LineLayer): number {
   return Math.max(0.1, line.defaults.thicknessMm * LINE_THICKNESS_MM_TO_SHORT_SIDE_PCT);
 }
@@ -685,6 +697,20 @@ export function createLayer(type: LayerType, existing: TemplateLayer[]): Templat
         name: `Anatomi ${countOfType(existing, "anatomy") + 1}`,
         defaults: anatomyDefaultsSchema.parse({}),
         // Kunden väljer i anatomipanelen.
+        locks: defaultLocks({ content: true, visibility: true }),
+      };
+    case "place":
+      return {
+        ...base,
+        xPct: 0,
+        yPct: 0,
+        wPct: 100,
+        hPct: 100,
+        zIndex: 1,
+        type: "place",
+        name: `Plats ${countOfType(existing, "place") + 1}`,
+        defaults: placeDefaultsSchema.parse({}),
+        // Kunden väljer i platspanelen.
         locks: defaultLocks({ content: true, visibility: true }),
       };
     case "birds":

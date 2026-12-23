@@ -14,17 +14,20 @@ export type OrderBlockReason =
   | "songLyrics"
   | "songTexts"
   | "songLyricsReview"
+  | "exampleTexts"
   | "birth"
   | "birthFit";
 
 /** Panelflikar som en spärr kan peka på (delmängd av ControlPanel.SectionId). */
-export type OrderBlockSection = "bild" | "forvandling" | "karta" | "stjarnhimmel" | "text" | "lopp" | "lat" | "lager" | "barn";
+export type OrderBlockSection = "bild" | "forvandling" | "karta" | "stjarnhimmel" | "text" | "lopp" | "lat" | "lager" | "barn" | "plats";
 
 export interface OrderBlockTarget {
   /** Lagrets id. Fälten i panelen bär samma id i data-layer-id. */
   layerId: string;
   /** Lagrets namn som kunden ser det (översatt). */
   label: string;
+  /** Översättningsnyckel när fältet inte är ett eget lager (går före label). */
+  labelKey?: string;
   /** Panelfliken där fältet finns. */
   section: OrderBlockSection;
 }
@@ -55,6 +58,7 @@ export function orderBlockHintKey(reason: OrderBlockDetails["reason"]): string {
     case "songLyrics":
       return "cartAdd.blockedSongLyrics";
     case "songTexts":
+    case "exampleTexts":
       return "cartAdd.blockedSongTexts";
     case "songLyricsReview":
       return "cartAdd.blockedSongLyricsReview";
@@ -75,6 +79,7 @@ export function orderBlockListKey(reason: OrderBlockDetails["reason"]): string |
     case "customize":
       return "cartAdd.listCustomize";
     case "songTexts":
+    case "exampleTexts":
       return "cartAdd.listSongTexts";
     case "photo":
     case "photoMulti":

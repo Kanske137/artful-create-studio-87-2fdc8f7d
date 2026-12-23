@@ -71,7 +71,8 @@
     "anatomy": "Anatomia",
     "hands": "Kädet",
     "eyes": "Silmät",
-    "pulse": "Syke"
+    "pulse": "Syke",
+    "place": "Paikka"
   },
   "format": {
     "backgroundColor": "Taustaväri",
@@ -544,7 +545,8 @@
     "landskap": "Maakunta",
     "catch": "Saalis",
     "birds": "Linnut",
-    "anatomy": "Anatomia"
+    "anatomy": "Anatomia",
+    "place": "Paikka"
   },
   "editRestore": {
     "frameAdded": "Kehys on valittu. Vaihda kehys halutessasi ja paina Päivitä.",
@@ -878,5 +880,14 @@
     "remove": "Poista henkilö {{n}}",
     "bpmTitle": "Syke",
     "bpmHint": "Lyöntiä minuutissa, esimerkiksi ultraäänestä tai sykemittarista."
+  },
+  "place": {
+    "title": "Valitse paikka",
+    "ownTitle": "Oma tapahtumasi aikajanalla",
+    "ownHint": "Vuosi ja lyhyt teksti, esimerkiksi milloin muutitte tänne. Jätä molemmat kentät tyhjiksi, jos et halua lisätä omaa tapahtumaa.",
+    "ownYear": "Vuosi",
+    "ownText": "Tapahtuma",
+    "dateTitle": "Postileiman päivämäärä",
+    "dateHint": "Esimerkiksi muuttopäivä, 14.6.27."
   }
 }

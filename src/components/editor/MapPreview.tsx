@@ -27,10 +27,12 @@ import { FlowersLayerView } from "./layers/FlowersLayerView";
 import { CatchLayerView } from "./layers/CatchLayerView";
 import { BirdsLayerView } from "./layers/BirdsLayerView";
 import { AnatomyLayerView } from "./layers/AnatomyLayerView";
+import { PlaceLayerView } from "./layers/PlaceLayerView";
 import { applySpeciesChoices } from "@/lib/nature/apply";
 import { speciesLangFor } from "@/lib/nature/species";
 import { applyKidsChoices, kidsLangOf, kidsSourceTexts } from "@/lib/kids/render-kids";
 import { BackdropLayerView } from "./layers/BackdropLayerView";
+import type { LayerFront } from "./layers/useLayerCanvas";
 import { elementsSourceText } from "@/lib/elements/render-elements";
 import { elementLangFor } from "@/lib/elements/spell";
 import { birthSkyFor } from "@/lib/birth/layout";
@@ -42,6 +44,7 @@ import { overlayAvoidPct, routeMapStyleId } from "@/lib/race/route-map";
 import {
   lineThicknessPxFromCanvas,
   effectiveLayerRect,
+  layerFillsWrap,
   clampLayerRect,
   getActiveMarginInsetsPct,
 } from "@/lib/layer-utils";
@@ -523,14 +526,12 @@ export function MapPreview({
     let top = (frontInsetY + (eff.yPct / 100) * (1 - 2 * frontInsetY)) * 100;
     let width = (eff.wPct / 100) * (1 - 2 * frontInsetX) * 100;
     let height = (eff.hPct / 100) * (1 - 2 * frontInsetY) * 100;
-    // Bleed/wrap extension for front-relative full-bleed media: any layer
+    // Bleed/wrap extension for front-relative full-bleed layers: any layer
     // touching a front edge auto-extends out into the wrap band so the
     // canvas sides never look empty regardless of which size is selected.
     const BLEED_EPS = 0.5;
-    const bleedEligible =
-      wrapCm > 0 &&
-      !layersIncludeWrap &&
-      (l.type === "map" || l.type === "image" || l.type === "photo" || l.type === "aiPhoto");
+    const bleedEligible = wrapCm > 0 && !layersIncludeWrap && layerFillsWrap(l);
+    const own = { left, top, width, height };
     if (bleedEligible) {
       const extX = frontInsetX * 100;
       const extY = frontInsetY * 100;
@@ -549,7 +550,12 @@ export function MapPreview({
         height += extY;
       }
     }
-    return { left, top, width, height };
+    // Framsidans del av den förlängda rutan: där placeras motivet (samma som frontRect i tryckfilen).
+    const front: LayerFront | undefined =
+      bleedEligible && (width !== own.width || height !== own.height)
+        ? { x: (own.left - left) / width, y: (own.top - top) / height, w: own.width / width, h: own.height / height }
+        : undefined;
+    return { left, top, width, height, front };
   };
 
   // Pointer-drag handler attached to the wrapper div of any draggable layer.
@@ -1274,7 +1280,7 @@ export function MapPreview({
           if (l.type === "backdrop") {
             return (
               <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
-                <BackdropLayerView layer={l} canvasShortPx={frontShortPx} physShortMm={Math.min(frontW, frontH) * 10} />
+                <BackdropLayerView layer={l} canvasShortPx={frontShortPx} physShortMm={Math.min(frontW, frontH) * 10} front={rect.front} />
               </div>
             );
           }
@@ -1338,6 +1344,14 @@ export function MapPreview({
             );
           }
 
+          if (l.type === "place") {
+            return (
+              <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
+                <PlaceLayerView layer={l} lang={speciesLangFor(i18n.language)} canvasShortPx={frontShortPx} front={rect.front} />
+              </div>
+            );
+          }
+
           if (l.type === "birds") {
             return (
               <div key={l.id} style={{ ...wrapStyle, pointerEvents: "none" }}>
@@ -1356,6 +1370,7 @@ export function MapPreview({
                   list={src.list}
                   lang={kidsLangOf(l.defaults, i18n.language)}
                   physShortMm={Math.min(frontW, frontH) * 10}
+                  front={rect.front}
                 />
               </div>
             );

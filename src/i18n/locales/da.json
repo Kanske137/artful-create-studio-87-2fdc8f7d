@@ -71,7 +71,8 @@
     "anatomy": "Anatomi",
     "hands": "Hænder",
     "eyes": "Øjne",
-    "pulse": "Puls"
+    "pulse": "Puls",
+    "place": "Sted"
   },
   "format": {
     "backgroundColor": "Baggrundsfarve",
@@ -544,7 +545,8 @@
     "landskap": "Landskab",
     "catch": "Fangst",
     "birds": "Fugle",
-    "anatomy": "Anatomi"
+    "anatomy": "Anatomi",
+    "place": "Sted"
   },
   "editRestore": {
     "frameAdded": "Rammen er valgt. Skift ramme, hvis du vil, og tryk Opdater.",
@@ -878,5 +880,14 @@
     "remove": "Fjern person {{n}}",
     "bpmTitle": "Puls",
     "bpmHint": "Slag pr. minut, for eksempel fra scanningen eller pulsuret."
+  },
+  "place": {
+    "title": "Vælg sted",
+    "ownTitle": "Din egen begivenhed på tidslinjen",
+    "ownHint": "Et årstal og en kort linje, for eksempel da I flyttede hertil. Lad begge felter stå tomme, hvis du ikke vil have den med.",
+    "ownYear": "År",
+    "ownText": "Begivenhed",
+    "dateTitle": "Dato i poststemplet",
+    "dateHint": "For eksempel indflytningsdagen, 14.6.27."
   }
 }

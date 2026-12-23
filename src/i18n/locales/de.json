@@ -71,7 +71,8 @@
     "anatomy": "Anatomie",
     "hands": "Hände",
     "eyes": "Augen",
-    "pulse": "Puls"
+    "pulse": "Puls",
+    "place": "Ort"
   },
   "format": {
     "backgroundColor": "Hintergrundfarbe",
@@ -544,7 +545,8 @@
     "landskap": "Provinz",
     "catch": "Fang",
     "birds": "Vögel",
-    "anatomy": "Anatomie"
+    "anatomy": "Anatomie",
+    "place": "Ort"
   },
   "editRestore": {
     "frameAdded": "Der Rahmen ist ausgewählt. Wähle bei Bedarf einen anderen und tippe auf Aktualisieren.",
@@ -878,5 +880,14 @@
     "remove": "Person {{n}} entfernen",
     "bpmTitle": "Puls",
     "bpmHint": "Schläge pro Minute, zum Beispiel vom Ultraschall oder von deiner Pulsuhr."
+  },
+  "place": {
+    "title": "Wähle einen Ort",
+    "ownTitle": "Dein eigenes Ereignis auf der Zeitleiste",
+    "ownHint": "Eine Jahreszahl und eine kurze Zeile, zum Beispiel wann ihr hierher gezogen seid. Lass beide Felder leer, wenn du keins möchtest.",
+    "ownYear": "Jahr",
+    "ownText": "Ereignis",
+    "dateTitle": "Datum im Poststempel",
+    "dateHint": "Zum Beispiel der Einzugstag, 14.6.27."
   }
 }

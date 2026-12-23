@@ -98,7 +98,7 @@ export function OrderBlockNotice() {
                       onClick={() => goTo(x)}
                       className="rounded-full border border-amber-300 bg-white px-2.5 py-0.5 text-xs font-medium text-amber-950 hover:bg-amber-100"
                     >
-                      {x.label}
+                      {x.labelKey ? t(x.labelKey) : x.label}
                     </button>
                   </li>
                 ))}

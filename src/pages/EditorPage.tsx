@@ -59,6 +59,9 @@ import { moleculeDefaultsWithChoice, moleculeTextFor } from "@/lib/molecules/app
 import { birdsState, catchFieldsUsed, catchState, flowersPeople, shownSpecies } from "@/lib/nature/apply";
 import { anatomyState, anatomySummary, hasAnatomyFields } from "@/lib/anatomy/apply";
 import { motifFromParam } from "@/lib/anatomy/labels";
+import { hasPlaceFields, placeState, placeSummary } from "@/lib/places/apply";
+import { placeFromParam } from "@/lib/places/places";
+import { orderBlockHintKey } from "@/lib/order-block";
 import { formatDate, formatLength, formatWeight, fishName, isCatchFish } from "@/lib/nature/catch";
 import { shownCatches } from "@/lib/nature/render-catch";
 import { birdName, isGardenBird } from "@/lib/nature/garden-birds";
@@ -374,29 +377,7 @@ export default function EditorPage() {
   const blockReason = isFreeform ? null : orderBlockReason();
   const canAddToCart = (!isFreeform || hasDesignContent()) && blockReason === null;
   const blockHint = blockReason
-    ? t(
-        blockReason === "generation"
-          ? "cartAdd.blockedGeneration"
-          : blockReason === "demo"
-            ? "cartAdd.blockedDemo"
-            : blockReason === "photo"
-            ? "cartAdd.blockedPhoto"
-            : blockReason === "photoMulti"
-              ? "cartAdd.blockedPhotoMulti"
-              : blockReason === "race"
-                ? "cartAdd.blockedRace"
-                : blockReason === "raceExample"
-                  ? "cartAdd.blockedRaceExample"
-                  : blockReason === "song"
-                    ? "cartAdd.blockedSong"
-                    : blockReason === "songLyrics"
-                      ? "cartAdd.blockedSongLyrics"
-                      : blockReason === "songTexts"
-                        ? "cartAdd.blockedSongTexts"
-                        : blockReason === "songLyricsReview"
-                          ? "cartAdd.blockedSongLyricsReview"
-                          : "cartAdd.blockedCustomize",
-      )
+    ? t(orderBlockHintKey(blockReason))
     : isFreeform && !hasDesignContent()
       ? t("cartAdd.freeformEmpty")
       : undefined;
@@ -604,6 +585,25 @@ export default function EditorPage() {
     motivDone.current = true;
     st.setAnatomy(anatomyLayers.map((l) => l.id), { motif, noMotif: false });
   }, [config, editId, motivParam, raceTemplate]);
+
+  // Platser: djuplänk ?plats=orebro-slott (eller svampen) väljer landmärket
+  // när produkten har det.
+  const platsParam = params.get("plats");
+  const platsDone = useRef(false);
+  useEffect(() => {
+    if (platsDone.current || editId || !config || !platsParam) return;
+    const place = placeFromParam(platsParam);
+    if (!place) {
+      platsDone.current = true;
+      return;
+    }
+    const st = useEditorStore.getState();
+    const placeLayers = st.templateLayers().filter((l) => l.type === "place" && l.defaults.customerChoices !== false);
+    // Mallen är inte inläst än: försök igen när den finns.
+    if (!placeLayers.length) return;
+    platsDone.current = true;
+    st.setPlace(placeLayers.map((l) => l.id), { place });
+  }, [config, editId, platsParam, raceTemplate]);
 
   // Låttavla: produktsidan bestämmer startläget (Låttext-tavla → låttext,
   // Vår låt → ljudvåg). Kunden kan sedan växla fritt i editorn.
@@ -884,6 +884,12 @@ export default function EditorPage() {
     if (anatomyInfo && hasAnatomyFields(anatomyInfo.layer.defaults)) {
       const summary = anatomySummary(anatomyInfo.merged, anatomyLang);
       if (summary) properties[t("cartProps.anatomy")] = summary;
+    }
+
+    // Platser: landmärket och kundens egen händelse.
+    const placeInfo = placeState(catchLayersAll, layerValues);
+    if (placeInfo && hasPlaceFields(placeInfo.layer.defaults)) {
+      properties[t("cartProps.place")] = placeSummary(placeInfo.merged, anatomyLang, orientation !== "landscape");
     }
 
     track("add_to_cart", {

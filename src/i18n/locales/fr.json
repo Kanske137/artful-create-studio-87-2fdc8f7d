@@ -71,7 +71,8 @@
     "anatomy": "Anatomie",
     "hands": "Mains",
     "eyes": "Yeux",
-    "pulse": "Pouls"
+    "pulse": "Pouls",
+    "place": "Lieu"
   },
   "format": {
     "backgroundColor": "Couleur de fond",
@@ -544,7 +545,8 @@
     "landskap": "Province",
     "catch": "Prise",
     "birds": "Oiseaux",
-    "anatomy": "Anatomie"
+    "anatomy": "Anatomie",
+    "place": "Lieu"
   },
   "editRestore": {
     "frameAdded": "Le cadre est sélectionné. Choisissez-en un autre si vous le souhaitez, puis appuyez sur Mettre à jour.",
@@ -878,5 +880,14 @@
     "remove": "Retirer la personne {{n}}",
     "bpmTitle": "Pouls",
     "bpmHint": "Battements par minute, par exemple d'après l'échographie ou votre montre cardio."
+  },
+  "place": {
+    "title": "Choisissez un lieu",
+    "ownTitle": "Votre événement sur la frise",
+    "ownHint": "Une année et une courte ligne, par exemple votre arrivée ici. Laissez les deux champs vides pour ne rien ajouter.",
+    "ownYear": "Année",
+    "ownText": "Événement",
+    "dateTitle": "Date du cachet postal",
+    "dateHint": "Par exemple le jour de votre emménagement, 14.6.27."
   }
 }

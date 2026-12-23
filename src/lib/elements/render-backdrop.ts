@@ -37,7 +37,7 @@ function defaultMakeCanvas(w: number, h: number): HTMLCanvasElement | OffscreenC
   return c;
 }
 
-function drawPaper(ctx: CanvasRenderingContext2D, rect: Rect, d: BackdropDefaults, pxPerMm: number, make: MakeCanvas): void {
+function drawPaper(ctx: CanvasRenderingContext2D, rect: Rect, d: BackdropDefaults, pxPerMm: number, make: MakeCanvas, front: Rect): void {
   // Korn: en liten brusplatta som upprepas, skalad så att kornet är ~0,25 mm.
   const tile = 192;
   const c = make(tile, tile) as HTMLCanvasElement;
@@ -60,9 +60,10 @@ function drawPaper(ctx: CanvasRenderingContext2D, rect: Rect, d: BackdropDefault
     }
   }
   // Vinjett: kanterna en aning mörkare, som gammalt papper.
-  const cx = rect.x + rect.w / 2;
-  const cy = rect.y + rect.h / 2;
-  const r = Math.hypot(rect.w, rect.h) / 2;
+  // Räknas från framsidan, så att canvasens vikta kant får samma ton som hörnen.
+  const cx = front.x + front.w / 2;
+  const cy = front.y + front.h / 2;
+  const r = Math.hypot(front.w, front.h) / 2;
   const v = ctx.createRadialGradient(cx, cy, r * 0.55, cx, cy, r);
   v.addColorStop(0, rgba(d.color, 0));
   v.addColorStop(1, rgba(d.color, d.opacity * 0.18));
@@ -149,7 +150,11 @@ function drawOrbits(ctx: CanvasRenderingContext2D, rect: Rect, d: BackdropDefaul
   ctx.restore();
 }
 
-/** Rita bakgrundsdekoren i `rect`. `physShortMm` = tavlans kortsida i mm. */
+/**
+ * Rita bakgrundsdekoren i `rect`. `physShortMm` = tavlans kortsida i mm.
+ * `front` = tavlans framsida när `rect` är förlängd ut i canvasens kant
+ * (bara papperet förlängs, se layerFillsWrap i layer-utils.ts).
+ */
 export function drawBackdrop(
   ctx: CanvasRenderingContext2D,
   rect: Rect,
@@ -157,9 +162,10 @@ export function drawBackdrop(
   canvasShortPx: number,
   physShortMm = 300,
   makeCanvas: MakeCanvas = defaultMakeCanvas,
+  front: Rect = rect,
 ): void {
   const pxPerMm = canvasShortPx / Math.max(1, physShortMm);
-  if (d.kind === "paper") drawPaper(ctx, rect, d, pxPerMm, makeCanvas);
+  if (d.kind === "paper") drawPaper(ctx, rect, d, pxPerMm, makeCanvas, front);
   else if (d.kind === "grid") drawGrid(ctx, rect, d, pxPerMm);
   else if (d.kind === "frame") drawFrame(ctx, rect, d, pxPerMm);
   else drawOrbits(ctx, rect, d, pxPerMm);

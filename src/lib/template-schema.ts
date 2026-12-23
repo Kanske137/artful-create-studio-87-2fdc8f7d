@@ -6,6 +6,7 @@
 // pipeline can convert them via PX_PER_CM.
 import { z } from "zod";
 import { KIDS_ANIMAL_IDS, KIDS_DESIGN_IDS, KIDS_PALETTE_IDS, KIDS_PATTERN_IDS } from "./kids/ids";
+import { PLACE_IDS } from "./places/ids";
 
 // ---------- shared ----------
 export const orientationSchema = z.enum(["portrait", "landscape"]);
@@ -374,6 +375,13 @@ export const textDefaultsSchema = z.object({
    *  (Cor, Cerebrum …), [[latinview]], [[motif]] och [[view]] på kundens språk
    *  och [[bpm]] (pulsen). Lagret ska vara innehållslåst. */
   anatomyText: z.boolean().optional(),
+  /** Platser: texten är ett mönster som fylls från platslagret — [[name]]
+   *  (Svampen, Örebro slott …), [[type]], [[city]], [[coords]] och [[years]].
+   *  Lagret ska vara innehållslåst. */
+  placeText: z.boolean().optional(),
+  /** Personligt exempel ("Familjen Lindgren"): får aldrig tryckas orört. Kunden
+   *  skriver egen text eller döljer raden innan beställning (places/examples.ts). */
+  exampleText: z.boolean().optional(),
   /** Lodrät placering i lagret. Utelämnad ⇒ mitten (tidigare beteende).
    *  "top" behövs för rubriker vars radantal varierar (ett eller två rader). */
   valign: z.enum(["top", "middle", "bottom"]).optional(),
@@ -1059,6 +1067,47 @@ export const anatomyDefaultsSchema = z.object({
 });
 export type AnatomyDefaults = z.infer<typeof anatomyDefaultsSchema>;
 
+/** Platser: ett landmärke ritat i kod från en uppmätt modell (src/lib/places).
+ *  kind bestämmer upplägget och look utseendet; kunden väljer landmärke i
+ *  panelen "Plats". */
+export const placeDefaultsSchema = z.object({
+  /** scene: landmärket i sin omgivning. cover: tidskriftsomslag med rubriker.
+   *  plan: ritning med mått. facts: faktaplansch med noter, nyckeltal och
+   *  tidslinje. card: vykort med hälsning, frimärke och stämpel. */
+  kind: z.enum(["scene", "cover", "plan", "facts", "card"]).default("scene"),
+  place: z.enum(PLACE_IDS).default("svampen"),
+  /** Landmärkena kunden får välja mellan (tom ⇒ bara stilens eget). */
+  places: z.array(z.enum(PLACE_IDS)).max(12).default([]),
+  look: z.enum(["line", "wash", "night", "retro"]).default("line"),
+  /** Ytan för motivet, som andelar av lagrets höjd. */
+  top: z.number().min(0).max(1).default(0.05),
+  bottom: z.number().min(0).max(1).default(0.78),
+  sky: z.boolean().default(true),
+  ground: z.boolean().default(true),
+  /** Marken och vattnet tonar ut i papperet i stället för att fylla ner till kanten. */
+  fade: z.boolean().default(false),
+  /** Textfältet under scenen: börjar på den här andelen av höjden, i färgen ink. */
+  band: z.number().min(0.3).max(1).optional(),
+  /** Kundens egen händelse på tidslinjen. Utelämnad ⇒ exemplet på kundens språk. */
+  ownYear: z.string().max(12).optional(),
+  ownText: z.string().max(80).optional(),
+  /** Datumet i vykortets stämpel. */
+  date: z.string().max(12).optional(),
+  paper: hexColorSchema.default("#F7F3EC"),
+  ink: hexColorSchema.default("#2B2723"),
+  soft: hexColorSchema.default("#6A5A4A"),
+  accent: hexColorSchema.default("#C4553B"),
+  headFont: z.string().min(1).default("Playfair Display"),
+  headWeight: z.number().int().min(100).max(900).default(700),
+  headItalic: z.boolean().default(false),
+  bodyFont: z.string().min(1).default("Montserrat"),
+  monoFont: z.string().min(1).default("JetBrains Mono"),
+  scriptFont: z.string().min(1).default("Pacifico"),
+  blockFont: z.string().min(1).default("Anton"),
+  customerChoices: z.boolean().default(true),
+});
+export type PlaceDefaults = z.infer<typeof placeDefaultsSchema>;
+
 // ---------- flödesgrupper (valfria fält utan hål) ----------
 // En lodrät stapel av lager inom ett område. Dolda (eller borttagna) lager
 // hoppas över och lagren under flyttar upp; `grow`-lager (t.ex. kartan) tar
@@ -1202,6 +1251,11 @@ export const anatomyLayerSchema = layerBase.extend({
   defaults: anatomyDefaultsSchema,
 });
 
+export const placeLayerSchema = layerBase.extend({
+  type: z.literal("place"),
+  defaults: placeDefaultsSchema,
+});
+
 export const layerSchema = z.discriminatedUnion("type", [
   mapLayerSchema,
   imageLayerSchema,
@@ -1227,6 +1281,7 @@ export const layerSchema = z.discriminatedUnion("type", [
   catchLayerSchema,
   birdsLayerSchema,
   anatomyLayerSchema,
+  placeLayerSchema,
 ]);
 export type TemplateLayer = z.infer<typeof layerSchema>;
 export type LayerType = TemplateLayer["type"];

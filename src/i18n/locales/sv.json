@@ -71,7 +71,8 @@
     "anatomy": "Anatomi",
     "hands": "Händer",
     "eyes": "Ögon",
-    "pulse": "Puls"
+    "pulse": "Puls",
+    "place": "Plats"
   },
   "format": {
     "backgroundColor": "Bakgrundsfärg",
@@ -544,7 +545,8 @@
     "landskap": "Landskap",
     "catch": "Fångst",
     "birds": "Fåglar",
-    "anatomy": "Anatomi"
+    "anatomy": "Anatomi",
+    "place": "Plats"
   },
   "editRestore": {
     "frameAdded": "Ramen är vald. Byt ram om du vill och tryck Uppdatera.",
@@ -878,5 +880,14 @@
     "remove": "Ta bort person {{n}}",
     "bpmTitle": "Puls",
     "bpmHint": "Slag per minut, till exempel från ultraljudet eller pulsklockan."
+  },
+  "place": {
+    "title": "Välj plats",
+    "ownTitle": "Din egen händelse på tidslinjen",
+    "ownHint": "Ett årtal och en kort rad, till exempel när ni flyttade hit. Lämna båda fälten tomma om du inte vill ha med någon.",
+    "ownYear": "År",
+    "ownText": "Händelse",
+    "dateTitle": "Datum i poststämpeln",
+    "dateHint": "Till exempel inflyttningsdagen, 14.6.27."
   }
 }

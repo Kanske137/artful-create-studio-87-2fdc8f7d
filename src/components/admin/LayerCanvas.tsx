@@ -18,6 +18,7 @@ import { FlowersLayerView } from "@/components/editor/layers/FlowersLayerView";
 import { CatchLayerView } from "@/components/editor/layers/CatchLayerView";
 import { BirdsLayerView } from "@/components/editor/layers/BirdsLayerView";
 import { AnatomyLayerView } from "@/components/editor/layers/AnatomyLayerView";
+import { PlaceLayerView } from "@/components/editor/layers/PlaceLayerView";
 import { kidsSourceTexts } from "@/lib/kids/render-kids";
 import { elementsSourceText } from "@/lib/elements/render-elements";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -216,6 +217,8 @@ export default function LayerCanvas({
         return <BirdsLayerView layer={layer} lang="sv" canvasShortPx={Math.min(size.w, size.h)} />;
       case "anatomy":
         return <AnatomyLayerView layer={layer} lang="sv" canvasShortPx={Math.min(size.w, size.h)} />;
+      case "place":
+        return <PlaceLayerView layer={layer} lang="sv" canvasShortPx={Math.min(size.w, size.h)} />;
       case "elements":
         return (
           <ElementsLayerView

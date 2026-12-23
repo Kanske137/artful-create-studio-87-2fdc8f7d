@@ -5,6 +5,7 @@ import { getEffectiveSizes } from "@/lib/product-config";
 import type { DesignSource } from "@/lib/print-pipeline";
 import type { BirdEntry, CatchEntry, FlowerPerson, ProductOptions, Template, TemplateLayer } from "@/lib/template-schema";
 import type { AnatomyChoice } from "@/lib/anatomy/apply";
+import type { PlaceChoice } from "@/lib/places/apply";
 import { getActiveLayoutBlock, getAllLayouts } from "@/lib/template-schema";
 import { applyFlowLayout } from "@/lib/flow-layout";
 import type { Bounds } from "@/lib/race/types";
@@ -39,6 +40,7 @@ import {
 } from "@/lib/face-swap-cache";
 import { track } from "@/lib/analytics";
 import type { OrderBlockDetails, OrderBlockTarget } from "@/lib/order-block";
+import { untouchedExamples } from "@/lib/places/examples";
 
 /** Namn på lager som kunden lägger till själv (fri mall), på kundens språk. */
 const FREEFORM_LAYER_NAME_KEY: Record<string, string> = {
@@ -206,6 +208,12 @@ export interface AnatomyLayerValue {
   choice: AnatomyChoice;
 }
 
+/** Platser: kundens val (landmärke, egen händelse, datum i stämpeln). */
+export interface PlaceLayerValue {
+  kind: "place";
+  choice: PlaceChoice;
+}
+
 export interface MoleculeLayerValue {
   kind: "molecule";
   molecule?: string;
@@ -225,7 +233,8 @@ export type LayerValue =
   | FlowersLayerValue
   | CatchLayerValue
   | BirdsLayerValue
-  | AnatomyLayerValue;
+  | AnatomyLayerValue
+  | PlaceLayerValue;
 
 /** Per-aiPhoto-layer customer state. The customer's selfie/pet photo lives
  *  here keyed by layer id, so multiple aiPhoto layers in one template are
@@ -456,6 +465,8 @@ export interface EditorState {
   setBirds: (ids: string[], birds: BirdEntry[]) => void;
   /** Anatomi: kundens val på alla anatomilager i stilen (slås ihop med tidigare val). */
   setAnatomy: (ids: string[], choice: AnatomyChoice) => void;
+  /** Platser: kundens val på alla platslager i stilen (slås ihop med tidigare val). */
+  setPlace: (ids: string[], choice: PlaceChoice) => void;
 
   // ---------- map icons (customer-placeable) ----------
   /** Transient: when set, clicking on a map layer drops this icon at the
@@ -507,6 +518,7 @@ export interface EditorState {
    *     admin-referensen med modellens ansikte)
    *   - "photo"/"photoMulti": foto-lager saknar kunduppladdning (skulle
    *     trycka placeholder-exempelbilden)
+   *   - "exampleTexts": en personlig exempelrad (exampleText) är orörd
    *   - "customize": mall utan bildlager (t.ex. karttavla) där kunden inte
    *     ändrat någon parameter alls från default
    *  Freeform-mallar hanteras separat via hasDesignContent(). */
@@ -522,6 +534,7 @@ export interface EditorState {
     | "songLyrics"
     | "songTexts"
     | "songLyricsReview"
+    | "exampleTexts"
     | "birth"
     | "birthFit"
     | null;
@@ -1329,6 +1342,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         if (newLayer?.type === "anatomy") layerValues[newId] = oldVal;
         continue;
       }
+      if (oldVal.kind === "place") {
+        // Platser: landmärket, händelsen och datumet följer med till nästa stil.
+        if (newLayer?.type === "place") layerValues[newId] = oldVal;
+        continue;
+      }
       if (oldVal.kind === "species") {
         // Faktaplansch: vald art följer med (stilar som bara tar växter visar
         // sin egen art tills kunden väljer en växt).
@@ -1953,6 +1971,16 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
     set({ layerValues: next });
   },
+  setPlace: (ids, choice) => {
+    const state = get();
+    const next = { ...state.layerValues };
+    for (const id of ids) {
+      const prev = next[id];
+      const base = prev && prev.kind === "place" ? prev.choice : {};
+      next[id] = { kind: "place", choice: { ...base, ...choice } };
+    }
+    set({ layerValues: next });
+  },
   setBirds: (ids, birds) => {
     const state = get();
     const next = { ...state.layerValues };
@@ -2293,6 +2321,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       }
     }
 
+    // Personliga exempelrader ("Familjen Lindgren") trycks aldrig orörda.
+    if (untouchedExamples(layers, state.layerValues, state.orientation !== "landscape").length) return "exampleTexts";
+
     // 3) Mallar utan bildlager (karttavlor m.fl.): kräv att kunden ändrat
     //    NÅGON parameter från default innan beställning.
     const hasImageLayers = layers.some((l) => l.type === "photo" || l.type === "aiPhoto");
@@ -2372,6 +2403,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
           })
           .map((l) => target(l, "text"));
         return { reason, section: "text", targets };
+      }
+      case "exampleTexts": {
+        const targets = untouchedExamples(layers, state.layerValues, state.orientation !== "landscape");
+        return { reason, section: targets[0]?.section ?? "text", targets };
       }
       case "demo": {
         const targets = layers

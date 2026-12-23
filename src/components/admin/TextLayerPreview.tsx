@@ -19,10 +19,15 @@ import { shownCatches } from "@/lib/nature/render-catch";
 import { birdsTextFor } from "@/lib/nature/garden-birds";
 import { anatomyTextFor } from "@/lib/anatomy/labels";
 import { shownMotif } from "@/lib/anatomy/render-anatomy";
+import { placeTextFor } from "@/lib/places/places";
+import { shownPlace } from "@/lib/places/render-place";
 import { shownBirds } from "@/lib/nature/render-birds";
 import { resolveSpecies, speciesLangFor } from "@/lib/nature/species";
 
 type TextLayer = Extract<TemplateLayer, { type: "text" }>;
+
+/** Kortsidan som förhandsvisningens text sätts på innan den skalas till rutan. */
+const PREVIEW_SHORT_PX = 900;
 
 interface Props {
   /** Full text layer (preferred) — gives us linkedTokens/decoration/etc. */
@@ -83,6 +88,8 @@ export default function TextLayerPreview({
   const birdsLayer = raw.birdsText ? allLayers?.find((l) => l.type === "birds") : undefined;
   // Anatomi: visa mallens motiv i stället för [[latin]] ….
   const anatomyLayer = raw.anatomyText ? allLayers?.find((l) => l.type === "anatomy") : undefined;
+  // Platser: visa mallens landmärke i stället för [[name]] ….
+  const placeLayer = raw.placeText ? allLayers?.find((l) => l.type === "place") : undefined;
   const d =
     molecule && molecule.type === "molecule"
       ? { ...raw, text: moleculeTextFor(raw.text, molecule.defaults, moleculeLangFor(i18n.language)) }
@@ -96,7 +103,9 @@ export default function TextLayerPreview({
               ? { ...raw, text: birdsTextFor(raw.text, shownBirds(birdsLayer.defaults), speciesLangFor(i18n.language)) }
               : anatomyLayer && anatomyLayer.type === "anatomy"
                 ? { ...raw, text: anatomyTextFor(raw.text, shownMotif(anatomyLayer.defaults), anatomyLayer.defaults.bpm, speciesLangFor(i18n.language)) }
-                : raw;
+                : placeLayer && placeLayer.type === "place"
+                  ? { ...raw, text: placeTextFor(raw.text, shownPlace(placeLayer.defaults), speciesLangFor(i18n.language)) }
+                  : raw;
   const w = width ?? height;
   const shortPx = canvasShortPx && canvasShortPx > 0 ? canvasShortPx : Math.min(w, height) * 3;
   const place = pickPlaceFromMap(allLayers, d.linkedMapLayerId) ?? FALLBACK_PLACE;
@@ -116,16 +125,25 @@ export default function TextLayerPreview({
     defaults: d,
   } as TextLayer);
 
+  // Texten sätts på en tavla i full storlek och skalas ner. I en miniatyr på
+  // 90 px skulle minsta teckenstorleken (4 px) annars göra småtexten för stor,
+  // och raderna skulle klippas.
+  const k = Math.min(1, shortPx / PREVIEW_SHORT_PX);
+  const box = { w: w / k, h: height / k };
+
   return (
-    <div className="relative w-full h-full overflow-hidden">
-      <TextLayerView
-        layer={synthetic}
-        effectiveText={effectiveText}
-        effectiveFont={d.font}
-        effectiveSpans={effectiveSpans}
-        canvasShortPx={shortPx}
-        layerHeightPx={height}
-      />
+    <div className="relative w-full h-full">
+      <div style={{ position: "absolute", left: 0, top: 0, width: box.w, height: box.h, transform: `scale(${k})`, transformOrigin: "0 0" }}>
+        <TextLayerView
+          layer={synthetic}
+          effectiveText={effectiveText}
+          effectiveFont={d.font}
+          effectiveSpans={effectiveSpans}
+          canvasShortPx={shortPx / k}
+          layerHeightPx={box.h}
+          boxPx={box}
+        />
+      </div>
     </div>
   );
 }

@@ -2,6 +2,18 @@
 // lagrets storlek och skärmens pixeltäthet och ritar om när beroendena ändras.
 import { useEffect, useRef } from "react";
 
+/** Framsidans del av lagrets ruta (andelar 0–1) när rutan är förlängd ut i canvasens vikta kant. */
+export interface LayerFront {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Framsidan i ritytans px. */
+export const frontRectOf = (front: LayerFront | undefined, w: number, h: number) =>
+  front ? { x: front.x * w, y: front.y * h, w: front.w * w, h: front.h * h } : { x: 0, y: 0, w, h };
+
 export function useLayerCanvas(
   draw: (ctx: CanvasRenderingContext2D, w: number, h: number, scale: number) => void | Promise<void>,
   deps: unknown[],
