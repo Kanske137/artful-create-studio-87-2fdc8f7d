@@ -1,0 +1,10 @@
+import numpy as np
+from takprofil import A, B
+def tang(c, px, ax):
+    v = c.ray(np.array([px]))[0]; h = np.hypot(v[0], v[1]); dx, dy = ax[0]-c.C[0], ax[1]-c.C[1]; t = (dx*v[0]+dy*v[1])/h**2; return abs(dx*v[1]-dy*v[0])/h, c.C[2]+v[2]*t
+a1, a2 = (-0.12, 3.87), (54.85, 3.85); w1 = lambda x,y: (200+x/2, 30+y/2); w2 = lambda x,y: (1290+x/1.9, 160+y/1.9); n1 = lambda x,y: (440+x/1.9, 20+y/1.9); n2 = lambda x,y: (1400+(x-1072)/1.9, 270+y/1.9)
+for nm, c, q, ax in [('NV takfot vä W', A, w1(31,880), a1), ('NV takfot hö W', A, w1(1018,968), a1), ('NV mur överst vä W', A, w1(60,925), a1), ('NV takfot vä N', B, n1(39,895), a1), ('NV trumma botten vä W', A, w1(204,770), a1), ('NV trumma takfot vä W', A, w1(190,722), a1), ('NV trumma undre list vä W', A, w1(190,738), a1), ('NV kupol start vä W', A, w1(213,672), a1),
+      ('NV trumma botten vä N', B, n1(207,775), a1), ('NV kon hatt fot vä W', A, w1(533,385), a1), ('NV kon hatt fot hö W', A, w1(590,390), a1), ('NV krage vä W', A, w1(551,300), a1), ('NV krage hö W', A, w1(575,300), a1),
+      ('SV takfot hö W', A, w2(693,826), a2), ('SV övre mur hö W', A, w2(680,850), a2), ('SV konsol hö W', A, w2(677,945), a2), ('SV under konsol hö W', A, w2(664,1010), a2), ('SV trumma fot hö W', A, w2(590,765), a2), ('SV trumma takfot hö W', A, w2(599,707), a2), ('SV kupol start hö W', A, w2(583,685), a2), ('SV takfot hö N', B, n2(1677,780), a2), ('SV trumma takfot hö N', B, n2(1588,677), a2),
+      ('SV lanternin fot vä W', A, w2(248,497), a2), ('SV lanternin fot hö W', A, w2(420,500), a2), ('SV lanternin takfot vä W', A, w2(241,437), a2), ('SV lanternin takfot hö W', A, w2(424,430), a2), ('SV lanternin vägg vä W', A, w2(253,470), a2), ('SV lanternin vägg hö W', A, w2(413,465), a2), ('SV hals vä W', A, w2(310,318), a2), ('SV hals hö W', A, w2(356,318), a2), ('SV hatt vä W', A, w2(307,291), a2), ('SV hatt hö W', A, w2(362,291), a2), ('SV hatt topp vä W', A, w2(327,232), a2), ('SV hatt topp hö W', A, w2(341,232), a2)]:
+    print('%-28s r %.2f z %.2f' % (nm, *tang(c, q, ax)))

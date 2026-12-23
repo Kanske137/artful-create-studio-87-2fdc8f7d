@@ -16,4 +16,9 @@ Gång:
 
 Resultat (meter): skaftets radie 5,29, konens lutning dr/dz 1,499 (33,7 grader från horisontalen),
 avrundningens mitt 34,25 och bredd 1,04, kantbandet 46,07-47,06, 32 ytor, antennens topp cirka 76,5.
-Paviljongens nedre del syns inte på något foto; den ritas bara när den syns från kameraplatsen.
+Från marken nära tornet döljs paviljongen av kantbandet, precis som på fotona.
+
+Taket och paviljongen (23 dec): pavfit.py till pavfit3.py passar kameran i Svampen1.JPG mot
+kantbandets 13 synliga hörn och läser av yttertaket (r 23 till 11 m), springan, innertaket och
+paviljongen med 20 fönster. Paviljongens topp hamnar på 57 m; officiell höjd är 58 m.
+På fotot sitter paviljongen ungefär en halv meter vid sidan av hattens mitt; ritningen har den i mitten.
