@@ -2,6 +2,7 @@
 // byggnaderna (byggnader får fritt avbildas, 2 kap. 24 § URL).
 // Alla mått i meter, origo på marken mitt under byggnaden.
 import { type Pen, type P, V, winShape } from "./kit";
+import { drawSlott } from "./slott";
 
 /** Vattentornet Svampen (1958, Sune Lindström och Poul Kyhl vid VBB).
  *
@@ -19,7 +20,7 @@ import { type Pen, type P, V, winShape } from "./kit";
  *   ut till kanten, och kantbandet är en 32-hörning.
  * Ovanpå hatten: en smal paviljong med fönsterband och kupol, cirka 58 m, och
  * antennmasten. Från marken nära tornet döljs paviljongen av hattens kant, precis
- * som på fotona; den syns först på några hundra meters avstånd. */
+ * som på fotona; den syns först på knappt tvåhundra meters avstånd. */
 export const SVAMPEN = {
   R: 23.0, // hattens radie till hörnen (diameter 46 m)
   RS: 5.29, // skaftets radie till räfflornas kanter
@@ -30,11 +31,29 @@ export const SVAMPEN = {
   Z2: 47.06, // kantbandets överkant
   N: 32, // ytor runt om (16 veck)
   PHASE: 10.13, // hörnens vinkel i grader
-  PAV_R: 2.6, // paviljongen mitt på taket; syns bara på längre håll och dess nedre del är dold på alla foton
-  ROOF: 55.6, // trummans underkant
-  DRUM: 56.9, // trummans överkant, fönsterbandet
-  DRUM_R: 2.3,
-  TOP: 58, // högsta punkt utan antenn
+  /** Taket och paviljongen, [radie, höjd]: avlästa i teleobjektivfotot från 2014
+   *  (Svampen1.JPG), där kameran passades mot kantbandets 13 synliga hörn. Höjderna
+   *  ändras under 5 cm om kamerans höjd antas 6 m högre eller lägre. */
+  ROOF: [
+    [23.0, 47.06],
+    [11.0, 50.8],
+    [11.0, 51.2],
+    [9.0, 52.15],
+    [7.2, 52.9],
+    [5.6, 53.65],
+    [4.4, 54.2],
+    [3.5, 54.65],
+    [2.9, 55.0],
+    [2.5, 55.4],
+    [2.2, 55.85],
+    [2.05, 56.25],
+    [1.95, 56.5],
+    [1.85, 56.75],
+    [1.6, 56.9],
+    [0.5, 57.05],
+  ] as [number, number][],
+  WIN: [55.8, 56.35], // fönsterbandet runt paviljongen, 20 fönster
+  TOP: 57.05, // högsta punkt utan antenn (officiellt 58 m)
   MAST: 76.5, // antennens topp
 };
 
@@ -172,38 +191,33 @@ export function drawSvampen(p: Pen, cx = 0, view: Partial<PlaceView> = {}) {
     [S.MAST - 2.2, 1.1],
   ] as const)
     p.line([cam.pt([0, -w, z]), cam.pt([0, w, z])], { lw: 0.8, alpha: night ? 0.55 : 0.85, color: mc });
-  const pav = [
-    [S.PAV_R, S.Z2],
-    [S.PAV_R, S.ROOF],
-    [S.DRUM_R, S.ROOF],
-    [S.DRUM_R, S.DRUM],
-    [1.2, S.TOP],
-  ];
+  const pav = S.ROOF;
+  const seg = (z: number) => {
+    let i = 1;
+    while (i < pav.length - 1 && z > pav[i][1]) i++;
+    return i;
+  };
   const pr = (z: number) => {
-    for (let i = 1; i < pav.length; i++) if (z <= pav[i][1]) {
-      const [r0, z0] = pav[i - 1];
-      const [r1, z1] = pav[i];
-      return z1 === z0 ? r1 : r0 + ((r1 - r0) * (z - z0)) / (z1 - z0);
-    }
-    return 1.2;
+    const [r0, z0] = pav[seg(z) - 1];
+    const [r1, z1] = pav[seg(z)];
+    return r0 + ((r1 - r0) * Math.min(1, Math.max(0, (z - z0) / (z1 - z0))));
   };
   const pdr = (z: number) => {
-    for (let i = 1; i < pav.length; i++) if (z < pav[i][1]) {
-      const [r0, z0] = pav[i - 1];
-      const [r1, z1] = pav[i];
-      return z1 === z0 ? 0 : (r1 - r0) / (z1 - z0);
-    }
-    return 0;
+    const [r0, z0] = pav[seg(z) - 1];
+    const [r1, z1] = pav[seg(z)];
+    return (r1 - r0) / (z1 - z0);
   };
   const pzs: number[] = [];
   for (let z = S.Z2; z <= S.TOP + 1e-6; z += 0.1) pzs.push(z);
   p.shape(revolveOutline(cam, pr, pdr, pzs), "concrete", { lw: L.lw * 0.8 });
-  for (let k = 0; k < 18; k++) {
-    const a = (2 * Math.PI * (k + 0.5)) / 18;
-    if (Math.cos(a) > -0.25) continue;
-    const r = S.DRUM_R + 0.02;
-    const q = [cam.pt([r * Math.cos(a - 0.07), r * Math.sin(a - 0.07), S.ROOF + 0.35]), cam.pt([r * Math.cos(a + 0.07), r * Math.sin(a + 0.07), S.ROOF + 0.35]), cam.pt([r * Math.cos(a + 0.07), r * Math.sin(a + 0.07), S.DRUM - 0.3]), cam.pt([r * Math.cos(a - 0.07), r * Math.sin(a - 0.07), S.DRUM - 0.3])];
-    p.shape(q, "glass", { stroke: false });
+  // Springan mellan yttertaket och innertaket.
+  const gap = revolveOutline(cam, () => pav[1][0], () => 0, [pav[1][1], pav[2][1]]);
+  if (gap.length > 8) p.shape(gap, "concreteDark", { stroke: false });
+  for (let k = 0; k < 20; k++) {
+    const a = (2 * Math.PI * (k + 0.5)) / 20;
+    if (Math.cos(a) > -0.2) continue;
+    const at = (d: number, z: number) => cam.pt([(pr(z) + 0.02) * Math.cos(a + d), (pr(z) + 0.02) * Math.sin(a + d), z]);
+    p.shape([at(-0.066, S.WIN[0]), at(0.066, S.WIN[0]), at(0.066, S.WIN[1]), at(-0.066, S.WIN[1])], "glass", { stroke: false });
   }
 
   // 2. Kroppen: konturen först (materialets grund och tusch).
@@ -334,130 +348,6 @@ export function drawSvampen(p: Pen, cx = 0, view: Partial<PlaceView> = {}) {
   }
 }
 
-/** Örebro slott: långa slottslängan med branta skiffertak, takkupor och en
- * renässansgavel, flankerad av två runda hörntorn med kupoltak och lanternin. */
-export function drawSlottet(p: Pen, cx = 0) {
-  const L = p.look;
-  // Kajmuren längs vattnet.
-  const plinth = [V(cx - 37, -1.2), V(cx + 38, -1.2), V(cx + 38, 1.6), V(cx - 37, 1.6)];
-  p.shape(plinth, "stone");
-  p.masonry(plinth, cx - 37, cx + 38, -1.2, 1.6, 1.2);
-  // Längan.
-  const wall = [V(cx - 17, 1.6), V(cx + 20, 1.6), V(cx + 20, 19), V(cx - 17, 19)];
-  const roof = [V(cx - 17.8, 19), V(cx + 13, 19), V(cx + 13, 27.5), V(cx - 12.5, 27.5)];
-  for (const x of [-9.5, 0.5, 9]) p.shape([V(cx + x - 0.7, 26), V(cx + x + 0.7, 26), V(cx + x + 0.7, 29.4), V(cx + x - 0.7, 29.4)], "stone");
-  p.shape(roof, "slate");
-  // Skifferraderna.
-  for (let y = 19.9; y < 27.4; y += 0.85) {
-    const t = (y - 19) / 8.5;
-    p.line([V(cx - 17.8 + 5.3 * t, y), V(cx + 13, y)], { lw: 0.4, alpha: L.mode === "night" ? 0.12 : 0.22 });
-  }
-  // Takkupor.
-  for (const dx of [-10, -4.5, 1, 6.5]) {
-    const d = [V(cx + dx - 1.3, 19.6), V(cx + dx + 1.3, 19.6), V(cx + dx + 1.3, 22.6), V(cx + dx, 24.2), V(cx + dx - 1.3, 22.6)];
-    p.shape(d, "copper");
-    p.window(cx + dx, 20.2, 1.2, 1.8, "rect");
-  }
-  p.shape(wall, "stone");
-  p.masonry(wall, cx - 17, cx + 20, 1.6, 19, 0.9);
-  // Renässansgaveln i längans högra ände, med trappsteg och små spiror.
-  const gx0 = cx + 12.2;
-  const gx1 = cx + 20;
-  const steps = [19, 21.6, 24.2, 26.8, 29.2];
-  const gable: P[] = [V(gx0, 1.6), V(gx1, 1.6), V(gx1, steps[0]!)];
-  const w = gx1 - gx0;
-  steps.forEach((y, i) => {
-    const inset = (i * w) / 2 / steps.length;
-    if (i) gable.push(V(gx1 - inset, steps[i - 1]!), V(gx1 - inset, y));
-  });
-  gable.push(V(gx0 + w / 2 + 0.7, 30.6), V(gx0 + w / 2 - 0.7, 30.6));
-  [...steps].reverse().forEach((y, i) => {
-    const j = steps.length - 1 - i;
-    const inset = (j * w) / 2 / steps.length;
-    if (j) gable.push(V(gx0 + inset, y), V(gx0 + inset, steps[j - 1]!));
-  });
-  gable.push(V(gx0, steps[0]!));
-  p.shape(gable, "stone");
-  p.masonry(gable, gx0, gx1, 1.6, 30.6, 0.9);
-  for (let i = 1; i < steps.length; i++) {
-    const inset = (i * w) / 2 / steps.length;
-    for (const x of [gx0 + inset, gx1 - inset]) p.line([V(x, steps[i]!), V(x, steps[i]! + 1.6)], { lw: 0.9 });
-  }
-  p.line([V(gx0 + w / 2, 30.6), V(gx0 + w / 2, 33)], { lw: 0.9 });
-  // Fönster i längan och gaveln.
-  for (const y of [3.2, 7.3, 11.4, 15.5]) {
-    for (let x = cx - 14; x <= cx + 9.5; x += 3.4) p.window(x, y, 1.4, 2.3, "rect");
-    for (const x of [gx0 + 2.2, gx1 - 2.2]) p.window(x, y, 1.3, 2.2, "rect");
-  }
-  p.window(gx0 + w / 2, 19.8, 1.3, 2.2, "arch");
-  p.window(gx0 + w / 2, 23.4, 1.0, 1.7, "arch");
-  p.shade(wall, cx + 4, cx + 20, { strength: 0.45 });
-  // Tornen framför längan.
-  tower(p, cx - 24, 9.6, 21, 1);
-  tower(p, cx + 27.5, 8.2, 19.5, 0.88);
-  if (L.mode === "night") p.window(cx - 24, 1.8, 1.8, 3.2, "arch", true);
-}
-
-function tower(p: Pen, x: number, r: number, h: number, k: number) {
-  const L = p.look;
-  // Murarna lutar lite inåt uppåt (slagning).
-  const body = [V(x - r - 0.5, 1.6), V(x + r + 0.5, 1.6), V(x + r, h), V(x - r, h)];
-  p.shape(body, "stone");
-  p.masonry(body, x - r, x + r, 1.6, h, 1.1);
-  // Fönster i tre våningar, glesare mot kanterna (rundningen).
-  const rows = [5.5, 10.5, 15.2].map((y) => y * (h / 21));
-  rows.forEach((y, i) => {
-    for (const a of i === 1 ? [-0.75, 0, 0.75] : [-0.45, 0.45]) {
-      const xx = x + Math.sin(a) * r * 0.92;
-      p.window(xx, y, 1.5 * Math.cos(a) * k, 2.4 * k, "rect");
-    }
-  });
-  // Krönet med en rad små vindsfönster.
-  const corn = [V(x - r - 0.4, h - 1.6), V(x + r + 0.4, h - 1.6), V(x + r + 0.4, h), V(x - r - 0.4, h)];
-  p.shape(corn, "stone");
-  // Kragstenar under krönet.
-  for (let a = -1.35; a <= 1.36; a += 0.15) {
-    const xx = x + Math.sin(a) * (r + 0.1);
-    const w = 0.32 * Math.cos(a) + 0.08;
-    p.shape([V(xx - w, h - 2.3), V(xx + w, h - 2.3), V(xx + w, h - 1.6), V(xx - w, h - 1.6)], "stone", { lw: 0.45 });
-  }
-  for (let a = -1.2; a <= 1.21; a += 0.4) p.window(x + Math.sin(a) * r * 0.95, h - 1.25, 0.7 * Math.cos(a) + 0.15, 0.9, "rect");
-  p.shade([...body, ...corn], x + r * 0.2, x + r + 0.4, { strength: 0.85 });
-  // Kupoltaket: svängd profil upp till lanterninen.
-  const R = r + 0.5;
-  const domeH = 8.5 * k;
-  const dome: P[] = [];
-  const n = 24;
-  for (let i = 0; i <= n; i++) {
-    const t = i / n;
-    const rr = 2.1 * k + (R - 2.1 * k) * Math.cos((t * Math.PI) / 2) ** 0.75;
-    dome.push(V(x + rr, h + t * domeH));
-  }
-  const domeL = dome.map((q) => V(2 * x - q.x, q.y)).reverse();
-  const domePts = [...dome, ...domeL];
-  p.shape(domePts, "slate");
-  // Takets plåtfalsar.
-  for (const a of [-0.9, -0.45, 0, 0.45, 0.9]) p.line(dome.map((q) => V(x + (q.x - x) * Math.sin(a), q.y)), { lw: 0.45, alpha: L.mode === "night" ? 0.25 : 0.4 });
-  p.shade(domePts, x + 0.3 * r, x + R, { strength: 0.8 });
-  // Lanterninen med en liten lökkupol och spira.
-  const lw = 2.1 * k;
-  const ly = h + domeH;
-  const lant = [V(x - lw, ly), V(x + lw, ly), V(x + lw, ly + 2.8 * k), V(x - lw, ly + 2.8 * k)];
-  p.shape(lant, "slate");
-  p.window(x - lw * 0.45, ly + 0.5 * k, 0.6 * k, 1.6 * k, "arch");
-  p.window(x + lw * 0.45, ly + 0.5 * k, 0.6 * k, 1.6 * k, "arch");
-  const oy = ly + 2.8 * k;
-  const onion: P[] = [];
-  for (let i = 0; i <= 16; i++) {
-    const t = i / 16;
-    const rr = lw * 1.05 * Math.sin(Math.PI * Math.min(1, t * 1.15)) * (1 - t * 0.35) + 0.12;
-    onion.push(V(x + rr, oy + t * 3 * k));
-  }
-  p.shape([...onion, ...onion.map((q) => V(2 * x - q.x, q.y)).reverse()], "slate");
-  p.line([V(x, oy + 3 * k), V(x, oy + 6.5 * k)], { lw: 0.9, alpha: 0.9 });
-  p.line([V(x - 0.6, oy + 5.2 * k), V(x + 0.6, oy + 5.2 * k)], { lw: 0.7, alpha: 0.8 });
-}
-
 /** S:t Nicolai kyrka, södra fasaden mot Stortorget (tornet i väster till vänster).
  * Efter fotot "Sankt Nicolai kyrka May 2014" och Länsstyrelsens beskrivning:
  * tornets nedre del av gråsten, övre delen av rött tegel med kalkstenshörn,
@@ -576,7 +466,7 @@ export function drawNicolai(p: Pen, cx = 0) {
 
 export const LANDMARKS = {
   svampen: { draw: drawSvampen, w: 45, h: 71.4, name: "Svampen", year: 1958 },
-  slottet: { draw: drawSlottet, w: 76, h: 42, name: "Örebro slott", year: 1627 },
+  slottet: { draw: drawSlott, w: 75, h: 49, name: "Örebro slott", year: 1627 },
   nicolai: { draw: drawNicolai, w: 60, h: 60.3, name: "S:t Nicolai kyrka", year: 1300 },
 } as const;
 
