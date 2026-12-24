@@ -3,8 +3,9 @@
 // och korta texter som ritas i lagret (röntgenbildens hörn, EKG-remsan).
 //
 // Latinet följer Terminologia Anatomica. De svenska namnen är granskade mot
-// designförslagen som Akram godkände 18–22 dec 2026; övriga språk behöver en
-// sista granskning av någon med medicinsk bakgrund innan lanseringen.
+// designförslagen som Akram godkände 18–22 dec 2026. Danskan och finskan är
+// kontrollerade 24 dec 2026 mot lex.dk (hånden, hjernen, hjertet, aorta), Käypä
+// hoito (imk01024) och finska Wikipedia, tyskans handrotsben mot DocCheck Flexikon.
 import type { SpeciesLang } from "@/lib/nature/species";
 import type { P } from "@/lib/nature/draw/flowers";
 import { V } from "@/lib/nature/draw/flowers";
@@ -50,21 +51,21 @@ const n = (la: string, sv: string, en: string, da: string, fi: string, de: strin
 
 /** Hjärtat framifrån (Äkta färger, Medaljong). */
 export const HEART_LABELS: LabelDef[] = [
-  { at: "bct", side: "L", names: n("Truncus brachiocephalicus", "Armhuvudartären", "Brachiocephalic trunk", "Truncus brachiocephalicus", "Olkavarsivaltimorunko", "Truncus brachiocephalicus", "Tronc brachiocéphalique") },
+  { at: "bct", side: "L", names: n("Truncus brachiocephalicus", "Armhuvudartären", "Brachiocephalic trunk", "Truncus brachiocephalicus", "Pään ja käden valtimorunko", "Truncus brachiocephalicus", "Tronc brachiocéphalique") },
   { at: "svc", side: "L", names: n("Vena cava superior", "Övre hålvenen", "Superior vena cava", "Øvre hulvene", "Yläonttolaskimo", "Obere Hohlvene", "Veine cave supérieure") },
   { at: "rpa", side: "L", names: n("Arteria pulmonalis dextra", "Höger lungartär", "Right pulmonary artery", "Højre lungearterie", "Oikea keuhkovaltimo", "Rechte Lungenarterie", "Artère pulmonaire droite") },
-  { at: "aortaAsc", side: "L", names: n("Aorta ascendens", "Aorta", "Ascending aorta", "Aorta ascendens", "Nouseva aortta", "Aufsteigende Aorta", "Aorte ascendante") },
+  { at: "aortaAsc", side: "L", names: n("Aorta ascendens", "Aorta", "Ascending aorta", "Opadstigende aorta", "Nouseva aortta", "Aufsteigende Aorta", "Aorte ascendante") },
   { at: "rAur", side: "L", names: n("Auricula dextra", "Höger hjärtöra", "Right auricle", "Højre hjerteøre", "Oikea sydänkorvake", "Rechtes Herzohr", "Auricule droite") },
   { at: "ra", side: "L", names: n("Atrium dextrum", "Höger förmak", "Right atrium", "Højre forkammer", "Oikea eteinen", "Rechter Vorhof", "Oreillette droite") },
   { at: "rca", side: "L", names: n("Arteria coronaria dextra", "Höger kranskärl", "Right coronary artery", "Højre kranspulsåre", "Oikea sepelvaltimo", "Rechte Herzkranzarterie", "Artère coronaire droite") },
   { at: "ivc", side: "L", names: n("Vena cava inferior", "Nedre hålvenen", "Inferior vena cava", "Nedre hulvene", "Alaonttolaskimo", "Untere Hohlvene", "Veine cave inférieure") },
   { at: "lcca", side: "R", names: n("Arteria carotis communis sinistra", "Vänster halsartär", "Left common carotid artery", "Venstre fælles halspulsåre", "Vasen yhteinen kaulavaltimo", "Linke Halsschlagader", "Artère carotide commune gauche") },
   { at: "lsa", side: "R", names: n("Arteria subclavia sinistra", "Vänster nyckelbensartär", "Left subclavian artery", "Venstre arteria subclavia", "Vasen solisvaltimo", "Linke Schlüsselbeinarterie", "Artère subclavière gauche") },
-  { at: "aorta", side: "R", names: n("Arcus aortae", "Aortabågen", "Aortic arch", "Aortabuen", "Aortan kaari", "Aortenbogen", "Crosse de l'aorte") },
+  { at: "aorta", side: "R", names: n("Arcus aortae", "Aortabågen", "Aortic arch", "Aortabuen", "Aortankaari", "Aortenbogen", "Crosse de l'aorte") },
   { at: "lpa", side: "R", names: n("Arteria pulmonalis sinistra", "Vänster lungartär", "Left pulmonary artery", "Venstre lungearterie", "Vasen keuhkovaltimo", "Linke Lungenarterie", "Artère pulmonaire gauche") },
-  { at: "pt", side: "R", names: n("Truncus pulmonalis", "Lungartärstammen", "Pulmonary trunk", "Truncus pulmonalis", "Keuhkovaltimorunko", "Lungenarterienstamm", "Tronc pulmonaire") },
+  { at: "pt", side: "R", names: n("Truncus pulmonalis", "Lungartärstammen", "Pulmonary trunk", "Lungearteriestammen", "Keuhkovaltimorunko", "Lungenarterienstamm", "Tronc pulmonaire") },
   { at: "lAur", side: "R", names: n("Auricula sinistra", "Vänster hjärtöra", "Left auricle", "Venstre hjerteøre", "Vasen sydänkorvake", "Linkes Herzohr", "Auricule gauche") },
-  { at: "lad", side: "R", names: n("Ramus interventricularis anterior", "Främre kranskärlsgrenen", "Anterior interventricular artery", "Forreste interventrikulære gren", "Etummainen laskeva haara", "Vorderer Zwischenkammerast", "Artère interventriculaire antérieure") },
+  { at: "lad", side: "R", names: n("Ramus interventricularis anterior", "Främre kranskärlsgrenen", "Anterior interventricular artery", "Forreste interventrikulære gren", "Eteenlaskeva haara", "Vorderer Zwischenkammerast", "Artère interventriculaire antérieure") },
   { at: "rv", side: "R", names: n("Ventriculus dexter", "Höger kammare", "Right ventricle", "Højre hjertekammer", "Oikea kammio", "Rechte Herzkammer", "Ventricule droit") },
   { at: "lv", side: "R", names: n("Ventriculus sinister", "Vänster kammare", "Left ventricle", "Venstre hjertekammer", "Vasen kammio", "Linke Herzkammer", "Ventricule gauche") },
   { at: "apex", side: "R", names: n("Apex cordis", "Hjärtspetsen", "Apex of the heart", "Hjertespidsen", "Sydämen kärki", "Herzspitze", "Apex du cœur") },
@@ -73,12 +74,12 @@ export const HEART_LABELS: LabelDef[] = [
 /** Hjärnan från vänster sida (Skolplansch · Cerebrum). */
 export const BRAIN_LABELS: LabelDef[] = [
   { at: "frontal", side: "L", names: n("Lobus frontalis", "Pannloben", "Frontal lobe", "Pandelappen", "Otsalohko", "Stirnlappen", "Lobe frontal") },
-  { at: "precentral", side: "L", names: n("Gyrus precentralis", "Främre centralvindlingen", "Precentral gyrus", "Forreste centralvinding", "Etummainen keskipoimu", "Vordere Zentralwindung", "Gyrus précentral") },
+  { at: "precentral", side: "L", names: n("Gyrus precentralis", "Främre centralvindlingen", "Precentral gyrus", "Forreste centralvinding", "Etukeskipoimu", "Vordere Zentralwindung", "Gyrus précentral") },
   { at: "lateral", side: "L", names: n("Sulcus lateralis", "Laterala fåran", "Lateral sulcus", "Sidefuren", "Sivu-uurre", "Seitliche Hirnfurche", "Sillon latéral") },
   { at: "temporal", side: "L", names: n("Lobus temporalis", "Tinningloben", "Temporal lobe", "Tindingelappen", "Ohimolohko", "Schläfenlappen", "Lobe temporal") },
   { at: "stem", side: "L", names: n("Truncus encephali", "Hjärnstammen", "Brainstem", "Hjernestammen", "Aivorunko", "Hirnstamm", "Tronc cérébral") },
   { at: "central", side: "R", names: n("Sulcus centralis", "Centralfåran", "Central sulcus", "Centralfuren", "Keskiuurre", "Zentralfurche", "Sillon central") },
-  { at: "postcentral", side: "R", names: n("Gyrus postcentralis", "Bakre centralvindlingen", "Postcentral gyrus", "Bageste centralvinding", "Takimmainen keskipoimu", "Hintere Zentralwindung", "Gyrus postcentral") },
+  { at: "postcentral", side: "R", names: n("Gyrus postcentralis", "Bakre centralvindlingen", "Postcentral gyrus", "Bageste centralvinding", "Takakeskipoimu", "Hintere Zentralwindung", "Gyrus postcentral") },
   { at: "parietal", side: "R", names: n("Lobus parietalis", "Hjässloben", "Parietal lobe", "Isselappen", "Päälakilohko", "Scheitellappen", "Lobe pariétal") },
   { at: "occipital", side: "R", names: n("Lobus occipitalis", "Nackloben", "Occipital lobe", "Nakkelappen", "Takaraivolohko", "Hinterhauptslappen", "Lobe occipital") },
   { at: "cerebellum", side: "R", names: n("Cerebellum", "Lillhjärnan", "Cerebellum", "Lillehjernen", "Pikkuaivot", "Kleinhirn", "Cervelet") },
@@ -86,20 +87,20 @@ export const BRAIN_LABELS: LabelDef[] = [
 
 /** Handens ben sett från ovansidan (Anatomibok). Ankarna är benens id i hand.ts. */
 export const HAND_LABELS: LabelDef[] = [
-  { at: "dp2", side: "L", names: n("Phalanx distalis", "Ytterfalangen", "Distal phalanx", "Yderste fingerled", "Kärkijäsen", "Endglied", "Phalange distale") },
-  { at: "mp2", side: "L", names: n("Phalanx media", "Mellanfalangen", "Middle phalanx", "Mellemste fingerled", "Keskijäsen", "Mittelglied", "Phalange moyenne") },
-  { at: "pp2", side: "L", names: n("Phalanx proximalis", "Grundfalangen", "Proximal phalanx", "Inderste fingerled", "Tyvijäsen", "Grundglied", "Phalange proximale") },
+  { at: "dp2", side: "L", names: n("Phalanx distalis", "Ytterfalangen", "Distal phalanx", "Yderfalanks", "Kärkijäsen", "Endglied", "Phalange distale") },
+  { at: "mp2", side: "L", names: n("Phalanx media", "Mellanfalangen", "Middle phalanx", "Midtfalanks", "Keskijäsen", "Mittelglied", "Phalange moyenne") },
+  { at: "pp2", side: "L", names: n("Phalanx proximalis", "Grundfalangen", "Proximal phalanx", "Grundfalanks", "Tyvijäsen", "Grundglied", "Phalange proximale") },
   { at: "sesamoid-r", side: "L", names: n("Ossa sesamoidea", "Sesambenen", "Sesamoid bones", "Sesamknoglerne", "Seesamiluut", "Sesambeine", "Os sésamoïdes") },
   { at: "mc1", side: "L", names: n("Os metacarpi I", "Första mellanhandsbenet", "First metacarpal", "Første mellemhåndsknogle", "Ensimmäinen kämmenluu", "Erster Mittelhandknochen", "Premier métacarpien") },
-  { at: "trapezium", side: "L", names: n("Os trapezium", "Stora månghörningsbenet", "Trapezium", "Store mangekantede knogle", "Iso monikulmaluu", "Großes Vieleckbein", "Trapèze") },
-  { at: "trapezoid", side: "L", names: n("Os trapezoideum", "Lilla månghörningsbenet", "Trapezoid", "Lille mangekantede knogle", "Pieni monikulmaluu", "Kleines Vieleckbein", "Trapézoïde") },
+  { at: "trapezium", side: "L", names: n("Os trapezium", "Stora månghörningsbenet", "Trapezium", "Store mangekantede ben", "Iso monikulmaluu", "Großes Vieleckbein", "Trapèze") },
+  { at: "trapezoid", side: "L", names: n("Os trapezoideum", "Lilla månghörningsbenet", "Trapezoid", "Lille mangekantede ben", "Pieni monikulmaluu", "Kleines Vieleckbein", "Trapézoïde") },
   { at: "scaphoid", side: "L", names: n("Os scaphoideum", "Båtbenet", "Scaphoid", "Bådbenet", "Veneluu", "Kahnbein", "Scaphoïde") },
   { at: "radius", side: "L", names: n("Radius", "Strålbenet", "Radius", "Spolebenet", "Värttinäluu", "Speiche", "Radius") },
   { at: "mc4", side: "R", names: n("Ossa metacarpi", "Mellanhandsbenen", "Metacarpals", "Mellemhåndsknoglerne", "Kämmenluut", "Mittelhandknochen", "Métacarpiens") },
-  { at: "capitate", side: "R", names: n("Os capitatum", "Huvudbenet", "Capitate", "Hovedbenet", "Isoluu", "Kopfbein", "Capitatum") },
-  { at: "hamate", side: "R", names: n("Os hamatum", "Hakbenet", "Hamate", "Hagebenet", "Koukkuluu", "Hakenbein", "Hamatum") },
+  { at: "capitate", side: "R", names: n("Os capitatum", "Huvudbenet", "Capitate", "Hovedbenet", "Iso ranneluu", "Kopfbein", "Capitatum") },
+  { at: "hamate", side: "R", names: n("Os hamatum", "Hakbenet", "Hamate", "Hagebenet", "Hakaluu", "Hakenbein", "Hamatum") },
   { at: "pisiform", side: "R", names: n("Os pisiforme", "Ärtbenet", "Pisiform", "Ærtebenet", "Herneluu", "Erbsenbein", "Pisiforme") },
-  { at: "triquetrum", side: "R", names: n("Os triquetrum", "Trekantsbenet", "Triquetrum", "Trekantsbenet", "Kolmioluu", "Dreiecksbein", "Triquetrum") },
+  { at: "triquetrum", side: "R", names: n("Os triquetrum", "Trekantsbenet", "Triquetrum", "Pyramidebenet", "Kolmioluu", "Dreiecksbein", "Triquetrum") },
   { at: "lunate", side: "R", names: n("Os lunatum", "Månbenet", "Lunate", "Månebenet", "Puolikuuluu", "Mondbein", "Lunatum") },
   { at: "ulna", side: "R", names: n("Ulna", "Armbågsbenet", "Ulna", "Albuebenet", "Kyynärluu", "Elle", "Ulna") },
 ];
