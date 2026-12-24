@@ -290,16 +290,17 @@
             "overlay_opacity": 30
           }
         },
-        "cat-egen": {
+        "cat-lat": {
           "type": "collection",
           "settings": {
-            "collection": "skapa-egen-tavla",
-            "title": "Skapa egen",
-            "description": "Börja från en tom yta med foto och text",
+            "collection": "lattavlor",
+            "title": "Låttavlor",
+            "description": "Er låt som ljudvåg eller vinylskiva",
             "overlay_content": false,
             "color_text": "#ffffff",
             "color_overlay": "#000000",
-            "overlay_opacity": 30
+            "overlay_opacity": 30,
+            "image": "shopify://shop_images/lattext-tavla-1-huvudbild.jpg"
           }
         }
       },
@@ -312,7 +313,7 @@
         "cat-natur",
         "cat-sport",
         "cat-hjartans",
-        "cat-egen",
+        "cat-lat",
         "cat-jul"
       ],
       "settings": {

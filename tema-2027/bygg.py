@@ -92,7 +92,8 @@ def block(titel, knapp, lank, kort):
     for i in range(1, 6): st.setdefault(f"promo_image_ratio_{i}", mall.get(f"promo_image_ratio_{i}", "adapt"))
     for k, v in mall.items():
         if re.match(r"promo_image_ratio_[3-5]$", k): st[k] = v
-    return {"type": "mega_menu", "settings": {k: v for k, v in st.items() if v != "" or mall.get(k) in ("", None)}}
+    # Tomma textfält måste skrivas ut, annars visar temat sina standardtexter ("Button label").
+    return {"type": "mega_menu", "settings": {k: v for k, v in st.items() if v != "" or not re.match(r"promo_(image|link)_", k)}}
 H["blocks"]["mega_barn"] = block("Barn", "", "shopify://collections/barnrumstavlor", [
     ("bokstavsposter-stil-angen.jpg", "Bokstavsposter", "Barnets bokstav, djur och namn", "shopify://products/bokstavsposter", "Nyhet"),
     ("abc-tavla-stil-havet.jpg", "ABC-tavla", "Namnets bokstäver i alfabetet", "shopify://products/abc-tavla", "Nyhet")])
@@ -122,8 +123,8 @@ k["blocks"]["cat-jul"]["disabled"] = True
 k["blocks"]["cat-barn"] = kort("barnrumstavlor", "Barn", "Bokstäver, djur och namn till barnrummet", "bokstavsposter-1-huvudbild.jpg")
 k["blocks"]["cat-natur"] = kort("natur-och-vetenskap", "Natur & vetenskap", "Djur, fåglar, kemi och anatomi", "fagelplansch-1-huvudbild.jpg")
 k["blocks"]["cat-hjartans"] = kort("alla-hjartans-dag", "Alla hjärtans dag", "Natthimlen, kartan eller låten ni delar")
-k["blocks"]["cat-egen"] = kort("skapa-egen-tavla", "Skapa egen", "Börja från en tom yta med foto och text")
-k["block_order"] = ["cat-portratt", "cat-husdjur", "cat-karta", "cat-foto", "cat-barn", "cat-natur", "cat-sport", "cat-hjartans", "cat-egen", "cat-jul"]
+k["blocks"]["cat-lat"] = kort("lattavlor", "Låttavlor", "Er låt som ljudvåg eller vinylskiva", "lattext-tavla-1-huvudbild.jpg")
+k["block_order"] = ["cat-portratt", "cat-husdjur", "cat-karta", "cat-foto", "cat-barn", "cat-natur", "cat-sport", "cat-hjartans", "cat-lat", "cat-jul"]
 b = S["bastsaljare"]
 def flik(titel, prod): return {"type": "collection", "settings": {"collection": "", "products": prod, "title": titel}}
 S["nyheter"] = {"type": "featured-collections", "blocks": {
