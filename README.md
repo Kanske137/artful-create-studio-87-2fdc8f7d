@@ -62,3 +62,18 @@ Anatomispåret: sju produkter dubblerade från Faktaplanschen 22 dec 2026 (id i 
 - build_payloads.py prices: fasta priser i DK, FI och DE i en mutation (variants.json, priser från faktaplansch/prices.tsv).
 - build_tr.py <locale>: översättningar med digester från Shopify (digests.json), ett anrop per språk.
 - mockup_platser.py: produktbilderna från tryckrenderarens bilder (SEED_HIRES=1).
+
+## kategorier/
+De sju nya kategorierna (24 dec 2026): text, SEO, bild och vanliga frågor på sex språk.
+
+## presenter/
+Sidan Presenter (160517063002) på sex språk. ut/ är det innehåll som ligger live sedan 24 dec 2026.
+
+## tema-2027/
+Källfilerna till livetemat 195667034458 (publicerat 24 dec 2026).
+- bygg.py: läser de ursprungliga filerna ur org/ och skriver de ändrade till ny/ (menyn med åtta flikar, startsidan, produktsidans länkar till editorn). Mapparna ligger bara i arbetsmiljön; filerna här är resultatet.
+- Produkter som inte säljs på alla marknader har taggen ej-alla-marknader. Menyn döljer dem där de inte är publicerade (all_products svarar tomt). grandchildlink.object är aldrig tomt för en sådan produkt, så det går inte att använda.
+- Menytitlarna översätts i locales (objektet arthena_meny), inte i Shopifys översättningar.
+
+## blogg/
+Underlag till bloggstrategin (24 dec 2026): sökvolymer ur Google Keyword Planner för Sverige och Tyskland, och matrisen med ämnen, länder och valda språk.

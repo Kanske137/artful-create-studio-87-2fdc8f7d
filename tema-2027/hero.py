@@ -13,6 +13,7 @@ SRC = dict(
     fagel=H + "fagel/img/fagelplansch-stil-faglarna-vid-vart-hus.jpg",
     period=H + "kemi-shop/img/periodiska-systemet-tavla-stil-klassisk.jpg",
     abc=H + "barn-shop/img/abc-tavla-stil-havet.jpg",
+    kemi=H + "kemi-shop/img/vi-har-kemi-stil-par.jpg",
 )
 def vagg(w, h, farg=(60, 78, 80)):
     g = cv2.imread(H + "artful-create-studio-87-2fdc8f7d/src/assets/mockups/poster-wall.jpg", 0)[:740]
@@ -36,7 +37,10 @@ if __name__ == "__main__":
     for t in f:
         bg = satt(bg, t, x + t.width / 2, 560); x += t.width + gap
     spara(bg, "/home/claude/tema/bild/startsida-nya-tavlor.jpg")
-    bg = vagg(1200, 1600)
-    for k, h, ram, cx, cy in [("rav", 600, "ek", 345, 400), ("bokstav", 600, "vit", 855, 400), ("hjarta", 600, "ek", 345, 1050), ("fagel", 600, "ek", 855, 1050)]:
-        bg = satt(bg, tavla(k, h, ram), cx, cy)
+    # Mobil: bildrutan är 0,42 till 0,53 i proportion, så sex hela tavlor i två spalter inom den säkra ytan.
+    bg = vagg(1200, 2400); h = 520; gx = 44; gy = 44; y = 96
+    for rad in [("rav", "ek", "bokstav", "vit"), ("hjarta", "ek", "fagel", "ek"), ("kemi", "ek", "abc", "vit")]:
+        a, b = tavla(rad[0], h, rad[1]), tavla(rad[2], h, rad[3])
+        x = (1200 - a.width - b.width - gx) / 2
+        bg = satt(bg, a, x + a.width / 2, y + h / 2); bg = satt(bg, b, x + a.width + gx + b.width / 2, y + h / 2); y += h + gy
     spara(bg, "/home/claude/tema/bild/startsida-nya-tavlor-mobil.jpg")

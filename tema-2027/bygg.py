@@ -53,7 +53,10 @@ skriv("snippets/arthena-menytitel.liquid", '''{%- doc -%}
       endunless
     endif
   endunless
-  echo menytitel | escape
+  comment
+    escape_once: t-filtret har redan gjort om & till &amp;
+  endcomment
+  echo menytitel | escape_once
 -%}
 ''')
 R = lambda v: "{%- render 'arthena-menytitel', title: " + v + ".title -%}"
@@ -76,6 +79,20 @@ s = byt(s, "echo childlink.title | escape", "render 'arthena-menytitel', title: 
 s = byt(s, "{{ childlink.title | escape }}", R("childlink"), 2)
 s = byt(s, "{{ grandchildlink.title | escape }}", R("grandchildlink"), 1)
 skriv("snippets/header-nav-drawer.liquid", s)
+# Länkar till produkter som inte säljs i kundens marknad (Örebro tavla i Frankrike, Vasalopps- och
+# Klassikertavlan i Tyskland) göms i stället för att ge en 404. Produkterna har taggen ej-alla-marknader;
+# om de säljs i marknaden avgör Shopify (all_products svarar tomt när produkten inte är publicerad där).
+GOM = """{%- for grandchildlink in childlink.links -%}
+                        {%- if grandchildlink.type == 'product_link' and grandchildlink.object.tags contains 'ej-alla-marknader' -%}
+                          {%- assign marknadshandtag = grandchildlink.object.handle -%}
+                          {%- if all_products[marknadshandtag] == blank -%}{%- continue -%}{%- endif -%}
+                        {%- endif -%}"""
+for fil in ("snippets/header-nav-mega.liquid", "snippets/header-nav-drawer.liquid"):
+    s = open("/home/claude/tema/ny/" + fil).read()
+    assert s.count("{%- for grandchildlink in childlink.links -%}") == 1, fil
+    s = s.replace("{%- for grandchildlink in childlink.links -%}", GOM)
+    open("/home/claude/tema/ny/" + fil, "w").write(s)
+
 s = las("snippets/header-drawer.liquid")
 s = byt(s, "{{ link.title | escape }}", R("link"), 1)
 skriv("snippets/header-drawer.liquid", s)
@@ -95,7 +112,7 @@ def block(titel, knapp, lank, kort):
     # Tomma textfält måste skrivas ut, annars visar temat sina standardtexter ("Button label").
     return {"type": "mega_menu", "settings": {k: v for k, v in st.items() if v != "" or not re.match(r"promo_(image|link)_", k)}}
 H["blocks"]["mega_barn"] = block("Barn", "", "shopify://collections/barnrumstavlor", [
-    ("bokstavsposter-stil-angen.jpg", "Bokstavsposter", "Barnets bokstav, djur och namn", "shopify://products/bokstavsposter", "Nyhet"),
+    ("meny-bokstavsposter.jpg", "Bokstavsposter", "Barnets bokstav, djur och namn", "shopify://products/bokstavsposter", "Nyhet"),
     ("abc-tavla-stil-havet.jpg", "ABC-tavla", "Namnets bokstäver i alfabetet", "shopify://products/abc-tavla", "Nyhet")])
 H["blocks"]["mega_natur"] = block("Natur & vetenskap", "Allt inom natur & vetenskap", "shopify://collections/natur-och-vetenskap", [
     ("rav-tavla-1-huvudbild.jpg", "Djurtavlor", "Räv, älg, uggla och fler", "shopify://collections/djurtavlor", "Nyhet"),

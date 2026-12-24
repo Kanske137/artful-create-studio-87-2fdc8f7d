@@ -61,6 +61,10 @@
                   {%- if childlink.links != blank -%}
                     <ul>
                       {%- for grandchildlink in childlink.links -%}
+                        {%- if grandchildlink.type == 'product_link' and grandchildlink.object.tags contains 'ej-alla-marknader' -%}
+                          {%- assign marknadshandtag = grandchildlink.object.handle -%}
+                          {%- if all_products[marknadshandtag] == blank -%}{%- continue -%}{%- endif -%}
+                        {%- endif -%}
                         <li>
                           <a href="{{ grandchildlink.url }}" class="{% if block.settings.menu_width != 'small' %}reversed-link text-base xl:text-lg{% else %}heading reversed-link text-xl-3xl tracking-tighter leading-tight{% endif %}{% if grandchildlink.current %} is-active{% endif %}"{% if grandchildlink.current %} aria-current="page"{% endif %}>
                             {%- render 'arthena-menytitel', title: grandchildlink.title -%}
