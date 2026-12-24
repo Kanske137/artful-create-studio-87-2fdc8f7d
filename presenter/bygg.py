@@ -51,7 +51,7 @@ def nytt_kort(h, l):
     return (f'<a href="{PRE[l]}/collections/{h}" style="display: block; padding: 2rem 1.5rem; border: 1px solid #e5e5e5; border-radius: 12px; text-decoration: none; color: inherit; transition: all 0.2s;">\n'
             f'      <h3 style="margin-top: 0; font-size: 1.4rem;">{E(a)}</h3>\n      <p style="color: #666; margin-bottom: 0.5rem;">{E(b)}</p>\n      <strong>{E(c)} →</strong>\n    </a>')
 def lista(rub, rader, l):
-    li = "\n".join(f'        <li style="margin: 0 0 0.6rem;"><a href="{PRE[l]}/collections/{h}">{E(titel(t, l))}</a></li>' for t, h in rader)
+    li = "\n".join(f'        <li style="margin: 0 0 0.6rem; padding: 0;"><a href="{PRE[l]}/collections/{h}">{E(titel(t, l))}</a></li>' for t, h in rader)
     return f'    <div>\n      <h3 style="margin-top: 0; font-size: 1.4rem;">{E(rub)}</h3>\n      <ul style="list-style: none; padding: 0; margin: 0;">\n{li}\n      </ul>\n    </div>'
 def bygg(l):
     g = gammal[l]; k = kort_ur(l); assert len(k) == 6, (l, list(k))
@@ -60,6 +60,8 @@ def bygg(l):
     grid = "\n\n    ".join(k[h] if h in k else nytt_kort(h, l) for h in ORDNING)
     fler = ('\n\n  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2rem; margin: 3rem 0 0;">\n'
             + lista(R1[l], FLER, l) + "\n" + lista(titel("Present till", l), TILL, l) + "\n  </div>")
+    # background: none tar bort temats länkunderstrykning, som annars blir ett streck tvärs över varje kort
+    grid = grid.replace('style="display: block; padding: 2rem', 'style="display: block; background: none; padding: 2rem'); assert grid.count("background: none") == 9
     return g[:i] + grid + "\n\n  </div>" + fler + g[slut:]
 os.makedirs("ut", exist_ok=True); res = {}
 for l in LANG:
