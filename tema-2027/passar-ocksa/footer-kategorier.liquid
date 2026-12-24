@@ -1,0 +1,73 @@
+{%- comment -%}
+  Kategorilista i sidfoten. Menyn väljs i temaredigeraren (arthena-kategorier): första nivån är kolumnrubriker
+  och andra nivån kategorier. Kategoriernas namn hämtas från Shopify och är därför redan översatta.
+  Rubrikerna översätts i locales under arthena_meny, se snippets/arthena-menytitel.liquid.
+  Länkarna ligger i HTML:en på alla sidor, så att Google hittar kategorierna. Huvudmenyn laddas först när den öppnas.
+{%- endcomment -%}
+{%- assign meny = section.settings.menu -%}
+{%- if meny.links.size > 0 -%}
+  <style>
+    #shopify-section-{{ section.id }} {
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      {%- render 'section-variables', section: section -%}
+    }
+    .arthena-kategorier { display: flex; flex-direction: column; }
+    .arthena-kategorier .arthena-kategorier__rubrik { font-size: 1.0625rem; line-height: 1.3; }
+    @media screen and (min-width: 768px) {
+      .arthena-kategorier { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; }
+      .arthena-kategorier.footer__accordions .details { width: auto; }
+      .arthena-kategorier.footer__accordions .details .details__summary { padding-block-end: 8px; }
+      .arthena-kategorier.footer__accordions .details .details__content::after { display: none; }
+    }
+    @media screen and (min-width: 1280px) {
+      .arthena-kategorier { grid-template-columns: repeat({{ meny.links.size | at_most: 6 }}, minmax(0, 1fr)); gap: 32px 24px; }
+    }
+  </style>
+  <div class="section section--padding{% if section.settings.rounded %} section--rounded{% endif %}">
+    <nav class="page-width relative" aria-label="{{ 'general.breadcrumbs.collections' | t | escape }}">
+      <div class="arthena-kategorier footer__accordions">
+        {%- for grupp in meny.links -%}
+          <details class="details active" is="footer-details">
+            <summary class="details__summary flex items-center justify-between gap-2 cursor-pointer">
+              <span class="arthena-kategorier__rubrik heading font-medium">{% render 'arthena-menytitel', title: grupp.title %}</span>
+              {%- render 'icon', icon: 'chevron-up' -%}
+            </summary>
+            <div class="details__content">
+              <ul class="flex flex-col gap-3">
+                {%- for link in grupp.links -%}
+                  {%- liquid
+                    assign lanktitel = link.title
+                    if link.type == 'collection_link' and link.object.title != blank
+                      assign lanktitel = link.object.title | split: ' – ' | first
+                    endif
+                  -%}
+                  <li class="inline-flex">
+                    <a href="{{ link.url }}" class="block reversed-link text-sm leading-tight">{{ lanktitel | escape }}</a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          </details>
+        {%- endfor -%}
+      </div>
+    </nav>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Kategorier i sidfoten",
+  "enabled_on": { "groups": ["footer"] },
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Meny", "info": "Första nivån blir kolumnrubriker, andra nivån länkar." },
+    { "type": "color", "id": "color_text", "label": "Textfärg", "default": "#ffffff" },
+    { "type": "color", "id": "color_background", "label": "Bakgrundsfärg", "default": "#1f1f1f" },
+    { "type": "color_background", "id": "gradient_background", "label": "Bakgrundstoning" },
+    { "type": "range", "id": "padding_top", "label": "Avstånd upptill", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_bottom", "label": "Avstånd nedtill", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 0 },
+    { "type": "checkbox", "id": "rounded", "label": "Rundade hörn", "default": true }
+  ],
+  "presets": [{ "name": "Kategorier i sidfoten" }]
+}
+{% endschema %}

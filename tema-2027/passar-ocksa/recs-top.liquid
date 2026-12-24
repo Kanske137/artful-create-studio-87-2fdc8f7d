@@ -1,0 +1,54 @@
+{%- comment -%}
+  Passar också: fyra tavlor ur samma kategori, direkt i sidans HTML så att Google ser länkarna.
+  Kategorin är brödsmulans (custom.breadcrumb_collection), annars produktens första. Vi börjar med tavlan efter den här
+  i kategorin och går runt, så att alla tavlor i kategorin får länkar. Räcker den inte fylls det på ur tavlans andra
+  kategorier. Finns inget alls används Shopifys egna förslag, som laddas när raden närmar sig skärmen.
+{%- endcomment -%}
+{%- capture passar_kort -%}
+  {%- if recommendations.performed != true and product != blank -%}
+    {%- liquid
+      assign passar_max = section.settings.product_limit
+      assign passar_antal = 0
+      assign passar_tagna = '|' | append: product.handle | append: '|'
+      assign passar_kategori = product.metafields.custom.breadcrumb_collection.value
+      if passar_kategori == blank
+        assign passar_kategori = product.collections | first
+      endif
+      assign passar_efter = false
+    -%}
+    {%- for passar_produkt in passar_kategori.products -%}
+      {%- if passar_efter and passar_antal < passar_max -%}
+        {%- assign passar_antal = passar_antal | plus: 1 -%}
+        {%- assign passar_tagna = passar_tagna | append: passar_produkt.handle | append: '|' -%}
+        {%- render 'arthena-passar-kort', product: passar_produkt, section_id: section.id -%}
+      {%- endif -%}
+      {%- if passar_produkt.id == product.id -%}{%- assign passar_efter = true -%}{%- endif -%}
+    {%- endfor -%}
+    {%- for passar_produkt in passar_kategori.products -%}
+      {%- if passar_antal >= passar_max -%}{%- break -%}{%- endif -%}
+      {%- assign passar_nyckel = '|' | append: passar_produkt.handle | append: '|' -%}
+      {%- if passar_tagna contains passar_nyckel -%}{%- continue -%}{%- endif -%}
+      {%- assign passar_antal = passar_antal | plus: 1 -%}
+      {%- assign passar_tagna = passar_tagna | append: passar_produkt.handle | append: '|' -%}
+      {%- render 'arthena-passar-kort', product: passar_produkt, section_id: section.id -%}
+    {%- endfor -%}
+    {%- if passar_antal < passar_max -%}
+      {%- assign passar_breda = 'personliga-tavlor,canvastavlor,nyheter,personliga-julklappar' | split: ',' -%}
+      {%- for passar_annan in product.collections -%}
+        {%- if passar_antal >= passar_max -%}{%- break -%}{%- endif -%}
+        {%- if passar_annan.id == passar_kategori.id or passar_breda contains passar_annan.handle -%}{%- continue -%}{%- endif -%}
+        {%- for passar_produkt in passar_annan.products limit: 8 -%}
+          {%- if passar_antal >= passar_max -%}{%- break -%}{%- endif -%}
+          {%- assign passar_nyckel = '|' | append: passar_produkt.handle | append: '|' -%}
+          {%- if passar_tagna contains passar_nyckel -%}{%- continue -%}{%- endif -%}
+          {%- assign passar_antal = passar_antal | plus: 1 -%}
+          {%- assign passar_tagna = passar_tagna | append: passar_produkt.handle | append: '|' -%}
+          {%- render 'arthena-passar-kort', product: passar_produkt, section_id: section.id -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- assign passar_direkt = false -%}
+{%- if passar_kort contains 'href=' -%}{%- assign passar_direkt = true -%}{%- endif -%}
+

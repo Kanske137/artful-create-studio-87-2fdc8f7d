@@ -1,0 +1,248 @@
+[
+{
+"tag": "examen-da",
+"product": "academic",
+"style": "Examen",
+"o": "portrait",
+"locale": "da",
+"values": {
+"an-name": "Emma Berg",
+"an-sub": "Professionsbachelor i sygepleje",
+"an-line": "Aarhus  ·  januar 2027",
+"an-line2": "Med hjertet på rette sted"
+}
+},
+{
+"tag": "examen-de",
+"product": "academic",
+"style": "Examen",
+"o": "portrait",
+"locale": "de",
+"values": {
+"an-name": "Hanna Berg",
+"an-sub": "Pflegeexamen",
+"an-line": "Hamburg  ·  April 2027",
+"an-line2": "Das Herz am rechten Fleck"
+}
+},
+{
+"tag": "examen-fr",
+"product": "academic",
+"style": "Examen",
+"o": "portrait",
+"locale": "fr",
+"values": {
+"an-name": "Léa Martin",
+"an-sub": "Diplôme d'État d'infirmière",
+"an-line": "Lyon  ·  juillet 2027",
+"an-line2": "Le cœur à la bonne place"
+}
+},
+{
+"tag": "anatomi-da",
+"product": "anatomyPlate",
+"style": "Äkta färger",
+"o": "portrait",
+"locale": "da",
+"values": {
+"an-name": "Emma Berg",
+"an-line": "Sygeplejerske  ·  Aarhus 2027"
+}
+},
+{
+"tag": "anatomi-de",
+"product": "anatomyPlate",
+"style": "Äkta färger",
+"o": "portrait",
+"locale": "de",
+"values": {
+"an-name": "Hanna Berg",
+"an-line": "Pflegefachfrau  ·  Hamburg 2027"
+}
+},
+{
+"tag": "anatomi-fr",
+"product": "anatomyPlate",
+"style": "Äkta färger",
+"o": "portrait",
+"locale": "fr",
+"values": {
+"an-name": "Léa Martin",
+"an-line": "Infirmière  ·  Lyon 2027"
+}
+},
+{
+"tag": "hjarta-da",
+"product": "ownWords",
+"style": "Mammas hjärta",
+"o": "portrait",
+"locale": "da",
+"choice": {
+"ownLabels": [
+"Tålmodighed",
+"Historier på sengekanten",
+"Lidt stædighed",
+"De bedste råd",
+"Kortspil",
+"Kanelsnegle",
+"Varme hænder",
+"Plads til alle",
+"Uendelig kærlighed"
+]
+},
+"values": {
+"an-heading": "Mormors hjerte",
+"an-sub": "Med plads til alle børnebørn",
+"an-line": "Emma, Noah og Ida  ·  2027"
+}
+},
+{
+"tag": "hjarta-de",
+"product": "ownWords",
+"style": "Mammas hjärta",
+"o": "portrait",
+"locale": "de",
+"choice": {
+"ownLabels": [
+"Geduld",
+"Geschichten am Bett",
+"Ein bisschen Sturheit",
+"Die besten Ratschläge",
+"Kartenspiele",
+"Apfelkuchen",
+"Warme Hände",
+"Platz für alle",
+"Unendliche Liebe"
+]
+},
+"values": {
+"an-heading": "Omas Herz",
+"an-sub": "Mit Platz für alle Enkel",
+"an-line": "Emma, Noah und Mia  ·  2027"
+}
+},
+{
+"tag": "hjarta-fr",
+"product": "ownWords",
+"style": "Mammas hjärta",
+"o": "portrait",
+"locale": "fr",
+"choice": {
+"ownLabels": [
+"Patience",
+"Des histoires du soir",
+"Un peu têtue",
+"Les meilleurs conseils",
+"Les parties de cartes",
+"Le gâteau au yaourt",
+"Des mains chaudes",
+"De la place pour tous",
+"Un amour infini"
+]
+},
+"values": {
+"an-heading": "Le cœur de mamie",
+"an-sub": "Avec de la place pour tous",
+"an-line": "Emma, Noé et Léa  ·  2027"
+}
+},
+{
+"tag": "hander-da",
+"product": "xray",
+"style": "Familjens händer",
+"o": "portrait",
+"locale": "da",
+"choice": {
+"people": [
+{
+"name": "Emma",
+"age": 11,
+"female": true
+},
+{
+"name": "Noah",
+"age": 8
+},
+{
+"name": "Ida",
+"age": 5,
+"female": true
+},
+{
+"name": "Oscar",
+"age": 2
+}
+]
+},
+"values": {
+"an-heading": "Børnebørnenes hænder",
+"an-line": "Hos mormor og morfar  ·  2027"
+}
+},
+{
+"tag": "hander-de",
+"product": "xray",
+"style": "Familjens händer",
+"o": "portrait",
+"locale": "de",
+"choice": {
+"people": [
+{
+"name": "Emma",
+"age": 11,
+"female": true
+},
+{
+"name": "Noah",
+"age": 8
+},
+{
+"name": "Mia",
+"age": 5,
+"female": true
+},
+{
+"name": "Ben",
+"age": 2
+}
+]
+},
+"values": {
+"an-heading": "Die Hände der Enkel",
+"an-line": "Bei Oma und Opa  ·  2027"
+}
+},
+{
+"tag": "hander-fr",
+"product": "xray",
+"style": "Familjens händer",
+"o": "portrait",
+"locale": "fr",
+"choice": {
+"people": [
+{
+"name": "Emma",
+"age": 11,
+"female": true
+},
+{
+"name": "Noé",
+"age": 8
+},
+{
+"name": "Léa",
+"age": 5,
+"female": true
+},
+{
+"name": "Hugo",
+"age": 2
+}
+]
+},
+"values": {
+"an-heading": "Les mains des petits-enfants",
+"an-line": "Chez mamie et papi  ·  2027"
+}
+}
+]
