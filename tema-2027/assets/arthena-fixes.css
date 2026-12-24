@@ -1,0 +1,91 @@
+/* Arthena 3 dec 2026: huvudmenyn stannar alltid på en rad */
+@media (min-width: 1024px) {
+  .header__menu > ul.list-menu { flex-wrap: nowrap; }
+  .header__menu .menu__item, .header__menu .btn-text { white-space: nowrap; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .header__menu > ul.with-block .menu__item { padding-left: 0.625rem; padding-right: 0.625rem; }
+  .header__menu .menu__item { font-size: 0.9375rem; }
+}
+
+/* Megamenyn: kolumnerna sida vid sida i stället för staplade */
+.mega-menu__item--medium .mega-menu__nav.grid { grid-template-rows: auto; }
+
+/* Judge.me: dölj produktens tomma recensionsruta ("Var först ...") när butikens omdömen redan visas */
+
+.shopify-app-block:has(> .jdgm-review-widget .jm-no-reviews-state),
+.jdgm-review-widget:has(.jm-no-reviews-state) { display: none !important; }
+
+/* Judge.me: hela sektionen döljs när produkten saknar egna omdömen (butikens omdömen visas ovanför) */
+.shopify-section:has(.jdgm-review-widget .jm-no-reviews-state) { display: none !important; }
+
+/* Megamenyn (4 dec 2026): textstorlekar som i den tidigare menyn. Grupprubriken i brödtext,
+   länkarna i rubriktypsnittet. Flikar med tre grupper får en bredare kolumn. */
+@media (min-width: 1024px) {
+  .mega-menu__item--medium .mega-menu__nav.grid { column-gap: clamp(1.5rem, 2.5vw, 2.5rem); }
+  .mega-menu__item--medium .mega-menu__nav.grid:not(:has(> li:nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mega-menu__item--medium .mega-menu__nav.grid:has(> li:nth-child(3)) { grid-template-columns: repeat(3, auto); column-gap: clamp(1.25rem, 2vw, 2rem); }
+  .mega-menu__item--medium:has(.mega-menu__nav > li:nth-child(3)) { flex: 1 1 calc(56% - 9px); max-width: calc(56% - 9px); }
+  .mega-menu__item--medium .mega-menu__nav-item > .heading { font-family: var(--font-body-family); font-weight: var(--font-body-weight); letter-spacing: normal; text-transform: none; }
+  .mega-menu__item--medium .mega-menu__nav-item ul a { font-family: var(--font-heading-family); font-weight: var(--font-heading-weight); font-size: var(--fluid-lg-to-2xl); letter-spacing: -0.03em; line-height: 1.2; overflow-wrap: break-word; }
+  .mega-menu__item--medium .mega-menu__nav-item ul li + li { margin-top: 0.4rem; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .mega-menu__item--medium:has(.mega-menu__nav > li:nth-child(3)) { flex: 1 1 calc(75% - 9px); max-width: calc(75% - 9px); }
+  .mega-menu__list:has(.mega-menu__item--medium .mega-menu__nav > li:nth-child(3)) > .mega-menu__item:not(.mega-menu__item--nav) ~ .mega-menu__item:not(.mega-menu__item--nav) { display: none; }
+}
+
+/* Produktkort efter första stycket i bloggartiklar (snippets/article-content.liquid, 4 dec 2026) */
+.rte .atp { display: flex; gap: 20px; align-items: center; margin: 28px 0; padding: 20px; border: 1px solid #e6e0d6; border-radius: 14px; background: #faf7f2; }
+.rte .atp__media { flex: 0 0 200px; display: block; }
+.rte .atp__media img { display: block; width: 100%; height: auto; margin: 0; border-radius: 8px; }
+.rte .atp__body { flex: 1 1 auto; min-width: 0; }
+.rte .atp p { margin: 0 0 8px; }
+.rte .atp__eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #6b6b6b; }
+.rte .atp__title { font-size: 20px; line-height: 1.3; font-weight: 600; }
+.rte .atp__title a { text-decoration: none; color: inherit; }
+.rte .atp__price { font-size: 15px; opacity: .8; }
+.rte .atp .atp__cta { margin: 12px 0 0; }
+.rte .atp__btn { display: inline-block; padding: 12px 24px; border-radius: 999px; background: #111111; color: #ffffff !important; text-decoration: none !important; }
+@media (max-width: 749px) {
+  .rte .atp { flex-direction: column; text-align: center; }
+  .rte .atp__media { flex-basis: auto; width: 70%; max-width: 260px; }
+}
+
+/* Åtta flikar (24 dec 2026). Under 1280 px visas samma huvud och meny som i mobilen,
+   så att flikarna aldrig trängs. Från 1280 px är luften runt varje flik mindre än i temat. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .header--left-center { --header-grid-template: "tools logo icons" / minmax(0, 1fr) auto minmax(0, 1fr); }
+  .header--left-center .header__navigation { display: none; }
+  .header--left-center .header__icons--start,
+  .header--left-center .header__icons--start .menu-drawer-button { display: flex; }
+  .header--left-center .header__icons--start :is(.search-drawer-button, .header__menu),
+  .header--left-center .header__icons--end .menu-drawer-button { display: none; }
+}
+@media (min-width: 1280px) {
+  .header--left-center { --header-grid-template: "logo navigation icons" / minmax(0, 1fr) auto minmax(0, 1fr); }
+  .header__menu > ul.with-block .menu__item,
+  .header__menu > ul.with-block .menu__item .btn-duplicate { padding-inline: 1rem; }
+}
+@media (min-width: 1280px) and (max-width: 1535px) {
+  .header__menu > ul.with-block .menu__item { font-size: 0.9375rem; }
+  .header__menu > ul.with-block .menu__item,
+  .header__menu > ul.with-block .menu__item .btn-duplicate { padding-inline: 0.75rem; }
+}
+
+/* Megamenyer med fyra grupper (Presenter, Sport): fyra smala kolumner och ett bildkort.
+   Med fem grupper (Natur & vetenskap): tre kolumner där Blommor och Kemi delar den mittersta. */
+@media (min-width: 1280px) {
+  .mega-menu__item--medium:has(.mega-menu__nav > li:nth-child(4):last-child) { flex: 1 1 calc(76% - 9px); max-width: calc(76% - 9px); }
+  .mega-menu__item--medium .mega-menu__nav.grid:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(4, auto); column-gap: clamp(1rem, 1.6vw, 2rem); }
+  .mega-menu__item--medium .mega-menu__nav:has(> li:nth-child(4)) > .mega-menu__nav-item ul a { font-size: clamp(1.0625rem, 1.3vw, 1.375rem); }
+  .mega-menu__item--medium:has(.mega-menu__nav > li:nth-child(4):last-child) ~ .mega-menu__item ~ .mega-menu__item { display: none; }
+
+  .mega-menu__item--medium:has(.mega-menu__nav > li:nth-child(5)) { flex: 1 1 calc(60% - 9px); max-width: calc(60% - 9px); }
+  .mega-menu__item--medium .mega-menu__nav.grid:has(> li:nth-child(5)) { grid-template-rows: auto 1fr auto; row-gap: 1.5rem; }
+  .mega-menu__nav.grid > li:nth-child(1):has(~ li:nth-child(5)) { grid-area: 1 / 1 / 3 / 2; }
+  .mega-menu__nav.grid > li:nth-child(2):has(~ li:nth-child(5)) { grid-area: 1 / 2 / 2 / 3; }
+  .mega-menu__nav.grid > li:nth-child(3):has(~ li:nth-child(5)) { grid-area: 2 / 2 / 3 / 3; }
+  .mega-menu__nav.grid > li:nth-child(4):has(~ li:nth-child(5)) { grid-area: 1 / 3 / 3 / 4; }
+  .mega-menu__nav.grid > li:nth-child(5) { grid-area: 3 / 1 / 4 / 4; }
+}

@@ -1,0 +1,215 @@
+    <style>
+  .lovable-map-editor-wrap { width:100%; max-width:100%; margin:0; padding:0; display:block; }
+  .lovable-map-editor-wrap iframe { width:100%; min-height:100vh; border:0; display:block; background:#fff; }
+</style>
+
+{%- assign editor_handle = product.metafields.custom.template_slug | default: product.handle -%}
+{%- comment -%} Artsidor (en egen produkt per art): custom.template_slug pekar på Faktaplanschens mall och custom.species väljer arten. {%- endcomment -%}
+{%- assign page_template_slug = product.metafields.custom.template_slug.value | default: '' -%}
+{%- assign page_species = product.metafields.custom.species.value | default: '' -%}
+{%- assign page_is_alias = false -%}
+{%- if page_template_slug != '' and page_template_slug != product.handle -%}{%- assign page_is_alias = true -%}{%- endif -%}
+
+<div class="lovable-map-editor-wrap">
+  <iframe
+    id="lovable-editor-iframe-{{ product.handle }}"
+    data-src="https://artful-create-studio-87.lovable.app/editor?handle={{ editor_handle }}&locale={{ request.locale.iso_code }}&currency={{ localization.country.currency.iso_code | default: cart.currency.iso_code }}&rate={{ cart.currency.rate | default: 1 }}&country={{ localization.country.iso_code }}&rating={{ product.metafields.reviews.rating.value.rating }}&reviews={{ product.metafields.reviews.rating_count.value }}"
+    allow="clipboard-write; geolocation"
+    loading="eager"
+  ></iframe>
+  <script>
+  (function(){
+    // "Redigera design" från kundvagnen: ?edit=<design_id> skickas vidare till editorn.
+    var f = document.getElementById('lovable-editor-iframe-{{ product.handle }}');
+    if (!f) return;
+    var src = f.getAttribute('data-src');
+    try {
+      var e = new URLSearchParams(window.location.search).get('edit');
+      if (e && /^[A-Za-z0-9-]{8,64}$/.test(e)) src += '&edit=' + encodeURIComponent(e);
+      var fr = new URLSearchParams(window.location.search).get('frame');
+      if (e && fr && /^(Svart|Vit|Ek|Valnöt)$/.test(fr)) src += '&frame=' + encodeURIComponent(fr);
+      // Lopptavlor: ?race=<lopp-id> (t.ex. från loppartiklarna) öppnar editorn med loppet valt.
+      var r = new URLSearchParams(window.location.search).get('race');
+      if (r && /^[a-z0-9-]{2,64}$/.test(r)) src += '&race=' + encodeURIComponent(r);
+      // Faktaplansch: ?art=<art-id> (t.ex. från bloggen) öppnar editorn med arten vald.
+      // En artsida väljer sin egen art när länken inte anger någon.
+      var a = new URLSearchParams(window.location.search).get('art');
+      if (!(a && /^[a-z0-9-]{2,64}$/.test(a))) a = {{ page_species | json }};
+      if (a && !e) src += '&art=' + encodeURIComponent(a);
+      // Natur-, anatomi- och platstavlor: länkar från guiderna öppnar editorn med valet gjort,
+      // t.ex. ?landskap=skane, ?fisk=gadda, ?fagel=domherre, ?motiv=hjarna och ?plats=svampen.
+      ['landskap', 'fisk', 'fagel', 'motiv', 'plats'].forEach(function(namn){
+        var v = new URLSearchParams(window.location.search).get(namn);
+        if (v && !e && /^[a-z0-9-]{2,64}$/.test(v)) src += '&' + namn + '=' + encodeURIComponent(v);
+      });
+    } catch (_) {}
+    f.src = src;
+  })();
+  </script>
+</div>
+
+<script>
+(function(){
+  var iframe = document.getElementById('lovable-editor-iframe-{{ product.handle }}');
+  {%- case request.locale.iso_code -%}
+    {%- when 'sv' -%}{%- assign editor_msg_fail = 'Tavlan kunde inte läggas i varukorgen. Ladda om sidan och försök igen, eller kontakta oss.' -%}
+    {%- when 'da' -%}{%- assign editor_msg_fail = 'Billedet kunne ikke lægges i kurven. Genindlæs siden og prøv igen, eller kontakt os.' -%}
+    {%- when 'fi' -%}{%- assign editor_msg_fail = 'Taulua ei voitu lisätä ostoskoriin. Lataa sivu uudelleen ja yritä uudelleen tai ota meihin yhteyttä.' -%}
+    {%- when 'de' -%}{%- assign editor_msg_fail = 'Das Bild konnte nicht in den Warenkorb gelegt werden. Lade die Seite neu und versuche es noch einmal oder kontaktiere uns.' -%}
+    {%- when 'fr' -%}{%- assign editor_msg_fail = "Le tableau n'a pas pu être ajouté au panier. Rechargez la page et réessayez, ou contactez-nous." -%}
+    {%- else -%}{%- assign editor_msg_fail = 'The artwork could not be added to the cart. Please reload the page and try again, or contact us.' -%}
+  {%- endcase %}
+  var MSG_FAIL = {{ editor_msg_fail | json }};
+  // Varukorgen ska öppnas på kundens språk (/da-dk/cart, /fi-fi/cart, /en-eu/cart).
+  var CART_URL = {{ routes.cart_url | json }};
+  // Kundvagnsraden som redigeras (?line=<radnyckel>), byts ut efter att den nya lagts till.
+  var EDIT_LINE = (function(){
+    try {
+      var l = new URLSearchParams(window.location.search).get('line');
+      return (l && /^[0-9]+:[0-9a-f]+$/i.test(l)) ? l : null;
+    } catch (_) { return null; }
+  })();
+  function pushContext(){
+    if(!iframe || !iframe.contentWindow) return;
+    iframe.contentWindow.postMessage({
+      type:'SHOP_CONTEXT',
+      locale: {{ request.locale.iso_code | json }},
+      currency: {{ localization.country.currency.iso_code | default: cart.currency.iso_code | json }},
+      rate: {{ cart.currency.rate | default: 1 }},
+      country: {{ localization.country.iso_code | json }}
+    },'*');
+  }
+
+  var vpRaf = 0;
+  function pushViewport(){
+    if(!iframe || !iframe.contentWindow) return;
+    var rect = iframe.getBoundingClientRect();
+    var vv = window.visualViewport;
+    var winTop = vv ? vv.offsetTop : 0;
+    var winH = vv ? vv.height : window.innerHeight;
+    var visTopInWin = Math.max(winTop, rect.top);
+    var visBottomInWin = Math.min(winTop + winH, rect.bottom);
+    var visibleHeight = Math.max(0, visBottomInWin - visTopInWin);
+    var iframeVisibleTop = Math.max(0, visTopInWin - rect.top);
+    iframe.contentWindow.postMessage({
+      type:'SHOP_VIEWPORT',
+      iframeVisibleTop: iframeVisibleTop,
+      visibleHeight: visibleHeight
+    },'*');
+  }
+  function schedulePushViewport(){
+    if(vpRaf) return;
+    vpRaf = window.requestAnimationFrame(function(){ vpRaf = 0; pushViewport(); });
+  }
+
+  iframe && iframe.addEventListener('load', function(){ pushContext(); pushViewport(); });
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState==='visible'){ pushContext(); pushViewport(); }
+  });
+  window.addEventListener('scroll', schedulePushViewport, { passive: true });
+  window.addEventListener('resize', schedulePushViewport);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', schedulePushViewport);
+    window.visualViewport.addEventListener('scroll', schedulePushViewport);
+  }
+
+  window.addEventListener('message', function(e){
+    var d = e.data; if(!d || typeof d!=='object') return;
+    if(d.type==='EDITOR_RESIZE' && typeof d.height==='number' && iframe){
+      iframe.style.height = Math.max(600,d.height)+'px';
+      schedulePushViewport();
+      return;
+    }
+    if(d.type!=='ADD_TO_CART') return;
+    var addHandle = d.handle || '{{ product.handle }}';
+    var props = {};
+    Object.keys(d.properties||{}).forEach(function(k){ props[k] = d.properties[k]; });
+    // Artsidor: kundvagnen får sidans egen produkt när kunden behåller sidans art
+    // (_species från editorn), annars Faktaplanschen. Varianterna har samma titlar,
+    // så varianten matchas på material, storlek och utförande nedan.
+    var PAGE_IS_ALIAS = {{ page_is_alias | json }};
+    var PAGE_SPECIES = {{ page_species | json }};
+    if (PAGE_IS_ALIAS && (!PAGE_SPECIES || !props._species || props._species === PAGE_SPECIES)) addHandle = '{{ product.handle }}';
+    // Varianten måste matcha material (Produkttyp) också: Metallposter och
+    // Plexiglas har samma storlekar och samma utförande ("Standard"), så
+    // storlek + utförande räcker inte. Editorn skickar helst exakt variant-ID.
+    var lc = function(x){ return String(x == null ? '' : x).trim().toLowerCase(); };
+    var TYPE_LABEL = { posters:'poster', poster:'poster', canvas:'canvas', aluminum:'metallposter', aluminium:'metallposter', acrylic:'plexiglas' };
+    var KNOWN_TYPES = ['poster','canvas','metallposter','plexiglas'];
+    var wantType = lc(d.productTypeLabel) || TYPE_LABEL[lc(props._product_type)] || '';
+    function failAdd(reason){
+      console.error('add to cart failed', reason);
+      if (iframe && iframe.contentWindow) iframe.contentWindow.postMessage({ type:'ADD_TO_CART_FAILED', reason: String(reason) }, '*');
+      window.alert(MSG_FAIL);
+    }
+    var replaceKey = (d.replaceLine === true && EDIT_LINE) ? EDIT_LINE : null;
+    var oldQty = 0;
+    var oldDesign = '';
+    var qtyLookup = replaceKey
+      ? fetch('/cart.js').then(function(r){ return r.json(); }).then(function(c){
+          var it = (c.items || []).find(function(i){ return i.key === replaceKey; });
+          oldQty = it ? it.quantity : 0;
+          oldDesign = (it && it.properties && it.properties._design_id) || '';
+        }).catch(function(){ oldQty = 0; })
+      : Promise.resolve();
+    function goToCart(){
+      try { if (replaceKey) history.replaceState(null, '', window.location.pathname); } catch (_) {}
+      window.location.href = CART_URL;
+    }
+    qtyLookup.then(function(){ return fetch('/products/'+addHandle+'.js'); }).then(function(r){ return r.json(); })
+      .then(function(p){
+        var variants = p.variants || [];
+        var match = null;
+        if (d.variantId) {
+          match = variants.find(function(v){ return String(v.id) === String(d.variantId); }) || null;
+        }
+        if (!match) {
+          var opts = function(v){ return (v.options || []).map(lc); };
+          var hasTypeAxis = variants.some(function(v){ return opts(v).some(function(x){ return KNOWN_TYPES.indexOf(x) > -1; }); });
+          var cands = variants.filter(function(v){ var o = opts(v); return o.indexOf(lc(d.size)) > -1 && o.indexOf(lc(d.variant)) > -1; });
+          if (hasTypeAxis && wantType) cands = cands.filter(function(v){ return opts(v).indexOf(wantType) > -1; });
+          // Ingen gissning: hellre ett fel än fel produkt och fel pris i kassan.
+          if (cands.length === 1) match = cands[0];
+          else throw new Error('variant ' + (cands.length ? 'ambiguous' : 'not found') + ': ' + [addHandle, wantType, d.size, d.variant].join(' / '));
+        }
+        return fetch('/cart/add.js',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({id:match.id, quantity:oldQty||d.quantity||1, properties:props})
+        }).then(function(r){
+          if (!r.ok) return r.json().then(function(j){ throw new Error((j && (j.description || j.message)) || ('HTTP ' + r.status)); });
+          // Ny rad ligger i varukorgen: ta bort den gamla versionen av designen.
+          if (!replaceKey || !oldQty) return goToCart();
+          // Ta bort den gamla raden. Nyckeln kan ha bytts när den nya raden lades
+          // till (t.ex. när "Köp 2" börjar gälla räknas raderna om), så den gamla
+          // raden letas upp på sitt design-id och tas bort med sin aktuella nyckel.
+          var newDesign = props._design_id || '';
+          return fetch('/cart.js').then(function(r){ return r.json(); }).then(function(c){
+            var items = c.items || [];
+            var target = null;
+            if (oldDesign && oldDesign !== newDesign) {
+              target = items.find(function(i){ return i.properties && i.properties._design_id === oldDesign; }) || null;
+            }
+            if (!target) target = items.find(function(i){ return i.key === replaceKey; }) || null;
+            if (!target) return;
+            return fetch('/cart/change.js', {
+              method:'POST',
+              headers:{'Content-Type':'application/json'},
+              body: JSON.stringify({id:target.key, quantity:0})
+            });
+          }).catch(function(){}).then(goToCart);
+        });
+      })
+      .catch(function(err){ failAdd(err && err.message ? err.message : err); });
+  });
+})();
+</script>
+
+{% render 'arthena-revs-tab-guard' %}
+{% schema %}
+{
+  "name": "Personlig Karta Editor",
+  "settings": [],
+  "presets": [{ "name": "Personlig Karta Editor" }]
+}
+{% endschema %}

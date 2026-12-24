@@ -1,0 +1,24 @@
+{%- doc -%}
+  Skriver ut en menytitel på butikens språk. Översättningarna ligger i locales/*.json under
+  arthena_meny, med den svenska titelns handle som nyckel (bindestreck blir understreck).
+  Saknas nyckeln skrivs menyns egen titel ut, så nya menyrader fungerar direkt.
+
+  @param {string} title - Titeln som den står i menyn i Shopify
+
+  @example
+  {% render 'arthena-menytitel', title: link.title %}
+{%- enddoc -%}
+{%- liquid
+  assign menytitel = title
+  unless request.locale.primary
+    assign nyckel = title | handle | replace: '-', '_'
+    assign sokvag = 'arthena_meny.' | append: nyckel
+    assign oversatt = sokvag | t
+    if oversatt != blank
+      unless oversatt contains 'arthena_meny.'
+        assign menytitel = oversatt
+      endunless
+    endif
+  endunless
+  echo menytitel | escape
+-%}
