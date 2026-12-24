@@ -20,5 +20,8 @@
       endunless
     endif
   endunless
-  echo menytitel | escape
+  comment
+    escape_once: t-filtret har redan gjort om & till &amp;
+  endcomment
+  echo menytitel | escape_once
 -%}
