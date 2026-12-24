@@ -6,7 +6,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import "@/i18n";
 import i18n from "@/i18n";
-import { BirthDetailsSection, BirthPoseSection } from "./BirthSection";
+import { BirthDetailsSection, BirthLookSection, BirthPoseSection } from "./BirthSection";
 import { useBirthTextSync } from "@/lib/birth/editor-actions";
 import { useEditorStore } from "@/stores/editorStore";
 import { useBirthStore } from "@/stores/birthStore";
@@ -155,8 +155,14 @@ describe("Födelsetavlans kundpanel", () => {
     typeInto(input("birth-name"), "Elis");
     typeInto(input("birth-length"), "49");
     expect(textOf(BIRTH_LAYER_IDS.names)).toBe("Saga & Elis");
-    // Två sovande barn ryms inte bredvid varandra på 50×70: panelen föreslår
-    // ett större format i stället för att byta pose åt kunden.
+    // Två sovande barn på sidan ryms bredvid varandra på 50×70.
+    expect(st().orderBlockReason()).toBeNull();
+    // Med utsträckta armar gör de inte det: panelen föreslår ett större format
+    // i stället för att byta pose åt kunden.
+    act(() => {
+      useBirthStore.getState().updateChild(0, { pose: "stracker", lengthCm: 52 });
+      useBirthStore.getState().updateChild(1, { pose: "stracker", lengthCm: 52 });
+    });
     expect(st().orderBlockReason()).toBe("birthFit");
     act(() => button("Byt till 70×100 så ryms allt i 1:1").click());
     expect(st().size).toBe("70x100");
@@ -187,7 +193,7 @@ describe("Födelsetavlans kundpanel", () => {
   it("på ett större format centreras barnen och texten, men passformen räknas som förut", () => {
     render(<Harness />);
     typeInto(input("birth-name"), "Alva");
-    typeInto(input("birth-length"), "56");
+    typeInto(input("birth-length"), "55");
     act(() => button("Över, höger").click());
     act(() => useEditorStore.setState({ size: "70x100" }));
     const shown = st().templateLayers();
@@ -199,6 +205,36 @@ describe("Födelsetavlans kundpanel", () => {
     expect(y(fit, BIRTH_LAYER_IDS.names)).toBeCloseTo(2.5, 6);
     expect(st().orderBlockReason()).toBeNull();
     expect(document.body.textContent).toContain("Ryms i 1:1 på 50×70 · 70×100.");
+  });
+
+  it("utseendet följer stilen: linjens färg och akvarellens färg i linjestilarna, hudton och hårfärg i de tecknade", () => {
+    render(
+      <>
+        <BirthLookSection />
+        <BirthPoseSection />
+      </>,
+    );
+    const headings = () => Array.from(document.body.querySelectorAll("h3")).map((h) => h.textContent);
+    const style = (id: string | null) => act(() => st().setLayoutId(id));
+    // Linje – vit är standard: linjens färg, inga hudtoner, barnet från sidan.
+    expect(headings()).toEqual(["Linjens färg", "Hår", "Ögon", "Detalj", "Pose", "Tittar åt"]);
+    expect(button("Svart").getAttribute("aria-pressed")).toBe("true");
+    expect(() => button("Rakt fram")).toThrow();
+    expect(button("Vänster").getAttribute("aria-pressed")).toBe("true");
+    act(() => button("Lera").click());
+    expect(useBirthStore.getState().children[0]!.ink).toBe("lera");
+    // Akvarellen målar barnet i en hudton, och mössan får en egen färg.
+    style("birth-akvarell-hud");
+    act(() => button("Mössa").click());
+    expect(headings()).toEqual(["Hudton", "Linjens färg", "Hår", "Ögon", "Detalj", "Detaljens färg", "Pose", "Tittar åt"]);
+    expect(button("Ljus").getAttribute("aria-pressed")).toBe("true");
+    act(() => button("Brun").click());
+    style("birth-akvarell-salvia");
+    expect(headings()[0]).toBe("Akvarellens färg");
+    // De tecknade barnen har kvar sina val.
+    style("birth-sand");
+    expect(headings()).toEqual(["Hudton", "Hår", "Hårfärg", "Ögon", "Detalj", "Detaljens färg", "Pose", "Tittar åt"]);
+    expect(() => button("Rakt fram")).not.toThrow();
   });
 
   it("egen rad syns bara när kunden skrivit något", () => {

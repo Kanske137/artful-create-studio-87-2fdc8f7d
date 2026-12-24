@@ -1,6 +1,7 @@
 // Födelsetavlan: kundens val per barn. Delas av birthStore, editorpanelen,
 // förhandsvisningen och tryckfilen.
 import type { ClothKey, HairColorKey, HairKind, PatternKey, SkinKey } from "./figure";
+import type { LineInkKey, WashKey } from "./line-art";
 
 /** "handihand" sätts bara av "Hand i hand" (två barn, se birthStore). */
 export type BirthPose = "sover" | "gosar" | "inlindad" | "stracker" | "handihand";
@@ -26,6 +27,9 @@ export interface BirthLook {
   patternColor: ClothKey | "auto";
   pose: BirthPose;
   gaze: BirthGaze;
+  /** Linjestilarna: linjens och akvarellens färg. Utelämnad = stilens egen. */
+  ink?: LineInkKey;
+  wash?: WashKey;
 }
 
 export interface BirthChild extends BirthLook {

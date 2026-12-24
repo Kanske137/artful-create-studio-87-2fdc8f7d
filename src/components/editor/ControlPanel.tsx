@@ -45,6 +45,7 @@ import { cn } from "@/lib/utils";
 import { effectiveLayerRect, clampLayerRect } from "@/lib/layer-utils";
 import type { TemplateLayer, Template } from "@/lib/template-schema";
 import { getAllLayouts, DEFAULT_LAYOUT_ID } from "@/lib/template-schema";
+import { isLineArt } from "@/lib/birth/line-art";
 import TemplateThumbnail from "@/components/admin/TemplateThumbnail";
 import { MAP_ICONS, MAP_ICON_INITIAL_COUNT, getMapIcon } from "@/lib/map-icon-catalog";
 import { OnboardingHint } from "./OnboardingHint";
@@ -227,7 +228,8 @@ export function useAvailableSections(): SectionMeta[] {
       lat: isSong,
       barn: isBirth,
       utseende: isBirth,
-      klader: isBirth,
+      // Linjestilarnas barn har inga plagg att välja.
+      klader: isBirth && !layers.some((l) => l.type === "baby" && isLineArt(l.defaults.style)),
       pose: isBirth,
       // Barntavlor: djur, mönster och färg.
       barnval: layers.some((l) => l.type === "kids" && l.defaults.customerChoices !== false),

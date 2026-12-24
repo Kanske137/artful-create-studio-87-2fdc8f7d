@@ -2,6 +2,8 @@
 // + text_config) into a minimal valid `Template`. The DB migration already
 // backfilled existing rows, but this helper is the single source of truth for
 // any row that was inserted before migration ran or where `template = '{}'`.
+import { isLineArt } from "@/lib/birth/line-art";
+import { upgradeBirthTemplate } from "@/lib/birth/seed-template";
 import type { ProductConfig } from "./product-config";
 import {
   defaultLocks,
@@ -251,9 +253,19 @@ function lacksStarmap(poster: LayoutBlock, canvas: LayoutBlock): boolean {
   return (has(poster.portrait) && !has(canvas.portrait)) || (has(poster.landscape) && !has(canvas.landscape));
 }
 
+/** Födelsetavla från version 1 eller 2: bara tecknade barn, inga linjestilar. */
+function lacksLineArtBirth(t: Template): boolean {
+  if (!t.productOptions.birthOptions?.enabled) return false;
+  const layers = [t.defaultLayout, ...t.extraLayouts.map((x) => x.defaultLayout)].flatMap((b) => [...b.portrait.layers, ...b.landscape.layers]);
+  return !layers.some((l) => l.type === "baby" && isLineArt(l.defaults.style));
+}
+
 function migrateTemplate(template: Template): Template {
   const orientations: Array<keyof Template["defaultLayout"]> = ["portrait", "landscape"];
-  let next = template;
+  // Den sparade födelsetavlan får startmallens stilar (linjeteckningen som
+  // standard) så snart den här versionen är publicerad, utan att mallen
+  // behöver sparas om i admin.
+  let next = lacksLineArtBirth(template) ? upgradeBirthTemplate(template) : template;
   for (const o of orientations) {
     const layout = next.defaultLayout[o];
     if (!layout) continue;

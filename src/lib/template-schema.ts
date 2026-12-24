@@ -602,10 +602,15 @@ export type LyricsDefaults = z.infer<typeof lyricsDefaultsSchema>;
  *  står på underkanten, barnen centreras i bredden och hjässan får inte gå
  *  över överkanten. Figurens höjd = barnets längd i cm på riktiga tavlan. */
 export const babyDefaultsSchema = z.object({
-  /** Ritstil: mjuk (tonade konturer), linje (bläckkontur), tecknad, siluett. */
-  style: z.enum(["mjuk", "linje", "tecknad", "siluett"]).default("mjuk"),
-  /** Siluett: figurens färg. */
+  /** Ritstil. Barnet på sidan i linje: penna, skiss (blyerts), enlinje (en
+   *  obruten linje), akvarell (tusch med lavyr), flack (linje på en
+   *  akvarellfläck), form (siluett med ljusa linjer). Tecknat barn uppifrån: mjuk (tonade konturer), linje
+   *  (bläckkontur), tecknad, siluett. */
+  style: z.enum(["mjuk", "linje", "tecknad", "siluett", "penna", "skiss", "enlinje", "akvarell", "flack", "form"]).default("mjuk"),
+  /** Siluett och form: figurens färg. De andra linjestilarna: linjens färg. */
   solidColor: hexColorSchema.optional(),
+  /** Akvarell och fläck: färgen tills kunden väljer en egen. */
+  wash: z.enum(["salvia", "dimbla", "rosa", "senap", "lera", "marin", "gra", "s1", "s2", "s3", "s4", "s5", "s6"]).optional(),
   /** Luft under hälarna inne i rutan (% av framsidans höjd), så att texten
    *  under barnen inte ligger an mot fötterna när rutan växer i ett flöde. */
   footGapPct: z.number().min(0).max(20).optional(),

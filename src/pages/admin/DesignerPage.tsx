@@ -1074,7 +1074,7 @@ function StylesSection({
                   description: "Kontrollera och tryck Spara draft eller Publicera.",
                 });
               }}
-              title="Byter födelsetavlans stilar mot startmallens (version 2) och slår på liggande format. Produktval och översättningar behålls."
+              title="Byter födelsetavlans stilar mot startmallens (version 3, barnet i linje) och slår på liggande format. Produktval och översättningar behålls."
             >
               Uppdatera från startmallen
             </Button>

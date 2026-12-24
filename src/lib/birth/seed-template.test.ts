@@ -7,7 +7,10 @@ import { collectTranslatableStrings, localizeTemplate } from "@/lib/template-i18
 import { SAME_IN_ALL_LANGUAGES, TEMPLATE_STRINGS } from "@/i18n/template-strings";
 import { applyBirthSeed, BIRTH_LAYER_IDS, BIRTH_SIZES, BIRTH_STYLE_KEYS, upgradeBirthTemplate } from "./seed-template";
 import { birthLayoutForLayers, sampleBirthInput } from "./layout";
+import { WASH_CHOICES } from "./line-art";
 import { applyFlowLayout } from "@/lib/flow-layout";
+import { resolveTemplate } from "@/lib/template-migrate";
+import type { ProductConfig } from "@/lib/product-config";
 
 const base: Template = {
   version: 1,
@@ -40,7 +43,15 @@ describe("födelsetavlans startmall", () => {
     expect(blocks(tpl)).toHaveLength(BIRTH_STYLE_KEYS.length);
   });
 
-  it("delar lager-id mellan alla stilar och format och har Mjuk, Linje, Tecknad och Siluett", () => {
+  it("linje på vitt är standard och de tecknade barnen ligger sist", () => {
+    const names = blocks(tpl).map((b) => b.name);
+    expect(names[0]).toBe("Linje – vit");
+    expect(names.slice(-4)).toEqual(["Tecknad – sand", "Tecknad – salvia", "Tecknad – rosa", "Tecknad – dimblå"]);
+    // Den gamla standardstilen har nu ett eget id, och linjestilarna sina gamla.
+    expect(tpl.extraLayouts.map((x) => x.id)).toEqual(expect.arrayContaining(["birth-sand", "birth-linje-sand", "birth-linje-dimbla"]));
+  });
+
+  it("delar lager-id mellan alla stilar och format och har linjestilarna och de tecknade", () => {
     const styles = new Set<string>();
     for (const b of blocks(tpl)) {
       for (const o of ["portrait", "landscape"] as const) {
@@ -50,7 +61,7 @@ describe("födelsetavlans startmall", () => {
         if (fig?.type === "baby") styles.add(fig.defaults.style);
       }
     }
-    expect([...styles].sort()).toEqual(["linje", "mjuk", "siluett", "tecknad"]);
+    expect([...styles].sort()).toEqual(["akvarell", "enlinje", "flack", "form", "mjuk", "penna", "skiss"]);
   });
 
   it("liggande format: barnen ligger, stående: de står; siluetter har färg och natthimlen stjärnor", () => {
@@ -61,7 +72,10 @@ describe("födelsetavlans startmall", () => {
       expect(p.defaults.lying, b.name).toBeFalsy();
       expect(l.defaults.lying, b.name).toBe(true);
       expect(b.block.landscape.aspect).toBe("4:3");
-      if (p.defaults.style === "siluett") expect(p.defaults.solidColor, b.name).toMatch(/^#[0-9A-F]{6}$/i);
+      if (p.defaults.style === "form") expect(p.defaults.solidColor, b.name).toMatch(/^#[0-9A-F]{6}$/i);
+      if (p.defaults.style === "akvarell" || p.defaults.style === "flack") {
+        expect(WASH_CHOICES[p.defaults.style], b.name).toContain(p.defaults.wash);
+      }
       expect(!!p.defaults.stars, b.name).toBe(b.name.startsWith("Natthimmel"));
       expect(!!l.defaults.stars, b.name).toBe(b.name.startsWith("Natthimmel"));
     }
@@ -98,6 +112,18 @@ describe("födelsetavlans startmall", () => {
     expect(up.publishedAt).toBe(old.publishedAt);
     // Stilarnas id är oförändrade, så sparade designer hittar sin stil.
     expect(up.extraLayouts.slice(0, 2).map((x) => x.id)).toEqual(old.extraLayouts.map((x) => x.id));
+  });
+
+  it("en sparad mall med bara tecknade barn får linjestilarna när den laddas; en mall som redan har dem rörs inte", () => {
+    const cfg = { shopify_handle: "fodelsetavla-1-1", product_type: "posters", sizes: [] } as unknown as ProductConfig;
+    const cartoon = tpl.extraLayouts.filter((x) => x.name.startsWith("Tecknad"));
+    const old = { ...tpl, defaultLayoutName: "Sand", defaultLayout: cartoon[0]!.defaultLayout, extraLayouts: cartoon.slice(1), publishedAt: "2026-12-06T10:00:00.000Z" };
+    const up = resolveTemplate(cfg, old).template;
+    expect(up.defaultLayoutName).toBe("Linje – vit");
+    expect(up.extraLayouts).toHaveLength(BIRTH_STYLE_KEYS.length - 1);
+    expect(up.publishedAt).toBe(old.publishedAt);
+    const edited = { ...tpl, extraLayouts: tpl.extraLayouts.slice(0, 3) };
+    expect(resolveTemplate(cfg, edited).template.extraLayouts.map((x) => x.id)).toEqual(edited.extraLayouts.map((x) => x.id));
   });
 
   it("texterna styrs från barnpanelen; egen rad och skalraden är dolda tills kunden vill ha dem", () => {

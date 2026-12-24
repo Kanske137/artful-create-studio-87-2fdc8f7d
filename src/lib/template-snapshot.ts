@@ -1325,7 +1325,7 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
         frontHcm,
         layer.defaults.style,
         input.livePosterBgColor || layout.background.color,
-        { solid: layer.defaults.solidColor, footGapPct: layer.defaults.footGapPct, lying: layer.defaults.lying },
+        { solid: layer.defaults.solidColor, wash: layer.defaults.wash, footGapPct: layer.defaults.footGapPct, lying: layer.defaults.lying },
       );
       drawBirthFront(
         ctx,

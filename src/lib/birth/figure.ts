@@ -30,6 +30,7 @@ import {
   type Knots,
   type Pt,
 } from "./geometry";
+import { isLineArt, lineArtDrawing, type LineArtStyle, type LineInkKey, type WashKey } from "./line-art";
 
 // ---------------------------------------------------------------- färger
 
@@ -74,7 +75,10 @@ export type HairKind = "ingen" | "dun" | "lock" | "tofs" | "kalufs" | "lockigt";
 export type Outfit = "bloja" | "body" | "pyjamas" | "lindad";
 export type PoseKey = "sover" | "gosar" | "stracker" | "handihand";
 export type PatternKey = "rand" | "prick" | "stjarna" | "sjukhus";
-export type FigureStyle = "mjuk" | "tecknad" | "linje" | "siluett";
+/** De tecknade figurerna (mjuk, tecknad, linje, siluett) och linjestilarna,
+ *  som ritas av line-art.ts. */
+type CartoonStyle = "mjuk" | "tecknad" | "linje" | "siluett";
+export type FigureStyle = CartoonStyle | LineArtStyle;
 export type HatKind = "pom" | "bear" | "knot";
 
 export interface FigureOptions {
@@ -103,6 +107,12 @@ export interface FigureOptions {
   solid?: string;
   /** Linje: tillbehör (mössa, napp) i färg i stället för bakgrundsfärg. */
   accentInLine?: boolean;
+  /** Linjestilarna: vart barnet är vänt, linjens färg och akvarellens färg. */
+  dir?: "left" | "right";
+  ink?: LineInkKey;
+  wash?: WashKey;
+  /** Akvarellens färg i stilen, när kunden inte valt en egen. */
+  ownWash?: WashKey;
 }
 
 const cloth = (k: ClothKey | undefined, fallback: ClothKey): string => CLOTH[k ?? fallback] ?? CLOTH[fallback];
@@ -718,7 +728,7 @@ function buildSwaddle(o: FigureOptions, head: HeadOpts, track: Pt[]): Built {
 
 // ---------------------------------------------------------------- stilar
 
-function roleColors(o: FigureOptions, style: FigureStyle, bg: string): Record<string, string> {
+function roleColors(o: FigureOptions, style: CartoonStyle, bg: string): Record<string, string> {
   const skin = SKIN[o.skin ?? "s2"];
   const hair = HAIR[o.hairCol ?? "brun"];
   const gcol = cloth(o.cloth, "salvia");
@@ -769,7 +779,7 @@ function roleColors(o: FigureOptions, style: FigureStyle, bg: string): Record<st
   return C;
 }
 
-function outlineFor(role: string, style: FigureStyle, C: Record<string, string>, partCol?: string): string | null {
+function outlineFor(role: string, style: CartoonStyle, C: Record<string, string>, partCol?: string): string | null {
   if (style === "linje" || style === "tecknad") return INK;
   if (style === "siluett") return null;
   const base = role.split("_")[0]!;
@@ -777,7 +787,7 @@ function outlineFor(role: string, style: FigureStyle, C: Record<string, string>,
   return C[`${base}_line`] ?? C.skin_line!;
 }
 
-const LINE_WIDTH: Record<FigureStyle, number> = { mjuk: 2.4, tecknad: 3.4, linje: 3.2, siluett: 2.4 };
+const LINE_WIDTH: Record<CartoonStyle, number> = { mjuk: 2.4, tecknad: 3.4, linje: 3.2, siluett: 2.4 };
 const ACCENT_ROLES = new Set(["acc", "acc2", "hat", "hat2", "hat3", "hatinner"]);
 
 // ---------------------------------------------------------------- ritoperationer
@@ -802,7 +812,7 @@ export type DrawOp =
   | { k: "fill"; d: string; color: string; op: number }
   | { k: "group"; ops: DrawOp[]; rotate: { deg: number; cx: number; cy: number } | null };
 
-function patternSpecs(o: FigureOptions, style: FigureStyle, C: Record<string, string>, bg: string): Partial<Record<PatternSlot, PatternSpec>> {
+function patternSpecs(o: FigureOptions, style: CartoonStyle, C: Record<string, string>, bg: string): Partial<Record<PatternSlot, PatternSpec>> {
   if (!o.pattern || style === "siluett") return {};
   const base = C.garment!;
   let motif = style !== "linje" ? mix(base, "#FFFFFF", 0.55) : INK;
@@ -812,7 +822,7 @@ function patternSpecs(o: FigureOptions, style: FigureStyle, C: Record<string, st
   return { g: mk(0), g2: mk(-32), g3: mk(26) };
 }
 
-function resolve(parts: Part[], o: FigureOptions, style: FigureStyle, bg: string, hasPattern: boolean): DrawOp[] {
+function resolve(parts: Part[], o: FigureOptions, style: CartoonStyle, bg: string, hasPattern: boolean): DrawOp[] {
   const C = roleColors(o, style, bg);
   const lw = LINE_WIDTH[style];
   const out: DrawOp[] = [];
@@ -896,25 +906,26 @@ function headroomFor(o: FigureOptions): number {
 
 // Samma barn ritas många gånger (förhandsvisning, spärrkontroll, mockuper):
 // spara de senaste figurerna så att varje tangenttryck inte bygger om dem.
-const CACHE_MAX = 24;
+const CACHE_MAX = 64;
 const cache = new Map<string, FigureDrawing>();
 
-/** En bebis som färdigstilade ritoperationer. */
-export function figureDrawing(o: FigureOptions, style: FigureStyle, bg: string): FigureDrawing {
-  const key = JSON.stringify([o, style, bg.toLowerCase()]);
+/** En bebis som färdigstilade ritoperationer. `coarse` ger en enklare akvarell
+ *  för små bilder (panelens poser). */
+export function figureDrawing(o: FigureOptions, style: FigureStyle, bg: string, coarse = false): FigureDrawing {
+  const key = JSON.stringify([o, style, bg.toLowerCase(), coarse]);
   const hit = cache.get(key);
   if (hit) {
     cache.delete(key);
     cache.set(key, hit);
     return hit;
   }
-  const fig = buildDrawing(o, style, bg);
+  const fig = isLineArt(style) ? lineArtDrawing(o, style, bg, coarse) : buildDrawing(o, style, bg);
   cache.set(key, fig);
   if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
   return fig;
 }
 
-function buildDrawing(o: FigureOptions, style: FigureStyle, bg: string): FigureDrawing {
+function buildDrawing(o: FigureOptions, style: CartoonStyle, bg: string): FigureDrawing {
   const { parts, track, headC, reach: rawReach } = build(o);
   const C = roleColors(o, style, bg);
   const patterns = patternSpecs(o, style, C, bg);

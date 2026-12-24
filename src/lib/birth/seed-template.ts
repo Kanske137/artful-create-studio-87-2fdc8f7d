@@ -1,8 +1,9 @@
 // Färdig startmall för födelsetavlan ("Skapa mall" → Startmall: Födelsetavla).
 //
-// Version 2 (december 2026): stilarna Mjuk, Linje, Tecknad, Siluett och
-// Natthimmel, och liggande format där ett eller två barn ligger med huvudet
-// åt vänster (tre eller fyra barn står bredvid varandra). Befintliga mallar
+// Version 3 (julafton 2026): barnet på sidan i linje, skiss, en obruten linje,
+// akvarell och siluett (line-art.ts). Linje på vitt är standard; de tecknade
+// barnen från version 1 och 2 ligger sist. Liggande format: ett eller två barn
+// ligger med huvudet åt vänster, tre står bredvid varandra. Befintliga mallar
 // uppdateras med upgradeBirthTemplate (admin → Stilar → "Uppdatera från
 // startmallen").
 // Barnen ritas i skala 1:1 i figurlagret. Figuren, namnet, uppgifterna,
@@ -20,6 +21,7 @@
 // src/i18n/template-strings (en/da/fi/de).
 import { defaultLocks, type OrientationLayout, type Template, type TemplateLayer } from "@/lib/template-schema";
 import type { FigureStyle } from "./figure";
+import type { WashKey } from "./line-art";
 
 export const BIRTH_LAYER_IDS = {
   figure: "birth-figure",
@@ -47,28 +49,40 @@ interface Style {
   bg: string;
   ink: string;
   muted: string;
-  /** Siluett: figurens färg. */
+  /** Siluett: figurens färg. Linjestilarna: linjens färg (utelämnad = svart). */
   solid?: string;
+  /** Akvarell: färgen tills kunden väljer en egen. */
+  wash?: WashKey;
   /** Natthimmel: stjärnornas och månens färg. */
   stars?: string;
 }
 
 const NIGHT = { bg: "#1F2B45", ink: "#F3EBDD", muted: "#B8C1D3", stars: "#F2E2B3" };
 
+const PAPER = { bg: "#FAF8F4", ink: "#2F2A26", muted: "#6F665D" };
+const SAND = { bg: "#F3ECE2", ink: "#2F2A26", muted: "#7A6E63" };
+const MIST = { bg: "#DCE3E6", ink: "#2F2A26", muted: "#5F6B72" };
+
+// Olika uttryck först, så att de syns utan att kunden behöver bläddra.
 const STYLES: Style[] = [
-  { key: "sand", name: "Sand", figure: "mjuk", bg: "#F3ECE2", ink: "#2F2A26", muted: "#7A6E63" },
-  { key: "salvia", name: "Salvia", figure: "mjuk", bg: "#E3E8DE", ink: "#2C312A", muted: "#6B7465" },
-  { key: "rosa", name: "Rosa", figure: "mjuk", bg: "#F3E3DD", ink: "#3A2C29", muted: "#866E68" },
-  { key: "dimbla", name: "Dimblå", figure: "mjuk", bg: "#DFE6EA", ink: "#28323A", muted: "#66747F" },
-  { key: "linje-vit", name: "Linje – vit", figure: "linje", bg: "#FAF8F4", ink: "#2F2A26", muted: "#6F665D" },
-  { key: "linje-dimbla", name: "Linje – dimblå", figure: "linje", bg: "#DCE3E6", ink: "#2F2A26", muted: "#5F6B72" },
-  { key: "linje-sand", name: "Linje – sand", figure: "linje", bg: "#F3ECE2", ink: "#2F2A26", muted: "#7A6E63" },
-  { key: "tecknad-vit", name: "Tecknad – vit", figure: "tecknad", bg: "#FAF8F4", ink: "#2F2A26", muted: "#6F665D" },
-  { key: "tecknad-sand", name: "Tecknad – sand", figure: "tecknad", bg: "#F3ECE2", ink: "#2F2A26", muted: "#7A6E63" },
-  { key: "siluett-sand", name: "Siluett – sand", figure: "siluett", bg: "#F3ECE2", solid: "#7C6352", ink: "#2F2A26", muted: "#7A6E63" },
-  { key: "siluett-dimbla", name: "Siluett – dimblå", figure: "siluett", bg: "#DFE6EA", solid: "#4E6478", ink: "#28323A", muted: "#66747F" },
-  { key: "natthimmel", name: "Natthimmel", figure: "mjuk", ...NIGHT },
-  { key: "natthimmel-siluett", name: "Natthimmel – siluett", figure: "siluett", solid: "#EFE3C8", ...NIGHT },
+  { key: "linje-vit", name: "Linje – vit", figure: "penna", ...PAPER },
+  { key: "akvarell-hud", name: "Akvarell – hudton", figure: "akvarell", wash: "s1", ...PAPER },
+  { key: "enlinje-sand", name: "En linje – sand", figure: "enlinje", ...SAND },
+  { key: "skiss-vit", name: "Skiss – vit", figure: "skiss", ...PAPER },
+  { key: "akvarell-salvia", name: "Akvarell – salvia", figure: "flack", wash: "salvia", ...PAPER },
+  { key: "natthimmel-linje", name: "Natthimmel – linje", figure: "penna", solid: "#F3EBDD", ...NIGHT },
+  { key: "akvarell-gra", name: "Akvarell – grå", figure: "flack", wash: "gra", ...PAPER },
+  { key: "akvarell-dimbla", name: "Akvarell – dimblå", figure: "flack", wash: "dimbla", ...PAPER },
+  { key: "akvarell-rosa", name: "Akvarell – rosa", figure: "flack", wash: "rosa", ...PAPER },
+  { key: "linje-sand", name: "Linje – sand", figure: "penna", ...SAND },
+  { key: "linje-dimbla", name: "Linje – dimblå", figure: "penna", ...MIST },
+  { key: "siluett-sand", name: "Siluett – sand", figure: "form", solid: "#8A6F5C", ...SAND },
+  { key: "siluett-dimbla", name: "Siluett – dimblå", figure: "form", solid: "#4E6478", bg: "#DFE6EA", ink: "#28323A", muted: "#66747F" },
+  { key: "natthimmel-siluett", name: "Natthimmel – siluett", figure: "form", solid: "#EFE3C8", ...NIGHT },
+  { key: "sand", name: "Tecknad – sand", figure: "mjuk", ...SAND },
+  { key: "salvia", name: "Tecknad – salvia", figure: "mjuk", bg: "#E3E8DE", ink: "#2C312A", muted: "#6B7465" },
+  { key: "rosa", name: "Tecknad – rosa", figure: "mjuk", bg: "#F3E3DD", ink: "#3A2C29", muted: "#866E68" },
+  { key: "dimbla", name: "Tecknad – dimblå", figure: "mjuk", bg: "#DFE6EA", ink: "#28323A", muted: "#66747F" },
 ];
 
 export const BIRTH_STYLE_KEYS = STYLES.map((s) => s.key);
@@ -134,6 +148,7 @@ function figureLayer(s: Style, g: Geometry, figH: number, lying: boolean): Templ
       style: s.figure,
       footGapPct: g.footGap,
       ...(s.solid ? { solidColor: s.solid } : {}),
+      ...(s.wash ? { wash: s.wash } : {}),
       ...(lying ? { lying: true } : {}),
       ...(s.stars ? { stars: { color: s.stars } } : {}),
     },

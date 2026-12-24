@@ -23,6 +23,7 @@
 import { fmt } from "./geometry";
 import { drawFigureCanvas, figureDrawing, figureSvg, type FigureDrawing, type FigureOptions, type FigureStyle } from "./figure";
 import { birthSky, birthSkySvg, drawBirthSky, type EllipseCm, type RectCm, type Sky } from "./sky";
+import type { WashKey } from "./line-art";
 import { BIRTH_LYING_MAX_CHILDREN, DEFAULT_LOOK, PLACEHOLDER_LENGTH_CM, type BirthLook, type BirthRenderInput } from "./types";
 
 export interface RectPct {
@@ -81,8 +82,10 @@ const PALM_R_UNITS = 31;
 const LYING_PAD_PCT = 1.4;
 
 export interface BirthLayoutOptions {
-  /** Siluett: figurens färg. */
+  /** Siluett: figurens färg. Linjestilarna: linjens färg. */
   solid?: string;
+  /** Akvarell: stilens färg, tills kunden väljer en egen. */
+  wash?: WashKey;
   /** Luft under hälarna inne i rutan (% av framsidans höjd). */
   footGapPct?: number;
   /** Hjässan får inte gå högre än så här (cm från överkanten). Standard: rutans överkant. */
@@ -91,6 +94,8 @@ export interface BirthLayoutOptions {
   headroomTopCm?: number;
   /** Liggande: ett eller två barn ritas liggande med huvudet åt vänster. */
   lying?: boolean;
+  /** Små bilder: enklare akvarell. */
+  coarse?: boolean;
 }
 
 /** Kundens val omsatt till ritverktygets parametrar. */
@@ -112,6 +117,11 @@ export function lookToFigure(look: BirthLook): FigureOptions {
     cloth: look.cloth,
     pattern: look.pattern === "ingen" ? null : look.pattern,
     patternCol: look.patternColor === "auto" ? null : look.patternColor,
+    // Linjestilarna ritar barnet från sidan: vänt åt vänster eller höger.
+    // Rakt fram finns inte där och blir åt vänster (Hand i hand: mot syskonet).
+    dir: look.gaze === "right" || (look.gaze === "center" && look.pose === "handihand") ? "right" : "left",
+    ...(look.ink ? { ink: look.ink } : {}),
+    ...(look.wash ? { wash: look.wash } : {}),
   };
   if (look.pose === "stracker" || look.pose === "handihand") {
     // Posen sträcker en arm åt betraktarens höger och huvudet följer armen.
@@ -211,6 +221,7 @@ export function birthLayoutForFront(
   const lying = !!d.lying;
   return layoutBirth(input, layer, frontWcm, frontHcm, d.style ?? "mjuk", bg, {
     solid: d.solidColor,
+    wash: d.wash,
     footGapPct: d.footGapPct,
     lying,
     // Liggande barn har huvudet åt sidan: texten ovanför begränsar inte hjässan.
@@ -221,6 +232,7 @@ export function birthLayoutForFront(
 type BabyDefaultsLike = {
   style?: FigureStyle;
   solidColor?: string;
+  wash?: WashKey;
   footGapPct?: number;
   lying?: boolean;
   stars?: { color: string };
@@ -320,6 +332,8 @@ export function layoutBirth(
     const vbox: RectPct = { xPct: 100 - box.yPct - box.hPct, yPct: box.xPct, wPct: box.hPct, hPct: box.wPct };
     const core = layoutCore(input, vbox, frontHcm, frontWcm, style, bg, {
       solid: opts.solid,
+      wash: opts.wash,
+      coarse: opts.coarse,
       headroomTopCm: opts.headroomTopCm ?? EDGE_CM,
       centerLength: true,
     });
@@ -337,7 +351,7 @@ function layoutCore(
   bg: string,
   opts: BirthLayoutOptions & { centerLength?: boolean },
 ): Omit<BirthLayout, "lying"> {
-  const { solid, footGapPct = 0, headroomTopCm = EDGE_CM } = opts;
+  const { solid, wash, footGapPct = 0, headroomTopCm = EDGE_CM } = opts;
   const bx = (box.xPct / 100) * frontWcm;
   const by = (box.yPct / 100) * frontHcm;
   const bw = (box.wPct / 100) * frontWcm;
@@ -345,7 +359,7 @@ function layoutCore(
   const crownTop = Math.max(by, opts.crownTopCm ?? by);
 
   const items = input.children.map((c) => {
-    const fig = figureDrawing({ ...lookToFigure(c.look), ...(solid ? { solid } : {}) }, style, bg);
+    const fig = figureDrawing({ ...lookToFigure(c.look), ...(solid ? { solid } : {}), ...(wash ? { ownWash: wash } : {}) }, style, bg, opts.coarse);
     const L = c.lengthCm;
     return {
       fig,

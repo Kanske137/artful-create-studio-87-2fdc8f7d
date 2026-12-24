@@ -15,17 +15,21 @@ interface Props {
   bg: string;
   /** Natthimmel: stjärnornas färg och textraderna de ska hålla sig borta från. */
   sky?: BirthSkyInput | null;
+  /** Små bilder (stilväljaren): enklare akvarell som ritas snabbare. */
+  coarse?: boolean;
 }
 
-export function BabyLayerView({ layer, birth, frontWcm, frontHcm, bg, sky = null }: Props) {
+export function BabyLayerView({ layer, birth, frontWcm, frontHcm, bg, sky = null, coarse = false }: Props) {
   const layout = useMemo(
     () =>
       layoutBirth(birth, layer, frontWcm, frontHcm, layer.defaults.style, bg, {
         solid: layer.defaults.solidColor,
+        wash: layer.defaults.wash,
         footGapPct: layer.defaults.footGapPct,
         lying: layer.defaults.lying,
+        coarse,
       }),
-    [birth, layer, frontWcm, frontHcm, bg],
+    [birth, layer, frontWcm, frontHcm, bg, coarse],
   );
   // Himlen jämförs på innehåll: anroparen bygger ett nytt objekt varje rendering.
   const skyKey = sky ? JSON.stringify(sky) : "";

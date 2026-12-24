@@ -1,5 +1,6 @@
-// Födelsetavlans kundpaneler: Barn (antal 1–4, uppgifter, raden "Ritad i skala
-// 1:1"), Utseende, Kläder och Pose (med Hand i hand för två barn). Barnen bor
+// Födelsetavlans kundpaneler: Barn (antal, uppgifter, raden "Ritad i skala
+// 1:1"), Utseende, Kläder (bara de tecknade barnen) och Pose (med Hand i hand
+// för två barn). Barnen bor
 // i birthStore; figurlagret ritar
 // dem i 1:1 och namn/uppgifter-lagren hålls i synk av useBirthTextSync
 // (lib/birth/editor-actions, körs från EditorPage).
@@ -13,7 +14,9 @@ import { cn } from "@/lib/utils";
 import { useEditorStore } from "@/stores/editorStore";
 import { birthRenderInput, isBirthHandInHand, isValidBirthLength, useBirthStore } from "@/stores/birthStore";
 import { CLOTH, HAIR, SKIN, figureDrawing, figureSvg, type ClothKey, type FigureStyle, type HairColorKey, type HairKind, type SkinKey } from "@/lib/birth/figure";
+import { mix } from "@/lib/birth/geometry";
 import { birthLayoutForLayers, isLying, lookToFigure } from "@/lib/birth/layout";
+import { LINE_INK, WASH, WASH_CHOICES, isLineArt, lineInk, washFor, type LineInkKey, type WashKey } from "@/lib/birth/line-art";
 import { birthLocale, formatLength, parseLengthInput, parseWeightInput } from "@/lib/birth/text";
 import { scaleLineLayer, useBirthSizeFits } from "@/lib/birth/editor-actions";
 import {
@@ -39,6 +42,13 @@ const OUTFITS: BirthOutfit[] = ["body", "pyjamas", "bloja"];
 const PATTERNS: BirthPattern[] = ["ingen", "rand", "prick", "stjarna", "sjukhus"];
 const POSES: BirthPose[] = ["sover", "gosar", "inlindad", "stracker"];
 const GAZES: BirthGaze[] = ["left", "center", "right"];
+/** Linjestilarna ritar barnet från sidan. */
+const SIDES: BirthGaze[] = ["left", "right"];
+const INKS = Object.keys(LINE_INK) as LineInkKey[];
+/** Tygfärgerna som finns som akvarellfärg (vit syns inte på papperet). */
+const WASH_CLOTHS = CLOTHS.filter((k) => k in WASH);
+/** Akvarellens färg som den ser ut i tunna lager på papperet. */
+const washSwatch = (k: WashKey) => mix(WASH[k], "#FBF9F5", 0.4);
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return <h3 className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">{children}</h3>;
@@ -161,11 +171,15 @@ function useBirthLayout() {
     const baby = layers.find((l) => l.type === "baby");
     const style: FigureStyle = baby && baby.type === "baby" ? baby.defaults.style : "mjuk";
     const lyingLayer = !!(baby && baby.type === "baby" && baby.defaults.lying);
+    const solid = baby && baby.type === "baby" ? baby.defaults.solidColor : undefined;
+    const ownWash = baby && baby.type === "baby" ? baby.defaults.wash : undefined;
     const input = birthRenderInput({ children, placement });
     return {
       layers,
       style,
       bg,
+      solid,
+      ownWash,
       lyingLayer,
       lying: isLying(input, lyingLayer),
       layout: birthLayoutForLayers(layers, input, size, orientation, bg),
@@ -563,20 +577,85 @@ export function BirthDetailsSection() {
   );
 }
 
+/** Linjestilarnas färger: akvarellen eller siluetten, linjen och filten. */
+function LineArtColors() {
+  const { t } = useTranslation();
+  const { child, update } = useActiveChild();
+  const { style, bg, solid, ownWash } = useBirthLayout();
+  if (!isLineArt(style)) return null;
+  const washes = WASH_CHOICES[style];
+  const ownColor = child.wash && washes?.includes(child.wash);
+  // Siluetten har stilens egen färg tills kunden väljer en annan.
+  const wash = style === "form" && !ownColor ? null : washFor(style, child.wash, ownWash);
+  // Den valda linjefärgen, eller den som stilen ger på den här bakgrunden.
+  const ink = child.ink ?? INKS.find((k) => LINE_INK[k] === lineInk(solid ?? LINE_INK.svart, bg)) ?? (solid ? "vit" : "svart");
+  const label = (k: WashKey) => (k in SKIN ? t(`birth.skin.${k}`) : t(`birth.color.${k}`));
+  return (
+    <>
+      {washes && (
+        <div className="space-y-2">
+          <SectionHeading>
+            {t(style === "akvarell" ? "birth.skinHeading" : style === "form" ? "birth.silhouetteHeading" : "birth.washHeading")}
+          </SectionHeading>
+          <div className="flex flex-wrap gap-2">
+            {washes.map((k) => (
+              <Swatch key={k} color={style === "form" ? WASH[k] : washSwatch(k)} label={label(k)} selected={wash === k} onClick={() => update({ wash: k })} />
+            ))}
+          </div>
+        </div>
+      )}
+      {style === "akvarell" && child.pose === "inlindad" && (
+        <div className="space-y-2">
+          <SectionHeading>{t("birth.blanketHeading")}</SectionHeading>
+          <div className="flex flex-wrap gap-2">
+            {WASH_CLOTHS.map((k) => (
+              <Swatch key={k} color={washSwatch(k as WashKey)} label={t(`birth.color.${k}`)} selected={child.cloth === k} onClick={() => update({ cloth: k })} />
+            ))}
+          </div>
+        </div>
+      )}
+      {style !== "form" && (
+        <div className="space-y-2">
+          <SectionHeading>{t("birth.inkHeading")}</SectionHeading>
+          <div className="flex flex-wrap gap-2">
+            {INKS.map((k) => (
+              <Swatch
+                key={k}
+                color={LINE_INK[k]}
+                label={k === "svart" || k === "brun" ? t(`birth.hairColor.${k}`) : t(`birth.color.${k}`)}
+                selected={ink === k}
+                onClick={() => update({ ink: k })}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 export function BirthLookSection() {
   const { t } = useTranslation();
   const { child, update } = useActiveChild();
+  const { style } = useBirthLayout();
+  // I linjestilarna är håret och detaljerna linjer: färgerna hör till de
+  // tecknade barnen och akvarellen.
+  const line = isLineArt(style);
+  const detailColors = line ? (style === "akvarell" ? WASH_CLOTHS : []) : CLOTHS;
   return (
     <div className="space-y-5">
       <ChildTabs />
-      <div className="space-y-2">
-        <SectionHeading>{t("birth.skinHeading")}</SectionHeading>
-        <div className="flex flex-wrap gap-2">
-          {SKINS.map((k) => (
-            <Swatch key={k} color={SKIN[k][0]} label={t(`birth.skin.${k}`)} selected={child.skin === k} onClick={() => update({ skin: k })} />
-          ))}
+      <LineArtColors />
+      {!line && (
+        <div className="space-y-2">
+          <SectionHeading>{t("birth.skinHeading")}</SectionHeading>
+          <div className="flex flex-wrap gap-2">
+            {SKINS.map((k) => (
+              <Swatch key={k} color={SKIN[k][0]} label={t(`birth.skin.${k}`)} selected={child.skin === k} onClick={() => update({ skin: k })} />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
       <div className="space-y-2">
         <SectionHeading>{t("birth.hairHeading")}</SectionHeading>
         <Choices
@@ -586,7 +665,7 @@ export function BirthLookSection() {
           options={HAIR_KINDS.map((k) => ({ value: k, label: t(`birth.hair.${k}`) }))}
         />
       </div>
-      {child.hair !== "ingen" && (
+      {!line && child.hair !== "ingen" && (
         <div className="space-y-2">
           <SectionHeading>{t("birth.hairColorHeading")}</SectionHeading>
           <div className="flex flex-wrap gap-2">
@@ -617,12 +696,18 @@ export function BirthLookSection() {
           options={DETAILS.map((k) => ({ value: k, label: t(`birth.detail.${k}`) }))}
         />
       </div>
-      {child.detail !== "ingen" && (
+      {child.detail !== "ingen" && detailColors.length > 0 && (
         <div className="space-y-2">
           <SectionHeading>{t("birth.detailColorHeading")}</SectionHeading>
           <div className="flex flex-wrap gap-2">
-            {CLOTHS.map((k) => (
-              <Swatch key={k} color={CLOTH[k]} label={t(`birth.color.${k}`)} selected={child.detailColor === k} onClick={() => update({ detailColor: k })} />
+            {detailColors.map((k) => (
+              <Swatch
+                key={k}
+                color={line ? washSwatch(k as WashKey) : CLOTH[k]}
+                label={t(`birth.color.${k}`)}
+                selected={child.detailColor === k}
+                onClick={() => update({ detailColor: k })}
+              />
             ))}
           </div>
         </div>
@@ -708,9 +793,25 @@ export function BirthOutfitSection() {
 }
 
 /** Liten bild av barnet i en pose, ritad av samma verktyg som tavlan. */
-function PoseThumb({ child, pose, style, bg, uid }: { child: BirthChild; pose: BirthPose; style: FigureStyle; bg: string; uid: string }) {
+function PoseThumb({
+  child,
+  pose,
+  style,
+  bg,
+  solid,
+  ownWash,
+  uid,
+}: {
+  child: BirthChild;
+  pose: BirthPose;
+  style: FigureStyle;
+  bg: string;
+  solid?: string;
+  ownWash?: WashKey;
+  uid: string;
+}) {
   const svg = useMemo(() => {
-    const fig = figureDrawing(lookToFigure({ ...child, pose }), style, bg);
+    const fig = figureDrawing({ ...lookToFigure({ ...child, pose }), ...(solid ? { solid } : {}), ...(ownWash ? { ownWash } : {}) }, style, bg, true);
     const { defs, group } = figureSvg(fig, uid);
     const pad = 40;
     const top = -fig.headroom - pad;
@@ -718,7 +819,7 @@ function PoseThumb({ child, pose, style, bg, uid }: { child: BirthChild; pose: B
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${fig.minx - pad} ${top} ${fig.maxx - fig.minx + 2 * pad} ${1000 - top + pad}" ` +
       `width="100%" height="100%">${defs ? `<defs>${defs}</defs>` : ""}${group}</svg>`
     );
-  }, [child, pose, style, bg, uid]);
+  }, [child, pose, style, bg, solid, ownWash, uid]);
   return <div className="h-full w-full" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
@@ -726,7 +827,9 @@ export function BirthPoseSection() {
   const { t } = useTranslation();
   const { child, index, update } = useActiveChild();
   const children = useBirthStore((s) => s.children);
-  const { style, bg } = useBirthLayout();
+  const { style, bg, solid, ownWash } = useBirthLayout();
+  // Från sidan finns bara vänster och höger; rakt fram blir åt vänster.
+  const line = isLineArt(style);
   const handInHand = isBirthHandInHand(children);
   return (
     <div className="space-y-5">
@@ -749,7 +852,7 @@ export function BirthPoseSection() {
                   )}
                 >
                   <div className="aspect-[3/4] p-1.5" style={{ background: bg }}>
-                    <PoseThumb child={child} pose={p} style={style} bg={bg} uid={`pose${index}${p}`} />
+                    <PoseThumb child={child} pose={p} style={style} bg={bg} solid={solid} ownWash={ownWash} uid={`pose${index}${p}`} />
                   </div>
                   <div className="py-1.5 text-[11px] leading-tight">{t(`birth.pose.${p}`)}</div>
                 </button>
@@ -760,9 +863,9 @@ export function BirthPoseSection() {
             <SectionHeading>{t("birth.gazeHeading")}</SectionHeading>
             <Choices
               label={t("birth.gazeHeading")}
-              value={child.gaze}
+              value={line && child.gaze === "center" ? "left" : child.gaze}
               onChange={(gaze) => update({ gaze })}
-              options={GAZES.map((k) => ({ value: k, label: t(`birth.gaze.${k}`) }))}
+              options={(line ? SIDES : GAZES).map((k) => ({ value: k, label: t(`birth.gaze.${k}`) }))}
             />
           </div>
         </>

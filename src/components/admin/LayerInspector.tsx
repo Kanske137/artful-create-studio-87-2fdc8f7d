@@ -38,6 +38,7 @@ import { applyAdminPlaceToLinkedTexts } from "@/lib/template-migrate";
 import { MAP_STYLE_CATALOG } from "@/lib/map-style-catalog";
 import { defaultPromptFor } from "@/lib/ai-photo-prompts";
 import { uploadAiReferenceImage } from "@/lib/ai-reference-upload";
+import { WASH_CHOICES, isLineArt, washFor } from "@/lib/birth/line-art";
 import { FONT_CATALOG, FONT_CATEGORY_LABELS, type FontCategory } from "@/lib/font-catalog";
 import MultiFaceInspector from "./MultiFaceInspector";
 import {
@@ -277,20 +278,41 @@ export default function LayerInspector({ config, layer, allLayers, onChange, onL
             >
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="mjuk">Mjuk (tonade konturer)</SelectItem>
-                <SelectItem value="linje">Linje (bläckkontur)</SelectItem>
-                <SelectItem value="tecknad">Tecknad</SelectItem>
-                <SelectItem value="siluett">Siluett</SelectItem>
+                <SelectItem value="penna">Linje (penna)</SelectItem>
+                <SelectItem value="skiss">Skiss (blyerts)</SelectItem>
+                <SelectItem value="enlinje">En linje (obruten)</SelectItem>
+                <SelectItem value="akvarell">Akvarell (barnet målat)</SelectItem>
+                <SelectItem value="flack">Akvarell (fläck bakom linjen)</SelectItem>
+                <SelectItem value="form">Siluett med ljusa linjer</SelectItem>
+                <SelectItem value="mjuk">Tecknad uppifrån: mjuk (tonade konturer)</SelectItem>
+                <SelectItem value="linje">Tecknad uppifrån: bläckkontur</SelectItem>
+                <SelectItem value="tecknad">Tecknad uppifrån: bläck och färg</SelectItem>
+                <SelectItem value="siluett">Tecknad uppifrån: siluett</SelectItem>
               </SelectContent>
             </Select>
           </Field>
-          {layer.defaults.style === "siluett" && (
-            <Field label="Siluettens färg">
+          {(layer.defaults.style === "siluett" || isLineArt(layer.defaults.style)) && (
+            <Field label={layer.defaults.style === "siluett" || layer.defaults.style === "form" ? "Siluettens färg" : "Linjens färg"}>
               <Input
                 type="color"
-                value={layer.defaults.solidColor ?? "#2F2A26"}
+                value={layer.defaults.solidColor ?? (layer.defaults.style === "siluett" ? "#2F2A26" : "#2B2724")}
                 onChange={(e) => updateDefaults({ solidColor: e.target.value })}
               />
+            </Field>
+          )}
+          {(layer.defaults.style === "akvarell" || layer.defaults.style === "flack") && (
+            <Field label="Akvarellens färg (tills kunden väljer)">
+              <Select
+                value={washFor(layer.defaults.style, undefined, layer.defaults.wash)}
+                onValueChange={(v) => updateDefaults({ wash: v as typeof layer.defaults.wash })}
+              >
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {WASH_CHOICES[layer.defaults.style]!.map((k) => (
+                    <SelectItem key={k} value={k}>{k.startsWith("s") && k.length === 2 ? `Hudton ${k.slice(1)}` : k}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
           )}
           <label className="flex items-center gap-2 text-xs">

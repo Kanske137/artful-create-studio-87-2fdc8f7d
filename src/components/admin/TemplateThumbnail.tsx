@@ -251,6 +251,7 @@ export default function TemplateThumbnail({
                 frontHcm={birthFrontHcm}
                 bg={layout.background.color}
                 sky={birthSkyFor(layer, layers)}
+                coarse
               />
             </div>
           );
