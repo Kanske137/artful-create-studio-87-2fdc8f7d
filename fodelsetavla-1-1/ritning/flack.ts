@@ -1,0 +1,21 @@
+import { writeFileSync } from "node:fs";
+import { execSync } from "node:child_process";
+import { figureDrawing, figureSvg } from "/home/claude/artful-create-studio-87-2fdc8f7d/src/lib/birth/figure";
+import { lookToFigure } from "/home/claude/artful-create-studio-87-2fdc8f7d/src/lib/birth/layout";
+import { DEFAULT_LOOK } from "/home/claude/artful-create-studio-87-2fdc8f7d/src/lib/birth/types";
+import { washPaint, washShape } from "/home/claude/artful-create-studio-87-2fdc8f7d/src/lib/birth/watercolor";
+import { WASH, type WashKey } from "/home/claude/artful-create-studio-87-2fdc8f7d/src/lib/birth/line-art";
+import type { Pt } from "/home/claude/artful-create-studio-87-2fdc8f7d/src/lib/birth/geometry";
+const cw = 620, ch = 1140; let g = "";
+const blob = (cx: number, cy: number, rx: number, ry: number, rot: number): Pt[] => Array.from({ length: 26 }, (_, i) => { const a = (i / 26) * 2 * Math.PI; const w = 1 + 0.07 * Math.sin(3 * a + 1) + 0.05 * Math.sin(2 * a + 2.2); const x = rx * w * Math.cos(a), y = ry * w * Math.sin(a), r = (rot * Math.PI) / 180; return [cx + x * Math.cos(r) - y * Math.sin(r), cy + x * Math.sin(r) + y * Math.cos(r)]; });
+const cells: [string, () => string][] = [];
+for (const [wash, pose] of [["s1", "sover"], ["s2", "gosar"], ["gra", "sover"], ["s4", "stracker"]] as [WashKey, "sover"][]) cells.push(["#FBF9F5", () => { const f = figureDrawing(lookToFigure({ ...DEFAULT_LOOK, pose, wash }), "akvarell", "#FBF9F5"); return figureSvg(f, "a").group; }]);
+for (const [wash, pose, seed] of [["salvia", "sover", 5], ["dimbla", "gosar", 15], ["rosa", "inlindad", 25], ["senap", "stracker", 35]] as [WashKey, "sover", number][]) cells.push(["#FBF9F5", () => {
+  const f = figureDrawing(lookToFigure({ ...DEFAULT_LOOK, pose }), "penna", "#FBF9F5");
+  const f2 = { ...f, ops: f.ops.filter((o) => !(o.k === "fill" && o.color === "#FBF9F5")) };
+  const w = washPaint(washShape(blob(14, 520, 205, 420, 8), seed, 6), WASH[wash], 0.075).map((l) => `<path d="${l.d}" fill="${l.color}" opacity="${l.op.toFixed(3)}"/>`).join("");
+  return w + figureSvg(f2, "b").group;
+}]);
+cells.forEach(([bg, f], i) => { const x = (i % 4) * cw, y = Math.floor(i / 4) * ch; g += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${bg}"/><g transform="translate(${x + cw / 2} ${y + 90}) scale(0.97)">${f()}</g>`; });
+writeFileSync("flack.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cw * 4} ${ch * 2}">${g}</svg>`);
+execSync("rsvg-convert --unlimited -w 1900 flack.svg -o flack.png");

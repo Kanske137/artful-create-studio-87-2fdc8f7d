@@ -1,0 +1,45 @@
+// TILLFÄLLIG renderkontroll av födelsetavlan med tryckrenderaren — committas inte.
+import { it, vi } from "vitest";
+import { readFileSync, writeFileSync } from "node:fs";
+vi.mock("mapbox-gl", () => ({ default: { accessToken: "" } }));
+vi.mock("@/lib/mapbox", () => ({ getMapboxToken: async () => "test", styleUrl: () => "" }));
+import { renderTemplateSnapshot } from "@/lib/template-snapshot";
+import { buildPrintableTemplate } from "@/lib/printable-template";
+import { getActiveLayoutBlock, templateSchema, type Template } from "@/lib/template-schema";
+import { applyBirthSeed, BIRTH_LAYER_IDS } from "./seed-template";
+import { birthDetailsText, birthNamesText, type BirthLocale } from "./text";
+import { DEFAULT_LOOK } from "./types";
+
+type Job = { file: string; style: string; size?: string; o?: "portrait" | "landscape"; kids: any[]; place?: string; custom?: string; placement?: { v: "under" | "over"; h: "left" | "center" | "right" }; lang?: string; bg?: string; hires?: boolean; scale?: boolean };
+const base = { version: 1, publishedAt: null, productOptions: { poster: { enabled: true, allowedSizes: ["30x40", "40x50", "50x70", "70x100"], allowedFrames: ["Ingen"] } }, orientations: ["portrait", "landscape"], defaultLayout: { portrait: { aspect: "3:4", background: { color: "#FFFFFF" }, layers: [] }, landscape: { aspect: "4:3", background: { color: "#FFFFFF" }, layers: [] } }, sizeOverrides: {}, extraLayouts: [], contentVariants: [] } as unknown as Template;
+
+it("renderar födelsetavlor", async () => {
+  const napi = await import("/tmp/rtools/node_modules/@napi-rs/canvas/index.js");
+  const { createCanvas, DOMMatrix, Path2D } = napi.default ?? napi;
+  Object.assign(globalThis, { DOMMatrix, Path2D });
+  const orig = document.createElement.bind(document);
+  document.createElement = ((tag: string, o?: ElementCreationOptions) => (tag.toLowerCase() === "canvas" ? createCanvas(1, 1) : orig(tag, o))) as typeof document.createElement;
+  const t = templateSchema.parse(applyBirthSeed(base));
+  const styles = [{ id: null as string | null, name: t.defaultLayoutName! }, ...t.extraLayouts.map((l) => ({ id: l.id, name: l.name }))];
+  const jobs: Job[] = JSON.parse(readFileSync(process.env.JOBS_FILE!, "utf8"));
+  for (const j of jobs) {
+    const s = styles.find((x) => x.name === j.style);
+    if (!s) throw new Error("okänd stil " + j.style);
+    const o = j.o ?? "portrait";
+    const block = getActiveLayoutBlock(t, "poster", s.id)[o];
+    const lang = (j.lang ?? "sv") as BirthLocale;
+    const kids = j.kids.map((k) => ({ name: "", dateISO: "", time: "", weightG: null, lengthCm: 50, ...k }));
+    const text: Record<string, string> = { [BIRTH_LAYER_IDS.names]: birthNamesText(kids as never), [BIRTH_LAYER_IDS.details]: birthDetailsText(kids as never, j.place ?? "", lang), [BIRTH_LAYER_IDS.custom]: j.custom ?? "" };
+    const hidden: Record<string, true> = {};
+    if (!j.custom) hidden[BIRTH_LAYER_IDS.custom] = true;
+    if (!j.scale) hidden[BIRTH_LAYER_IDS.scale] = true;
+    const layerValues: Record<string, unknown> = {};
+    for (const l of block.layers) if (l.type === "text") { const v = text[l.id] ?? l.defaults.text; layerValues[l.id] = { kind: "text", text: v, overrideText: v, font: l.defaults.font, fontSizePt: null, visible: true }; }
+    const url = await renderTemplateSnapshot({
+      locale: lang, template: buildPrintableTemplate(t, "poster", s.id, o, hidden), orientation: o, size: j.size ?? "50x70", productType: "poster", layoutId: s.id,
+      layerValues: layerValues as never, livePosterBgColor: j.bg ?? block.background.color, liveMapCenter: [0, 0], liveMapZoom: 1, liveMapStyleId: "", liveMapShape: "rect", liveShowLabels: false, liveText: "", liveTextFont: "Inter", liveTextVisible: false, hires: !!j.hires,
+      birth: { children: kids.map((k: any) => ({ look: { ...DEFAULT_LOOK, ...(k.look ?? {}) }, lengthCm: k.lengthCm })), ...(j.placement ? { placement: j.placement } : {}) },
+    } as never);
+    writeFileSync(j.file, Buffer.from(url.split(",")[1]!, "base64"));
+  }
+}, 600000);

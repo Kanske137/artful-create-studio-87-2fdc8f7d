@@ -1,14 +1,14 @@
-# Present till 1-åring. Går ut 28 december 2026 när Akram har läst den.
+# Present till 1-åring. Publicerad 24 december 2026.
 import json, os
 B = json.load(open(os.path.join(os.path.dirname(__file__), "..", "bilder.json")))
 A = dict(
     handle="present-till-1-aring", datum="2026-12-28T07:00:00+01:00", sprak=["sv", "fi", "da", "de", "fr"],
     taggar=["Barnrum", "Födelsedagspresent", "Namntavla", "Present till barn", "Presenttips"],
     top="namntavla-barn", relaterade=["namntavla-barn", "bokstavsposter", "fodelsetavla-1-1", "abc-tavla"],
-    bild={"namn": B["namntavla-barn-1-huvudbild.jpg"], "bokstav": B["bokstavsposter-2-stilar.jpg"], "liten": B["fodelsetavla-1-1-1-huvudbild.jpg"],
+    bild={"namn": B["namntavla-barn-1-huvudbild.jpg"], "bokstav": B["bokstavsposter-2-stilar.jpg"], "liten": B["fodelsetavla-skala-1-1-linje.jpg"],
           "hander": B["rontgentavla-6-benalder.jpg"], "abc": B["abc-tavla-1-huvudbild.jpg"]},
     bild_da={"abc": B["abc-plakat-med-navn.jpg"]}, bild_de={"abc": B["abc-poster-mit-namen.jpg"]}, bild_fr={"abc": B["affiche-alphabet-prenom.jpg"]},
-    omslag=dict(fil="present-till-1-aring.jpg",
+    omslag=dict(fil="present-till-1-aring-linje.jpg",
                 sv="Tre tavlor på en hylla under en vimpelrad: barnet i verklig storlek, namnet Elsa med djur och bokstaven S",
                 fi="Kolme taulua hyllyllä viirinauhan alla: vauva luonnollisessa koossa, nimi Elsa eläimineen ja kirjain S",
                 da="Tre plakater på en hylde under en flagranke: barnet i naturlig størrelse, navnet Elsa med dyr og bogstavet S",

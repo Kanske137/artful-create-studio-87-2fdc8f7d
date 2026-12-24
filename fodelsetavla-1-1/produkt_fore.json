@@ -1,0 +1,640 @@
+{
+ "product": {
+  "id": "gid://shopify/Product/11101027139930",
+  "title": "Födelsetavla i skala 1:1 – barnet i verklig storlek",
+  "handle": "fodelsetavla-1-1",
+  "status": "ACTIVE",
+  "descriptionHtml": "<p>En födelsetavla där ditt barn är ritat i exakt sin längd. Skriv in längden från födelsen, så blir barnet lika långt på tavlan som den dag ni träffades, från hjässan till hälen. Med namn, datum, klockslag, vikt och födelseort blir tavlan ett minne av hur litet barnet var.</p><h2>Barnet i verklig storlek</h2><p>Skala 1:1 betyder att en bebis på 51 cm blir 51 cm på väggen. Vi ritar barnet efter längden du anger, och tavlan trycks i exakt den storleken. Hår och mössa hamnar ovanpå, precis som i verkligheten.</p><h2>Gör tavlan till er egen</h2><ul>\n<li>Stil: mjuka färgytor, tunn linje, tecknad eller siluett, eller natthimmel med stjärnor och måne, i tretton färdiga stilar</li>\n<li>Hudton, hår, hårfärg och ögon</li>\n<li>Body, pyjamas eller blöja i åtta färger, med ränder, prickar eller stjärnor, eller inlindad i en filt</li>\n<li>Mössa, björnmössa, rosett eller napp</li>\n<li>Ställning: sover, gosar, sträcker eller inlindad, med blicken åt höger, vänster eller rakt fram, och hand i hand när barnen är två</li>\n<li>Namn, datum, klockslag, vikt, längd och födelseort, och en egen rad om ni vill</li>\n<li>Ett till tre barn sida vid sida: tvillingar, trillingar eller syskon</li>\n</ul><h2>Format efter barnets längd</h2><p>Barnet ska rymmas i verklig storlek, så formatet väljs efter längden:</p><ul>\n<li>30×40 cm: barn upp till cirka 32 cm</li>\n<li>40×50 cm: upp till cirka 41 cm</li>\n<li>50×70 cm: upp till cirka 57 cm, vilket räcker för de flesta nyfödda</li>\n<li>70×100 cm: upp till cirka 82 cm, och plats för flera barn</li>\n</ul><p>Editorn visar vilka format som fungerar och föreslår det minsta där barnet ryms. Tavlan kan vara stående eller liggande, och i liggande format ligger ett eller två barn ner.</p><h2>Papper, ram och upphängning</h2><p>Tavlan trycks nära dig på matt papper (200 g/m²). Välj utan ram, med ram i vitt, svart, ek eller valnöt, eller med en posterhängare.</p><h2>En present till nyblivna föräldrar</h2><p>En födelsetavla i skala 1:1 är en uppskattad present till nyblivna föräldrar, till dopet eller till första födelsedagen. Du ser tavlan direkt i editorn innan du beställer.</p><p>Vill du hellre ha en födelsetavla med ett foto av barnet? Se vår <a href=\"/products/fodelsetavla\">födelsetavla med namn, datum och foto</a>.</p>",
+  "templateSuffix": "personlig-karta",
+  "tags": [
+   "barn",
+   "fodelse",
+   "fodelsetavla",
+   "fodelsetavla-1-1",
+   "illustration",
+   "multi",
+   "nyfodd",
+   "personalized",
+   "present",
+   "print-on-demand",
+   "skala-1-1"
+  ],
+  "productType": "Personlig poster",
+  "seo": {
+   "title": "Födelsetavla i skala 1:1 – barnet i verklig storlek | Arthena",
+   "description": "Personlig födelsetavla i skala 1:1: ditt barn ritat i exakt sin längd, med namn, datum, vikt och längd. Välj stil och se födelsepostern direkt."
+  },
+  "media": {
+   "nodes": [
+    {
+     "id": "gid://shopify/MediaImage/63424956268890",
+     "alt": "Födelsetavla i skala 1:1 i stilen Sand: Alva, 51 cm, ritad i verklig storlek med namn, datum, vikt och längd, i ekram",
+     "mediaContentType": "IMAGE",
+     "status": "READY"
+    },
+    {
+     "id": "gid://shopify/MediaImage/63424956301658",
+     "alt": "Födelsetavlans stilar: Sand, Salvia, Rosa och Dimblå med mjuka färger samt Linje – vit och Linje – sand",
+     "mediaContentType": "IMAGE",
+     "status": "READY"
+    },
+    {
+     "id": "gid://shopify/MediaImage/63424956334426",
+     "alt": "Födelsetavla i skala 1:1 med tvillingarna Saga och Nils inlindade sida vid sida i stilen Rosa, i vit ram",
+     "mediaContentType": "IMAGE",
+     "status": "READY"
+    }
+   ]
+  },
+  "metafields": {
+   "nodes": [
+    {
+     "id": "gid://shopify/Metafield/80958812881242",
+     "namespace": "custom",
+     "key": "template_slug",
+     "type": "single_line_text_field",
+     "value": "fodelsetavla-1-1"
+    },
+    {
+     "id": "gid://shopify/Metafield/80958818910554",
+     "namespace": "judgeme",
+     "key": "badge",
+     "type": "string",
+     "value": "<div style='display:none' class='jdgm-prev-badge' data-average-rating='0.00' data-number-of-reviews='0' data-number-of-questions='0'> <span class='jdgm-prev-badge__stars' data-score='0.00' tabindex='0' aria-label='0.00 stars' role='button'> <span class='jdgm-star jdgm--off'></span><span class='jdgm-star jdgm--off'></span><span class='jdgm-star jdgm--off'></span><span class='jdgm-star jdgm--off'></span><span class='jdgm-star jdgm--off'></span> </span> <span class='jdgm-prev-badge__text'> Inga recensioner </span> </div>"
+    },
+    {
+     "id": "gid://shopify/Metafield/80958818943322",
+     "namespace": "judgeme",
+     "key": "widget",
+     "type": "string",
+     "value": "<div class='jdgm-rev-widg' data-updated-at='2026-12-06T10:31:40Z' data-average-rating='0.00' data-number-of-reviews='0' data-number-of-questions='0' data-image-url='https://cdn.shopify.com/s/files/1/0913/2356/4378/files/fodelsetavla-1-1-1-huvudbild.jpg?v=1796550316'> <style class='jdgm-temp-hiding-style'>.jdgm-rev-widg{ display: none }</style> <div class='jdgm-rev-widg__header'> <h2 class='jdgm-rev-widg__title'>Customer Reviews</h2>  <div class='jdgm-rev-widg__summary'> <div class='jdgm-rev-widg__summary-stars'> <span class='jdgm-rev-widg__summary-stars-img' aria-label='Average rating is 0.00 stars' role='img'> <span class='jdgm-star jdgm--off'></span><span class='jdgm-star jdgm--off'></span><span class='jdgm-star jdgm--off'></span><span class='jdgm-star jdgm--off'></span><span class='jdgm-star jdgm--off'></span> </span> </div> <div class='jdgm-rev-widg__summary-text'>Be the first to write a review</div> </div> <a style='display: none' href='#' class='jdgm-write-rev-link' role='button'>Write a review</a> <div class='jdgm-histogram jdgm-temp-hidden'>  <div class='jdgm-histogram__row' data-rating='5' data-frequency='0' data-percentage='0'>  <div class='jdgm-histogram__star' role='button' aria-label=\"0% (0) reviews with 5 star rating\"  tabindex='0' ><span class='jdgm-star jdgm--on'></span><span class='jdgm-star jdgm--on'></span><span class='jdgm-star jdgm--on'></span><span class='jdgm-star jdgm--on'></span><span class='jdgm-star jdgm--on'></span></div> <div class='jdgm-histogram__bar'> <div class='jdgm-histogram__bar-content' style='width: 0%;'> </div> </div> <div class='jdgm-histogram__percentage'>0%</div> <div class='jdgm-histogram__frequency'>(0)</div> </div>  <div class='jdgm-histogram__row' data-rating='4' data-frequency='0' data-percentage='0'>  <div class='jdgm-histogram__star' role='button' aria-label=\"0% (0) reviews with 4 star rating\"  tabindex='0' ><span class='jdgm-star jdgm--on'></span><span class='jdgm-star jdgm--on'></span><span class='jdgm-star jdgm--on'></span><span class='jdgm-star jdgm--on'></span><span class='jdgm-star jdgm--off'></span></div> <div class='jdgm-histogram__bar'> <div class='jdgm-histogram__bar-content' style='width: 0%;'> </div> </div> <div class='jdgm-histogram__percentage'>0%</div> <div class='jdgm-histogram__frequency'>(0)</div> </div>  <div class='jdgm-histogram__row' data-rating='3' data-frequency='0' data-percentage='0'>  <div class='jdgm-histogram__star' role='button' aria-label=\"0% (0) reviews with 3 star rating\"  tabindex='0' ><span class='jdgm-star jdgm--on'></span><span class='jdgm-star jdgm--on'></span><span class='jdgm-star jdgm--on'></span><span class='jdgm-star jdgm--off'></span><span class='jdgm-star jdgm--off'></span></div> <div class='jdgm-histogram__bar'> <div class='jdgm-histogram__bar-content' style='width: 0%;'> </div> </div> <div class='jdgm-histogram__percentage'>0%</div> <div class='jdgm-histogram__frequency'>(0)</div> </div>  <div class='jdgm-histogram__row' data-rating='2' data-frequency='0' data-percentage='0'>  <div class='jdgm-histogram__star' role='button' aria-label=\"0% (0) reviews with 2 star rating\"  tabindex='0' ><span class='jdgm-star jdgm--on'></span><span class='jdgm-star jdgm--on'></span><span class='jdgm-star jdgm--off'></span><span class='jdgm-star jdgm--off'></span><span class='jdgm-star jdgm--off'></span></div> <div class='jdgm-histogram__bar'> <div class='jdgm-histogram__bar-content' style='width: 0%;'> </div> </div> <div class='jdgm-histogram__percentage'>0%</div> <div class='jdgm-histogram__frequency'>(0)</div> </div>  <div class='jdgm-histogram__row' data-rating='1' data-frequency='0' data-percentage='0'>  <div class='jdgm-histogram__star' role='button' aria-label=\"0% (0) reviews with 1 star rating\"  tabindex='0' ><span class='jdgm-star jdgm--on'></span><span class='jdgm-star jdgm--off'></span><span class='jdgm-star jdgm--off'></span><span class='jdgm-star jdgm--off'></span><span class='jdgm-star jdgm--off'></span></div> <div class='jdgm-histogram__bar'> <div class='jdgm-histogram__bar-content' style='width: 0%;'> </div> </div> <div class='jdgm-histogram__percentage'>0%</div> <div class='jdgm-histogram__frequency'>(0)</div> </div>  <div class='jdgm-histogram__row jdgm-histogram__clear-filter' data-rating=null tabindex='0'></div> </div>     <div class='jdgm-rev-widg__sort-wrapper'></div> </div> <div class='jdgm-rev-widg__body'>  <div class='jdgm-rev-widg__primary-lang' data-widget-locale=\"sv\"> <div class='jdgm-rev-widg__primary-content'> <div class='jdgm-rev-widg__reviews'></div> <div class='jdgm-paginate' data-per-page='5' data-url='https://api.judge.me/reviews/reviews_for_widget?legacy_widget=true' style=\"display: none;\"></div> </div> <div class=\"jdgm-rev-widg__paginate-spinner-wrapper\"> <div class=\"jdgm-spinner\"></div> </div> </div> <div class='jdgm-rev-widg__other-lang'> <h3 class='jdgm-rev-widg__section-title'>Reviews in Other Languages</h3> <div class='jdgm-rev-widg__other-content'> <div class='jdgm-rev-widg__reviews'></div> <div class='jdgm-paginate' data-per-page='3' data-url='https://api.judge.me/reviews/reviews_for_widget?legacy_widget=true' style=\"display: none;\"></div> </div> <div class=\"jdgm-rev-widg__paginate-spinner-wrapper\"> <div class=\"jdgm-spinner\"></div> </div> </div>  </div> <div class='jdgm-rev-widg__paginate-spinner-wrapper'> <div class='jdgm-spinner'></div> </div> </div>"
+    },
+    {
+     "id": "gid://shopify/Metafield/80958818976090",
+     "namespace": "judgeme",
+     "key": "review_widget_data",
+     "type": "json",
+     "value": "{\"number_of_reviews\":0,\"average_rating\":\"0.00\",\"number_of_questions\":0,\"product_name\":\"Födelsetavla i skala 1:1 – barnet i verklig storlek\",\"product_external_id\":11101027139930,\"product_coupons_enabled\":true,\"image_url\":\"https://cdn.shopify.com/s/files/1/0913/2356/4378/files/fodelsetavla-1-1-1-huvudbild.jpg?v=1796550316\",\"histogram\":[{\"rating\":5,\"frequency\":0,\"percentage\":0,\"extra_class\":null},{\"rating\":4,\"frequency\":0,\"percentage\":0,\"extra_class\":null},{\"rating\":3,\"frequency\":0,\"percentage\":0,\"extra_class\":null},{\"rating\":2,\"frequency\":0,\"percentage\":0,\"extra_class\":null},{\"rating\":1,\"frequency\":0,\"percentage\":0,\"extra_class\":null}],\"review_keywords\":null,\"product_medals\":[],\"custom_form_filters_and_averages\":null,\"photo_gallery\":null,\"review_summary_text\":\"Be the first to write a review\",\"ai_summary_text\":\"\",\"sort_key\":\"created_at\",\"multi_language_sorting_enabled\":true,\"metafield_updated_at\":\"2026-12-06T10:31:40Z\",\"primary_language\":\"sv\",\"primary_language_reviews\":[],\"primary_language_pagination\":{\"total_pages\":0,\"current_page\":1,\"per_page\":5},\"other_language_reviews\":[],\"other_language_pagination\":{\"total_pages\":0,\"current_page\":1,\"per_page\":3},\"reviews\":[]}"
+    },
+    {
+     "id": "gid://shopify/Metafield/80958827102554",
+     "namespace": "seo",
+     "key": "intro_short",
+     "type": "single_line_text_field",
+     "value": "Ditt barn ritat i exakt sin längd, med namn, datum, vikt och längd. Välj stil, kläder och ställning och se tavlan direkt."
+    },
+    {
+     "id": "gid://shopify/Metafield/80958827135322",
+     "namespace": "seo",
+     "key": "primary_keyword",
+     "type": "single_line_text_field",
+     "value": "födelsetavla 1:1"
+    },
+    {
+     "id": "gid://shopify/Metafield/80958827168090",
+     "namespace": "seo",
+     "key": "faq",
+     "type": "list.metaobject_reference",
+     "value": "[\"gid://shopify/Metaobject/494502740314\",\"gid://shopify/Metaobject/494502773082\",\"gid://shopify/Metaobject/494502805850\",\"gid://shopify/Metaobject/494502838618\",\"gid://shopify/Metaobject/494502871386\",\"gid://shopify/Metaobject/490219503962\",\"gid://shopify/Metaobject/490219471194\",\"gid://shopify/Metaobject/341704180058\",\"gid://shopify/Metaobject/341704704346\",\"gid://shopify/Metaobject/341704671578\"]"
+    },
+    {
+     "id": "gid://shopify/Metafield/80958827200858",
+     "namespace": "marketing",
+     "key": "gift_occasions",
+     "type": "list.metaobject_reference",
+     "value": "[\"gid://shopify/Metaobject/494502936922\",\"gid://shopify/Metaobject/494502904154\",\"gid://shopify/Metaobject/341704966490\",\"gid://shopify/Metaobject/481715945818\"]"
+    },
+    {
+     "id": "gid://shopify/Metafield/80958827233626",
+     "namespace": "custom",
+     "key": "breadcrumb_collection",
+     "type": "collection_reference",
+     "value": "gid://shopify/Collection/675100819802"
+    },
+    {
+     "id": "gid://shopify/Metafield/80958827266394",
+     "namespace": "mm-google-shopping",
+     "key": "google_product_category",
+     "type": "string",
+     "value": "500044"
+    },
+    {
+     "id": "gid://shopify/Metafield/80958827299162",
+     "namespace": "mc-facebook",
+     "key": "google_product_category",
+     "type": "string",
+     "value": "500044"
+    },
+    {
+     "id": "gid://shopify/Metafield/80958827331930",
+     "namespace": "custom",
+     "key": "mpn",
+     "type": "single_line_text_field",
+     "value": "ART-11101027139930"
+    },
+    {
+     "id": "gid://shopify/Metafield/80958827364698",
+     "namespace": "custom",
+     "key": "switch_label",
+     "type": "single_line_text_field",
+     "value": "Barnet i skala 1:1"
+    },
+    {
+     "id": "gid://shopify/Metafield/80958827397466",
+     "namespace": "custom",
+     "key": "switch_note",
+     "type": "single_line_text_field",
+     "value": "Ritat i exakt sin längd"
+    },
+    {
+     "id": "gid://shopify/Metafield/80958827430234",
+     "namespace": "custom",
+     "key": "switch_products",
+     "type": "list.product_reference",
+     "value": "[\"gid://shopify/Product/11101027139930\",\"gid://shopify/Product/10846718394714\"]"
+    },
+    {
+     "id": "gid://shopify/Metafield/80958827463002",
+     "namespace": "global",
+     "key": "title_tag",
+     "type": "string",
+     "value": "Födelsetavla i skala 1:1 – barnet i verklig storlek | Arthena"
+    },
+    {
+     "id": "gid://shopify/Metafield/80958827495770",
+     "namespace": "global",
+     "key": "description_tag",
+     "type": "string",
+     "value": "Personlig födelsetavla i skala 1:1: ditt barn ritat i exakt sin längd, med namn, datum, vikt och längd. Välj stil och se födelsepostern direkt."
+    }
+   ]
+  },
+  "variants": {
+   "nodes": [
+    {
+     "id": "gid://shopify/ProductVariant/55313848074586",
+     "title": "Poster / 30x40 / Ingen",
+     "sku": "flat_product_pf_300x400-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_sft_none_set_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848107354",
+     "title": "Poster / 30x40 / Vit",
+     "sku": "frame_and_poster_mounted_product_frs_300x400-mm_frc_white_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_300x400-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848140122",
+     "title": "Poster / 30x40 / Svart",
+     "sku": "frame_and_poster_mounted_product_frs_300x400-mm_frc_black_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_300x400-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848172890",
+     "title": "Poster / 30x40 / Ek",
+     "sku": "frame_and_poster_mounted_product_frs_300x400-mm_frc_natural-wood_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_300x400-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848205658",
+     "title": "Poster / 30x40 / Valnöt",
+     "sku": "frame_and_poster_mounted_product_frs_300x400-mm_frc_dark-wood_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_300x400-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848238426",
+     "title": "Poster / 30x40 / Hängare Ek",
+     "sku": "wall_hanging_poster_310-mm_natural-wood_wood_w14xt20-mm_300x400-mm-12x16-inch_200-gsm-80lb-uncoated_4-0_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848271194",
+     "title": "Poster / 30x40 / Hängare Svart",
+     "sku": "wall_hanging_poster_310-mm_black_wood_w14xt20-mm_300x400-mm-12x16-inch_200-gsm-80lb-uncoated_4-0_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848303962",
+     "title": "Poster / 30x40 / Hängare Valnöt",
+     "sku": "wall_hanging_poster_310-mm_dark-wood_wood_w14xt20-mm_300x400-mm-12x16-inch_200-gsm-80lb-uncoated_4-0_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848336730",
+     "title": "Poster / 30x40 / Hängare Vit",
+     "sku": "wall_hanging_poster_310-mm_white_wood_w14xt20-mm_300x400-mm-12x16-inch_200-gsm-80lb-uncoated_4-0_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848369498",
+     "title": "Poster / 40x50 / Ingen",
+     "sku": "flat_product_pf_400x500-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_sft_none_set_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848402266",
+     "title": "Poster / 40x50 / Vit",
+     "sku": "frame_and_poster_mounted_product_frs_400x500-mm_frc_white_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_400x500-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848435034",
+     "title": "Poster / 40x50 / Svart",
+     "sku": "frame_and_poster_mounted_product_frs_400x500-mm_frc_black_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_400x500-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848467802",
+     "title": "Poster / 40x50 / Ek",
+     "sku": "frame_and_poster_mounted_product_frs_400x500-mm_frc_natural-wood_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_400x500-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848500570",
+     "title": "Poster / 40x50 / Valnöt",
+     "sku": "frame_and_poster_mounted_product_frs_400x500-mm_frc_dark-wood_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_400x500-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848533338",
+     "title": "Poster / 40x50 / Hängare Ek",
+     "sku": "wall_hanging_poster_410-mm_natural-wood_wood_w14xt20-mm_400x500-mm-16x20-inch_200-gsm-80lb-uncoated_4-0_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848566106",
+     "title": "Poster / 40x50 / Hängare Svart",
+     "sku": "wall_hanging_poster_410-mm_black_wood_w14xt20-mm_400x500-mm-16x20-inch_200-gsm-80lb-uncoated_4-0_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848598874",
+     "title": "Poster / 40x50 / Hängare Valnöt",
+     "sku": "wall_hanging_poster_410-mm_dark-wood_wood_w14xt20-mm_400x500-mm-16x20-inch_200-gsm-80lb-uncoated_4-0_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848631642",
+     "title": "Poster / 40x50 / Hängare Vit",
+     "sku": "wall_hanging_poster_410-mm_white_wood_w14xt20-mm_400x500-mm-16x20-inch_200-gsm-80lb-uncoated_4-0_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848664410",
+     "title": "Poster / 50x70 / Ingen",
+     "sku": "flat_product_pf_500x700-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_sft_none_set_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848697178",
+     "title": "Poster / 50x70 / Vit",
+     "sku": "frame_and_poster_mounted_product_frs_500x700-mm_frc_white_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_500x700-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848729946",
+     "title": "Poster / 50x70 / Svart",
+     "sku": "frame_and_poster_mounted_product_frs_500x700-mm_frc_black_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_500x700-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848762714",
+     "title": "Poster / 50x70 / Ek",
+     "sku": "frame_and_poster_mounted_product_frs_500x700-mm_frc_natural-wood_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_500x700-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848795482",
+     "title": "Poster / 50x70 / Valnöt",
+     "sku": "frame_and_poster_mounted_product_frs_500x700-mm_frc_dark-wood_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_500x700-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848828250",
+     "title": "Poster / 50x70 / Hängare Ek",
+     "sku": "wall_hanging_poster_510-mm_natural-wood_wood_w14xt20-mm_500x700-mm-20x28-inch_200-gsm-80lb-uncoated_4-0_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848861018",
+     "title": "Poster / 50x70 / Hängare Svart",
+     "sku": "wall_hanging_poster_510-mm_black_wood_w14xt20-mm_500x700-mm-20x28-inch_200-gsm-80lb-uncoated_4-0_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848893786",
+     "title": "Poster / 50x70 / Hängare Valnöt",
+     "sku": "wall_hanging_poster_510-mm_dark-wood_wood_w14xt20-mm_500x700-mm-20x28-inch_200-gsm-80lb-uncoated_4-0_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848926554",
+     "title": "Poster / 50x70 / Hängare Vit",
+     "sku": "wall_hanging_poster_510-mm_white_wood_w14xt20-mm_500x700-mm-20x28-inch_200-gsm-80lb-uncoated_4-0_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848959322",
+     "title": "Poster / 70x100 / Ingen",
+     "sku": "flat_product_pf_700x1000-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_sft_none_set_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313848992090",
+     "title": "Poster / 70x100 / Vit",
+     "sku": "frame_and_poster_mounted_product_frs_700x1000-mm_frc_white_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_700x1000-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313849024858",
+     "title": "Poster / 70x100 / Svart",
+     "sku": "frame_and_poster_mounted_product_frs_700x1000-mm_frc_black_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_700x1000-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313849057626",
+     "title": "Poster / 70x100 / Ek",
+     "sku": "frame_and_poster_mounted_product_frs_700x1000-mm_frc_natural-wood_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_700x1000-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313849090394",
+     "title": "Poster / 70x100 / Valnöt",
+     "sku": "frame_and_poster_mounted_product_frs_700x1000-mm_frc_dark-wood_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_700x1000-mm_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313849123162",
+     "title": "Poster / 70x100 / Hängare Ek",
+     "sku": "wall_hanging_poster_710-mm_natural-wood_wood_w14xt20-mm_700x1000-mm-28x40-inch_200-gsm-80lb-uncoated_4-0_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313849155930",
+     "title": "Poster / 70x100 / Hängare Svart",
+     "sku": "wall_hanging_poster_710-mm_black_wood_w14xt20-mm_700x1000-mm-28x40-inch_200-gsm-80lb-uncoated_4-0_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313849188698",
+     "title": "Poster / 70x100 / Hängare Valnöt",
+     "sku": "wall_hanging_poster_710-mm_dark-wood_wood_w14xt20-mm_700x1000-mm-28x40-inch_200-gsm-80lb-uncoated_4-0_ver",
+     "media": {
+      "nodes": []
+     }
+    },
+    {
+     "id": "gid://shopify/ProductVariant/55313849221466",
+     "title": "Poster / 70x100 / Hängare Vit",
+     "sku": "wall_hanging_poster_710-mm_white_wood_w14xt20-mm_700x1000-mm-28x40-inch_200-gsm-80lb-uncoated_4-0_ver",
+     "media": {
+      "nodes": []
+     }
+    }
+   ]
+  }
+ },
+ "translatableResource": {
+  "translatableContent": [
+   {
+    "key": "title",
+    "value": "Födelsetavla i skala 1:1 – barnet i verklig storlek",
+    "digest": "e194908a8965af01c75d69cad4eaebabd630b08315331717a5c5ddd51eb1b79c",
+    "locale": "sv"
+   },
+   {
+    "key": "body_html",
+    "value": "<p>En födelsetavla där ditt barn är ritat i exakt sin längd. Skriv in längden från födelsen, så blir barnet lika långt på tavlan som den dag ni träffades, från hjässan till hälen. Med namn, datum, klockslag, vikt och födelseort blir tavlan ett minne av hur litet barnet var.</p><h2>Barnet i verklig storlek</h2><p>Skala 1:1 betyder att en bebis på 51 cm blir 51 cm på väggen. Vi ritar barnet efter längden du anger, och tavlan trycks i exakt den storleken. Hår och mössa hamnar ovanpå, precis som i verkligheten.</p><h2>Gör tavlan till er egen</h2><ul>\n<li>Stil: mjuka färgytor, tunn linje, tecknad eller siluett, eller natthimmel med stjärnor och måne, i tretton färdiga stilar</li>\n<li>Hudton, hår, hårfärg och ögon</li>\n<li>Body, pyjamas eller blöja i åtta färger, med ränder, prickar eller stjärnor, eller inlindad i en filt</li>\n<li>Mössa, björnmössa, rosett eller napp</li>\n<li>Ställning: sover, gosar, sträcker eller inlindad, med blicken åt höger, vänster eller rakt fram, och hand i hand när barnen är två</li>\n<li>Namn, datum, klockslag, vikt, längd och födelseort, och en egen rad om ni vill</li>\n<li>Ett till tre barn sida vid sida: tvillingar, trillingar eller syskon</li>\n</ul><h2>Format efter barnets längd</h2><p>Barnet ska rymmas i verklig storlek, så formatet väljs efter längden:</p><ul>\n<li>30×40 cm: barn upp till cirka 32 cm</li>\n<li>40×50 cm: upp till cirka 41 cm</li>\n<li>50×70 cm: upp till cirka 57 cm, vilket räcker för de flesta nyfödda</li>\n<li>70×100 cm: upp till cirka 82 cm, och plats för flera barn</li>\n</ul><p>Editorn visar vilka format som fungerar och föreslår det minsta där barnet ryms. Tavlan kan vara stående eller liggande, och i liggande format ligger ett eller två barn ner.</p><h2>Papper, ram och upphängning</h2><p>Tavlan trycks nära dig på matt papper (200 g/m²). Välj utan ram, med ram i vitt, svart, ek eller valnöt, eller med en posterhängare.</p><h2>En present till nyblivna föräldrar</h2><p>En födelsetavla i skala 1:1 är en uppskattad present till nyblivna föräldrar, till dopet eller till första födelsedagen. Du ser tavlan direkt i editorn innan du beställer.</p><p>Vill du hellre ha en födelsetavla med ett foto av barnet? Se vår <a href=\"/products/fodelsetavla\">födelsetavla med namn, datum och foto</a>.</p>",
+    "digest": "22dfedf0e9f630cfde9e9240924c5937e6901df1949de4554c4071fb966dd5da",
+    "locale": "sv"
+   },
+   {
+    "key": "handle",
+    "value": "fodelsetavla-1-1",
+    "digest": "2013322e0800180e74808e0671c3696657c321da9e4d63e7e617da2e219b8134",
+    "locale": "sv"
+   },
+   {
+    "key": "product_type",
+    "value": "Personlig poster",
+    "digest": "410b03f2549b6613833e2f460cb393972b30318c23564298b4c9de6cb97719d3",
+    "locale": "sv"
+   },
+   {
+    "key": "meta_title",
+    "value": "Födelsetavla i skala 1:1 – barnet i verklig storlek | Arthena",
+    "digest": "0efcae1124720d66a4098f5413d7577543fafae3fdacc27472662fe48df872f7",
+    "locale": "sv"
+   },
+   {
+    "key": "meta_description",
+    "value": "Personlig födelsetavla i skala 1:1: ditt barn ritat i exakt sin längd, med namn, datum, vikt och längd. Välj stil och se födelsepostern direkt.",
+    "digest": "2fbe75aec4ee00055188a6a0aada44de9d6ec12ab3ad23955830d6dce204b341",
+    "locale": "sv"
+   }
+  ],
+  "en": [
+   {
+    "key": "title",
+    "value": "Birth poster in 1:1 scale – your baby at actual size",
+    "outdated": false
+   },
+   {
+    "key": "body_html",
+    "value": "<p>A birth poster with your baby drawn at their exact length. Enter the birth length, and your baby will be just as long on the poster as on the day you met, from the top of the head to the heel. With name, date, time, weight and place of birth, the poster becomes a reminder of how small your baby was.</p><h2>Your baby at actual size</h2><p>A 1:1 scale means that a 51 cm baby is 51 cm on the wall. We draw your baby from the length you enter, and the poster is printed at exactly that size. Hair and hats sit on top, just like in real life.</p><h2>Make it your own</h2><ul><li>Style: soft colour shapes, a fine line, cartoon or silhouette, or a night sky with stars and moon, in thirteen ready-made styles</li><li>Skin tone, hair, hair colour and eyes</li><li>Bodysuit, pyjamas or nappy in eight colours, with stripes, dots or stars, or swaddled in a blanket</li><li>Hat, bear hat, bow or dummy</li><li>Pose: sleeping, cuddling, stretching or swaddled, looking right, left or straight ahead, and hand in hand when there are two</li><li>Name, date, time, weight, length and place of birth, plus an extra line if you like</li><li>One to three babies side by side: twins, triplets or siblings</li></ul><h2>Size by your baby's length</h2><p>Your baby has to fit at actual size, so the poster size is chosen by length:</p><ul><li>30×40 cm: babies up to about 32 cm</li><li>40×50 cm: up to about 41 cm</li><li>50×70 cm: up to about 57 cm, which fits most newborns</li><li>70×100 cm: up to about 82 cm, with room for several babies</li></ul><p>The editor shows which sizes work and suggests the smallest one your baby fits. The poster can be portrait or landscape, and in landscape one or two babies lie down.</p><h2>Paper, frame and hanging</h2><p>The poster is printed close to you on matte paper (200 g/m²). Choose no frame, a frame in white, black, oak or walnut, or a poster hanger.</p><h2>A gift for new parents</h2><p>A 1:1 birth poster is a much-loved gift for new parents, for a christening or for the first birthday. You see the poster in the editor before you order.</p><p>Prefer a birth poster with a photo of your baby? See our <a href=\"/en-eu/products/fodelsetavla\">birth poster with name, date and photo</a>.</p>",
+    "outdated": false
+   },
+   {
+    "key": "product_type",
+    "value": "Personal poster",
+    "outdated": false
+   },
+   {
+    "key": "meta_title",
+    "value": "Birth poster in 1:1 scale – your baby life-size | Arthena",
+    "outdated": false
+   },
+   {
+    "key": "meta_description",
+    "value": "Personalized 1:1 birth poster: your baby drawn at their exact birth length, with name, date, weight and length. Choose a style and see it instantly.",
+    "outdated": false
+   }
+  ],
+  "da": [
+   {
+    "key": "title",
+    "value": "Fødselsplakat i 1:1 – dit barn i naturlig størrelse",
+    "outdated": false
+   },
+   {
+    "key": "body_html",
+    "value": "<p>En fødselsplakat, hvor dit barn er tegnet i præcis sin længde. Skriv længden fra fødslen ind, så bliver barnet lige så langt på plakaten som den dag, I mødtes, fra issen til hælen. Med navn, dato, klokkeslæt, vægt og fødested bliver plakaten et minde om, hvor lille barnet var.</p><h2>Barnet i naturlig størrelse</h2><p>Målestok 1:1 betyder, at en baby på 51 cm bliver 51 cm på væggen. Vi tegner barnet efter den længde, du angiver, og plakaten trykkes i præcis den størrelse. Hår og hue kommer ovenpå, ligesom i virkeligheden.</p><h2>Gør plakaten til jeres egen</h2><ul><li>Stil: bløde farveflader, tynd streg, tegnet eller silhuet, eller nattehimmel med stjerner og måne, i tretten færdige stilarter</li><li>Hudfarve, hår, hårfarve og øjne</li><li>Body, pyjamas eller ble i otte farver, med striber, prikker eller stjerner, eller svøbt i et tæppe</li><li>Hue, bjørnehue, sløjfe eller sut</li><li>Stilling: sover, putter, strækker sig eller svøbt, med blikket til højre, venstre eller lige frem, og hånd i hånd, når børnene er to</li><li>Navn, dato, klokkeslæt, vægt, længde og fødested, og en ekstra linje, hvis I vil</li><li>Et til tre børn side om side: tvillinger, trillinger eller søskende</li></ul><h2>Format efter barnets længde</h2><p>Barnet skal kunne være der i naturlig størrelse, så formatet vælges efter længden:</p><ul><li>30×40 cm: børn op til ca. 32 cm</li><li>40×50 cm: op til ca. 41 cm</li><li>50×70 cm: op til ca. 57 cm, hvilket passer til de fleste nyfødte</li><li>70×100 cm: op til ca. 82 cm, og plads til flere børn</li></ul><p>Editoren viser, hvilke formater der passer, og foreslår det mindste, hvor barnet kan være. Plakaten kan være stående eller liggende, og i liggende format ligger et eller to børn ned.</p><h2>Papir, ramme og ophæng</h2><p>Plakaten trykkes tæt på dig på mat papir (200 g/m²). Vælg uden ramme, med ramme i hvid, sort, eg eller valnød, eller med en plakathænger.</p><h2>En gave til nybagte forældre</h2><p>En fødselsplakat i 1:1 er en populær gave til nybagte forældre, til barnedåben eller til den første fødselsdag. Du ser plakaten med det samme i editoren, før du bestiller.</p><p>Vil du hellere have en fødselsplakat med et foto af barnet? Se vores <a href=\"/da-dk/products/fodelsetavla\">fødselsplakat med navn, dato og foto</a>.</p>",
+    "outdated": false
+   },
+   {
+    "key": "product_type",
+    "value": "Personlig plakat",
+    "outdated": false
+   },
+   {
+    "key": "meta_title",
+    "value": "Fødselsplakat i 1:1 – barnet i naturlig størrelse | Arthena",
+    "outdated": false
+   },
+   {
+    "key": "meta_description",
+    "value": "Personlig fødselsplakat i 1:1: dit barn tegnet i præcis sin længde, med navn, dato, vægt og længde. Vælg stil og se plakaten med det samme.",
+    "outdated": false
+   }
+  ],
+  "fi": [
+   {
+    "key": "title",
+    "value": "Syntymätaulu mittakaavassa 1:1 – vauva luonnollisessa koossa",
+    "outdated": false
+   },
+   {
+    "key": "body_html",
+    "value": "<p>Syntymätaulu, jossa lapsesi on piirretty tarkalleen oikean pituisena. Kirjoita syntymäpituus, niin vauva on taulussa yhtä pitkä kuin päivänä, jona tapasitte, päälaesta kantapäähän. Nimen, päivämäärän, kellonajan, painon ja syntymäpaikan kanssa taulusta tulee muisto siitä, kuinka pieni vauva oli.</p><h2>Vauva luonnollisessa koossa</h2><p>Mittakaava 1:1 tarkoittaa, että 51 cm:n vauva on seinällä 51 cm pitkä. Piirrämme vauvan antamasi pituuden mukaan, ja taulu painetaan juuri siinä koossa. Hiukset ja pipo tulevat päälle, aivan kuten todellisuudessa.</p><h2>Tee taulusta omanne</h2><ul><li>Tyyli: pehmeät väripinnat, ohut viiva, piirroshahmo tai siluetti tai yötaivas tähtineen ja kuineen, kolmessatoista valmiissa tyylissä</li><li>Ihonsävy, hiukset, hiusten väri ja silmät</li><li>Body, pyjama tai vaippa kahdeksassa värissä, raidoilla, pilkuilla tai tähdillä, tai kapaloituna peittoon</li><li>Pipo, nallepipo, rusetti tai tutti</li><li>Asento: nukkuu, köllöttelee, venyttelee tai kapaloituna, katse oikealle, vasemmalle tai suoraan eteenpäin, ja käsi kädessä, kun lapsia on kaksi</li><li>Nimi, päivämäärä, kellonaika, paino, pituus ja syntymäpaikka sekä halutessanne oma rivi</li><li>Yhdestä kolmeen lasta vierekkäin: kaksoset, kolmoset tai sisarukset</li></ul><h2>Koko vauvan pituuden mukaan</h2><p>Vauvan pitää mahtua tauluun luonnollisessa koossa, joten koko valitaan pituuden mukaan:</p><ul><li>30×40 cm: noin 32 cm:iin asti</li><li>40×50 cm: noin 41 cm:iin asti</li><li>50×70 cm: noin 57 cm:iin asti, mikä riittää useimmille vastasyntyneille</li><li>70×100 cm: noin 82 cm:iin asti, ja tilaa useammalle lapselle</li></ul><p>Editori näyttää, mitkä koot sopivat, ja ehdottaa pienintä, johon vauva mahtuu. Taulu voi olla pysty- tai vaakasuuntainen, ja vaakasuunnassa yksi tai kaksi vauvaa on makuulla.</p><h2>Paperi, kehys ja ripustus</h2><p>Taulu painetaan lähelläsi mattapaperille (200 g/m²). Valitse ilman kehystä, valkoinen, musta, tammi- tai pähkinäkehys tai julisteripustin.</p><h2>Lahja tuoreille vanhemmille</h2><p>Syntymätaulu mittakaavassa 1:1 on suosittu lahja tuoreille vanhemmille, ristiäisiin tai ensimmäiseen syntymäpäivään. Näet taulun heti editorissa ennen tilaamista.</p><p>Haluatko mieluummin syntymätaulun, jossa on kuva vauvasta? Katso <a href=\"/fi-fi/products/fodelsetavla\">syntymätaulu nimellä, päivämäärällä ja kuvalla</a>.</p>",
+    "outdated": false
+   },
+   {
+    "key": "product_type",
+    "value": "Personoitu juliste",
+    "outdated": false
+   },
+   {
+    "key": "meta_title",
+    "value": "Syntymätaulu 1:1 – vauva luonnollisessa koossa | Arthena",
+    "outdated": false
+   },
+   {
+    "key": "meta_description",
+    "value": "Personoitu syntymätaulu mittakaavassa 1:1: lapsesi piirrettynä tarkalleen syntymäpituudessaan, nimen, päivämäärän, painon ja pituuden kanssa.",
+    "outdated": false
+   }
+  ],
+  "de": [
+   {
+    "key": "title",
+    "value": "Geburtsposter im Maßstab 1:1 – dein Baby in Originalgröße",
+    "outdated": false
+   },
+   {
+    "key": "meta_title",
+    "value": "Geburtsposter im Maßstab 1:1 – Baby in Originalgröße | Arthena",
+    "outdated": false
+   },
+   {
+    "key": "meta_description",
+    "value": "Personalisiertes Geburtsposter im Maßstab 1:1: dein Baby in seiner genauen Länge gezeichnet, mit Name, Datum, Gewicht und Größe. Stil wählen und sofort ansehen.",
+    "outdated": false
+   },
+   {
+    "key": "product_type",
+    "value": "Personalisiertes Poster",
+    "outdated": false
+   },
+   {
+    "key": "body_html",
+    "value": "<p>Ein Geburtsposter, auf dem dein Baby in seiner genauen Länge gezeichnet ist. Gib die Geburtsgröße ein, und dein Baby ist auf dem Poster genauso groß wie an dem Tag, an dem ihr euch kennengelernt habt – vom Scheitel bis zur Ferse. Mit Name, Datum, Uhrzeit, Gewicht und Geburtsort wird das Poster zur Erinnerung daran, wie klein dein Baby war.</p><h2>Dein Baby in Originalgröße</h2><p>Maßstab 1:1 bedeutet, dass ein Baby mit 51 cm auch an der Wand 51 cm groß ist. Wir zeichnen dein Baby nach der Länge, die du angibst, und das Poster wird genau in dieser Größe gedruckt. Haare und Mütze kommen obendrauf, genau wie in echt.</p><h2>Mach das Poster zu eurem</h2><ul>\n<li>Stil: weiche Farbflächen, feine Linie, Cartoon oder Silhouette oder ein Nachthimmel mit Sternen und Mond, in dreizehn fertigen Stilen</li>\n<li>Hautton, Haare, Haarfarbe und Augen</li>\n<li>Body, Schlafanzug oder Windel in acht Farben, mit Streifen, Punkten oder Sternen, oder in eine Decke gewickelt</li>\n<li>Mütze, Bärenmütze, Schleife oder Schnuller</li>\n<li>Haltung: schlafend, kuschelnd, streckend oder gewickelt, mit Blick nach rechts, links oder geradeaus, und Hand in Hand, wenn es zwei Kinder sind</li>\n<li>Name, Datum, Uhrzeit, Gewicht, Größe und Geburtsort und auf Wunsch eine eigene Zeile</li>\n<li>Ein bis drei Kinder nebeneinander: Zwillinge, Drillinge oder Geschwister</li>\n</ul><h2>Format nach der Größe deines Babys</h2><p>Dein Baby muss in Originalgröße Platz haben, deshalb richtet sich das Format nach der Länge:</p><ul>\n<li>30×40 cm: Babys bis etwa 32 cm</li>\n<li>40×50 cm: bis etwa 41 cm</li>\n<li>50×70 cm: bis etwa 57 cm, das reicht für die meisten Neugeborenen</li>\n<li>70×100 cm: bis etwa 82 cm, mit Platz für mehrere Kinder</li>\n</ul><p>Der Editor zeigt, welche Formate passen, und schlägt das kleinste vor, in das dein Baby passt. Das Poster kann hoch- oder querformatig sein, im Querformat liegen ein oder zwei Babys.</p><h2>Papier, Rahmen und Aufhängung</h2><p>Das Poster wird in deiner Nähe auf mattem Papier (200 g/m²) gedruckt. Wähle ohne Rahmen, mit Rahmen in Weiß, Schwarz, Eiche oder Walnuss oder mit einer Posterleiste.</p><h2>Ein Geschenk für frischgebackene Eltern</h2><p>Ein Geburtsposter im Maßstab 1:1 ist ein beliebtes Geschenk für frischgebackene Eltern, zur Taufe oder zum ersten Geburtstag. Du siehst das Poster direkt im Editor, bevor du bestellst.</p><p>Hättest du lieber ein Geburtsposter mit einem Foto deines Babys? Sieh dir unser <a href=\"/de-de/products/fodelsetavla\">Geburtsposter mit Name, Datum und Foto</a> an.</p>",
+    "outdated": false
+   }
+  ],
+  "fr": [
+   {
+    "key": "title",
+    "value": "Affiche de naissance taille réelle – votre bébé à l'échelle 1:1",
+    "outdated": false
+   },
+   {
+    "key": "meta_title",
+    "value": "Affiche de naissance taille réelle à l'échelle 1:1 | Arthena",
+    "outdated": false
+   },
+   {
+    "key": "meta_description",
+    "value": "Affiche de naissance personnalisée à l'échelle 1:1 : votre bébé dessiné à sa taille exacte, avec prénom, date, poids et taille. Choisissez un style et voyez le résultat.",
+    "outdated": false
+   },
+   {
+    "key": "body_html",
+    "value": "<p>Une affiche de naissance sur laquelle votre bébé est dessiné à sa taille exacte. Indiquez la taille de naissance, et votre bébé sera sur l'affiche aussi grand que le jour de votre rencontre, du sommet du crâne au talon. Avec le prénom, la date, l'heure, le poids et le lieu de naissance, l'affiche devient le souvenir de la toute petite taille de votre bébé.</p><h2>Votre bébé en taille réelle</h2><p>L'échelle 1:1 signifie qu'un bébé de 51 cm mesure aussi 51 cm au mur. Nous dessinons votre bébé selon la taille que vous indiquez, et l'affiche est imprimée exactement à cette dimension. Les cheveux et le bonnet viennent par-dessus, comme en vrai.</p><h2>Faites de l'affiche la vôtre</h2><ul>\n<li>Style : aplats de couleur doux, trait fin, dessin animé ou silhouette, ou un ciel de nuit avec étoiles et lune, parmi treize styles prêts à l'emploi</li>\n<li>Teint, cheveux, couleur des cheveux et yeux</li>\n<li>Body, pyjama ou couche en huit couleurs, à rayures, à pois ou à étoiles, ou emmailloté dans une couverture</li>\n<li>Bonnet, bonnet ourson, nœud ou tétine</li>\n<li>Position : endormi, câlin, étiré ou emmailloté, le regard vers la droite, la gauche ou de face, et main dans la main s'il y a deux enfants</li>\n<li>Prénom, date, heure, poids, taille et lieu de naissance, et si vous le souhaitez une phrase personnelle</li>\n<li>Un à trois enfants côte à côte : jumeaux, triplés ou frères et sœurs</li>\n</ul><h2>Le format selon la taille de votre bébé</h2><p>Votre bébé doit tenir en taille réelle, le format dépend donc de sa taille :</p><ul>\n<li>30 × 40 cm : bébés jusqu'à environ 32 cm</li>\n<li>40 × 50 cm : jusqu'à environ 41 cm</li>\n<li>50 × 70 cm : jusqu'à environ 57 cm, ce qui suffit pour la plupart des nouveau-nés</li>\n<li>70 × 100 cm : jusqu'à environ 82 cm, avec de la place pour plusieurs enfants</li>\n</ul><p>L'éditeur montre les formats qui conviennent et propose le plus petit dans lequel votre bébé tient. L'affiche peut être en portrait ou en paysage ; en paysage, un ou deux bébés sont allongés.</p><h2>Papier, cadre et accrochage</h2><p>L'affiche est imprimée près de chez vous sur un papier mat (200 g/m²). Choisissez sans cadre, avec un cadre blanc, noir, chêne ou noyer, ou avec un porte-affiche.</p><h2>Un cadeau pour les jeunes parents</h2><p>Une affiche de naissance à l'échelle 1:1 est un cadeau de naissance très apprécié des jeunes parents, pour un baptême ou un premier anniversaire. Vous voyez l'affiche directement dans l'éditeur avant de commander.</p><p>Vous préférez une affiche de naissance avec une photo de votre bébé ? Découvrez notre <a href=\"/fr-fr/products/fodelsetavla\">affiche de naissance avec prénom, date et photo</a>.</p>",
+    "outdated": false
+   },
+   {
+    "key": "product_type",
+    "value": "Affiche personnalisée",
+    "outdated": false
+   }
+  ]
+ }
+}
