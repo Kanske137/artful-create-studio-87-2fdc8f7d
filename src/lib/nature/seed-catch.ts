@@ -190,7 +190,7 @@ const fangsten: StyleDef = {
 };
 
 // 2. Måttbandet — fisken på en linjal i rätt skala.
-const ABBORRE = { species: "abborre", weight: 1.6, length: 46, date: "2027-08-03", place: "Hjälmaren" };
+const ABBORRE = { species: "abborre", weight: 1.6, length: 46, date: "2027-08-03", place: "Mälaren" };
 const mattbandet: StyleDef = {
   key: "mattbandet",
   name: "Måttbandet",
@@ -264,8 +264,8 @@ const sasongen: StyleDef = {
       maxCatches: 4,
       catches: [
         { species: "gadda", weight: 9.2, length: 98, date: "2027-05-10", place: "Vänern" },
-        { species: "gos", weight: 4.1, length: 71, date: "2027-06-12", place: "Hjälmaren" },
-        { species: "abborre", weight: 1.3, length: 42, date: "2027-07-08", place: "Ånnaboda" },
+        { species: "gos", weight: 4.1, length: 71, date: "2027-06-12", place: "Mälaren" },
+        { species: "abborre", weight: 1.3, length: 42, date: "2027-07-08", place: "Siljan" },
       ],
       angler: "Erik Lind",
       paper: "#F7F4EE",

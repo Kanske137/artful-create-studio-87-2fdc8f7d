@@ -382,6 +382,9 @@ export const textDefaultsSchema = z.object({
   /** Personligt exempel ("Familjen Lindgren"): får aldrig tryckas orört. Kunden
    *  skriver egen text eller döljer raden innan beställning (places/examples.ts). */
   exampleText: z.boolean().optional(),
+  /** Raden hör ihop med ett val i produktpanelen och följer det ("Med hjärtat på
+   *  rätt ställe" under ett hjärta). Sätts bara i kundeditorn (choice-texts.ts). */
+  choiceText: z.string().max(40).optional(),
   /** Lodrät placering i lagret. Utelämnad ⇒ mitten (tidigare beteende).
    *  "top" behövs för rubriker vars radantal varierar (ett eller två rader). */
   valign: z.enum(["top", "middle", "bottom"]).optional(),

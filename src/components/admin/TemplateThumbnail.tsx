@@ -12,21 +12,20 @@ import { ElementsLayerView } from "@/components/editor/layers/ElementsLayerView"
 import { KidsLayerView } from "@/components/editor/layers/KidsLayerView";
 import { MoleculeLayerView } from "@/components/editor/layers/MoleculeLayerView";
 import { kidsLangOf, kidsSourceTexts } from "@/lib/kids/render-kids";
-import { applyMoleculeChoices } from "@/lib/molecules/apply";
-import { moleculeLangFor } from "@/lib/molecules/names";
+import { applyCustomerChoices } from "@/lib/customer-choices";
 import { SpeciesLayerView } from "@/components/editor/layers/SpeciesLayerView";
 import { FlowersLayerView } from "@/components/editor/layers/FlowersLayerView";
 import { CatchLayerView } from "@/components/editor/layers/CatchLayerView";
 import { BirdsLayerView } from "@/components/editor/layers/BirdsLayerView";
 import { AnatomyLayerView } from "@/components/editor/layers/AnatomyLayerView";
 import { PlaceLayerView } from "@/components/editor/layers/PlaceLayerView";
-import { applySpeciesChoices, speciesChoice } from "@/lib/nature/apply";
 import { speciesLangFor } from "@/lib/nature/species";
 import { elementsSourceText } from "@/lib/elements/render-elements";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useShallow } from "zustand/react/shallow";
 import { studBackgroundCss } from "@/lib/acrylic-stud";
-import type { Orientation, Template } from "@/lib/template-schema";
+import type { Orientation, Template, TemplateLayer } from "@/lib/template-schema";
 import MapLayerPreview from "./MapLayerPreview";
 import TextLayerPreview from "./TextLayerPreview";
 import { ShapeLayerView } from "@/components/editor/layers/ShapeLayerView";
@@ -41,6 +40,9 @@ import { placeBirthLayout } from "@/lib/birth/placement";
 import { birthSkyFor, composeBirthLayers } from "@/lib/birth/layout";
 import { applyFlowLayout } from "@/lib/flow-layout";
 import { useEditorStore } from "@/stores/editorStore";
+
+/** Lager som kunden styr i en produktpanel. */
+const CHOICE_LAYERS: ReadonlySet<TemplateLayer["type"]> = new Set(["kids", "molecule", "species", "flowers", "catch", "birds", "anatomy", "place"]);
 
 type LayoutOverride = {
   defaultLayout: Template["defaultLayout"];
@@ -118,54 +120,19 @@ export default function TemplateThumbnail({
   // 70 cm bred, så att ett barn i normal längd får plats liggande).
   const birthFrontWcm = width > height ? 70 : 50;
   const birthFrontHcm = width > 0 ? (birthFrontWcm * height) / width : 70;
-  // Molekyltavla: stilbilderna visar kundens molekyl (samma lager-id i alla stilar).
-  const moleculeId = layout?.layers.find((l) => l.type === "molecule")?.id;
-  const moleculeValue = useEditorStore((s) => (moleculeId ? s.layerValues[moleculeId] : undefined));
-  const moleculeLang = moleculeLangFor(i18n.language);
-  // Faktaplansch: stilbilderna visar kundens art (samma lager-id i alla stilar).
-  const speciesPick = useEditorStore((s) => (layout ? speciesChoice(layout.layers, s.layerValues) : null));
-  const speciesLang = speciesLangFor(i18n.language);
-  // Födelseblommor: stilbilderna visar kundens personer (samma lager-id i alla stilar).
-  const flowersId = layout?.layers.find((l) => l.type === "flowers")?.id;
-  const flowersValue = useEditorStore((s) => (flowersId ? s.layerValues[flowersId] : undefined));
-  // Fångsttavla: stilbilderna visar kundens fångst (samma lager-id i alla stilar).
-  const catchId = layout?.layers.find((l) => l.type === "catch")?.id;
-  const catchValue = useEditorStore((s) => (catchId ? s.layerValues[catchId] : undefined));
-  // Fågelplansch: stilbilderna visar kundens fåglar (samma lager-id i alla stilar).
-  const birdsId = layout?.layers.find((l) => l.type === "birds")?.id;
-  const birdsValue = useEditorStore((s) => (birdsId ? s.layerValues[birdsId] : undefined));
-  // Anatomi: stilbilderna visar kundens val (samma lager-id i alla stilar).
-  const anatomyId = layout?.layers.find((l) => l.type === "anatomy")?.id;
-  const anatomyValue = useEditorStore((s) => (anatomyId ? s.layerValues[anatomyId] : undefined));
-  // Platser: stilbilderna visar kundens landmärke (samma lager-id i alla stilar).
-  const placeId = layout?.layers.find((l) => l.type === "place")?.id;
-  const placeValue = useEditorStore((s) => (placeId ? s.layerValues[placeId] : undefined));
+  // Stilbilderna visar kundens val i produktpanelen: molekylen, arten, blommorna,
+  // fångsten, fåglarna, anatomin, platsen och barntavlans djur och färg
+  // (samma lager-id i alla stilar).
+  const choiceIds = useMemo(() => layout?.layers.filter((l) => CHOICE_LAYERS.has(l.type)).map((l) => l.id) ?? [], [layout]);
+  const choices = useEditorStore(useShallow((s) => choiceIds.map((id) => s.layerValues[id])));
+  const locale = i18n.language;
+  const speciesLang = speciesLangFor(locale);
   const layers = useMemo(() => {
     if (!layout) return [];
     let base = layout.layers;
-    if (moleculeId) {
-      base = applyMoleculeChoices(base, moleculeValue ? { [moleculeId]: moleculeValue } : undefined, moleculeLang);
-    }
-    if (base.some((l) => l.type === "species")) {
-      const values = speciesPick
-        ? Object.fromEntries(base.filter((l) => l.type === "species").map((l) => [l.id, { kind: "species" as const, species: speciesPick }]))
-        : undefined;
-      base = applySpeciesChoices(base, values, speciesLang);
-    }
-    if (flowersId) {
-      base = applySpeciesChoices(base, flowersValue ? { [flowersId]: flowersValue } : undefined, speciesLang);
-    }
-    if (catchId) {
-      base = applySpeciesChoices(base, catchValue ? { [catchId]: catchValue } : undefined, speciesLang);
-    }
-    if (birdsId) {
-      base = applySpeciesChoices(base, birdsValue ? { [birdsId]: birdsValue } : undefined, speciesLang);
-    }
-    if (anatomyId) {
-      base = applySpeciesChoices(base, anatomyValue ? { [anatomyId]: anatomyValue } : undefined, speciesLang);
-    }
-    if (placeId) {
-      base = applySpeciesChoices(base, placeValue ? { [placeId]: placeValue } : undefined, speciesLang);
+    if (choiceIds.length) {
+      const values = Object.fromEntries(choiceIds.flatMap((id, i) => (choices[i] ? [[id, choices[i]]] : [])));
+      base = applyCustomerChoices(base, values, locale);
     }
     if (isBirth) {
       const placed = placeBirthLayout(layout.layers, layout.flow, placement, birthChildren.length);
@@ -175,7 +142,7 @@ export default function TemplateThumbnail({
       base = composeBirthLayers(flowed, birth, birthFrontWcm, birthFrontHcm, layout.background.color);
     }
     return [...base].sort((a, b) => a.zIndex - b.zIndex);
-  }, [layout, isBirth, placement, hiddenLayerIds, birth, birthChildren.length, birthFrontWcm, birthFrontHcm, moleculeId, moleculeValue, moleculeLang, speciesPick, speciesLang, flowersId, flowersValue, catchId, catchValue, birdsId, birdsValue, anatomyId, anatomyValue, placeId, placeValue]);
+  }, [layout, isBirth, placement, hiddenLayerIds, birth, birthChildren.length, birthFrontWcm, birthFrontHcm, choiceIds, choices, locale]);
 
   const containerStyle: React.CSSProperties = fill
     ? { background: layout?.background.color }

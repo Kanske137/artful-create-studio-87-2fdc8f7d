@@ -42,6 +42,8 @@ import { track, trackIfInteracted } from "@/lib/analytics";
 import { canConfirmOrderBlock, type OrderBlockDetails, type OrderBlockTarget } from "@/lib/order-block";
 import { speciesLangFor } from "@/lib/nature/species";
 import { markExampleTexts, untouchedExamples, untouchedStarDates, type ExampleContext } from "@/lib/example-texts";
+import { markChoiceTexts, withChoiceTexts } from "@/lib/choice-texts";
+import { swapExamples } from "@/lib/example-swaps";
 
 /** Namn på lager som kunden lägger till själv (fri mall), på kundens språk. */
 const FREEFORM_LAYER_NAME_KEY: Record<string, string> = {
@@ -653,11 +655,13 @@ function applyVariantTextInPlace(
 const CHOICE_KINDS: ReadonlySet<LayerValue["kind"]> = new Set(["kids", "species", "flowers", "catch", "birds", "anatomy", "place", "molecule"]);
 
 function exampleContext(state: EditorState, layers: TemplateLayer[]): ExampleContext {
+  const lang = speciesLangFor(i18n.language);
   return {
-    layers,
+    // En rad som redan följer kundens val (namnet under handen) är inget exempel.
+    layers: withChoiceTexts(layers, state.layerValues, lang),
     values: state.layerValues,
     portrait: state.orientation !== "landscape",
-    lang: speciesLangFor(i18n.language),
+    lang,
     race: { ...useRaceStore.getState(), locale: raceLocaleFor(i18n.language) },
     confirmed: state.confirmedExamples,
   };
@@ -963,8 +967,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const rawTemplate = (config as unknown as { template?: unknown }).template;
     // Mallen skrivs på svenska i admin; kunden får den på sitt språk. Allt
     // nedströms (förhandsvisning, tryckfil, kundvagnsbild) läser denna kopia.
-    // Exempelraderna märks på den svenska texten, före översättningen.
-    const template = localizeTemplate(markExampleTexts(resolveTemplate(config, rawTemplate).template), i18n.language, LOADED_TEMPLATE_STRINGS);
+    // Exempelraderna och raderna som följer kundens val märks på den svenska
+    // texten, före översättningen.
+    const template = localizeTemplate(
+      markChoiceTexts(markExampleTexts(swapExamples(resolveTemplate(config, rawTemplate).template))),
+      i18n.language,
+      LOADED_TEMPLATE_STRINGS,
+    );
     const productOptions = template.productOptions;
 
     // Effective sizes (legacy `config.sizes` if present, otherwise derived

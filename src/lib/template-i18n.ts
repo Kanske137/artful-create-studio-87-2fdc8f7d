@@ -134,6 +134,8 @@ export const LOCAL_EXAMPLES: TemplateDictionaries = localExamples as TemplateDic
 export const EXAMPLE_TOWNS: Record<string, TemplateDictionary> = exampleTowns;
 
 const TOWN = "Örebro";
+/** Exemplen från trakten kring Örebro, som svenskan också byter. */
+const OLD_EXAMPLES = /Örebro|Närke|Hjälmaren/;
 /** Orten ensam i medaljongens ring. Egen nyckel, så att en karta som verkligen
  *  visar Örebro behåller sitt namn. */
 const RING_TOWN = "Örebro (medaljong)";
@@ -318,7 +320,7 @@ export function localizeTemplate(
   common: TemplateDictionaries = {},
 ): Template {
   const base = baseLocale(lang);
-  if (base === SOURCE_LOCALE && !JSON.stringify(template).includes(TOWN)) return template;
+  if (base === SOURCE_LOCALE && !OLD_EXAMPLES.test(JSON.stringify(template))) return template;
   const dict = { ...buildDictionary(base, template, common), ...townsFor(template, base) };
   if (Object.keys(dict).length === 0) return template;
   const tr = (s: string) => translateString(s, dict);

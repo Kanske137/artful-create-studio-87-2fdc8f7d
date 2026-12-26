@@ -160,7 +160,7 @@ const landskapsblomman: StyleDef = {
   bg: "#FBF8F2",
   layers: [
     paper("#5E4B37", 0.35),
-    flowers(r(22, 5.5, 56, 64.5), { layout: "single", people: [P("", "narke")], maxPeople: 1, paper: "#FBF8F2" }),
+    flowers(r(22, 5.5, 56, 64.5), { layout: "single", people: [P("", "smaland")], maxPeople: 1, paper: "#FBF8F2" }),
     text(ids.region, "Landskapet", "[[region]]", r(8, 70.2, 84, 11), 3, { font: GARAMOND, sizePx: 116, color: INK, italic: true, flowers: true }),
     text(ids.flowerline, "Blomma och latin", "[[flower]]  ·  [[latin]]", r(8, 82.2, 84, 2.6), 4, { font: SANS, sizePx: 15, color: SOFT2, spacing: 0.35, upper: true, flowers: true }),
     text(ids.line, "Egen rad", "Familjen Lind, Örebro", r(10, 85.6, 80, 3.8), 5, { font: GARAMOND, sizePx: 32, color: SOFT2, italic: true }),
@@ -252,7 +252,7 @@ const rotter: StyleDef = {
     text(ids.kicker, "Liten rubrik", "Tre generationer, tre landskap", r(10, 17.6, 80, 2.4), 4, { font: SANS, sizePx: 14, color: SOFT2, spacing: 0.4, upper: true }),
     flowers(r(8.3, 25, 83.4, 61), {
       layout: "row",
-      people: [P("Karin", "varmland"), P("Anna", "smaland"), P("Elsa", "narke")],
+      people: [P("Karin", "varmland"), P("Anna", "smaland"), P("Elsa", "dalarna")],
       maxPeople: 4,
       paper: "#F7F3EA",
       namePt: pt(36),

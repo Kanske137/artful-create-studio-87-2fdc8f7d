@@ -50,11 +50,10 @@ import { drawElevationProfile } from "./race/render-elevation";
 import { drawRaceStats, ensureRaceStatsFonts } from "./race/render-stats";
 import { drawElements, elementsSourceText, ensureElementsFonts } from "./elements/render-elements";
 import { elementLangFor } from "./elements/spell";
-import { applyKidsChoices, drawKids, ensureKidsFonts, kidsLangOf, kidsSourceTexts } from "./kids/render-kids";
-import { applyMoleculeChoices } from "./molecules/apply";
+import { drawKids, ensureKidsFonts, kidsLangOf, kidsSourceTexts } from "./kids/render-kids";
+import { applyCustomerChoices } from "./customer-choices";
 import { moleculeLangFor } from "./molecules/names";
 import { drawMoleculeLayer, ensureMoleculeFonts } from "./molecules/render-molecule";
-import { applySpeciesChoices } from "./nature/apply";
 import { drawSpeciesLayer, ensureSpeciesFonts } from "./nature/render-species";
 import { drawFlowersLayer, ensureFlowersFonts } from "./nature/render-flowers";
 import { drawCatchLayer, ensureCatchFonts } from "./nature/render-catch";
@@ -999,18 +998,11 @@ export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Prom
       (input.template.contentVariants ?? []).find((v) => v.id === input.contentVariantId)) ||
     null;
   const layersBase = marginEnabled ? allLayers : allLayers.filter((l) => l.type !== "margin");
-  // Barntavlor: kundens djur, mönster och färg (och textfärger som följer färgen).
-  const layers = applySpeciesChoices(
-    applyMoleculeChoices(
-      applyKidsChoices(
-        activeVariant ? layersBase.map((l) => applyContentVariant(l, activeVariant) as typeof l) : layersBase,
-        input.layerValues,
-      ),
-      input.layerValues,
-      moleculeLangFor(input.locale ?? "sv"),
-    ),
+  // Kundens val i produktpanelerna (samma funktion som editorns vy använder).
+  const layers = applyCustomerChoices(
+    activeVariant ? layersBase.map((l) => applyContentVariant(l, activeVariant) as typeof l) : layersBase,
     input.layerValues,
-    speciesLangFor(input.locale ?? "sv"),
+    input.locale ?? "sv",
   );
   // Vit marginal ritas överst (se drawMarginLayer) – text får inte hamna under den.
   const visibleMargin = layers.find((l) => l.type === "margin") as

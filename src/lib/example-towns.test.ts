@@ -1,5 +1,6 @@
 // Exempelorterna: ingen mall utom platserna visar Örebro, på något språk.
 import { describe, expect, it } from "vitest";
+import { swapExamples } from "@/lib/example-swaps";
 import { EXAMPLE_TOWNS, localizeTemplate } from "@/lib/template-i18n";
 import { TEMPLATE_STRINGS } from "@/i18n/template-strings";
 import { templateSchema, type Template } from "@/lib/template-schema";
@@ -36,6 +37,31 @@ const LANGS = ["sv", "en", "da", "fi", "de", "fr"];
 describe("exempelorterna", () => {
   it.each(SEEDS)("%s visar inte Örebro på något språk", (_name, apply) => {
     for (const lang of LANGS) expect(JSON.stringify(localizeTemplate(apply(base()), lang, TEMPLATE_STRINGS)), lang).not.toMatch(/rebro/i);
+  });
+
+  it.each(SEEDS)("%s visar inte heller Närke, Hjälmaren eller Ånnaboda", (_name, apply) => {
+    for (const lang of LANGS) {
+      const text = JSON.stringify(localizeTemplate(apply(base()), lang, TEMPLATE_STRINGS));
+      expect(text, lang).not.toMatch(/Närke|"narke"|Hjälmaren|Ånnaboda|Askersund/);
+    }
+  });
+
+  it("byter landskapet och fiskevattnet i mallar som redan är publicerade", () => {
+    const old = applyLandskapSeed(base());
+    const people = (t: Template) => [t.defaultLayout, ...t.extraLayouts.map((x) => x.defaultLayout)].flatMap((b) => b.portrait.layers).flatMap((l) => (l.type === "flowers" ? [l.defaults.people.map((p) => p.region)] : []));
+    const was = structuredClone(old);
+    const single = was.defaultLayout.portrait.layers.find((l) => l.type === "flowers")!;
+    if (single.type !== "flowers") throw new Error("blommor saknas");
+    single.defaults.people = [{ name: "", month: 1, region: "narke" }];
+    expect(people(swapExamples(was))[0]).toEqual(["smaland"]);
+    // Ett landskap som mallen har valt med ett eget namn rörs inte.
+    single.defaults.people = [{ name: "Örebro", month: 1, region: "narke" }];
+    expect(people(swapExamples(was))[0]).toEqual(["narke"]);
+    const fish = applyCatchSeed(base());
+    const before = JSON.parse(JSON.stringify(fish).replace(/"Mälaren"/g, `"Hjälmaren"`).replace(/"Siljan"/g, `"Ånnaboda"`)) as Template;
+    expect(JSON.stringify(before)).toContain("Hjälmaren");
+    expect(swapExamples(before)).toEqual(fish);
+    expect(swapExamples(fish)).toBe(fish);
   });
 
   it("låter platserna behålla sin ort", () => {

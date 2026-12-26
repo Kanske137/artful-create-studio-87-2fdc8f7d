@@ -6,8 +6,8 @@ import type { AnatomyDefaults, AnatomyPerson, TemplateLayer } from "@/lib/templa
 import type { LayerValue } from "@/stores/editorStore";
 import type { SpeciesLang } from "@/lib/nature/species";
 import { LOCAL_EXAMPLES } from "@/lib/template-i18n";
-import { ageLabel, anatomyTextFor, BPM_UNIT, EYE_PHRASES, MOTIF_LABELS, MOTIF_TEXT, OWN_ANCHORS, ownLabelsFor, type AnatomyMotif, type EyeColorId } from "./labels";
-import { eyeLabel, nearestEyeColor } from "./eye-color";
+import { ageLabel, anatomyTextFor, BPM_UNIT, MOTIF_LABELS, MOTIF_TEXT, OWN_ANCHORS, ownLabelsFor, type AnatomyMotif } from "./labels";
+import { eyeLabel } from "./eye-color";
 import { shownMotif, shownPeople } from "./render-anatomy";
 
 export type AnatomyLayer = Extract<TemplateLayer, { type: "anatomy" }>;
@@ -75,25 +75,13 @@ export function anatomyState(
   return { layer: first, choice, merged: withChoice(first.defaults, choice, lang) };
 }
 
-/** Ett ensamt öga: mallens rad "Blå ögon" byts mot den färg kunden har valt. */
-function eyeTextSwap(state: { layer: AnatomyLayer; merged: AnatomyDefaults }, lang: SpeciesLang): ((text: string) => string) | null {
-  const { layer, merged } = state;
-  if (merged.kind !== "iris" || merged.arrangement !== "one") return null;
-  const color = (p: AnatomyPerson | undefined): EyeColorId => (p?.eyeHex ? nearestEyeColor(p.eyeHex) : ((p?.eye ?? "blue") as EyeColorId));
-  const from = EYE_PHRASES[color(layer.defaults.people[0])][lang];
-  const to = EYE_PHRASES[color(merged.people[0])][lang];
-  return from === to ? null : (text) => text.replace(from, to);
-}
-
 /** Lägger kundens val i anatomilagren och fyller textlagren med anatomyText. */
 export function applyAnatomyChoices<L extends TemplateLayer>(layers: L[], values: Record<string, LayerValue> | undefined, lang: SpeciesLang): L[] {
   const state = anatomyState(layers, values, lang);
   if (!state) return layers;
   const motif = shownMotif(state.merged);
-  const eyes = eyeTextSwap(state, lang);
   return layers.map((l) => {
     if (isAnatomyLayer(l)) return { ...l, defaults: withChoice(l.defaults, state.choice, lang) } as L;
-    if (eyes && l.type === "text") return { ...l, defaults: { ...l.defaults, text: eyes(l.defaults.text) } } as L;
     if (l.type === "text" && l.defaults.anatomyText) {
       return { ...l, defaults: { ...l.defaults, text: anatomyTextFor(l.defaults.text, motif, state.merged.bpm, lang) } } as L;
     }

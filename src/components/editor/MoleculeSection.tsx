@@ -7,6 +7,7 @@ import { useEditorStore } from "@/stores/editorStore";
 import { useLayerCanvas } from "./layers/useLayerCanvas";
 import { MOLECULES } from "@/lib/molecules/data";
 import { moleculeDefaultsWithChoice } from "@/lib/molecules/apply";
+import { MOLECULE_LINES } from "@/lib/molecules/lines";
 import { moleculeLangFor, moleculeName } from "@/lib/molecules/names";
 import { drawMolecule, ensureMoleculeFonts, resolveMolecule } from "@/lib/molecules/render-molecule";
 import { ELEMENTS } from "@/lib/elements/data";
@@ -108,7 +109,10 @@ export function MoleculeSection() {
             <div className="aspect-square bg-muted/40 p-1">
               <MoleculeThumb id={m.id} />
             </div>
-            <div className="px-1.5 py-1 text-[11px] font-medium truncate text-center">{moleculeName(m.id, lang)}</div>
+            <div className="px-1.5 pb-1.5 pt-1 text-center">
+              <span className="block truncate text-[11px] font-medium">{moleculeName(m.id, lang)}</span>
+              <span className="block text-[10px] leading-tight text-muted-foreground">{MOLECULE_LINES[m.id]?.[lang]}</span>
+            </div>
           </button>
         ))}
       </div>

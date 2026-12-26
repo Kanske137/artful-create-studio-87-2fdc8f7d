@@ -4,9 +4,11 @@ import { describe, expect, it } from "vitest";
 import { anatomyPersonSchema } from "@/lib/template-schema";
 import { EYE_PALETTES, type EyeColor } from "./draw/iris";
 import { EYE_TONES, eyeLabel, hexToHsv, hexToLab, hsvToHex, irisPalette, labToHex, nearestEyeColor, sampleColor } from "./eye-color";
-import { anatomySummary, applyAnatomyChoices, type AnatomyChoice } from "./apply";
+import { anatomySummary, type AnatomyChoice } from "./apply";
 import { anatomyDefaultsSchema, templateSchema } from "@/lib/template-schema";
 import { applyIrisSeed } from "./seed-anatomy";
+import { markChoiceTexts } from "@/lib/choice-texts";
+import { applyCustomerChoices } from "@/lib/customer-choices";
 import { localizeTemplate } from "@/lib/template-i18n";
 import { TEMPLATE_STRINGS } from "@/i18n/template-strings";
 import type { SpeciesLang } from "@/lib/nature/species";
@@ -63,9 +65,9 @@ describe("namnet på färgen", () => {
     const tpl = applyIrisSeed(base);
     const want = { sv: "Bruna ögon  ·  2027", en: "Brown eyes  ·  2027", da: "Brune øjne  ·  2027", fi: "Ruskeat silmät  ·  2027", de: "Braune Augen  ·  2027", fr: "Yeux marron  ·  2027" };
     for (const [lang, text] of Object.entries(want) as Array<[SpeciesLang, string]>) {
-      const layers = localizeTemplate(tpl, lang, TEMPLATE_STRINGS).defaultLayout.portrait.layers;
+      const layers = localizeTemplate(markChoiceTexts(tpl), lang, TEMPLATE_STRINGS).defaultLayout.portrait.layers;
       const id = layers.find((l) => l.type === "anatomy")!.id;
-      const texts = (choice?: AnatomyChoice) => applyAnatomyChoices(layers, choice ? { [id]: { kind: "anatomy", choice } } : {}, lang).flatMap((l) => (l.type === "text" ? [l.defaults.text] : []));
+      const texts = (choice?: AnatomyChoice) => applyCustomerChoices(layers, choice ? { [id]: { kind: "anatomy", choice } } : {}, lang).flatMap((l) => (l.type === "text" ? [l.defaults.text] : []));
       expect(texts({ people: [{ eye: "brown" }] }), lang).toContain(text);
       expect(texts({ people: [{ eyeHex: "#432413" }] }), lang).toContain(text);
       expect(texts(), lang).not.toContain(text);
