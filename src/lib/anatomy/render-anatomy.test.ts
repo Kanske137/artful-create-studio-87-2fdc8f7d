@@ -308,7 +308,7 @@ describe("anatomilagret", () => {
     if (f.people) {
       const max = f.people.max;
       for (let n = 1; n <= max; n++) {
-        const people: AnatomyPerson[] = Array.from({ length: n }, (_, i) => ({ name: LONG[i]!, age: [38, 0.02, 9, 70, 0.5, 15][i]!, female: i % 2 === 1, eye: EYES[i] }));
+        const people: AnatomyPerson[] = Array.from({ length: n }, (_, i) => ({ name: LONG[i]!, age: [38, 0.02, 9, 70, 0.5, 15][i]!, female: i % 2 === 1, eye: EYES[i], ...(i % 2 ? { eyeHex: "#7F8B55", eyeName: "Havsgrön med bärnsten i" } : {}) }));
         out.push({ tag: `${n} personer`, d: { ...d, people } });
       }
     }

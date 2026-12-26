@@ -162,6 +162,15 @@ export const EYE_COLOR_NAMES: Record<EyeColorId, Record<SpeciesLang, string>> = 
   gray: { sv: "Grå", en: "Grey", da: "Grå", fi: "Harmaat", de: "Grau", fr: "Gris" },
 };
 
+/** "Blå ögon" som löpande text, så att exempelraden under ögat följer den valda färgen. */
+export const EYE_PHRASES: Record<EyeColorId, Record<SpeciesLang, string>> = {
+  blue: { sv: "Blå ögon", en: "Blue eyes", da: "Blå øjne", fi: "Siniset silmät", de: "Blaue Augen", fr: "Yeux bleus" },
+  green: { sv: "Gröna ögon", en: "Green eyes", da: "Grønne øjne", fi: "Vihreät silmät", de: "Grüne Augen", fr: "Yeux verts" },
+  brown: { sv: "Bruna ögon", en: "Brown eyes", da: "Brune øjne", fi: "Ruskeat silmät", de: "Braune Augen", fr: "Yeux marron" },
+  hazel: { sv: "Nötbruna ögon", en: "Hazel eyes", da: "Nøddebrune øjne", fi: "Pähkinänruskeat silmät", de: "Haselnussbraune Augen", fr: "Yeux noisette" },
+  gray: { sv: "Grå ögon", en: "Grey eyes", da: "Grå øjne", fi: "Harmaat silmät", de: "Graue Augen", fr: "Yeux gris" },
+};
+
 export type AgeUnit = "years" | "months" | "weeks";
 
 /** Enheten som en ålder visas i om kunden inte har valt: veckor för de minsta, månader under ett år, annars år. */

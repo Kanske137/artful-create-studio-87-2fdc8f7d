@@ -1007,6 +1007,10 @@ export const anatomyPersonSchema = z.object({
   female: z.boolean().optional(),
   /** Ögonfärg på iristavlan. */
   eye: z.enum(["blue", "green", "brown", "hazel", "gray"]).optional(),
+  /** Kundens egen ögonfärg (palett eller pipett); går före eye. */
+  eyeHex: hexColorSchema.optional(),
+  /** Vad den egna färgen heter på tavlan (annars den närmaste färgens namn). */
+  eyeName: z.string().max(24).optional(),
 });
 export type AnatomyPerson = z.infer<typeof anatomyPersonSchema>;
 

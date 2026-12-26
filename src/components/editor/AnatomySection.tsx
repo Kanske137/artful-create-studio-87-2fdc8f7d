@@ -8,9 +8,10 @@ import { Plus, X } from "lucide-react";
 import { useEditorStore } from "@/stores/editorStore";
 import type { AnatomyPerson } from "@/lib/template-schema";
 import { anatomyFields, anatomyState, type AnatomyLayer } from "@/lib/anatomy/apply";
-import { ageFrom, ageIn, ageUnitFor, BPM_UNIT, EYE_COLOR_NAMES, EYE_COLORS, MOTIF_TEXT, OWN_DEFAULTS, ownLabelsFor, type AgeUnit } from "@/lib/anatomy/labels";
+import { ageFrom, ageIn, ageUnitFor, BPM_UNIT, EYE_COLORS, MOTIF_TEXT, OWN_DEFAULTS, ownLabelsFor, type AgeUnit } from "@/lib/anatomy/labels";
 import { shownMotif, shownPeople } from "@/lib/anatomy/render-anatomy";
 import { speciesLangFor } from "@/lib/nature/species";
+import { EyeColorPicker } from "./EyeColorPicker";
 
 const inputCls = "min-w-0 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm";
 const iconBtn = "shrink-0 rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground";
@@ -77,6 +78,25 @@ function AgeField({ person, onChange }: { person: AnatomyPerson; onChange: (patc
           ))}
         </select>
       </span>
+    </div>
+  );
+}
+
+/** Handens kön: båda valen syns alltid, och det förvalda är markerat. Barn och
+ *  ungdomar heter pojke och flicka, vuxna man och kvinna. */
+function SexField({ person, onChange }: { person: AnatomyPerson; onChange: (patch: Partial<AnatomyPerson>) => void }) {
+  const { t } = useTranslation();
+  const child = (person.age ?? 34) < 18;
+  return (
+    <div className="block text-xs text-muted-foreground">
+      {t("anatomy.sexTitle")}
+      <div className="mt-1 flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("anatomy.sexTitle")}>
+        {([false, true] as const).map((female) => (
+          <button key={String(female)} type="button" role="radio" aria-checked={!!person.female === female} className={chip(!!person.female === female)} onClick={() => onChange({ female })}>
+            {t(`anatomy.sex.${child ? (female ? "girl" : "boy") : female ? "woman" : "man"}`)}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -231,24 +251,10 @@ export function AnatomySection() {
                 {pf.age && (
                   <>
                     <AgeField person={p} onChange={(patch) => updatePerson(i, patch)} />
-                    <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <input type="checkbox" className="h-4 w-4" checked={!!p.female} onChange={(e) => updatePerson(i, { female: e.target.checked || undefined })} />
-                      {t("anatomy.female")}
-                    </label>
+                    <SexField person={p} onChange={(patch) => updatePerson(i, patch)} />
                   </>
                 )}
-                {pf.eye && (
-                  <div className="space-y-1.5">
-                    <span className="block text-xs text-muted-foreground">{t("anatomy.eye")}</span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {EYE_COLORS.map((c) => (
-                        <button key={c} type="button" className={chip((p.eye ?? "blue") === c)} onClick={() => updatePerson(i, { eye: c })}>
-                          {EYE_COLOR_NAMES[c][lang]}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                {pf.eye && <EyeColorPicker person={p} lang={lang} named={d.kind === "iris" && d.arrangement === "grid"} onChange={(patch) => updatePerson(i, patch)} />}
               </li>
             ))}
           </ul>

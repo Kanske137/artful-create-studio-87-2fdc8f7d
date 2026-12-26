@@ -6,7 +6,7 @@ type Ctx = CanvasRenderingContext2D;
 
 export type EyeColor = "blue" | "green" | "brown" | "hazel" | "gray";
 
-interface Pal {
+export interface IrisPalette {
   /** Grundton, ljus ton, mörk ton, inre ring (kring pupillen). */
   base: string;
   light: string;
@@ -16,7 +16,7 @@ interface Pal {
   fleck?: string;
 }
 
-export const EYE_PALETTES: Record<EyeColor, Pal> = {
+export const EYE_PALETTES: Record<EyeColor, IrisPalette> = {
   blue: { base: "#4C7BA6", light: "#B4D2EA", dark: "#17324F", inner: "#C7A46A" },
   green: { base: "#6A8A4C", light: "#C3D69A", dark: "#26361A", inner: "#B6863A", fleck: "#5B3A1A" },
   brown: { base: "#6A3C1C", light: "#B9844F", dark: "#200F06", inner: "#9A6532", fleck: "#2E1708" },
@@ -30,6 +30,8 @@ export interface IrisOpts {
   /** Irisens yttre radie (px). */
   r: number;
   color?: EyeColor;
+  /** Kundens egen färg (irisPalette i eye-color.ts); går före color. */
+  palette?: IrisPalette;
   seed?: number;
   /** Pupillens radie i förhållande till irisen (0,25–0,4). */
   pupil?: number;
@@ -49,7 +51,7 @@ function mix(a: string, b: string, t: number, alpha = 1): string {
 }
 
 export function drawIris(ctx: Ctx, o: IrisOpts): void {
-  const pal = EYE_PALETTES[o.color ?? "blue"];
+  const pal = o.palette ?? EYE_PALETTES[o.color ?? "blue"];
   const r = rng(o.seed ?? 21);
   const { cx, cy, r: R } = o;
   const rp = R * (o.pupil ?? 0.3);

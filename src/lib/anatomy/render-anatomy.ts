@@ -22,6 +22,7 @@ import { drawHeart, HEART_ANCHORS, HEART_BOX } from "./draw/heart";
 import { drawLungs, lungModel, LUNG_BOX, type LungModel } from "./draw/lungs";
 import { drawBrain, BRAIN_ANCHORS, BRAIN_BOX } from "./draw/brain";
 import { drawIris } from "./draw/iris";
+import { eyeLabel, irisPalette } from "./eye-color";
 import { drawEcgPaper, drawEcgTrace } from "./draw/ecg";
 import { dentalArches, drawTeeth, teethBox, type Tooth } from "./draw/teeth";
 import { drawDoctorHat, drawLaurel } from "./draw/laurel";
@@ -29,7 +30,6 @@ import {
   ageLabel,
   BPM_UNIT,
   COLLECTION_CAPTIONS,
-  EYE_COLOR_NAMES,
   labelName,
   MOTIF_LABELS,
   MOTIF_TEXT,
@@ -237,7 +237,7 @@ function geo(motif: AnatomyMotif, d: AnatomyDefaults, look = d.look, labels = d.
       return {
         box: [-50, -50, 50, 50],
         anchors: {},
-        draw: (ctx, S, ox, oy) => drawIris(ctx, { cx: ox, cy: oy, r: 50 * S, color: d.people[0]?.eye ?? "blue", mode: look === "color" ? "photo" : "line", ink: d.ink, seed: 5 }),
+        draw: (ctx, S, ox, oy) => drawIris(ctx, { cx: ox, cy: oy, r: 50 * S, ...eyeColorOf(d.people[0]), mode: look === "color" ? "photo" : "line", ink: d.ink, seed: 5 }),
       };
     case "hand":
     default: {
@@ -757,6 +757,9 @@ function drawXrayKind(ctx: Ctx, r: Rect, d: AnatomyDefaults, o: AnatomyRenderOpt
 
 // ------------------------------------------------------------ iris
 
+/** En färdig ögonfärg eller kundens egen. */
+const eyeColorOf = (p: AnatomyPerson | undefined) => (p?.eyeHex ? { palette: irisPalette(p.eyeHex) } : { color: (p?.eye ?? "blue") as EyeColorId });
+
 /** Ritar ett öga i en egen duk och tonar in det över det första (Två blickar). */
 function crossfadeEye(ctx: Ctx, draw: (c: Ctx) => void, x0: number, x1: number, box: Rect): boolean {
   if (typeof document === "undefined") return false;
@@ -783,7 +786,7 @@ function drawIrisKind(ctx: Ctx, r: Rect, d: AnatomyDefaults, o: AnatomyRenderOpt
   const people = shownPeople(d);
   const mode = d.look === "color" ? "photo" : "line";
   const eye = (c: Ctx, p: AnatomyPerson, cx: number, cy: number, rr: number, i: number) =>
-    drawIris(c, { cx, cy, r: rr, color: (p.eye ?? "blue") as EyeColorId, mode, ink: d.ink, seed: 11 + i * 7, pupil: 0.27 + (i % 3) * 0.02 });
+    drawIris(c, { cx, cy, r: rr, ...eyeColorOf(p), mode, ink: d.ink, seed: 11 + i * 7, pupil: 0.27 + (i % 3) * 0.02 });
   if (d.arrangement === "one") {
     const rr = Math.min(r.w, r.h) * 0.46;
     eye(ctx, people[0] ?? {}, r.x + r.w / 2, r.y + r.h / 2, rr, 0);
@@ -828,7 +831,7 @@ function drawIrisKind(ctx: Ctx, r: Rect, d: AnatomyDefaults, o: AnatomyRenderOpt
     eye(ctx, p, cx, cy, rr, i);
     const ty = cy + rr + nameT.px * 0.9;
     line(ctx, p.name ?? "", cx, ty, nameT, cw * 0.92, o.lang);
-    line(ctx, EYE_COLOR_NAMES[(p.eye ?? "blue") as EyeColorId][o.lang], cx, ty + nameT.px * 0.6 + colorT.px * 1.1, colorT, cw * 0.92, o.lang);
+    line(ctx, eyeLabel(p, o.lang), cx, ty + nameT.px * 0.6 + colorT.px * 1.1, colorT, cw * 0.92, o.lang);
   });
 }
 
