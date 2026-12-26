@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { saleCampaignKey, salePercent } from "@/lib/sale";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Check, Loader2, Palette, ShoppingCart, Upload } from "lucide-react";
+import { Check, Palette, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useResultActionsStore } from "@/stores/resultActionsStore";
 import { useOrderBlockStore } from "@/stores/orderBlockStore";
@@ -14,6 +14,8 @@ import { useEditorStore } from "@/stores/editorStore";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 import {
   loadAllConfigs,
+  loadConfigNames,
+  loadConfigsFor,
   resolveConfigForHandle,
   deriveTemplateSlug,
   getEffectiveSizes,
@@ -23,6 +25,7 @@ import {
 import { MapPreview } from "@/components/editor/MapPreview";
 import { UploadFirstCta } from "@/components/editor/UploadFirstCta";
 import { EditorShell } from "@/components/editor/EditorShell";
+import { EditorSkeleton } from "@/components/editor/EditorSkeleton";
 import { GenerationFeedback } from "@/components/editor/GenerationFeedback";
 import { ReviewBadge } from "@/components/editor/ReviewBadge";
 import { StickyCta } from "@/components/editor/StickyCta";
@@ -91,6 +94,7 @@ import { SubscriberGateDialog } from "@/components/editor/SubscriberGateDialog";
 import { toast } from "sonner";
 import { editDesignIdFrom, loadDesignSnapshot, restoreDesignSnapshot, saveDesignSnapshot } from "@/lib/design-snapshot";
 import { pickRequestedFrame } from "@/lib/frame-request";
+import type { Template } from "@/lib/template-schema";
 
 // OBS: värdena är identitetsnycklar för textureForHex (lib/frame-textures) —
 // samma hex som frameColorFromVariant i mockup-scenes. Ändras de tappar
@@ -114,6 +118,10 @@ function normalizeType(raw: string | null): ProductType | undefined {
   if (v === "acrylic" || v === "akryl") return "acrylic";
   return undefined;
 }
+
+/** Mallar där kundvagnen kan få en annan produkt än sidans (drink, lopp, låt). */
+const mapsToOtherProduct = (t: Template): boolean =>
+  !!t.contentVariants?.length || !!t.productOptions.raceOptions?.enabled || !!t.productOptions.songOptions?.enabled;
 
 export default function EditorPage() {
   const [params, setParams] = useSearchParams();
@@ -218,15 +226,26 @@ export default function EditorPage() {
     };
   }, [config, size, variant, setShopifyVariantId, setShopifyVariantResolving]);
 
-  // Initial laddning: hämta alla configs en gång.
+  // Initial laddning: bara produktens egen mall. Hittas den inte (gamla länkar)
+  // hämtas alla, som reserv.
   useEffect(() => {
     (async () => {
       setLoading(true);
-      const all = await loadAllConfigs();
-      setConfigs(all);
+      const alias = TEMPLATE_ALIASES[handleParam];
+      const own = await loadConfigsFor(handleParam, alias ? [alias] : []);
+      setConfigs(resolveConfigForHandle(own, handleParam, typeParam) ? own : await loadAllConfigs());
       setLoading(false);
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Namnen på butikens övriga produkter behövs först i kundvagnen, men hämtas
+  // i förväg så att köpknappen inte behöver vänta.
+  const namesRef = useRef<Promise<ProductConfig[]> | null>(null);
+  const productNames = () => (namesRef.current ??= loadConfigNames());
+  useEffect(() => {
+    if (template && mapsToOtherProduct(template)) void productNames();
+  }, [template]);
 
   // Analytics: registrera sessionen + logga editor-öppning per mall/produkttyp.
   useEffect(() => {
@@ -645,8 +664,13 @@ export default function EditorPage() {
     // contentVariant (handle = "<slug>-tavla") används den; annars sidans
     // handle. För icke-drinkmallar matchar inget → oförändrat beteende.
     const selectedVariantId = useEditorStore.getState().contentVariantId;
+    let products = configs;
+    if (mapsToOtherProduct(template)) {
+      setIsPreparing(true);
+      products = await productNames();
+    }
     const dedicatedConfig = selectedVariantId
-      ? configs.find((c) => c.shopify_handle === `${selectedVariantId}-tavla`)
+      ? products.find((c) => c.shopify_handle === `${selectedVariantId}-tavla`)
       : undefined;
     // Lopptavla: kundvagnen får produkten som matchar loppets kategori
     // (maraton → Maratontavla osv.), oavsett vilken produktsida kunden kom från.
@@ -658,7 +682,7 @@ export default function EditorPage() {
           : undefined) ?? categoryForDistance(raceState.route.distanceKm)
       : null;
     const raceConfig = raceCategory
-      ? configs.find((c) => c.shopify_handle === productHandleForCategory(raceCategory))
+      ? products.find((c) => c.shopify_handle === productHandleForCategory(raceCategory))
       : undefined;
     // Låttavla: kundvagnen får produkten som hör till läget (ljudvåg → Vår
     // låt, låttext → Låttext-tavla), oavsett produktsida.
@@ -668,9 +692,9 @@ export default function EditorPage() {
       ? songModeOfLayout(template, config.product_type, useEditorStore.getState().layoutId) ?? songState.mode
       : "wave";
     const songConfig = isSongTemplate
-      ? configs.find(
+      ? products.find(
           (c) => c.shopify_handle === productHandleForMode(songMode) && c.product_type === config.product_type,
-        ) ?? configs.find((c) => c.shopify_handle === productHandleForMode(songMode))
+        ) ?? products.find((c) => c.shopify_handle === productHandleForMode(songMode))
       : undefined;
     const effectiveHandle =
       raceConfig?.shopify_handle ?? songConfig?.shopify_handle ?? dedicatedConfig?.shopify_handle ?? config.shopify_handle;
@@ -968,37 +992,9 @@ export default function EditorPage() {
   }
 
   if (loading || !config) {
-    // Strukturerad skelett-vy medan configs/mall/typsnitt laddas — speglar
-    // editorns tvåpanelslayout så landningssidan aldrig ser tom/trasig ut.
-    // (Tidigare: ensam spinner på vit yta → läste som "inget här" → studs.)
-    return (
-      <div className="flex flex-col md:flex-row gap-5 p-4 bg-background min-h-screen">
-        {/* Vänster kontrollpanel */}
-        <div className="w-full md:w-[360px] shrink-0 space-y-4 animate-pulse">
-          <div className="h-6 w-40 rounded bg-muted" />
-          <div className="h-9 w-full rounded-lg bg-muted/70" />
-          <div className="flex gap-2">
-            <div className="h-5 w-24 rounded-full bg-muted" />
-            <div className="h-5 w-16 rounded-full bg-muted" />
-            <div className="h-5 w-20 rounded-full bg-muted" />
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            <div className="aspect-square rounded-xl bg-muted" />
-            <div className="aspect-square rounded-xl bg-muted" />
-            <div className="aspect-square rounded-xl bg-muted" />
-          </div>
-          <div className="h-28 w-full rounded-xl border-2 border-dashed border-border bg-muted/40" />
-          <div className="h-11 w-full rounded-lg bg-muted" />
-        </div>
-        {/* Höger förhandsvisning */}
-        <div className="flex-1 flex flex-col items-center justify-center gap-3 min-h-[340px]">
-          <div className="w-[70%] max-w-[420px] aspect-[3/4] rounded bg-muted animate-pulse" />
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-        </div>
-      </div>
-    );
+    // Startvyn medan mallen läses in, samma som i index.html.
+    return <EditorSkeleton />;
   }
-
 
   const previewNode = (
     // relative-wrapper för Steg 1-CTA:n som ligger ovanpå förhandsvisningen

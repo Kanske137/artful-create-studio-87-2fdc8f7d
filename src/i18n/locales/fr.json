@@ -16,6 +16,7 @@
   "common": {
     "addToCart": "Ajouter au panier",
     "loading": "Chargement…",
+    "preparing": "Préparation de votre tableau …",
     "tryAgain": "Réessayer",
     "remove": "Supprimer",
     "reset": "Réinitialiser",

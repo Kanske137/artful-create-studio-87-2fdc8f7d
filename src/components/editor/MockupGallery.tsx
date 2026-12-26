@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useEditorStore } from "@/stores/editorStore";
 import { Loader2, AlertCircle, ChevronLeft, ChevronRight, Maximize2, Box } from "lucide-react";
@@ -6,13 +6,16 @@ import { getScenesFor, frameColorFromVariant, hangerColorFromVariant, type Mocku
 import { compositeMockup } from "@/lib/mockup-composite";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Canvas3DPreview } from "./Canvas3DPreview";
+import { LazyBoundary } from "@/components/LazyBoundary";
 import { renderTemplateSnapshot } from "@/lib/template-snapshot";
 import { CANVAS_BLEED_CM, canvasWrapExtCm } from "@/lib/gelato-geometry";
 import { getProductDetailsFor, type ProductDetail } from "./product-details";
 import { buildPrintableTemplate } from "@/lib/printable-template";
 import { useRaceStore, raceLocaleFor } from "@/stores/raceStore";
 import { birthRenderInput, useBirthStore } from "@/stores/birthStore";
+
+// 3D-vyn (three.js) laddas först när kunden öppnar den.
+const Canvas3DPreview = lazy(() => import("./Canvas3DPreview").then((m) => ({ default: m.Canvas3DPreview })));
 
 interface MockupSlot {
   scene: MockupScene;
@@ -343,17 +346,33 @@ export function MockupGallery() {
             <div className="relative bg-muted">
               {currentSlot.kind === "threeD" ? (
                 <div className="p-3 md:p-4">
-                  <Canvas3DPreview
-                    embedded
-                    printUrl={snapshotUrl}
-                    loading={snapshotLoading}
-                    error={snapshotError}
-                    widthCm={widthCm}
-                    heightCm={heightCm}
-                    depthCm={canvasDepthCm}
-                    wrapExtCm={canvasWrapCm}
-                    bleedCm={CANVAS_BLEED_CM}
-                  />
+                  <LazyBoundary
+                    fallback={
+                      <p className="flex aspect-square w-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
+                        {t("preview.somethingWrong")}
+                      </p>
+                    }
+                  >
+                    <Suspense
+                      fallback={
+                        <div className="flex aspect-square w-full items-center justify-center">
+                          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                        </div>
+                      }
+                    >
+                      <Canvas3DPreview
+                        embedded
+                        printUrl={snapshotUrl}
+                        loading={snapshotLoading}
+                        error={snapshotError}
+                        widthCm={widthCm}
+                        heightCm={heightCm}
+                        depthCm={canvasDepthCm}
+                        wrapExtCm={canvasWrapCm}
+                        bleedCm={CANVAS_BLEED_CM}
+                      />
+                    </Suspense>
+                  </LazyBoundary>
                 </div>
               ) : (
                 <img

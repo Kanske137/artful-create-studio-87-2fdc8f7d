@@ -153,6 +153,49 @@ export async function loadConfig(handle: string): Promise<ProductConfig | null> 
   return data as unknown as ProductConfig | null;
 }
 
+/** Raderna editorn behöver för att öppna en produkt: produktens egen, syskonen
+ *  i samma mall och (extra) den mall som den lånar layouten av. Alla mallar
+ *  tillsammans är flera megabyte, vilket märks på en långsam telefon. Tom lista
+ *  om inget hittades eller hämtningen misslyckades. */
+export async function loadConfigsFor(handle: string, extra: string[] = []): Promise<ProductConfig[]> {
+  const wanted = [...new Set([handle, deriveTemplateSlug(handle), ...extra])].filter((h) => /^[a-z0-9_-]+$/i.test(h));
+  if (wanted.length === 0) return [];
+  const fetchRows = async (filter: string): Promise<ProductConfig[] | null> => {
+    const { data, error } = await supabase.from("product_configs").select("*").or(filter).order("created_at");
+    if (error) {
+      console.error("loadConfigsFor error", error);
+      return null;
+    }
+    return (data ?? []) as unknown as ProductConfig[];
+  };
+  const list = `(${wanted.join(",")})`;
+  const rows = await fetchRows(`shopify_handle.in.${list},template_slug.in.${list}`);
+  if (!rows) return [];
+  // Äldre mallar har en rad per produkttyp: hämta de rader som delar mall.
+  const slugs = [...new Set(rows.filter((r) => !r.is_consolidated).map((r) => r.template_slug))].filter(
+    (s): s is string => !!s && !wanted.includes(s) && /^[a-z0-9_-]+$/i.test(s),
+  );
+  if (slugs.length) {
+    const more = await fetchRows(`template_slug.in.(${slugs.join(",")})`);
+    for (const r of more ?? []) if (!rows.some((x) => x.id === r.id)) rows.push(r);
+  }
+  return rows.flatMap(expandConsolidatedConfig);
+}
+
+/** Handtag och namn på alla produkter, utan mallar: kundvagnen kan få en annan
+ *  produkt än sidans (valt lopp, vald drink, låttext eller ljudvåg). */
+export async function loadConfigNames(): Promise<ProductConfig[]> {
+  const { data, error } = await supabase
+    .from("product_configs")
+    .select("id,shopify_handle,template_slug,title,product_type,is_consolidated,enabled_product_types")
+    .order("created_at");
+  if (error) {
+    console.error("loadConfigNames error", error);
+    return [];
+  }
+  return ((data ?? []) as unknown as ProductConfig[]).flatMap(expandConsolidatedConfig);
+}
+
 export async function loadAllConfigs(): Promise<ProductConfig[]> {
   const { data, error } = await supabase
     .from("product_configs")

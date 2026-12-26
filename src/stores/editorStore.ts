@@ -17,7 +17,7 @@ import { placeBirthLayout } from "@/lib/birth/placement";
 import { raceInactiveLayerIds } from "@/lib/race/derive";
 import { resolveTemplate } from "@/lib/template-migrate";
 import { localizeTemplate } from "@/lib/template-i18n";
-import { TEMPLATE_STRINGS } from "@/i18n/template-strings";
+import { LOADED_TEMPLATE_STRINGS } from "@/i18n/template-strings/loaded";
 import i18n from "@/i18n";
 import { clampLayerRect } from "@/lib/layer-utils";
 import {
@@ -964,7 +964,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     // Mallen skrivs på svenska i admin; kunden får den på sitt språk. Allt
     // nedströms (förhandsvisning, tryckfil, kundvagnsbild) läser denna kopia.
     // Exempelraderna märks på den svenska texten, före översättningen.
-    const template = localizeTemplate(markExampleTexts(resolveTemplate(config, rawTemplate).template), i18n.language, TEMPLATE_STRINGS);
+    const template = localizeTemplate(markExampleTexts(resolveTemplate(config, rawTemplate).template), i18n.language, LOADED_TEMPLATE_STRINGS);
     const productOptions = template.productOptions;
 
     // Effective sizes (legacy `config.sizes` if present, otherwise derived

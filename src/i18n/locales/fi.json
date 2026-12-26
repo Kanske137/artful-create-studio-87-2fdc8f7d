@@ -16,6 +16,7 @@
   "common": {
     "addToCart": "Lisää ostoskoriin",
     "loading": "Ladataan…",
+    "preparing": "Valmistellaan tauluasi …",
     "tryAgain": "Yritä uudelleen",
     "remove": "Poista",
     "reset": "Nollaa",

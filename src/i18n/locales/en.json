@@ -16,6 +16,7 @@
   "common": {
     "addToCart": "Add to cart",
     "loading": "Loading…",
+    "preparing": "Preparing your print …",
     "tryAgain": "Try again",
     "remove": "Remove",
     "reset": "Reset",

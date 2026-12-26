@@ -1,6 +1,11 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
-import "./i18n";
+import { setLanguage } from "./i18n";
+import { startLocale } from "./hooks/useShopContextBootstrap";
+import { reloadOnStaleChunk } from "./lib/stale-chunk";
 
-createRoot(document.getElementById("root")!).render(<App />);
+reloadOnStaleChunk();
+
+// Startvyn i index.html syns tills kundens språk är inläst.
+void setLanguage(startLocale()).then(() => createRoot(document.getElementById("root")!).render(<App />));

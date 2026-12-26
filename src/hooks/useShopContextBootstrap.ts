@@ -2,8 +2,8 @@
 // URL query-params, then keeps listening for `SHOP_CONTEXT` postMessages so
 // the customer can change language/currency on the parent page without a reload.
 import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
-import { normalizeLocale, useShopContextStore } from "@/stores/shopContextStore";
+import { setLanguage } from "@/i18n";
+import { normalizeLocale, useShopContextStore, type Locale } from "@/stores/shopContextStore";
 
 /** Härled marknadsland från valutakoden när Shopify-temat inte skickar `country`.
  *  Storefront API kräver en CountryCode för att returnera marknadsanpassade
@@ -16,6 +16,12 @@ function countryFromCurrency(currency: string | null | undefined): string {
     CAD: "CA", AUD: "AU", NZD: "NZ", JPY: "JP", ISK: "IS",
   };
   return map[currency.toUpperCase()] ?? "SE";
+}
+
+/** Språket sidan öppnas på: temats ?locale=, annars webbläsarens utanför iframen. */
+export function startLocale(): Locale {
+  const fallback = window.self === window.top ? navigator.language : null;
+  return normalizeLocale(new URLSearchParams(window.location.search).get("locale") ?? fallback);
 }
 
 /** Skriv tillbaka shop-kontext i URL:en (utan reload) så att allt — inklusive
@@ -33,22 +39,17 @@ function syncContextToUrl(ctx: { locale: string; currency: string; rate: number;
 
 export function useShopContextBootstrap() {
   const setContext = useShopContextStore((s) => s.setContext);
-  const { i18n } = useTranslation();
 
   useEffect(() => {
     // 1) URL query-params (set by the theme snippet on iframe src).
     const params = new URLSearchParams(window.location.search);
-    const queryLocale = params.get("locale");
     const queryCurrency = params.get("currency");
     const queryRate = parseFloat(params.get("rate") ?? "");
     const queryCountry = params.get("country");
     const queryRating = parseFloat(params.get("rating") ?? "");
     const queryReviews = parseInt(params.get("reviews") ?? "", 10);
 
-    // Fallback to navigator.language outside the iframe.
-    const fallbackLocale = window.self === window.top ? navigator.language : null;
-
-    const initialLocale = normalizeLocale(queryLocale ?? fallbackLocale);
+    const initialLocale = startLocale();
     const initialCurrency = queryCurrency || "SEK";
     const initialRate = Number.isFinite(queryRate) && queryRate > 0 ? queryRate : 1;
 
@@ -61,7 +62,7 @@ export function useShopContextBootstrap() {
       reviewRating: Number.isFinite(queryRating) && queryRating > 0 ? queryRating : null,
       reviewCount: Number.isFinite(queryReviews) && queryReviews > 0 ? queryReviews : null,
     });
-    void i18n.changeLanguage(initialLocale);
+    void setLanguage(initialLocale);
     syncContextToUrl({
       locale: initialLocale,
       currency: initialCurrency,
@@ -83,10 +84,10 @@ export function useShopContextBootstrap() {
           : countryFromCurrency(currency),
       };
       setContext(next);
-      void i18n.changeLanguage(next.locale);
+      void setLanguage(next.locale);
       syncContextToUrl(next);
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [setContext, i18n]);
+  }, [setContext]);
 }

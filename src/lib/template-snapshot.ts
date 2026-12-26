@@ -12,12 +12,13 @@
 // avoid GPU context exhaustion on weaker devices. The customer's live values
 // (mapCenter/mapZoom/mapStyleId/etc.) override the LIVE layer's defaults; all
 // other map layers stay locked to their template defaults.
-import mapboxgl from "mapbox-gl";
+import type mapboxgl from "mapbox-gl";
+import { loadMapbox } from "@/lib/load-mapbox";
 import { drawAcrylicStud, STUD_DIAMETER_CM, STUD_INSET_CM } from "./acrylic-stud";
 import { textureForHex, preloadTexture } from "./frame-textures";
 import { FRAME_FRONT_CM, FRAME_LIP_CM, HANGER_SLAT_CM, HANGER_SLAT_ABOVE_CM, hangerOverhangCm } from "./gelato-geometry";
 import { drawShapeOnCanvas, type ClipShape } from "./shape-clip";
-import { getMapboxToken, styleUrl } from "./mapbox";
+import { styleUrl } from "./mapbox";
 import type { Template, TemplateLayer, TextSpan } from "./template-schema";
 import { getActiveLayoutBlock, applyContentVariant } from "./template-schema";
 import type { LayerValue, MapIcon } from "@/stores/editorStore";
@@ -274,6 +275,7 @@ async function drawMapLayerInner(
   opts: Parameters<typeof drawMapLayer>[2],
   pv: MapPrintView | null,
 ): Promise<Array<{ x: number; y: number }>> {
+  const lib = await loadMapbox();
   const cssW = pv ? pv.cssW : rect.w;
   const cssH = pv ? pv.cssH : rect.h;
   const container = createOffscreen(cssW, cssH);
@@ -296,7 +298,7 @@ async function drawMapLayerInner(
             },
           }
         : { center: opts.center, zoom: pv ? pv.zoom : opts.zoom };
-    map = new mapboxgl.Map({
+    map = new lib.Map({
       container: mapDiv,
       style: styleUrl(opts.styleId),
       ...fit,
@@ -880,10 +882,6 @@ function drawLayerWatermark(
  * Map layers are rendered sequentially to avoid WebGL context exhaustion.
  */
 export async function renderTemplateSnapshot(input: TemplateSnapshotInput): Promise<string> {
-  const token = await getMapboxToken();
-  if (!token) throw new Error("Mapbox token missing");
-  mapboxgl.accessToken = token;
-
   const { wCm: frontWcm, hCm: frontHcm } = parseSize(input.size, input.orientation);
   const wrapCm = Math.max(0, input.wrapCm ?? 0);
   const bleedCm = Math.max(0, input.bleedCm ?? 0);

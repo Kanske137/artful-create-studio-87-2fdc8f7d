@@ -16,6 +16,7 @@
   "common": {
     "addToCart": "In den Warenkorb",
     "loading": "Lädt…",
+    "preparing": "Dein Bild wird vorbereitet …",
     "tryAgain": "Erneut versuchen",
     "remove": "Entfernen",
     "reset": "Zurücksetzen",

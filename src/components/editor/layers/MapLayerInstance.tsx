@@ -4,10 +4,10 @@
 // interactive (subject to its locks).
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
+import type mapboxgl from "mapbox-gl";
 import { useEditorStore } from "@/stores/editorStore";
-import { getMapboxToken, reverseGeocode, styleUrl } from "@/lib/mapbox";
+import { reverseGeocode, styleUrl } from "@/lib/mapbox";
+import { loadMapbox, type MapboxLib } from "@/lib/load-mapbox";
 import {
   applyRouteToMap,
   isRouteLayerId,
@@ -157,15 +157,25 @@ export function MapLayerInstance({
     }
   };
 
+  // Kunden kan hinna byta plats eller stil medan kartbiblioteket laddas:
+  // kartan skapas med det senaste valet.
+  const latestRef = useRef({ styleId, center, zoom, showLabels, interactive });
+  latestRef.current = { styleId, center, zoom, showLabels, interactive };
+
   // Init
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const token = await getMapboxToken();
+      let lib: MapboxLib;
+      try {
+        lib = await loadMapbox();
+      } catch (e) {
+        console.error("[MapLayerInstance] kartan kunde inte laddas", e);
+        return;
+      }
       if (cancelled || !containerRef.current || mapRef.current) return;
-      if (!token) return;
-      mapboxgl.accessToken = token;
-      const map = new mapboxgl.Map({
+      const { styleId, center, zoom, interactive } = latestRef.current;
+      const map = new lib.Map({
         container: containerRef.current,
         style: styleUrl(styleId),
         center,
@@ -185,11 +195,11 @@ export function MapLayerInstance({
         if (!isHidden()) {
           useEditorStore.getState().setLayerMapViewWidth(layerId, map.getContainer().clientWidth);
         }
-        applyLabelVisibility(map, showLabels);
+        applyLabelVisibility(map, latestRef.current.showLabels);
         syncRoute(map);
       });
       map.on("style.load", () => {
-        applyLabelVisibility(map, showLabels);
+        applyLabelVisibility(map, latestRef.current.showLabels);
         // Stilbyte rensar egna lager — rita rutten igen.
         const r = routeRef.current;
         if (r) applyRouteToMap(map, r.route, r.opts);

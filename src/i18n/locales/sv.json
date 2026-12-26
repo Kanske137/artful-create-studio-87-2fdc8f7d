@@ -16,6 +16,7 @@
   "common": {
     "addToCart": "Lägg i varukorg",
     "loading": "Laddar…",
+    "preparing": "Förbereder din tavla …",
     "tryAgain": "Försök igen",
     "remove": "Ta bort",
     "reset": "Återställ",
