@@ -346,6 +346,7 @@ export async function fetchDropoffData(sinceIso: string): Promise<DropoffData> {
   const keys = new Set<string>();
   for (const e of events) keys.add(e.session_key);
   for (const g of generations) if (g.session_key) keys.add(g.session_key);
-  const sessions = await fetchSessionsByKeys([...keys]);
-  return { sessions, events, generations };
+  const list = [...keys];
+  const [sessions, opened] = await Promise.all([fetchSessionsByKeys(list), fetchOpenEventsByKeys(list)]);
+  return { sessions, events: [...events, ...opened.filter((e) => e.ts >= sinceIso)], generations };
 }

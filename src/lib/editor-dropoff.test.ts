@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EventRow, GenerationRow, SessionRow } from "@/lib/admin-analytics";
-import { blockRows, buildVisits, gateStats, groupFunnel, kindsByHandle, lastSteps, onlyClicked } from "./editor-dropoff";
+import { blockRows, browserName, buildVisits, gateStats, groupFunnel, kindsByHandle, lastSteps, onlyClicked, reloadRows } from "./editor-dropoff";
 
 let id = 0;
 const ev = (key: string, min: number, type: string, handle: string | null = null, payload: Record<string, unknown> = {}): EventRow => ({
@@ -83,6 +83,7 @@ describe("avhoppsrapporten", () => {
     expect(gateStats(visits)).toEqual({
       reached: 1,
       gaveEmail: 1,
+      gaveEmailCart: 0,
       noEmailCart: 0,
       noEmailLeft: 0,
       fewImages: 0,
@@ -100,5 +101,42 @@ describe("avhoppsrapporten", () => {
     const rows = groupFunnel(visits, (v) => v.device);
     expect(rows[0]).toMatchObject({ label: "mobil", visits: 3, onlyClicked: 1, uploaded: 1, gotImage: 1, blocked: 1, cart: 0 });
     expect(rows[1]).toMatchObject({ label: "dator", visits: 1, cart: 1, ordered: 1 });
+  });
+
+  it("ser när sidan laddas om under fotouppladdningen", () => {
+    const ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
+    const vs = buildVisits(
+      [ses("p"), ses("q"), ses("l")],
+      [
+        ev("p", 0, "editor_opened", "foto-till-konst", { ua }),
+        ev("p", 1, "interacted", "foto-till-konst"),
+        ev("p", 2, "photo_picker_opened"),
+        ev("p", 3, "interacted", "foto-till-konst"),
+        ev("p", 4, "photo_picker_opened"),
+        ev("p", 5, "photo_uploaded", "foto-till-konst"),
+        // q byter mall: en ny sida, ingen omladdning
+        ev("q", 1, "interacted", "kungtavla"),
+        ev("q", 2, "photo_picker_opened"),
+        ev("q", 3, "interacted", "drottningtavla"),
+        // l: mallen ställde in sig själv, ingen klickade
+        ev("l", 1, "layout_changed", "lattext-tavla"),
+        ev("l", 1, "song_mode"),
+      ],
+      [],
+    );
+    expect(vs.map((v) => v.key).sort()).toEqual(["p", "q"]);
+    const p = vs.find((v) => v.key === "p")!;
+    expect([p.reloadAfterPicker, p.reloadAfterPhoto, p.reloadOther]).toEqual([1, 0, 0]);
+    expect(p.trace).toContain("öppnade bildväljaren → sidan laddades om → öppnade bildväljaren");
+    expect(p.browser).toBe("Safari, iPhone");
+    expect(vs.find((v) => v.key === "q")!.reloadAfterPicker).toBe(0);
+    expect(reloadRows(vs, () => "alla")).toEqual([{ label: "alla", photoVisits: 2, reloaded: 1, reloadedCart: 0, keptCart: 0 }]);
+  });
+
+  it("känner igen appar som visar sidan i ett eget fönster", () => {
+    expect(browserName("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) GSA/340 Mobile/15E148 Safari/604.1")).toBe("Google-appen, iPhone");
+    expect(browserName("Mozilla/5.0 (iPhone; ...) Mobile/15E148 Instagram 350")).toBe("Instagram-appen");
+    expect(browserName("Mozilla/5.0 (Linux; Android 14; SM-S911B; wv) Chrome/130 Mobile Safari/537.36")).toBe("app på Android");
+    expect(browserName("Mozilla/5.0 (Windows NT 10.0) Chrome/130 Safari/537.36 Edg/130")).toBe("Edge, dator");
   });
 });

@@ -38,7 +38,7 @@ import {
   makeFaceSwapKey,
   saveFaceSwapCache,
 } from "@/lib/face-swap-cache";
-import { track } from "@/lib/analytics";
+import { track, trackIfInteracted } from "@/lib/analytics";
 import { canConfirmOrderBlock, type OrderBlockDetails, type OrderBlockTarget } from "@/lib/order-block";
 import { speciesLangFor } from "@/lib/nature/species";
 import { markExampleTexts, untouchedExamples, untouchedStarDates, type ExampleContext } from "@/lib/example-texts";
@@ -1302,7 +1302,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (!template) return set({ layoutId: nextLayoutId });
     const prevLayoutId = state.layoutId;
     if (prevLayoutId === nextLayoutId) return;
-    track("layout_changed", { layoutId: nextLayoutId, handle: config?.shopify_handle });
+    trackIfInteracted("layout_changed", { layoutId: nextLayoutId, handle: config?.shopify_handle });
 
     const productType = config?.product_type;
     const freshLayerValues = hydrateLayerValues(template, state.orientation, productType, nextLayoutId);
@@ -1940,7 +1940,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   updateMapLayerFromPan: (id, args) => {
     applyPlaceInternal(set, get, id, args, /* moveCenter */ false);
   },
-  patchStarmapLayer: (id, patch) => patchStarmap(set, get, id, patch),
+  patchStarmapLayer: (id, patch) => {
+    if (patch.dateISO || patch.timeHHMM) trackEditOnce("star_date_edited", id);
+    patchStarmap(set, get, id, patch);
+  },
 
   setLayerText: (id, t) => {
     trackEditOnce("text_edited", id);

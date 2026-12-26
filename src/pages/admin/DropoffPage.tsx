@@ -17,6 +17,7 @@ import {
   lastSteps,
   onlyClicked,
   quantile,
+  reloadRows,
   type FunnelRow,
 } from "@/lib/editor-dropoff";
 
@@ -86,6 +87,10 @@ export default function DropoffPage() {
       byHandle: groupFunnel(visits, (v) => v.handle),
       byDevice: groupFunnel(visits, (v) => v.device),
       byLocale: groupFunnel(visits, (v) => v.locale),
+      byBrowser: groupFunnel(visits, (v) => v.browser),
+      reloads: [...reloadRows(visits, (v) => v.device), ...reloadRows(visits, (v) => v.browser)],
+      aiNoImage: visits.filter((v) => kinds.get(v.handle) === "ai" && v.uploads > 0 && v.gensOk + v.gensFail === 0).length,
+      aiUploads: visits.filter((v) => kinds.get(v.handle) === "ai" && v.uploads > 0).length,
       last: lastSteps(visits),
       blocks: blockRows(visits),
       gate: gateStats(visits),
@@ -142,15 +147,26 @@ export default function DropoffPage() {
                 <h2 className="font-semibold pt-2">AI-bilder och bildväljaren</h2>
                 <ul className="rounded-lg border bg-card p-4 text-sm space-y-1">
                   <li>AI-bilder: {r.gens.ok} klara, {r.gens.fails} misslyckade, väntan {Math.round(r.gens.median)} s i mitten och {Math.round(r.gens.p90)} s för var tionde.</li>
-                  <li>Nådde tre gratisbilder: {r.gate.reached}. Angav e-post: {r.gate.gaveEmail}. Utan e-post: {r.gate.noEmailCart} lade i varukorgen och {r.gate.noEmailLeft} gjorde det inte.</li>
+                  <li>Laddade upp ett foto som ska bli konst men skapade aldrig bilden: {r.aiNoImage} av {r.aiUploads}.</li>
+                  <li>Nådde tre gratisbilder: {r.gate.reached}. Angav e-post: {r.gate.gaveEmail}, varav {r.gate.gaveEmailCart} lade i varukorgen. Utan e-post: {r.gate.noEmailCart} lade i varukorgen och {r.gate.noEmailLeft} gjorde det inte.</li>
                   <li>En eller två bilder: {r.gate.fewImages}, varav {r.gate.fewImagesCart} lade i varukorgen.</li>
                   <li>Öppnade bildväljaren utan att ladda upp: {r.pickerNoUpload.n} av {r.pickerNoUpload.all}, varav {r.pickerNoUpload.mobile} på mobil.</li>
                 </ul>
               </div>
             </section>
             <section className="space-y-2">
-              <h2 className="font-semibold">Per enhet och språk</h2>
-              <FunnelTable first="Grupp" rows={[...r.byDevice, ...r.byLocale]} />
+              <h2 className="font-semibold">Sidan laddades om under fotouppladdningen</h2>
+              <ul className="rounded-lg border bg-card p-4 text-sm space-y-1">
+                {r.reloads.map((x) => (
+                  <li key={x.label}>
+                    {x.label}: {x.reloaded} av {x.photoVisits} ({pct(x.reloaded, x.photoVisits)}). Varukorg: {x.reloadedCart} av dem ({pct(x.reloadedCart, x.reloaded)}), {x.keptCart} av övriga ({pct(x.keptCart, x.photoVisits - x.reloaded)}).
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="space-y-2">
+              <h2 className="font-semibold">Per enhet, webbläsare och språk</h2>
+              <FunnelTable first="Grupp" rows={[...r.byDevice, ...r.byBrowser, ...r.byLocale]} />
             </section>
             <section className="space-y-2">
               <h2 className="font-semibold">Per mall</h2>

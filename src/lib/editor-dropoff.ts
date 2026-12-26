@@ -22,6 +22,8 @@ export interface Visit {
   key: string;
   handle: string;
   device: "mobil" | "dator" | "okänd";
+  /** Webbläsare eller app, läst ur den senaste öppningen. */
+  browser: string;
   locale: string;
   start: number;
   /** Aktiv tid i sekunder: luckor över tio minuter räknas inte. */
@@ -36,6 +38,11 @@ export interface Visit {
   carts: number;
   orders: number;
   hasEmail: boolean;
+  /** Sidan laddades om på samma mall medan kunden höll på. Fotot och
+   *  ändringarna försvinner då. Räknas per vad som hände strax innan. */
+  reloadAfterPicker: number;
+  reloadAfterPhoto: number;
+  reloadOther: number;
   /** Sista handlingen (se ACTION_LABEL). */
   last: string;
   /** Kort händelsekedja utan personuppgifter. */
@@ -51,7 +58,9 @@ const ACTION_LABEL: Record<string, string> = {
   photo_uploaded: "laddade upp bild",
   layout_changed: "bytte layout",
   text_edited: "ändrade text",
-  map_edited: "ändrade karta eller stjärnhimmel",
+  map_edited: "valde plats",
+  star_date_edited: "valde datum",
+  reloaded: "sidan laddades om",
   race_selected: "valde lopp",
   race_gpx_uploaded: "laddade upp bana",
   song_selected: "valde låt",
@@ -93,8 +102,35 @@ export const BLOCK_LABEL: Record<string, string> = {
 
 /** Sådant som bara följer med och aldrig är besökarens sista egna handling. */
 const NOT_ACTIONS = new Set(["editor_opened", "bot_visit", "section_opened", "editor_left"]);
-const EDITS = new Set(["layout_changed", "text_edited", "map_edited", "race_selected", "race_gpx_uploaded", "song_selected", "song_mode", "ai_style_original"]);
+const EDITS = new Set(["layout_changed", "text_edited", "map_edited", "star_date_edited", "race_selected", "race_gpx_uploaded", "song_selected", "song_mode", "ai_style_original"]);
 const GAP_MS = 10 * 60 * 1000;
+/** Så länge efter en handling räknas en ny sidladdning som omladdning. */
+const RELOAD_MS = 15 * 60 * 1000;
+
+/** Webbläsare i ord som går att agera på. Appar som visar sidan i ett eget
+ *  fönster skrivs ut, eftersom de oftare laddar om sidan. */
+export function browserName(ua: string): string {
+  if (/Instagram/i.test(ua)) return "Instagram-appen";
+  if (/FBAN|FBAV|FB_IAB/i.test(ua)) return "Facebook-appen";
+  const ios = /iPhone|iPad|iPod/i.test(ua);
+  if (/GSA\//i.test(ua)) return ios ? "Google-appen, iPhone" : "Google-appen, Android";
+  if (ios) {
+    if (/CriOS/i.test(ua)) return "Chrome, iPhone";
+    if (/Version\/[\d.]+.*Safari/i.test(ua)) return "Safari, iPhone";
+    return "app på iPhone";
+  }
+  if (/Android/i.test(ua)) {
+    if (/SamsungBrowser/i.test(ua)) return "Samsung Internet";
+    if (/; wv\)/i.test(ua)) return "app på Android";
+    if (/Firefox/i.test(ua)) return "Firefox, Android";
+    return "Chrome, Android";
+  }
+  if (/Edg\//i.test(ua)) return "Edge, dator";
+  if (/Firefox/i.test(ua)) return "Firefox, dator";
+  if (/Chrome\//i.test(ua)) return "Chrome, dator";
+  if (/Safari\//i.test(ua)) return "Safari, dator";
+  return "okänd";
+}
 
 function deviceOf(s: SessionRow | undefined): Visit["device"] {
   if (s?.device === "mobile") return "mobil";
@@ -113,6 +149,7 @@ export function buildVisits(
   generations: GenerationRow[],
 ): Visit[] {
   const sessionByKey = new Map(sessions.map((s) => [s.session_key, s]));
+  const uaByKey = new Map<string, { t: number; ua: string }>();
   type Item = { t: number; type: string; handle: string | null; extra?: string };
   const items = new Map<string, Item[]>();
   const push = (key: string, it: Item) => {
@@ -122,6 +159,11 @@ export function buildVisits(
   };
   for (const e of events) {
     if (e.type === "bot_visit") continue;
+    if (e.type === "editor_opened" && typeof e.payload?.ua === "string") {
+      const t = Date.parse(e.ts);
+      const prev = uaByKey.get(e.session_key);
+      if (!prev || t > prev.t) uaByKey.set(e.session_key, { t, ua: e.payload.ua });
+    }
     const reason = e.type === "order_blocked_click" ? String(e.payload?.reason ?? "") : undefined;
     push(e.session_key, { t: Date.parse(e.ts), type: e.type, handle: e.handle, extra: reason });
   }
@@ -144,6 +186,30 @@ export function buildVisits(
     if (actions.length === 0) continue;
     const s = sessionByKey.get(key);
     if (s?.device === "bot") continue;
+    // Låttextmallen satte tidigare layout och låtläge själv när den öppnades.
+    // Sådana öppningar utan ett enda klick är ingen besökare som gjort något.
+    if (actions.every((x) => x.type === "layout_changed" || x.type === "song_mode")) {
+      if (actions[actions.length - 1].t - actions[0].t < 2000) continue;
+    }
+
+    // "interacted" loggas en gång per sidladdning. Kommer den igen på samma
+    // mall kort efter en annan handling har sidan laddats om under arbetet.
+    let reloadAfterPicker = 0;
+    let reloadAfterPhoto = 0;
+    let reloadOther = 0;
+    let loadHandle: string | null = null;
+    for (let i = 0; i < actions.length; i++) {
+      const a = actions[i];
+      if (a.type !== "interacted") continue;
+      const before = actions[i - 1];
+      if (before && a.handle && a.handle === loadHandle && a.t - before.t < RELOAD_MS && before.type !== "add_to_cart" && before.type !== "order_placed") {
+        a.type = "reloaded";
+        if (before.type === "photo_picker_opened") reloadAfterPicker++;
+        else if (before.type === "photo_uploaded" || before.type.startsWith("gen_")) reloadAfterPhoto++;
+        else reloadOther++;
+      }
+      loadHandle = a.handle;
+    }
 
     let activeSec = 0;
     for (let i = 1; i < actions.length; i++) {
@@ -151,7 +217,7 @@ export function buildVisits(
       if (gap < GAP_MS) activeSec += gap / 1000;
     }
     const count = (type: string) => actions.filter((x) => x.type === type).length;
-    const meaningful = actions.filter((x) => x.type !== "interacted");
+    const meaningful = actions.filter((x) => x.type !== "interacted" && x.type !== "reloaded");
     const lastAction = (meaningful.length > 0 ? meaningful : actions)[
       (meaningful.length > 0 ? meaningful : actions).length - 1
     ];
@@ -198,6 +264,10 @@ export function buildVisits(
       carts: count("add_to_cart"),
       orders: count("order_placed"),
       hasEmail: Boolean(s?.email),
+      browser: browserName(uaByKey.get(key)?.ua ?? ""),
+      reloadAfterPicker,
+      reloadAfterPhoto,
+      reloadOther,
       last: lastAction.type,
       trace: `${parts.join(" → ")} (${fmtDur(activeSec)})`,
     });
@@ -326,8 +396,9 @@ export function blockRows(visits: Visit[]): BlockRow[] {
 export interface GateStats {
   /** Besökare som använt alla gratisbilder. */
   reached: number;
-  /** Av dem: har angett e-post. */
+  /** Av dem: har angett e-post, och hur många av dem som lade i varukorgen. */
   gaveEmail: number;
+  gaveEmailCart: number;
   /** Av dem utan e-post: lade ändå i varukorgen. */
   noEmailCart: number;
   /** Utan e-post och utan varukorg. */
@@ -344,9 +415,40 @@ export function gateStats(visits: Visit[]): GateStats {
   return {
     reached: reached.length,
     gaveEmail: reached.length - noEmail.length,
+    gaveEmailCart: reached.filter((v) => v.hasEmail && v.carts > 0).length,
     noEmailCart: noEmail.filter((v) => v.carts > 0).length,
     noEmailLeft: noEmail.filter((v) => v.carts === 0).length,
     fewImages: few.length,
     fewImagesCart: few.filter((v) => v.carts > 0).length,
   };
+}
+
+export interface ReloadRow {
+  label: string;
+  /** Besökare som öppnade bildväljaren eller laddade upp ett foto. */
+  photoVisits: number;
+  reloaded: number;
+  reloadedCart: number;
+  keptCart: number;
+}
+
+const usedPhoto = (v: Visit): boolean => v.picker > 0 || v.uploads > 0;
+export const reloadedDuringPhoto = (v: Visit): boolean => v.reloadAfterPicker + v.reloadAfterPhoto > 0;
+
+/** Hur ofta sidan laddas om under fotouppladdningen, per webbläsare, och vad
+ *  det gör med andelen som lägger i varukorgen. */
+export function reloadRows(visits: Visit[], keyOf: (v: Visit) => string): ReloadRow[] {
+  const map = new Map<string, ReloadRow>();
+  for (const v of visits) {
+    if (!usedPhoto(v)) continue;
+    const label = keyOf(v);
+    const row = map.get(label) ?? { label, photoVisits: 0, reloaded: 0, reloadedCart: 0, keptCart: 0 };
+    row.photoVisits++;
+    if (reloadedDuringPhoto(v)) {
+      row.reloaded++;
+      if (v.carts > 0) row.reloadedCart++;
+    } else if (v.carts > 0) row.keptCart++;
+    map.set(label, row);
+  }
+  return [...map.values()].sort((a, b) => b.photoVisits - a.photoVisits);
 }

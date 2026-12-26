@@ -167,6 +167,14 @@ export function clientInfo(): Record<string, unknown> {
 }
 
 let interactionWatched = false;
+let interacted = false;
+
+/** Som track, men bara när besökaren själv har klickat eller skrivit något.
+ *  För val som editorn också gör på egen hand när en mall öppnas (layout,
+ *  låtläge), så att de inte ser ut som kundens egna. */
+export function trackIfInteracted(type: string, payload: Record<string, unknown> = {}): void {
+  if (interacted) track(type, payload);
+}
 
 /** Loggar "interacted" en gång per sidladdning, vid första klick, tryck
  *  eller tangent i editorn. Skilj på besökare som gör något och de som bara
@@ -176,6 +184,7 @@ export function watchFirstInteraction(handle?: string): void {
   if (currentBot()) return;
   interactionWatched = true;
   const onFirst = () => {
+    interacted = true;
     window.removeEventListener("pointerdown", onFirst, true);
     window.removeEventListener("keydown", onFirst, true);
     track("interacted", { handle });
@@ -205,14 +214,6 @@ export function watchLeaving(describe: () => Record<string, unknown>): void {
   if (currentBot()) return;
   leavingWatched = true;
   const opened = Date.now();
-  let interacted = false;
-  const onFirst = () => {
-    interacted = true;
-    window.removeEventListener("pointerdown", onFirst, true);
-    window.removeEventListener("keydown", onFirst, true);
-  };
-  window.addEventListener("pointerdown", onFirst, true);
-  window.addEventListener("keydown", onFirst, true);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "hidden" || !interacted || leftCount >= LEFT_MAX) return;
     leftCount++;

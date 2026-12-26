@@ -3,7 +3,7 @@
 // inte knuten till ett enskilt lager och ska överleva byte av stil,
 // orientering och material.
 import { create } from "zustand";
-import { track } from "@/lib/analytics";
+import { track, trackIfInteracted } from "@/lib/analytics";
 import { displayTitle, formatSongDuration } from "@/lib/song/lyrics";
 import { waveSeedKey } from "@/lib/song/waveform";
 import type { SongHit, SongMode, SongRenderInput, SyncedLine } from "@/lib/song/types";
@@ -126,7 +126,7 @@ export const useSongStore = create<SongStoreState>((set, get) => ({
 
   setMode: (mode) => {
     if (get().mode === mode) return;
-    track("song_mode", { mode });
+    trackIfInteracted("song_mode", { mode });
     set({ mode });
   },
 
