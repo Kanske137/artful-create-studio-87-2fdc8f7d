@@ -194,6 +194,80 @@ function writeLocal(designId: string, json: string): boolean {
   }
 }
 
+/** Kundens val i editorn, utan foton: det som både varukorgens redigera-länk
+ *  och den automatiska sparningen (design-draft.ts) behöver. */
+export function collectDesign(): Pick<DesignSnapshot, "state" | "race" | "song" | "birth"> {
+  const s = useEditorStore.getState();
+  const r = useRaceStore.getState();
+  const song = useSongStore.getState();
+  const birth = useBirthStore.getState();
+  return {
+    state: {
+      layoutId: s.layoutId,
+      contentVariantId: s.contentVariantId,
+      layerValues: s.layerValues,
+      layerTransforms: s.layerTransforms,
+      whiteMarginEnabled: s.whiteMarginEnabled,
+      posterBgColor: s.posterBgColor,
+      size: s.size,
+      variant: s.variant,
+      orientation: s.orientation,
+      hiddenLayerIds: s.hiddenLayerIds,
+      template: s.template,
+      photoAiResults: s.photoAiResults,
+      aiPhotoResults: s.aiPhotoResults,
+      aiPhotoSelectedRefUrl: s.aiPhotoSelectedRefUrl,
+      aiPhotoOriginalUrls: s.aiPhotoOriginalUrls,
+      textStash: s.textStash,
+      confirmedExamples: s.confirmedExamples,
+      manualSumIds: s.manualSumIds,
+    },
+    race: r.route
+      ? {
+          source: r.source,
+          raceId: r.raceId,
+          courseYear: r.courseYear,
+          route: r.route,
+          splits: r.splits,
+          fields: r.fields,
+          show: r.show,
+          routeColor: r.routeColor,
+        }
+      : null,
+    song: s.template?.productOptions.songOptions?.enabled
+      ? {
+          song: song.song,
+          mode: song.mode,
+          lyrics: song.lyrics,
+          lyricsEdited: song.lyricsEdited,
+          synced: song.synced,
+          labelTitle: song.labelTitle,
+          labelArtist: song.labelArtist,
+          accent: song.accent,
+          background: song.background,
+          lyricsConfirmed: song.lyricsConfirmed,
+        }
+      : null,
+    birth: s.template?.productOptions.birthOptions?.enabled
+      ? { children: birth.children, place: birth.place, placement: birth.placement, customLine: birth.customLine }
+      : null,
+  };
+}
+
+/** Lägger tillbaka lopp, låt och barn. */
+export function restoreSideStores(snap: Pick<DesignSnapshot, "race" | "song" | "birth">): void {
+  if (snap.race) {
+    useRaceStore.setState((prev) => ({
+      ...snap.race!,
+      loading: false,
+      error: null,
+      fitNonce: prev.fitNonce + 1,
+    }));
+  }
+  if (snap.song) useSongStore.getState().restore(snap.song);
+  if (snap.birth) useBirthStore.getState().restore(snap.birth);
+}
+
 // ---------- publikt API ----------
 
 /** Spara aktuell design under designId. Kastar aldrig; false = ingen
@@ -236,66 +310,15 @@ export async function saveDesignSnapshot(designId: string): Promise<boolean> {
       (multiFace[layerId] ??= {})[slotId] = f;
     }
 
-    const r = useRaceStore.getState();
-    const song = useSongStore.getState();
-    const birth = useBirthStore.getState();
     const snap: DesignSnapshot = {
       v: 1,
       savedAt: Date.now(),
       handle: s.config.shopify_handle,
       productType: s.config.product_type,
-      state: {
-        layoutId: s.layoutId,
-        contentVariantId: s.contentVariantId,
-        layerValues: s.layerValues,
-        layerTransforms: s.layerTransforms,
-        whiteMarginEnabled: s.whiteMarginEnabled,
-        posterBgColor: s.posterBgColor,
-        size: s.size,
-        variant: s.variant,
-        orientation: s.orientation,
-        hiddenLayerIds: s.hiddenLayerIds,
-        template: s.template,
-        photoAiResults: s.photoAiResults,
-        aiPhotoResults: s.aiPhotoResults,
-        aiPhotoSelectedRefUrl: s.aiPhotoSelectedRefUrl,
-        aiPhotoOriginalUrls: s.aiPhotoOriginalUrls,
-        textStash: s.textStash,
-        confirmedExamples: s.confirmedExamples,
-        manualSumIds: s.manualSumIds,
-      },
+      ...collectDesign(),
       photos: Object.fromEntries(photoList),
       aiPhotos: Object.fromEntries(aiList),
       multiFace,
-      race: r.route
-        ? {
-            source: r.source,
-            raceId: r.raceId,
-            courseYear: r.courseYear,
-            route: r.route,
-            splits: r.splits,
-            fields: r.fields,
-            show: r.show,
-            routeColor: r.routeColor,
-          }
-        : null,
-      song: s.template?.productOptions.songOptions?.enabled
-        ? {
-            song: song.song,
-            mode: song.mode,
-            lyrics: song.lyrics,
-            lyricsEdited: song.lyricsEdited,
-            synced: song.synced,
-            labelTitle: song.labelTitle,
-            labelArtist: song.labelArtist,
-            accent: song.accent,
-            background: song.background,
-            lyricsConfirmed: song.lyricsConfirmed,
-          }
-        : null,
-      birth: s.template?.productOptions.birthOptions?.enabled
-        ? { children: birth.children, place: birth.place, placement: birth.placement, customLine: birth.customLine }
-        : null,
     };
     return writeLocal(designId, JSON.stringify(snap));
   } catch (err) {
@@ -377,20 +400,5 @@ export async function restoreDesignSnapshot(snap: DesignSnapshot): Promise<void>
     multiFacePortraits,
   });
 
-  if (snap.race) {
-    useRaceStore.setState((prev) => ({
-      ...snap.race!,
-      loading: false,
-      error: null,
-      fitNonce: prev.fitNonce + 1,
-    }));
-  }
-
-  if (snap.song) {
-    useSongStore.getState().restore(snap.song);
-  }
-
-  if (snap.birth) {
-    useBirthStore.getState().restore(snap.birth);
-  }
+  restoreSideStores(snap);
 }

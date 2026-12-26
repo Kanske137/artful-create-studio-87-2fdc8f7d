@@ -2,20 +2,14 @@ import { forwardRef, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useEditorStore } from "@/stores/editorStore";
 import { useShopContextStore } from "@/stores/shopContextStore";
-import { formatPriceDelta, formatMoneyDelta, formatMoneyDeltaFromSEK } from "@/lib/format-price";
+import { formatPrice, formatMoney, formatPriceDelta, formatMoneyDelta, formatMoneyDeltaFromSEK, hasKnownRate } from "@/lib/format-price";
 import { useShopifyPriceMap, priceFromMap } from "@/hooks/useShopifyPriceMap";
 import { translateVariantName } from "@/lib/variant-labels";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { deriveTemplateSlug, getEffectiveSizes, type ProductConfig, type ProductType } from "@/lib/product-config";
 import { getActiveLayoutBlock } from "@/lib/template-schema";
 import { FrameOption } from "./FrameOption";
+import { SizeOptions } from "./SizeOptions";
 import { CanvasUpsell } from "./CanvasUpsell";
 import { useBirthSizeFits } from "@/lib/birth/editor-actions";
 import frameWhite from "@/assets/frames/frame-white.jpg";
@@ -93,6 +87,14 @@ export function FormatSection({ configs, activeHandle, activeProductType, onProd
     const b = priceFromMap(priceMap, sizeB, variantB);
     if (!a || !b || a.currencyCode !== b.currencyCode) return null;
     return formatMoneyDelta(b.amount - a.amount, b.currencyCode, shopCtx.locale);
+  };
+  /** Hela priset i kundens valuta: Shopifys pris, annars editorns pristabell. */
+  const fullPrice = (sz: string, variantName: string | undefined, sek: number | undefined): string | null => {
+    const live = priceFromMap(priceMap, sz, variantName ?? null);
+    if (live) return formatMoney(live.amount, live.currencyCode, shopCtx.locale);
+    if (!sek) return null;
+    if (derivedFx) return formatMoney(sek * derivedFx.rate, derivedFx.currencyCode, shopCtx.locale);
+    return hasKnownRate(shopCtx) ? formatPrice(sek, shopCtx) : null;
   };
   const { config, productOptions, template, layoutId, size, variant, orientation, setSize, setVariant, setOrientation } = useEditorStore();
 
@@ -236,10 +238,8 @@ export function FormatSection({ configs, activeHandle, activeProductType, onProd
     }
   }
 
-  // size price diffs use the current variant name (or first variant) for fair comparison
+  // Storlekarnas pris gäller det utförande kunden har valt (eller det första).
   const variantNameForCompare = variant ?? visibleVariants[0]?.name ?? sizeDef?.variants[0]?.name;
-  const currentSizeBasePrice =
-    sizeDef?.variants.find((v) => v.name === variantNameForCompare)?.price ?? currentVariantPrice;
 
   const posterBgColor = useEditorStore((s) => s.posterBgColor);
   const setPosterBgColor = useEditorStore((s) => s.setPosterBgColor);
@@ -256,74 +256,6 @@ export function FormatSection({ configs, activeHandle, activeProductType, onProd
 
   return (
     <div className="space-y-5">
-      {/* Bakgrundsfärg — högst upp. Lopptavlor väljer bakgrund i loppanelen
-          (kartan täcker hela tavlan, så posterns bakgrundsfärg syns inte). */}
-      {/* Låttavlor väljer bakgrund i låtpanelen, så att texterna hålls läsbara. */}
-      <div
-        className={
-          template?.productOptions.raceOptions?.enabled || template?.productOptions.songOptions?.enabled
-            ? "hidden"
-            : "space-y-2"
-        }
-      >
-        <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">{t("format.backgroundColor")}</Label>
-        <div className="flex flex-wrap gap-2 items-center">
-          {BG_SWATCHES.map((c) => {
-            const selected = posterBgColor.toLowerCase() === c.toLowerCase();
-            return (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setPosterBgColor(c)}
-                className={`h-8 w-8 rounded-full transition border ${
-                  selected ? "ring-2 ring-primary ring-offset-2 ring-offset-card border-transparent" : "border-border"
-                }`}
-                style={{ background: c }}
-                aria-label={c}
-              />
-            );
-          })}
-          <label className="h-8 w-8 rounded-full border border-dashed border-border flex items-center justify-center cursor-pointer relative overflow-hidden">
-            <input
-              type="color"
-              value={posterBgColor}
-              onChange={(e) => setPosterBgColor(e.target.value)}
-              className="absolute inset-0 opacity-0 cursor-pointer"
-            />
-            <span className="text-[10px] text-muted-foreground">+</span>
-          </label>
-        </div>
-      </div>
-
-      {/* Vit marginal — Ja/Nej toggle, visas endast om mallen har ett margin-lager */}
-      {hasMarginLayer && (
-        <div className="space-y-2">
-          <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">{t("format.whiteMargin")}</Label>
-          <div className="flex p-1 bg-muted rounded-full">
-            {([
-              { id: true, label: t("common.yes") },
-              { id: false, label: t("common.no") },
-            ] as const).map(({ id, label }) => {
-              const active = whiteMarginEnabled === id;
-              return (
-                <button
-                  key={String(id)}
-                  type="button"
-                  onClick={() => setWhiteMarginEnabled(id)}
-                  className={`flex-1 h-10 rounded-full text-sm font-medium transition ${
-                    active
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-foreground/70 hover:text-foreground"
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       {/* Tomt-tillstånd: ingen storlek aktiverad i admin för den här produkttypen. */}
       {visibleSizes.length === 0 && (
         <div className="rounded-2xl border border-dashed bg-muted/40 p-4 text-sm text-muted-foreground">
@@ -366,44 +298,26 @@ export function FormatSection({ configs, activeHandle, activeProductType, onProd
         />
       )}
 
-      {/* Storlek dropdown */}
-      <div className="space-y-2">
-        <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">{t("format.size")}</Label>
-        <Select value={size ?? undefined} onValueChange={setSize}>
-          <SelectTrigger className="h-12 rounded-full px-5 text-base">
-            <SelectValue placeholder={t("format.selectSize")} />
-          </SelectTrigger>
-          <SelectContent className="rounded-2xl">
-            {visibleSizes.map((s) => {
-              const matchVariant =
-                s.variants.find((v) => v.name === variantNameForCompare) ?? s.variants[0];
-              const diff = (matchVariant?.price ?? 0) - currentSizeBasePrice;
-              const live = liveDelta(size, variantNameForCompare ?? null, s.size, matchVariant?.name ?? "");
-              const isCurrent = s.size === size;
-              const noFit = birthNoFit(s.size);
-              return (
-                <SelectItem key={s.size} value={s.size} disabled={noFit && !isCurrent}>
-                  <div className="flex items-center justify-between w-full gap-4">
-                    <span className="flex items-center gap-2">
-                      {s.size} cm
-                      {!isCanvas && !isAluminum && !isAcrylic && s.size.toLowerCase().replace(/\s|cm/g, "") === POPULAR_POSTER_SIZE && (
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-900">
-                          {t("format.popular")}
-                        </span>
-                      )}
-                    </span>
-                    {noFit ? (
-                      <span className="text-xs text-muted-foreground">{t("birth.sizeNoFit")}</span>
-                    ) : !isCurrent && (
-                      <span className="text-xs text-muted-foreground">{live ?? formatDiff(diff)}</span>
-                    )}
-                  </div>
-                </SelectItem>
-              );
+      {/* Storlek: knappar med hela priset i valt utförande. */}
+      {visibleSizes.length > 0 && (
+        <div className="space-y-3">
+          <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">{t("format.size")} (cm)</Label>
+          <SizeOptions
+            label={t("format.size")}
+            value={size}
+            onChange={setSize}
+            options={visibleSizes.map((s) => {
+              const v = s.variants.find((x) => x.name === variantNameForCompare && x.available !== false) ?? s.variants.find((x) => x.available !== false);
+              return {
+                size: s.size,
+                price: fullPrice(s.size, v?.name, v?.price),
+                popular: !isCanvas && !isAluminum && !isAcrylic && s.size.toLowerCase().replace(/\s|cm/g, "") === POPULAR_POSTER_SIZE,
+                blocked: birthNoFit(s.size) ? t("birth.sizeNoFit") : undefined,
+              };
             })}
-          </SelectContent>
-        </Select>
-      </div>
+          />
+        </div>
+      )}
 
       {/* Ram / Djup — döljs när det bara finns en variant (aluminium/akryl) */}
       {visibleVariants.length > 1 && (
@@ -470,6 +384,75 @@ export function FormatSection({ configs, activeHandle, activeProductType, onProd
                   </button>
                 );
               })}
+          </div>
+        </div>
+      )}
+
+      {/* Bakgrundsfärg. Produkt, storlek och ram kommer först: det är dem
+          kunden letar efter under Format. Lopptavlor väljer bakgrund i loppanelen
+          (kartan täcker hela tavlan, så posterns bakgrundsfärg syns inte). */}
+      {/* Låttavlor väljer bakgrund i låtpanelen, så att texterna hålls läsbara. */}
+      <div
+        className={
+          template?.productOptions.raceOptions?.enabled || template?.productOptions.songOptions?.enabled
+            ? "hidden"
+            : "space-y-2"
+        }
+      >
+        <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">{t("format.backgroundColor")}</Label>
+        <div className="flex flex-wrap gap-2 items-center">
+          {BG_SWATCHES.map((c) => {
+            const selected = posterBgColor.toLowerCase() === c.toLowerCase();
+            return (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setPosterBgColor(c)}
+                className={`h-8 w-8 rounded-full transition border ${
+                  selected ? "ring-2 ring-primary ring-offset-2 ring-offset-card border-transparent" : "border-border"
+                }`}
+                style={{ background: c }}
+                aria-label={c}
+              />
+            );
+          })}
+          <label className="h-8 w-8 rounded-full border border-dashed border-border flex items-center justify-center cursor-pointer relative overflow-hidden">
+            <input
+              type="color"
+              value={posterBgColor}
+              onChange={(e) => setPosterBgColor(e.target.value)}
+              className="absolute inset-0 opacity-0 cursor-pointer"
+            />
+            <span className="text-[10px] text-muted-foreground">+</span>
+          </label>
+        </div>
+      </div>
+
+      {/* Vit marginal — Ja/Nej toggle, visas endast om mallen har ett margin-lager */}
+      {hasMarginLayer && (
+        <div className="space-y-2">
+          <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">{t("format.whiteMargin")}</Label>
+          <div className="flex p-1 bg-muted rounded-full">
+            {([
+              { id: true, label: t("common.yes") },
+              { id: false, label: t("common.no") },
+            ] as const).map(({ id, label }) => {
+              const active = whiteMarginEnabled === id;
+              return (
+                <button
+                  key={String(id)}
+                  type="button"
+                  onClick={() => setWhiteMarginEnabled(id)}
+                  className={`flex-1 h-10 rounded-full text-sm font-medium transition ${
+                    active
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-foreground/70 hover:text-foreground"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

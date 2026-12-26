@@ -775,6 +775,7 @@ function PlaceLayerSection({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("map.searchPlaceholder")}
+                data-start-field="map"
                 className="pl-10 pr-10 h-12 rounded-full bg-background shadow-inner"
               />
               {searching && (
@@ -910,6 +911,7 @@ function StarmapSection({
             {t("starmap.date")}
           </Label>
           <Input
+            data-start-field="starmap"
             type="date"
             value={dateISO}
             onChange={(e) => {

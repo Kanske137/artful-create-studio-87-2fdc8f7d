@@ -7,7 +7,13 @@
   "editor": {
     "uploadFirstCta": "Lataa kuvasi",
     "uploadFirstCtaMulti": "Latatkaa kuvanne",
-    "uploadFirstHint": "Aloita tästä – me hoidamme loput"
+    "uploadFirstHint": "Aloita tästä – me hoidamme loput",
+    "startMap": "Valitse paikka",
+    "startMapHint": "Aloita tästä – hae osoite tai paikkakunta",
+    "startStarmap": "Valitse päivä ja paikka",
+    "startStarmapHint": "Aloita tästä – taivas piirretään heti uudelleen",
+    "startRace": "Valitse juoksusi",
+    "startRaceHint": "Aloita tästä – reitti piirretään heti"
   },
   "editorError": {
     "templateNotFoundTitle": "Mallia ei löytynyt",
@@ -217,7 +223,7 @@
     "newVariant": "Luo uusi versio",
     "subjectHintScene": "Kuva, jossa koko ajoneuvo näkyy selvästi, mieluiten viistosti edestä — sijoitamme sen tyylin maisemaan.",
     "subjectHintWholeImage": "Terävä kuva, jossa aihe näkyy selvästi — koko kuva maalataan tyyliin.",
-    "placeholderAfterCreate": "Tekoälykuva näkyy tässä, kun olet painanut Luo nyt",
+    "placeholderAfterCreate": "Kuvasi näkyy tässä",
     "originalHint": "Kuvasi tulostetaan sellaisenaan, ilman tekoälyä. Valitse rajaus vetämällä esikatselussa.",
     "originalPreparing": "Valmistellaan kuvaasi tulostusta varten…"
   },
@@ -272,7 +278,7 @@
   "previousUploads": {
     "title": "Lataamasi kuvat",
     "use": "Käytä tätä kuvaa",
-    "appliedToast": "Kuva valittu — paina Luo",
+    "appliedToast": "Kuva valittu",
     "failedToast": "Kuvaa ei voitu hakea. Yritä uudelleen.",
     "allSlotsFull": "Kaikki paikat ovat täynnä — poista ensin yksi muotokuva."
   },
@@ -287,8 +293,8 @@
     "label": "Esimerkkikuva – korvataan omalla kuvallasi"
   },
   "steps": {
-    "flow": "1. Lataa · 2. Luo · 3. Tilaa",
-    "flowStyle": "1. Valitse tyyli · 2. Lataa · 3. Luo · 4. Tilaa"
+    "flow": "1. Lataa · 2. Luomme kuvan · 3. Tilaa",
+    "flowStyle": "1. Valitse tyyli · 2. Lataa · 3. Luomme kuvan · 4. Tilaa"
   },
   "demo": {
     "tryButton": "Kokeile esimerkkikuvalla",
@@ -296,7 +302,7 @@
   },
   "cartAdd": {
     "blockedDemo": "Esimerkkikuvaa ei voi tilata – lataa ensin oma kuvasi",
-    "blockedGeneration": "Lataa kuvasi ja paina Luo nyt ennen tilaamista",
+    "blockedGeneration": "Lataa kuvasi ja luo taulun kuva ennen tilaamista",
     "blockedPhoto": "Lataa kuvasi ennen tilaamista",
     "blockedPhotoMulti": "Täytä kaikki kuvapaikat ennen tilaamista",
     "blockedCustomize": "Muokkaa designiasi – esim. paikkaa tai tekstiä – ennen tilaamista",
@@ -464,7 +470,7 @@
     "forvandling": {
       "faceSingle": "Lataa kuva, jossa kasvot näkyvät selvästi suoraan edestä — vain yksi henkilö kuvassa.",
       "multiFace": "Lataa yksi muotokuva kasvoja kohden – jokainen paikka on erillinen. Yksi henkilö per kuva, suoraan edestä, antaa parhaan tuloksen.",
-      "aiPhoto": "Valitse tyyli ja lataa kuva – paina sitten Luo."
+      "aiPhoto": "Valitse tyyli ja lataa kuva, niin luomme taulun heti."
     },
     "karta": "Hae osoite tai siirrä kartta oikeaan kohtaan.",
     "stil": "Valitse asettelumalli – ne muuttavat sekä sommittelua että ulkoasua.",
@@ -552,6 +558,13 @@
     "birds": "Linnut",
     "anatomy": "Anatomia",
     "place": "Paikka"
+  },
+  "draft": {
+    "title": "Jatketaanko siitä, mihin jäit?",
+    "when": "Viimeksi muokattu {{when}}.",
+    "resume": "Jatka",
+    "startOver": "Aloita alusta",
+    "resumed": "Aloittamasi taulu on tallessa."
   },
   "editRestore": {
     "frameAdded": "Kehys on valittu. Vaihda kehys halutessasi ja paina Päivitä.",

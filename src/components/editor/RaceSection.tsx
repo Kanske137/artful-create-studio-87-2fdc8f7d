@@ -171,6 +171,7 @@ export function RacePickerPanel() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t("race.search")}
+                  data-start-field="race"
                   className="pl-8 h-9 text-sm"
                 />
               </div>

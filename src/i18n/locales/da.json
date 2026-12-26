@@ -7,7 +7,13 @@
   "editor": {
     "uploadFirstCta": "Upload dit foto",
     "uploadFirstCtaMulti": "Upload jeres fotos",
-    "uploadFirstHint": "Start her – vi klarer resten"
+    "uploadFirstHint": "Start her – vi klarer resten",
+    "startMap": "Vælg sted",
+    "startMapHint": "Start her – søg adresse eller by",
+    "startStarmap": "Vælg dato og sted",
+    "startStarmapHint": "Start her – himlen tegnes om med det samme",
+    "startRace": "Vælg dit løb",
+    "startRaceHint": "Start her – ruten tegnes med det samme"
   },
   "editorError": {
     "templateNotFoundTitle": "Skabelonen kunne ikke findes",
@@ -217,7 +223,7 @@
     "newVariant": "Lav en ny variant",
     "subjectHintScene": "Et billede hvor hele køretøjet ses tydeligt, gerne skråt forfra — vi placerer det i stilens omgivelser.",
     "subjectHintWholeImage": "Et skarpt billede med motivet tydeligt i billedet — hele billedet males om i stilen.",
-    "placeholderAfterCreate": "AI-billedet vises her, når du har trykket Skab nu",
+    "placeholderAfterCreate": "Dit billede vises her",
     "originalHint": "Dit foto trykkes, som det er, uden AI. Træk i forhåndsvisningen for at vælge udsnittet.",
     "originalPreparing": "Forbereder dit foto til tryk…"
   },
@@ -272,7 +278,7 @@
   "previousUploads": {
     "title": "Dine uploadede fotos",
     "use": "Brug dette foto",
-    "appliedToast": "Foto valgt — tryk Skab",
+    "appliedToast": "Billedet er valgt",
     "failedToast": "Kunne ikke hente fotoet. Prøv igen.",
     "allSlotsFull": "Alle felter er udfyldt — fjern et portræt først."
   },
@@ -287,8 +293,8 @@
     "label": "Eksempelbillede – udskiftes med dit foto"
   },
   "steps": {
-    "flow": "1. Upload · 2. Skab · 3. Bestil",
-    "flowStyle": "1. Vælg stil · 2. Upload · 3. Skab · 4. Bestil"
+    "flow": "1. Upload · 2. Vi skaber billedet · 3. Bestil",
+    "flowStyle": "1. Vælg stil · 2. Upload · 3. Vi skaber billedet · 4. Bestil"
   },
   "demo": {
     "tryButton": "Prøv med eksempelbillede",
@@ -296,7 +302,7 @@
   },
   "cartAdd": {
     "blockedDemo": "Eksempelbilledet kan ikke bestilles – upload dit eget foto først",
-    "blockedGeneration": "Upload dit billede og tryk på Skab nu, før du bestiller",
+    "blockedGeneration": "Upload dit billede og skab motivet, før du bestiller",
     "blockedPhoto": "Upload dit billede, før du bestiller",
     "blockedPhotoMulti": "Udfyld alle billedpladser, før du bestiller",
     "blockedCustomize": "Tilpas dit design – f.eks. stedet eller teksten – før du bestiller",
@@ -464,7 +470,7 @@
     "forvandling": {
       "faceSingle": "Upload et billede, hvor ansigtet ses tydeligt lige forfra — kun én person på billedet.",
       "multiFace": "Upload ét portræt pr. ansigt – hvert felt er separat. Én person pr. billede, set lige forfra, giver det bedste resultat.",
-      "aiPhoto": "Vælg en stil og upload et billede – tryk derefter Opret."
+      "aiPhoto": "Vælg en stil og upload et billede, så skaber vi plakaten med det samme."
     },
     "karta": "Søg en adresse eller flyt kortet til det rigtige sted.",
     "stil": "Vælg et layout-design – de ændrer både komposition og udseende.",
@@ -552,6 +558,13 @@
     "birds": "Fugle",
     "anatomy": "Anatomi",
     "place": "Sted"
+  },
+  "draft": {
+    "title": "Fortsæt, hvor du slap?",
+    "when": "Sidst ændret {{when}}.",
+    "resume": "Fortsæt",
+    "startOver": "Start forfra",
+    "resumed": "Din påbegyndte plakat er her stadig."
   },
   "editRestore": {
     "frameAdded": "Rammen er valgt. Skift ramme, hvis du vil, og tryk Opdater.",

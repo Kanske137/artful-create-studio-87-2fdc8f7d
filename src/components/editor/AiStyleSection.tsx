@@ -46,6 +46,9 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
+/** Bilder som skapas just nu (foto + stil), så att samma bild aldrig beställs två gånger. */
+const inFlight = new Set<string>();
+
 export function AiStyleSection({ presets, layerId }: Props) {
   const { t } = useTranslation();
   const source = useEditorStore((s) => s.photoSources[layerId]);
@@ -224,10 +227,11 @@ export function AiStyleSection({ presets, layerId }: Props) {
     if (aiPrintFileUrl) return;
     if (busyId) return;
     const key = `${photoHash}::${autoPreset.id}`;
-    if (autoAppliedRef.current === key) return;
+    if (autoAppliedRef.current === key || inFlight.has(key)) return;
     autoAppliedRef.current = key;
     if (!singlePreset) setPendingPreset(layerId, null);
-    void applyStyle(autoPreset);
+    inFlight.add(key);
+    void applyStyle(autoPreset).finally(() => inFlight.delete(key));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoPreset?.id, photoFile, photoHash, aiPrintFileUrl, busyId]);
 

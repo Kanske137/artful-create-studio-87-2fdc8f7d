@@ -7,7 +7,13 @@
   "editor": {
     "uploadFirstCta": "Ladda upp ditt foto",
     "uploadFirstCtaMulti": "Ladda upp era foton",
-    "uploadFirstHint": "Börja här – vi gör resten"
+    "uploadFirstHint": "Börja här – vi gör resten",
+    "startMap": "Välj plats",
+    "startMapHint": "Börja här – sök adress eller ort",
+    "startStarmap": "Välj datum och plats",
+    "startStarmapHint": "Börja här – himlen ritas om direkt",
+    "startRace": "Välj ditt lopp",
+    "startRaceHint": "Börja här – banan ritas upp direkt"
   },
   "editorError": {
     "templateNotFoundTitle": "Mallen kunde inte hittas",
@@ -217,7 +223,7 @@
     "newVariant": "Skapa en ny variant",
     "subjectHintScene": "Ett foto där hela fordonet syns tydligt, gärna snett framifrån — vi placerar det i stilens miljö.",
     "subjectHintWholeImage": "Ett skarpt foto med motivet tydligt i bild — hela fotot målas om i stilen.",
-    "placeholderAfterCreate": "AI-bild visas här efter Skapa nu",
+    "placeholderAfterCreate": "Din bild visas här",
     "originalHint": "Ditt foto trycks som det är, utan AI. Dra i förhandsvisningen för att välja utsnitt.",
     "originalPreparing": "Förbereder ditt foto för tryck…"
   },
@@ -272,7 +278,7 @@
   "previousUploads": {
     "title": "Dina uppladdade foton",
     "use": "Använd detta foto",
-    "appliedToast": "Foto valt — tryck Skapa",
+    "appliedToast": "Fotot är valt",
     "failedToast": "Kunde inte hämta fotot. Försök igen.",
     "allSlotsFull": "Alla platser är fyllda — ta bort ett porträtt först."
   },
@@ -287,8 +293,8 @@
     "label": "Exempelbild – byts mot ditt foto"
   },
   "steps": {
-    "flow": "1. Ladda upp · 2. Skapa · 3. Beställ",
-    "flowStyle": "1. Välj stil · 2. Ladda upp · 3. Skapa · 4. Beställ"
+    "flow": "1. Ladda upp · 2. Vi skapar bilden · 3. Beställ",
+    "flowStyle": "1. Välj stil · 2. Ladda upp · 3. Vi skapar bilden · 4. Beställ"
   },
   "demo": {
     "tryButton": "Prova med exempelbild",
@@ -296,7 +302,7 @@
   },
   "cartAdd": {
     "blockedDemo": "Exempelbilden kan inte beställas – ladda upp ditt eget foto först",
-    "blockedGeneration": "Ladda upp din bild och tryck Skapa nu innan du beställer",
+    "blockedGeneration": "Ladda upp ditt foto och skapa bilden innan du beställer",
     "blockedPhoto": "Ladda upp din bild innan du beställer",
     "blockedPhotoMulti": "Fyll alla bildplatser innan du beställer",
     "blockedCustomize": "Anpassa din design – t.ex. platsen eller texten – innan du beställer",
@@ -464,7 +470,7 @@
     "forvandling": {
       "faceSingle": "Ladda upp en bild där ansiktet syns tydligt rakt framifrån — endast en person på bilden.",
       "multiFace": "Ladda upp ett porträtt per ansikte – varje slot är separat. En person per bild, rakt framifrån, ger bäst resultat.",
-      "aiPhoto": "Välj en stil och ladda upp en bild – tryck sedan Skapa."
+      "aiPhoto": "Välj en stil och ladda upp en bild, så skapar vi tavlan direkt."
     },
     "karta": "Sök en adress eller flytta kartan till rätt plats.",
     "stil": "Välj en layout-design – de byter både komposition och utseende.",
@@ -552,6 +558,13 @@
     "birds": "Fåglar",
     "anatomy": "Anatomi",
     "place": "Plats"
+  },
+  "draft": {
+    "title": "Fortsätt där du slutade?",
+    "when": "Senast ändrad {{when}}.",
+    "resume": "Fortsätt",
+    "startOver": "Börja om",
+    "resumed": "Din påbörjade tavla är kvar."
   },
   "editRestore": {
     "frameAdded": "Ramen är vald. Byt ram om du vill och tryck Uppdatera.",

@@ -7,7 +7,13 @@
   "editor": {
     "uploadFirstCta": "Téléchargez votre photo",
     "uploadFirstCtaMulti": "Téléchargez vos photos",
-    "uploadFirstHint": "Commencez ici – on s'occupe du reste"
+    "uploadFirstHint": "Commencez ici – on s'occupe du reste",
+    "startMap": "Choisissez le lieu",
+    "startMapHint": "Commencez ici – cherchez une adresse ou une ville",
+    "startStarmap": "Choisissez la date et le lieu",
+    "startStarmapHint": "Commencez ici – le ciel est redessiné aussitôt",
+    "startRace": "Choisissez votre course",
+    "startRaceHint": "Commencez ici – le parcours est tracé aussitôt"
   },
   "editorError": {
     "templateNotFoundTitle": "Modèle introuvable",
@@ -217,7 +223,7 @@
     "newVariant": "Créer une nouvelle variante",
     "subjectHintScene": "Une photo où tout le véhicule est bien visible, idéalement de trois quarts avant : nous le plaçons dans le décor du style.",
     "subjectHintWholeImage": "Une photo nette avec le sujet bien visible : toute la photo est repeinte dans le style.",
-    "placeholderAfterCreate": "L'image IA s'affichera ici après « Créer maintenant »",
+    "placeholderAfterCreate": "Votre image s'affichera ici",
     "originalHint": "Votre photo est imprimée telle quelle, sans IA. Faites-la glisser dans l'aperçu pour choisir le cadrage.",
     "originalPreparing": "Préparation de votre photo pour l'impression…"
   },
@@ -272,7 +278,7 @@
   "previousUploads": {
     "title": "Vos photos téléchargées",
     "use": "Utiliser cette photo",
-    "appliedToast": "Photo sélectionnée — appuyez sur Créer",
+    "appliedToast": "Photo sélectionnée",
     "failedToast": "Impossible de récupérer la photo. Veuillez réessayer.",
     "allSlotsFull": "Tous les emplacements sont remplis — retirez d'abord un portrait."
   },
@@ -287,8 +293,8 @@
     "label": "Image d'exemple – remplacée par votre photo"
   },
   "steps": {
-    "flow": "1. Téléchargez · 2. Créez · 3. Commandez",
-    "flowStyle": "1. Choisissez un style · 2. Téléchargez · 3. Créez · 4. Commandez"
+    "flow": "1. Téléchargez · 2. Nous créons l’image · 3. Commandez",
+    "flowStyle": "1. Choisissez un style · 2. Téléchargez · 3. Nous créons l’image · 4. Commandez"
   },
   "demo": {
     "tryButton": "Essayer avec une image d'exemple",
@@ -296,7 +302,7 @@
   },
   "cartAdd": {
     "blockedDemo": "L'image d'exemple ne peut pas être commandée – téléchargez d'abord votre propre photo",
-    "blockedGeneration": "Téléchargez votre photo et appuyez sur Créer avant de commander",
+    "blockedGeneration": "Téléchargez votre photo et créez l'image avant de commander",
     "blockedPhoto": "Téléchargez votre photo avant de commander",
     "blockedPhotoMulti": "Remplissez tous les emplacements photo avant de commander",
     "blockedCustomize": "Personnalisez votre design – p. ex. le lieu ou le texte – avant de commander",
@@ -464,7 +470,7 @@
     "forvandling": {
       "faceSingle": "Téléchargez une photo où le visage est bien visible de face — une seule personne sur la photo.",
       "multiFace": "Téléchargez un portrait par visage – chaque emplacement est séparé. Une personne par photo, de face, donne le meilleur résultat.",
-      "aiPhoto": "Téléchargez une photo et choisissez un style, puis appuyez sur Créer."
+      "aiPhoto": "Choisissez un style et téléchargez une photo : nous créons votre tableau aussitôt."
     },
     "karta": "Cherchez une adresse ou déplacez la carte au bon endroit.",
     "stil": "Choisissez un design de mise en page – ils changent la composition et l'apparence.",
@@ -552,6 +558,13 @@
     "birds": "Oiseaux",
     "anatomy": "Anatomie",
     "place": "Lieu"
+  },
+  "draft": {
+    "title": "Reprendre là où vous en étiez ?",
+    "when": "Dernière modification : {{when}}.",
+    "resume": "Reprendre",
+    "startOver": "Recommencer",
+    "resumed": "Votre création en cours est toujours là."
   },
   "editRestore": {
     "frameAdded": "Le cadre est sélectionné. Choisissez-en un autre si vous le souhaitez, puis appuyez sur Mettre à jour.",

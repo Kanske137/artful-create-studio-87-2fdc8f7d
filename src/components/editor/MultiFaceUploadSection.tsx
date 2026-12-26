@@ -34,6 +34,7 @@ import {
 } from "@/lib/multi-face-cache";
 import type { TemplateLayer } from "@/lib/template-schema";
 import { AI_ENGINE_OVERRIDE } from "@/lib/portrait-engine";
+import { checkPhoto, queueAutoCreate, takeAutoCreate } from "@/lib/auto-create";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -157,6 +158,25 @@ export function MultiFaceUploadSection({ layer, heading }: Props) {
   })();
   const showingCurrentCached = !!result && !!currentCachedUrl && result === currentCachedUrl;
 
+  // Bilden skapas direkt när alla porträtt är på plats. Är något foto litet eller
+  // suddigt får kunden ett råd först och trycker Skapa själv.
+  const files = slots.map((s) => layerPortraits[s.id]?.file ?? null);
+  const complete = files.length > 0 && files.every(Boolean);
+  const runSwapRef = useRef<(() => Promise<void>) | null>(null);
+  useEffect(() => {
+    if (!complete || !refUrl || busy) return;
+    const all = files as File[];
+    const next = all.map(takeAutoCreate);
+    if (!next.some(Boolean)) return;
+    const current = () => slots.every((s, i) => useEditorStore.getState().multiFacePortraits[layer.id]?.[s.id]?.file === all[i]);
+    void Promise.all(all.map((f) => checkPhoto(f, (key, q) => toast.warning(t(key, { width: q.width, height: q.height }))))).then((good) => {
+      if (next.includes("ask") || !good.every(Boolean) || !current()) return;
+      track("ai_auto_create", { layerId: layer.id, subjectKind: "multiFace" });
+      void runSwapRef.current?.();
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [complete, refUrl, ...files]);
+
   if (!cfg?.enabled || slots.length < 2) {
     return null;
   }
@@ -172,8 +192,8 @@ export function MultiFaceUploadSection({ layer, heading }: Props) {
       toast.error(t("photo.errorTooLarge"), { description: t("photo.errorTooLargeHint") });
       return;
     }
-    const url = URL.createObjectURL(f);
-    setMultiFacePortrait(layer.id, slotId, f, url);
+    queueAutoCreate(f);
+    setMultiFacePortrait(layer.id, slotId, f, URL.createObjectURL(f));
   };
 
   const ensureUploaded = async (slotId: string): Promise<string | null> => {
@@ -328,6 +348,7 @@ export function MultiFaceUploadSection({ layer, heading }: Props) {
       endAiJob(jobId);
     }
   };
+  runSwapRef.current = runSwap;
 
   return (
     <div className="space-y-3">
@@ -429,6 +450,7 @@ export function MultiFaceUploadSection({ layer, heading }: Props) {
             toast.info(t("previousUploads.allSlotsFull"));
             return;
           }
+          queueAutoCreate(f);
           setMultiFacePortrait(layer.id, empty.id, f, URL.createObjectURL(f));
           setMultiFacePortraitUploadedUrl(layer.id, empty.id, url);
           const known = lookupUploadHash(url);

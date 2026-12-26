@@ -20,6 +20,17 @@ vi.mock("@/lib/analytics", async (importOriginal) => ({
   track: vi.fn(),
 }));
 
+const invoke = vi.fn(async (_fn: string, _body: Record<string, unknown>) => ({ data: { printFileUrl: "https://example.supabase.co/klar.png" }, error: null }));
+vi.mock("@/lib/subscriber-gate", () => ({
+  ensureSubscriberGatePassed: async () => true,
+  invokeWithSubscriberGate: (fn: string, body: Record<string, unknown>) => invoke(fn, body),
+  markFreeGenerationUsed: () => {},
+  canCreateWithoutAsking: () => quotaLeft,
+}));
+let quotaLeft = true;
+let quality: { small: boolean; blurry: boolean; width: number; height: number; sharpness: number } | null = null;
+vi.mock("@/lib/photo-quality", () => ({ assessPhoto: async () => quality }));
+
 const uploads: Array<{ blob: Blob; ext: string }> = [];
 vi.mock("@/lib/upload-preview", () => ({
   uploadCartPreview: vi.fn(async () => "https://example.com/preview.jpg"),
@@ -170,5 +181,72 @@ describe("AiPhotoSection – Originalfoto i Foto till konst", () => {
     expect(originalTile().getAttribute("aria-pressed")).toBe("true");
     expect(buttonContaining(i18n.t("aiPhoto.create"))).toBeNull();
     expect(uploads).toHaveLength(0);
+  });
+});
+
+describe("AiPhotoSection – bilden skapas direkt", () => {
+  const pick = async (file: File) => {
+    const input = document.body.querySelector<HTMLInputElement>("input[type=file]")!;
+    Object.defineProperty(input, "files", { configurable: true, value: [file] });
+    act(() => void input.dispatchEvent(new Event("change", { bubbles: true })));
+    for (let i = 0; i < 6; i++) await flush();
+  };
+  beforeEach(() => {
+    invoke.mockClear();
+    quotaLeft = true;
+    quality = { small: false, blurry: false, width: 3000, height: 2000, sharpness: 200 };
+    if (!URL.createObjectURL) (URL as unknown as { createObjectURL: () => string }).createObjectURL = () => "blob:x";
+    useEditorStore.setState({ aiPhotoSources: {}, aiPhotoResults: {}, aiPhotoOriginalUrls: {}, faceSwapCache: {} });
+  });
+  afterEach(() => {
+    if (root) act(() => root!.unmount());
+    host?.remove();
+    root = null;
+    host = null;
+  });
+
+  it("när kunden väljer ett foto, i den förvalda stilen och bara en gång", async () => {
+    render();
+    await pick(photo("jag.jpg", "image/jpeg"));
+    expect(invoke).toHaveBeenCalledTimes(1);
+    expect(invoke.mock.calls[0]![1]).toMatchObject({ removeBackgroundStyleId: "oil" });
+    expect(useEditorStore.getState().aiPhotoResults[LAYER]).toBe("https://example.supabase.co/klar.png");
+    // Panelen stängs och öppnas igen: ingen ny bild.
+    act(() => root!.unmount());
+    host!.remove();
+    render();
+    for (let i = 0; i < 3; i++) await flush();
+    expect(invoke).toHaveBeenCalledTimes(1);
+  });
+
+  it("men inte när en sparad tavla öppnas igen", async () => {
+    setSource(photo("sparad.jpg", "image/jpeg"));
+    render();
+    for (let i = 0; i < 4; i++) await flush();
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it("men inte när fotot är litet eller suddigt: då väljer kunden själv", async () => {
+    quality = { small: true, blurry: false, width: 300, height: 200, sharpness: 200 };
+    render();
+    await pick(photo("liten.jpg", "image/jpeg"));
+    expect(invoke).not.toHaveBeenCalled();
+    expect(buttonContaining(i18n.t("aiPhoto.create"))!.disabled).toBe(false);
+  });
+
+  it("men inte när gratisbilderna är slut: då skulle e-postrutan komma oväntat", async () => {
+    quotaLeft = false;
+    render();
+    await pick(photo("jag.jpg", "image/jpeg"));
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it("men inte när Originalfoto är valt", async () => {
+    setSource(photo("forsta.jpg", "image/jpeg"));
+    render();
+    act(() => originalTile().click());
+    await flush();
+    await pick(photo("andra.jpg", "image/jpeg"));
+    expect(invoke).not.toHaveBeenCalled();
   });
 });

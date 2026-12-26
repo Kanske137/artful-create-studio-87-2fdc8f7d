@@ -24,8 +24,11 @@ import {
 } from "@/lib/product-config";
 import { MapPreview } from "@/components/editor/MapPreview";
 import { UploadFirstCta } from "@/components/editor/UploadFirstCta";
+import { StartHereCta } from "@/components/editor/StartHereCta";
 import { EditorShell } from "@/components/editor/EditorShell";
 import { EditorSkeleton } from "@/components/editor/EditorSkeleton";
+import { DraftNoticeBar } from "@/components/editor/DraftNoticeBar";
+import { useDesignDraft } from "@/hooks/useDesignDraft";
 import { GenerationFeedback } from "@/components/editor/GenerationFeedback";
 import { ReviewBadge } from "@/components/editor/ReviewBadge";
 import { StickyCta } from "@/components/editor/StickyCta";
@@ -640,6 +643,16 @@ export default function EditorPage() {
     if (first) setLayoutId(first);
   }, [config, editId, raceTemplate]);
 
+  // Fortsätt där du slutade: den påbörjade tavlan sparas i kundens webbläsare.
+  const draft = useDesignDraft({
+    config,
+    enabled: !editId && !loading,
+    switchType: (type) => {
+      const handle = config?.shopify_handle;
+      if (handle && configs.some((c) => c.shopify_handle === handle && c.product_type === type)) onProductChange(handle, type);
+    },
+  });
+
   const handleAddToCart = async () => {
     if (!config || !size || !variant) return;
     if (isFreeform && !hasDesignContent()) {
@@ -961,6 +974,7 @@ export default function EditorPage() {
         "*",
       );
       toast.success(t(editRestored ? "cartAdd.updated" : "cartAdd.added"));
+      draft.forget();
       return;
     }
 
@@ -980,6 +994,7 @@ export default function EditorPage() {
       quantity: 1,
       attributes: Object.entries(properties).map(([key, value]) => ({ key, value: String(value) })),
     });
+    draft.forget();
   };
 
   if (!loading && notFound) {
@@ -1008,6 +1023,7 @@ export default function EditorPage() {
         layersIncludeWrap={isCanvas && template?.canvasLayout?.coordSpace === "fullArea"}
       />
       <UploadFirstCta />
+      <StartHereCta />
     </div>
   );
 
@@ -1120,6 +1136,10 @@ export default function EditorPage() {
             <CartDrawer />
           </div>
         </header>
+      )}
+
+      {draft.notice && (
+        <DraftNoticeBar notice={draft.notice} onResume={draft.resume} onStartOver={() => void draft.startOver()} onDismiss={draft.dismiss} />
       )}
 
       <EditorShell

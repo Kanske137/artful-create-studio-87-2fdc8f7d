@@ -6,8 +6,8 @@
 //
 // Beteende:
 //  - Singelfoto (photo-lager eller aiPhoto utan multiface): öppnar fil-
-//    väljaren DIREKT (ett tryck), och öppnar sedan rätt panelflik så
-//    "Skapa nu"-knappen är nästa synliga steg.
+//    väljaren DIREKT (ett tryck), och öppnar sedan rätt panelflik. AI-bilden
+//    skapas direkt (lib/auto-create).
 //  - Multiface (par/grupp): öppnar Förvandling-fliken där varje slot har sin
 //    egen uppladdningsruta (flera filer behövs — ingen enskild direktväljare).
 //  - Döljs permanent så fort NÅGOT foto/porträtt/resultat finns i sessionen.
@@ -21,7 +21,9 @@ import { Upload } from "lucide-react";
 import { useEditorStore } from "@/stores/editorStore";
 import { useResultActionsStore } from "@/stores/resultActionsStore";
 import { track } from "@/lib/analytics";
+import { queueAutoCreate } from "@/lib/auto-create";
 import type { TemplateLayer } from "@/lib/template-schema";
+import { StartButton } from "./StartButton";
 
 type AiPhotoLayer = Extract<TemplateLayer, { type: "aiPhoto" }>;
 type PhotoLayer = Extract<TemplateLayer, { type: "photo" }>;
@@ -73,14 +75,21 @@ export function UploadFirstCta() {
   const onFile = (file: File | null) => {
     if (!file) return;
     const url = URL.createObjectURL(file);
-    if (aiLayer && !isMulti) setAiPhotoSource(aiLayer.id, file, url);
-    else if (photoLayer) setPhotoSourceFor(photoLayer.id, file, url);
-    // Öppna panelfliken så nästa steg ("Skapa nu" / justera) är synligt.
+    if (aiLayer && !isMulti) {
+      queueAutoCreate(file);
+      setAiPhotoSource(aiLayer.id, file, url);
+    } else if (photoLayer) setPhotoSourceFor(photoLayer.id, file, url);
+    // Öppna panelfliken: där skapas AI-bilden, eller justeras fotot.
     openSection(targetSection);
   };
 
   return (
-    <div className="absolute inset-x-0 top-0 z-20 flex justify-center pointer-events-none pt-6 md:pt-8">
+    <StartButton
+      icon={<Upload className="h-4 w-4" />}
+      title={isMulti ? t("editor.uploadFirstCtaMulti") : t("editor.uploadFirstCta")}
+      hint={t("editor.uploadFirstHint")}
+      onClick={onClick}
+    >
       <input
         ref={inputRef}
         type="file"
@@ -91,21 +100,6 @@ export function UploadFirstCta() {
           e.target.value = "";
         }}
       />
-      <button
-        type="button"
-        onClick={onClick}
-        className="pointer-events-auto flex flex-col items-center gap-0.5 rounded-2xl bg-primary px-6 py-3 text-primary-foreground shadow-lg ring-1 ring-black/10 transition-transform hover:scale-[1.03] active:scale-[0.98]"
-      >
-        <span className="flex items-center gap-2 text-sm font-semibold">
-          <Upload className="h-4 w-4" />
-          {isMulti
-            ? t("editor.uploadFirstCtaMulti", { defaultValue: "Ladda upp era foton" })
-            : t("editor.uploadFirstCta", { defaultValue: "Ladda upp ditt foto" })}
-        </span>
-        <span className="text-[11px] opacity-90">
-          {t("editor.uploadFirstHint", { defaultValue: "Börja här – vi gör resten" })}
-        </span>
-      </button>
-    </div>
+    </StartButton>
   );
 }

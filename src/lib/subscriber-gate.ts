@@ -47,11 +47,14 @@ function freeAllowanceExhausted(): boolean {
   }
 }
 
+/** Kan en bild skapas utan att kunden först måste lämna sin e-post? */
+export const canCreateWithoutAsking = (): boolean => !freeAllowanceExhausted() || hasRegisteredEmail();
+
 /** Pre-flight för genereringssektionerna: anropas FÖRE busy-overlayen startar
  *  så dialogen visas utan spinner bakom sig, och flödet fortsätter automatiskt
  *  in i genereringen när kunden registrerat sig. true = kör vidare. */
 export async function ensureSubscriberGatePassed(): Promise<boolean> {
-  if (!freeAllowanceExhausted() || hasRegisteredEmail()) return true;
+  if (canCreateWithoutAsking()) return true;
   return requestSubscriberGate();
 }
 

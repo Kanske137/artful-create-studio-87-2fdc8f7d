@@ -130,39 +130,43 @@ export function EditorShell({ configs, activeHandle, activeProductType, onProduc
         )}
         aria-hidden={isAiBusy || undefined}
       >
-      {/* Desktop layout — innehållsdriven höjd utan intern scroll. */}
-      <div className="editor-body hidden lg:flex items-stretch min-h-[1100px]">
-        <NavRail
-          sections={sections}
-          activeId={(activeId ?? sections[0]?.id) as SectionId}
-          onSelect={onSelectDesktop}
-          orientation="vertical"
-          className="shrink-0"
-        />
-        <aside className="section-panel w-[340px] shrink-0 border-r bg-background min-h-0">
-          <div className="p-6 space-y-5">
-            {activeMeta && (
-              <header className="space-y-1">
-                <h2 className="font-serif-display text-2xl font-semibold tracking-tight">{activeLabel}</h2>
-              </header>
-            )}
-            {sectionContent}
-          </div>
-        </aside>
-        <main className="preview-area flex-1 paper-grain flex items-center justify-center p-6 lg:p-10">{preview}</main>
-      </div>
-
-      {/* Mobile/tablet layout */}
-      <div className="flex lg:hidden flex-col">
-        <div className="preview-area paper-grain w-full flex items-center justify-center p-3">{preview}</div>
-        <NavRail
-          sections={sections}
-          activeId={(activeId ?? sections[0]?.id) as SectionId}
-          onSelect={onSelectMobile}
-          orientation="horizontal"
-          className="shrink-0"
-        />
-      </div>
+      {/* Bara en av layouterna finns åt gången. Tidigare låg båda i sidan och
+          den ena var dold, så att telefonen ritade tavlan och kartan två gånger. */}
+      {desktop ? (
+        // Dator: innehållsdriven höjd utan intern scroll.
+        <div className="editor-body flex items-stretch min-h-[1100px]">
+          <NavRail
+            sections={sections}
+            activeId={(activeId ?? sections[0]?.id) as SectionId}
+            onSelect={onSelectDesktop}
+            orientation="vertical"
+            className="shrink-0"
+          />
+          <aside className="section-panel w-[340px] shrink-0 border-r bg-background min-h-0">
+            <div className="p-6 space-y-5">
+              {activeMeta && (
+                <header className="space-y-1">
+                  <h2 className="font-serif-display text-2xl font-semibold tracking-tight">{activeLabel}</h2>
+                </header>
+              )}
+              {sectionContent}
+            </div>
+          </aside>
+          <main className="preview-area flex-1 paper-grain flex items-center justify-center p-6 lg:p-10">{preview}</main>
+        </div>
+      ) : (
+        // Mobil och surfplatta.
+        <div className="flex flex-col">
+          <div className="preview-area paper-grain w-full flex items-center justify-center p-3">{preview}</div>
+          <NavRail
+            sections={sections}
+            activeId={(activeId ?? sections[0]?.id) as SectionId}
+            onSelect={onSelectMobile}
+            orientation="horizontal"
+            className="shrink-0"
+          />
+        </div>
+      )}
 
       {/* CTA — flex row i botten, inte fixed */}
       <div className="shrink-0">{cta}</div>

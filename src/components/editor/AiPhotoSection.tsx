@@ -24,7 +24,7 @@ import { useAiBusyStore } from "@/stores/aiBusyStore";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadCartPreview, uploadPrintFileBlob } from "@/lib/upload-preview";
 import { ORIGINAL_STYLE_ID, isAiPhotoOriginal, prepareOriginalUpload } from "@/lib/ai-photo-original";
-import { assessPhoto } from "@/lib/photo-quality";
+import { checkPhoto, queueAutoCreate, takeAutoCreate } from "@/lib/auto-create";
 import { getSessionKey, track } from "@/lib/analytics";
 import {
   ensureSubscriberGatePassed,
@@ -289,14 +289,8 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
       toast.error(t("photo.errorTooLarge"), { description: t("photo.errorTooLargeHint") });
       return;
     }
-    const url = URL.createObjectURL(f);
-    setAiPhotoSource(layer.id, f, url);
-    // Fotokontroll: råd innan kunden lägger en generering på ett svagt foto.
-    void assessPhoto(f).then((q) => {
-      if (!q) return;
-      if (q.small) toast.warning(t("photo.qualitySmall", { width: q.width, height: q.height }));
-      else if (q.blurry) toast.warning(t("photo.qualityBlurry"));
-    });
+    queueAutoCreate(f);
+    setAiPhotoSource(layer.id, f, URL.createObjectURL(f));
   };
 
   const ensureUploadedUrl = async (): Promise<string | null> => {
@@ -501,6 +495,26 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
       endAiJob(jobId);
     }
   };
+
+  // Bilden skapas direkt när kunden har valt ett foto. Är fotot litet eller
+  // suddigt får hon ett råd först och trycker Skapa själv.
+  const sourceFile = source?.file ?? null;
+  const readyToCreate = isRemoveBg ? !!selectedStyleId || visibleStyles.length === 0 : !!refUrl;
+  const runSwapRef = useRef(runSwap);
+  runSwapRef.current = runSwap;
+  useEffect(() => {
+    if (!sourceFile || !readyToCreate || busy) return;
+    const next = takeAutoCreate(sourceFile);
+    if (!next || isOriginalSelected) return;
+    void checkPhoto(sourceFile, (key, q) => toast.warning(t(key, { width: q.width, height: q.height }))).then((good) => {
+      if (next !== "create" || !good) return;
+      // Kunden kan ha bytt foto eller valt Originalfoto under kontrollen.
+      if (useEditorStore.getState().aiPhotoSources[layer.id]?.file !== sourceFile) return;
+      track("ai_auto_create", { layerId: layer.id, subjectKind });
+      void runSwapRef.current();
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sourceFile, readyToCreate]);
 
   // Disabled state for the create button. Reference image is only required
   // for non-removeBackground modes.
@@ -785,6 +799,7 @@ export function AiPhotoSection({ layer, heading, aiStylePresets }: Props) {
         onPick={(f, url) => {
           // Lagrad URL (ingen ny uppladdning) + originalfotots hash när den är
           // känd, så att redan skapade bilder för fotot återanvänds direkt.
+          queueAutoCreate(f);
           setAiPhotoSource(layer.id, f, URL.createObjectURL(f));
           setAiPhotoUploadedUrl(layer.id, url);
           const known = lookupUploadHash(url);

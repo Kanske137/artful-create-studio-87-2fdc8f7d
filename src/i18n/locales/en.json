@@ -7,7 +7,13 @@
   "editor": {
     "uploadFirstCta": "Upload your photo",
     "uploadFirstCtaMulti": "Upload your photos",
-    "uploadFirstHint": "Start here – we do the rest"
+    "uploadFirstHint": "Start here – we do the rest",
+    "startMap": "Choose your place",
+    "startMapHint": "Start here – search an address or town",
+    "startStarmap": "Choose date and place",
+    "startStarmapHint": "Start here – the sky is redrawn right away",
+    "startRace": "Choose your race",
+    "startRaceHint": "Start here – the course is drawn right away"
   },
   "editorError": {
     "templateNotFoundTitle": "Template not found",
@@ -217,7 +223,7 @@
     "newVariant": "Create a new variant",
     "subjectHintScene": "A photo where the whole vehicle is clearly visible, ideally from a front three-quarter angle — we'll place it in the style's setting.",
     "subjectHintWholeImage": "A sharp photo with the subject clearly in view — the whole photo is repainted in the style.",
-    "placeholderAfterCreate": "Your AI image appears here after Create now",
+    "placeholderAfterCreate": "Your image appears here",
     "originalHint": "Your photo is printed as it is, without AI. Drag it in the preview to choose the crop.",
     "originalPreparing": "Preparing your photo for print…"
   },
@@ -267,7 +273,7 @@
   "previousUploads": {
     "title": "Your uploaded photos",
     "use": "Use this photo",
-    "appliedToast": "Photo selected — press Create",
+    "appliedToast": "Photo selected",
     "failedToast": "Couldn't fetch the photo. Please try again.",
     "allSlotsFull": "All slots are filled — remove a portrait first."
   },
@@ -282,8 +288,8 @@
     "label": "Example image – replaced with your photo"
   },
   "steps": {
-    "flow": "1. Upload · 2. Create · 3. Order",
-    "flowStyle": "1. Choose style · 2. Upload · 3. Create · 4. Order"
+    "flow": "1. Upload · 2. We create the image · 3. Order",
+    "flowStyle": "1. Choose style · 2. Upload · 3. We create the image · 4. Order"
   },
   "demo": {
     "tryButton": "Try with an example image",
@@ -291,7 +297,7 @@
   },
   "cartAdd": {
     "blockedDemo": "The example image can't be ordered – upload your own photo first",
-    "blockedGeneration": "Upload your photo and press Create now before ordering",
+    "blockedGeneration": "Upload your photo and create the image before ordering",
     "blockedPhoto": "Upload your photo before ordering",
     "blockedPhotoMulti": "Fill all photo slots before ordering",
     "blockedCustomize": "Personalize your design – e.g. the place or text – before ordering",
@@ -459,7 +465,7 @@
     "forvandling": {
       "faceSingle": "Upload a photo where the face is clearly visible straight on — only one person in the photo.",
       "multiFace": "Upload one portrait per face – each slot is separate. One person per photo, facing straight ahead, gives the best result.",
-      "aiPhoto": "Pick a style and upload a photo – then press Create."
+      "aiPhoto": "Pick a style and upload a photo, and we'll create your print right away."
     },
     "karta": "Search an address or move the map to the right spot.",
     "stil": "Pick a layout design – they change both composition and look.",
@@ -552,6 +558,13 @@
     "birds": "Birds",
     "anatomy": "Anatomy",
     "place": "Place"
+  },
+  "draft": {
+    "title": "Pick up where you left off?",
+    "when": "Last edited {{when}}.",
+    "resume": "Continue",
+    "startOver": "Start over",
+    "resumed": "Your unfinished print is still here."
   },
   "editRestore": {
     "frameAdded": "The frame is selected. Pick another frame if you like and press Update.",

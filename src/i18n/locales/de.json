@@ -7,7 +7,13 @@
   "editor": {
     "uploadFirstCta": "Lade dein Foto hoch",
     "uploadFirstCtaMulti": "Ladet eure Fotos hoch",
-    "uploadFirstHint": "Hier starten – wir machen den Rest"
+    "uploadFirstHint": "Hier starten – wir machen den Rest",
+    "startMap": "Ort wählen",
+    "startMapHint": "Hier starten – Adresse oder Ort suchen",
+    "startStarmap": "Datum und Ort wählen",
+    "startStarmapHint": "Hier starten – der Himmel wird sofort neu gezeichnet",
+    "startRace": "Wähle deinen Lauf",
+    "startRaceHint": "Hier starten – die Strecke wird sofort gezeichnet"
   },
   "editorError": {
     "templateNotFoundTitle": "Vorlage nicht gefunden",
@@ -217,7 +223,7 @@
     "newVariant": "Neue Variante erstellen",
     "subjectHintScene": "Ein Foto, auf dem das ganze Fahrzeug gut zu sehen ist, am besten schräg von vorn — wir setzen es in die Szene des Stils.",
     "subjectHintWholeImage": "Ein scharfes Foto, auf dem das Motiv gut zu sehen ist — das ganze Foto wird im Stil neu gemalt.",
-    "placeholderAfterCreate": "Dein KI-Bild erscheint hier nach Jetzt erstellen",
+    "placeholderAfterCreate": "Dein Bild erscheint hier",
     "originalHint": "Dein Foto wird so gedruckt, wie es ist, ohne KI. Zieh es in der Vorschau, um den Ausschnitt zu wählen.",
     "originalPreparing": "Dein Foto wird für den Druck vorbereitet…"
   },
@@ -272,7 +278,7 @@
   "previousUploads": {
     "title": "Deine hochgeladenen Fotos",
     "use": "Dieses Foto verwenden",
-    "appliedToast": "Foto ausgewählt — drücke Erstellen",
+    "appliedToast": "Foto ausgewählt",
     "failedToast": "Foto konnte nicht geladen werden. Bitte erneut versuchen.",
     "allSlotsFull": "Alle Plätze sind belegt — entferne zuerst ein Porträt."
   },
@@ -287,8 +293,8 @@
     "label": "Beispielbild – wird durch dein Foto ersetzt"
   },
   "steps": {
-    "flow": "1. Hochladen · 2. Erstellen · 3. Bestellen",
-    "flowStyle": "1. Stil wählen · 2. Hochladen · 3. Erstellen · 4. Bestellen"
+    "flow": "1. Hochladen · 2. Wir erstellen das Bild · 3. Bestellen",
+    "flowStyle": "1. Stil wählen · 2. Hochladen · 3. Wir erstellen das Bild · 4. Bestellen"
   },
   "demo": {
     "tryButton": "Mit Beispielbild ausprobieren",
@@ -296,7 +302,7 @@
   },
   "cartAdd": {
     "blockedDemo": "Das Beispielbild kann nicht bestellt werden – lade zuerst dein eigenes Foto hoch",
-    "blockedGeneration": "Lade dein Foto hoch und drücke Jetzt erstellen, bevor du bestellst",
+    "blockedGeneration": "Lade dein Foto hoch und erstelle das Bild, bevor du bestellst",
     "blockedPhoto": "Lade dein Foto hoch, bevor du bestellst",
     "blockedPhotoMulti": "Fülle alle Bildfelder aus, bevor du bestellst",
     "blockedCustomize": "Personalisiere dein Design – z. B. Ort oder Text – bevor du bestellst",
@@ -464,7 +470,7 @@
     "forvandling": {
       "faceSingle": "Lade ein Foto hoch, auf dem das Gesicht frontal klar zu sehen ist — nur eine Person auf dem Bild.",
       "multiFace": "Lade ein Porträt pro Gesicht hoch – jeder Platz ist separat. Eine Person pro Bild, frontal aufgenommen, ergibt das beste Ergebnis.",
-      "aiPhoto": "Wähle einen Stil und lade ein Foto hoch – dann auf Erstellen tippen."
+      "aiPhoto": "Wähle einen Stil und lade ein Foto hoch, dann erstellen wir dein Bild sofort."
     },
     "karta": "Suche eine Adresse oder verschiebe die Karte an die richtige Stelle.",
     "stil": "Wähle ein Layout-Design – sie ändern Komposition und Look.",
@@ -552,6 +558,13 @@
     "birds": "Vögel",
     "anatomy": "Anatomie",
     "place": "Ort"
+  },
+  "draft": {
+    "title": "Da weitermachen, wo du aufgehört hast?",
+    "when": "Zuletzt bearbeitet: {{when}}.",
+    "resume": "Weitermachen",
+    "startOver": "Neu anfangen",
+    "resumed": "Dein angefangenes Bild ist noch da."
   },
   "editRestore": {
     "frameAdded": "Der Rahmen ist ausgewählt. Wähle bei Bedarf einen anderen und tippe auf Aktualisieren.",
