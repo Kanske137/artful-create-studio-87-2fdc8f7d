@@ -629,7 +629,7 @@
     "date": "Födelsedatum",
     "time": "Klockslag",
     "place": "Födelseort (valfritt)",
-    "placePlaceholder": "t.ex. Örebro",
+    "placePlaceholder": "t.ex. Leksand",
     "lengthHint": "Figuren ritas i barnets riktiga längd, från hjässa till häl.",
     "lengthRange": "Ange längden i centimeter, mellan {{min}} och {{max}} cm.",
     "tooLong": "{{name}} får inte plats i skala 1:1 på det här formatet. Högst {{max}} cm ryms – välj ett större format, eller en detalj utan mössa.",

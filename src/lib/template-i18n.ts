@@ -15,6 +15,7 @@
 // kundvagnsbild — läser samma översatta mall, så kunden får det hon ser.
 // Admin läser alltid den svenska originalmallen.
 import localExamples from "@/i18n/template-strings/local-examples.json";
+import exampleTowns from "@/i18n/template-strings/example-towns.json";
 import type { OrientationLayout, Template, TemplateLayer, TextSpan } from "./template-schema";
 
 export const SOURCE_LOCALE = "sv";
@@ -126,6 +127,22 @@ export function hasTranslatableText(text: string | null | undefined): text is st
  *  exempelklubben även om mallen har sparat namnet oöversatt. Engelska har
  *  ingen hemmamarknad och behåller de svenska exemplen. */
 export const LOCAL_EXAMPLES: TemplateDictionaries = localExamples as TemplateDictionaries;
+
+/** Exempelorterna i texterna. Mallarna skrevs med Örebro överallt; kunden möter i
+ *  stället olika orter, i sitt eget land där det går. Gäller även svenskan. Nyckeln
+ *  är mallens originaltext. Platsmallarna rörs inte: där är orten själva motivet. */
+export const EXAMPLE_TOWNS: Record<string, TemplateDictionary> = exampleTowns;
+
+const TOWN = "Örebro";
+/** Orten ensam i medaljongens ring. Egen nyckel, så att en karta som verkligen
+ *  visar Örebro behåller sitt namn. */
+const RING_TOWN = "Örebro (medaljong)";
+
+function townsFor(template: Template, lang: string): TemplateDictionary {
+  const blocks = [template.defaultLayout, template.canvasLayout, ...(template.extraLayouts ?? []).flatMap((x) => [x.defaultLayout, x.canvasLayout])];
+  const isPlace = blocks.some((b) => b && [...b.portrait.layers, ...b.landscape.layers].some((l) => l.type === "place"));
+  return isPlace ? {} : EXAMPLE_TOWNS[lang] ?? {};
+}
 
 /** Slå ihop gemensam ordlista, mallens egna översättningar och lokala exempel
  *  för ett språk. */
@@ -265,6 +282,11 @@ function localizeLayer(
     };
     return { ...layer, name, defaults: { ...layer.defaults, ...place } } as TemplateLayer;
   }
+  if (layer.type === "anatomy" && (layer.defaults.ringTop || layer.defaults.ringBottom)) {
+    // Texten runt medaljongen.
+    const ring = (text: string) => (text === TOWN ? dict[RING_TOWN] ?? text : translateString(text, dict));
+    return { ...layer, name, defaults: { ...layer.defaults, ringTop: ring(layer.defaults.ringTop), ringBottom: ring(layer.defaults.ringBottom) } };
+  }
   return name === layer.name ? layer : { ...layer, name };
 }
 
@@ -288,15 +310,16 @@ function localizeBlock<B extends { portrait: OrientationLayout; landscape: Orien
   };
 }
 
-/** Översätt mallen till `lang`. Svenska (och språk utan ordlista) ger
- *  tillbaka samma objekt. */
+/** Översätt mallen till `lang`. Språk utan ordlista ger tillbaka samma objekt,
+ *  och det gör svenskan också om mallen inte har någon exempelort att byta. */
 export function localizeTemplate(
   template: Template,
   lang: string | null | undefined,
   common: TemplateDictionaries = {},
 ): Template {
   const base = baseLocale(lang);
-  const dict = buildDictionary(base, template, common);
+  if (base === SOURCE_LOCALE && !JSON.stringify(template).includes(TOWN)) return template;
+  const dict = { ...buildDictionary(base, template, common), ...townsFor(template, base) };
   if (Object.keys(dict).length === 0) return template;
   const tr = (s: string) => translateString(s, dict);
   const places = isTranslationLocale(base) ? LOCAL_PLACES[base] : undefined;

@@ -40,7 +40,7 @@ const NAMES = set(`
 
 /** Exempelorterna, exempelklubbarna och exempelarenorna. */
 const PLACES = set(`
-  stockholm|göteborg|visby|örebro|leksand|linköping|ödeshög|gotland|kalmar|hjälmaren|närke|storgatan
+  stockholm|göteborg|visby|örebro|leksand|umeå|askersund|lund|uppsala|malmö|karlstad|sundsvall|luleå|linköping|ödeshög|gotland|kalmar|hjälmaren|närke|storgatan
   |björkvallen|björkvallens|ekhagen|ekhagens|sjövallen|furuvik|lindängen|strandvallen|hagaparkens|norrvallen|kvarnvallen|tallbacken|älvvallen|solvallens`);
 
 /** Uppgifter om kunden som mönstren inte ser. Gemener, ett blanksteg mellan orden. */
