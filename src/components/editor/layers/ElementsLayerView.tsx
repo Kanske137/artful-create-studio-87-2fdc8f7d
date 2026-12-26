@@ -18,12 +18,11 @@ interface Props {
 
 export function ElementsLayerView({ layer, text, lang, canvasShortPx, physShortMm }: Props) {
   const ref = useLayerCanvas(
-    async (ctx, w, h, scale) => {
-      await ensureElementsFonts(layer.defaults);
-      ctx.clearRect(0, 0, w, h);
+    (ctx, w, h, scale) => {
       drawElements(ctx, { x: 0, y: 0, w, h }, layer.defaults, { text, lang, physShortMm }, canvasShortPx * scale);
     },
     [layer, text, lang, canvasShortPx, physShortMm],
+    () => ensureElementsFonts(layer.defaults),
   );
   return <canvas ref={ref} className="w-full h-full block" aria-hidden="true" />;
 }

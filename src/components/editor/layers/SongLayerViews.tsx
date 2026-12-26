@@ -7,7 +7,7 @@ import { drawWaveform } from "@/lib/song/render-waveform";
 import { drawLyrics, ensureLyricsFont } from "@/lib/song/render-lyrics";
 import { generateWaveSamples } from "@/lib/song/waveform";
 import type { SongRenderInput } from "@/lib/song/types";
-import { useLayerCanvas } from "./useLayerCanvas";
+import { loadFont, useLayerCanvas } from "./useLayerCanvas";
 
 interface WaveProps {
   layer: Extract<TemplateLayer, { type: "waveform" }>;
@@ -24,20 +24,13 @@ export function WaveformView({ layer, song, canvasShortPx }: WaveProps) {
     [song.seedKey, song.durationSec, syncedKey],
   );
   const ref = useLayerCanvas(
-    async (ctx, w, h, scale) => {
-      if (layer.defaults.style === "player" && layer.defaults.font && document.fonts) {
-        try {
-          await document.fonts.load(`500 20px "${layer.defaults.font}"`);
-        } catch {
-          /* fallback */
-        }
-        ctx.clearRect(0, 0, w, h);
-      }
+    (ctx, w, h, scale) => {
       drawWaveform(ctx, { x: 0, y: 0, w, h }, samples, layer.defaults, canvasShortPx * scale, {
         durationSec: song.durationSec,
       });
     },
     [layer, samples, song.durationSec, canvasShortPx],
+    layer.defaults.style === "player" && layer.defaults.font ? () => loadFont(`500 20px "${layer.defaults.font}"`) : undefined,
   );
   return <canvas ref={ref} className="w-full h-full block" aria-label={t("song.waveAria")} />;
 }
@@ -51,12 +44,11 @@ interface LyricsProps {
 export function LyricsView({ layer, text, canvasShortPx }: LyricsProps) {
   const { t } = useTranslation();
   const ref = useLayerCanvas(
-    async (ctx, w, h, scale) => {
-      await ensureLyricsFont(layer.defaults);
-      ctx.clearRect(0, 0, w, h);
+    (ctx, w, h, scale) => {
       drawLyrics(ctx, { x: 0, y: 0, w, h }, text, layer.defaults, canvasShortPx * scale);
     },
     [layer, text, canvasShortPx],
+    () => ensureLyricsFont(layer.defaults),
   );
   return <canvas ref={ref} className="w-full h-full block" aria-label={t("song.lyricsAria")} />;
 }

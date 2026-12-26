@@ -14,14 +14,13 @@ interface Props {
 
 export function FlowersLayerView({ layer, lang, canvasShortPx }: Props) {
   const ref = useLayerCanvas(
-    async (ctx, w, h, scale) => {
-      await ensureFlowersFonts(layer.defaults);
-      ctx.clearRect(0, 0, w, h);
+    (ctx, w, h, scale) => {
       // Utan framsidans storlek (t.ex. en miniatyr) räknas allt mot lagrets egen kortsida.
       const shortPx = canvasShortPx > 0 ? canvasShortPx * scale : Math.min(w, h);
       drawFlowersLayer(ctx, { x: 0, y: 0, w, h }, layer.defaults, { lang, shortPx });
     },
     [layer, lang, canvasShortPx],
+    () => ensureFlowersFonts(layer.defaults),
   );
   return <canvas ref={ref} className="w-full h-full block" aria-hidden="true" />;
 }

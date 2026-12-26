@@ -30,9 +30,7 @@ function AnimalThumb({ animal, palette }: { animal: KidsAnimal; palette: KidsPal
 
 function PatternThumb({ pattern, palette, letter }: { pattern: KidsPattern; palette: KidsPaletteId; letter: string }) {
   const ref = useLayerCanvas(
-    async (ctx, w, h) => {
-      await ensureKidsFonts();
-      ctx.clearRect(0, 0, w, h);
+    (ctx, w, h) => {
       drawLetter(ctx, letter, { x: w * 0.1, y: h * 0.08, w: w * 0.8, h: h * 0.84 }, {
         fill: pattern,
         palette: KIDS_PALETTES[palette],
@@ -41,6 +39,7 @@ function PatternThumb({ pattern, palette, letter }: { pattern: KidsPattern; pale
       });
     },
     [pattern, palette, letter],
+    () => ensureKidsFonts(),
   );
   return <canvas ref={ref} className="w-full h-full block" aria-hidden="true" />;
 }
@@ -48,9 +47,7 @@ function PatternThumb({ pattern, palette, letter }: { pattern: KidsPattern; pale
 /** "Blandat": fyra små bokstäver med var sitt mönster. */
 function MixedThumb({ palette, letter }: { palette: KidsPaletteId; letter: string }) {
   const ref = useLayerCanvas(
-    async (ctx, w, h) => {
-      await ensureKidsFonts();
-      ctx.clearRect(0, 0, w, h);
+    (ctx, w, h) => {
       const p = KIDS_PALETTES[palette];
       PATTERNS.slice(0, 4).forEach((fill, i) => {
         const x = w * (i % 2 ? 0.52 : 0.08);
@@ -64,6 +61,7 @@ function MixedThumb({ palette, letter }: { palette: KidsPaletteId; letter: strin
       });
     },
     [palette, letter],
+    () => ensureKidsFonts(),
   );
   return <canvas ref={ref} className="w-full h-full block" aria-hidden="true" />;
 }

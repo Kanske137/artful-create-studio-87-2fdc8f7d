@@ -16,9 +16,7 @@ type MoleculeLayer = Extract<TemplateLayer, { type: "molecule" }>;
 
 function MoleculeThumb({ id }: { id: string }) {
   const ref = useLayerCanvas(
-    async (ctx, w, h) => {
-      await ensureMoleculeFonts({ labelFont: "Montserrat", labelWeight: 500 } as MoleculeLayer["defaults"]);
-      ctx.clearRect(0, 0, w, h);
+    (ctx, w, h) => {
       drawMolecule(ctx, resolveMolecule(id), { x: w * 0.04, y: h * 0.04, w: w * 0.92, h: h * 0.92 }, {
         mode: "skeletal",
         line: "#2B2A28",
@@ -29,6 +27,7 @@ function MoleculeThumb({ id }: { id: string }) {
       });
     },
     [id],
+    () => ensureMoleculeFonts({ labelFont: "Montserrat", labelWeight: 500 } as MoleculeLayer["defaults"]),
   );
   return <canvas ref={ref} className="w-full h-full block" aria-hidden="true" />;
 }

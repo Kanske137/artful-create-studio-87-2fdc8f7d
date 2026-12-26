@@ -10,12 +10,11 @@ interface Props {
 
 export function MoleculeLayerView({ layer }: Props) {
   const ref = useLayerCanvas(
-    async (ctx, w, h) => {
-      await ensureMoleculeFonts(layer.defaults);
-      ctx.clearRect(0, 0, w, h);
+    (ctx, w, h) => {
       drawMoleculeLayer(ctx, { x: 0, y: 0, w, h }, layer.defaults);
     },
     [layer],
+    () => ensureMoleculeFonts(layer.defaults),
   );
   return <canvas ref={ref} className="w-full h-full block" aria-hidden="true" />;
 }

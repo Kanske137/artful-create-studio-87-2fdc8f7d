@@ -20,12 +20,11 @@ interface Props {
 
 export function KidsLayerView({ layer, name, list, lang, physShortMm, front }: Props) {
   const ref = useLayerCanvas(
-    async (ctx, w, h) => {
-      await ensureKidsFonts();
-      ctx.clearRect(0, 0, w, h);
+    (ctx, w, h) => {
       drawKids(ctx, frontRectOf(front, w, h), layer.defaults, { name, list, lang, physShortMm }, { x: 0, y: 0, w, h });
     },
     [layer, name, list, lang, physShortMm, front?.x, front?.y, front?.w, front?.h],
+    () => ensureKidsFonts(),
   );
   return <canvas ref={ref} className="w-full h-full block" aria-hidden="true" />;
 }
