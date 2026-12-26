@@ -12,6 +12,7 @@ import { KIDS_PALETTES, kidsInkColor } from "./colors";
 import { DESIGNS, DETAIL_FONT, NAME_FONT } from "./designs";
 import { kidsLangFor, type KidsLang } from "./alphabet";
 import { KIDS_LETTER_FONT } from "./letters";
+import { KIDS_MIXED } from "./ids";
 
 export type { KidsDefaults };
 export type KidsLayer = Extract<TemplateLayer, { type: "kids" }>;
@@ -63,16 +64,20 @@ export function applyKidsChoices<L extends TemplateLayer>(layers: L[], values?: 
   const v = values?.[kids.id];
   const choice = v && v.kind === "kids" && kids.defaults.customerChoices !== false ? v : null;
   if (!choice) return layers;
+  // "Blandat" är mallens utseende; ett eget mönster eller en egen färg gäller
+  // alla bokstäver i motiv med flera bokstäver.
+  const palette = choice.palette && choice.palette !== KIDS_MIXED ? choice.palette : null;
+  const pattern = choice.pattern && choice.pattern !== KIDS_MIXED ? choice.pattern : null;
   const d: KidsDefaults = {
     ...kids.defaults,
-    ...(choice.palette ? { palette: choice.palette } : {}),
-    ...(choice.pattern ? { pattern: choice.pattern } : {}),
+    ...(palette ? { palette, onePalette: true } : choice.palette ? { onePalette: false } : {}),
+    ...(pattern ? { pattern, onePattern: true } : choice.pattern ? { onePattern: false } : {}),
     ...(choice.animal ? { animal: choice.animal } : {}),
   };
   const pal = KIDS_PALETTES[d.palette];
   return layers.map((l) => {
     if (l.id === kids.id) return { ...l, defaults: d } as L;
-    if (choice.palette && l.type === "text" && l.defaults.kidsInk) {
+    if (palette && l.type === "text" && l.defaults.kidsInk) {
       return { ...l, defaults: { ...l.defaults, color: kidsInkColor(pal, l.defaults.kidsInk) } } as L;
     }
     return l;
@@ -121,6 +126,8 @@ export function drawKids(ctx: CanvasRenderingContext2D, rect: Rect, d: KidsDefau
     f,
     p: KIDS_PALETTES[d.palette],
     pattern: d.pattern,
+    onePattern: d.onePattern === true,
+    onePalette: d.onePalette === true,
     animal: d.animal,
     lang: input.lang,
     name: input.name,

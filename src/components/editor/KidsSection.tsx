@@ -5,11 +5,11 @@ import { cn } from "@/lib/utils";
 import { useEditorStore } from "@/stores/editorStore";
 import { useLayerCanvas } from "./layers/useLayerCanvas";
 import { applyKidsChoices, ensureKidsFonts } from "@/lib/kids/render-kids";
-import { DESIGN_CHOICES } from "@/lib/kids/designs";
+import { DESIGN_CHOICES, SIBLING_PALETTES } from "@/lib/kids/designs";
 import { drawAnimal } from "@/lib/kids/animals";
 import { drawLetter } from "@/lib/kids/letters";
 import { KIDS_PALETTES } from "@/lib/kids/colors";
-import { KIDS_PALETTE_IDS, type KidsAnimal, type KidsPaletteId, type KidsPattern } from "@/lib/kids/ids";
+import { KIDS_MIXED, KIDS_PALETTE_IDS, type KidsAnimal, type KidsPaletteChoice, type KidsPaletteId, type KidsPattern, type KidsPatternChoice } from "@/lib/kids/ids";
 import type { TemplateLayer } from "@/lib/template-schema";
 
 type KidsLayer = Extract<TemplateLayer, { type: "kids" }>;
@@ -41,6 +41,29 @@ function PatternThumb({ pattern, palette, letter }: { pattern: KidsPattern; pale
       });
     },
     [pattern, palette, letter],
+  );
+  return <canvas ref={ref} className="w-full h-full block" aria-hidden="true" />;
+}
+
+/** "Blandat": fyra små bokstäver med var sitt mönster. */
+function MixedThumb({ palette, letter }: { palette: KidsPaletteId; letter: string }) {
+  const ref = useLayerCanvas(
+    async (ctx, w, h) => {
+      await ensureKidsFonts();
+      ctx.clearRect(0, 0, w, h);
+      const p = KIDS_PALETTES[palette];
+      PATTERNS.slice(0, 4).forEach((fill, i) => {
+        const x = w * (i % 2 ? 0.52 : 0.08);
+        const y = h * (i < 2 ? 0.07 : 0.53);
+        drawLetter(ctx, letter, { x, y, w: w * 0.4, h: h * 0.4 }, {
+          fill,
+          palette: i % 2 ? { ...p, main: p.accent } : p,
+          seed: 3 + i,
+          pxPerMm: 2,
+        });
+      });
+    },
+    [palette, letter],
   );
   return <canvas ref={ref} className="w-full h-full block" aria-hidden="true" />;
 }
@@ -81,6 +104,12 @@ export function KidsSection() {
   const nameValue = nameLayerId ? layerValues[nameLayerId] : undefined;
   const nameText = nameValue && nameValue.kind === "text" ? nameValue.text : "";
   const letter = (nameText.trim().match(/\p{L}/u)?.[0] ?? "A").toLocaleUpperCase();
+  // Motiv med flera bokstäver: "Blandat" (mallens utseende) eller ett mönster
+  // som alla bokstäver får. Samma sak med syskonens färger.
+  const patterns: KidsPatternChoice[] = choices.mixedPattern ? [KIDS_MIXED, ...PATTERNS] : PATTERNS;
+  const activePattern: KidsPatternChoice = d.onePattern ? d.pattern : choices.mixedPattern ? KIDS_MIXED : choices.defaultPattern ?? d.pattern;
+  const palettes: KidsPaletteChoice[] = choices.mixedPalette ? [KIDS_MIXED, ...KIDS_PALETTE_IDS] : [...KIDS_PALETTE_IDS];
+  const activePalette: KidsPaletteChoice = choices.mixedPalette && !d.onePalette ? KIDS_MIXED : d.palette;
 
   return (
     <div className="space-y-5">
@@ -99,10 +128,10 @@ export function KidsSection() {
       {choices.pattern && (
         <div className="space-y-2">
           <h3 className="text-sm font-medium">{t("kids.pattern")}</h3>
-          <div className="grid grid-cols-5 gap-2">
-            {PATTERNS.map((pt) => (
-              <Choice key={pt} active={d.pattern === pt} label={t(`kids.patterns.${pt}`)} onClick={() => setKidsChoice(base.id, { pattern: pt })}>
-                <PatternThumb pattern={pt} palette={d.palette} letter={letter} />
+          <div className={cn("grid gap-2", patterns.length > 5 ? "grid-cols-3" : "grid-cols-5")}>
+            {patterns.map((pt) => (
+              <Choice key={pt} active={activePattern === pt} label={t(`kids.patterns.${pt}`)} onClick={() => setKidsChoice(base.id, { pattern: pt })}>
+                {pt === KIDS_MIXED ? <MixedThumb palette={d.palette} letter={letter} /> : <PatternThumb pattern={pt} palette={d.palette} letter={letter} />}
               </Choice>
             ))}
           </div>
@@ -110,10 +139,14 @@ export function KidsSection() {
       )}
       <div className="space-y-2">
         <h3 className="text-sm font-medium">{t("kids.color")}</h3>
-        <div className="grid grid-cols-6 gap-2">
-          {KIDS_PALETTE_IDS.map((id) => {
-            const p = KIDS_PALETTES[id];
-            const active = d.palette === id;
+        <div className={cn("grid gap-2", palettes.length > 6 ? "grid-cols-4" : "grid-cols-6")}>
+          {palettes.map((id) => {
+            const active = activePalette === id;
+            const swatch =
+              id === KIDS_MIXED
+                ? `conic-gradient(${SIBLING_PALETTES.map((k, i) => `${k.main} ${i * 25}% ${(i + 1) * 25}%`).join(", ")})`
+                : `conic-gradient(${KIDS_PALETTES[id].main} 0 50%, ${KIDS_PALETTES[id].accent} 50% 75%, ${KIDS_PALETTES[id].second} 75% 100%)`;
+            const ring = KIDS_PALETTES[id === KIDS_MIXED ? d.palette : id].bg;
             return (
               <button
                 key={id}
@@ -129,7 +162,7 @@ export function KidsSection() {
               >
                 <span
                   className="block w-9 h-9 rounded-full border border-black/10"
-                  style={{ background: `conic-gradient(${p.main} 0 50%, ${p.accent} 50% 75%, ${p.second} 75% 100%)`, boxShadow: `0 0 0 3px ${p.bg} inset` }}
+                  style={{ background: swatch, boxShadow: `0 0 0 3px ${ring} inset` }}
                 />
                 <span className="text-[10px] leading-tight text-center">{t(`kids.palettes.${id}`)}</span>
               </button>

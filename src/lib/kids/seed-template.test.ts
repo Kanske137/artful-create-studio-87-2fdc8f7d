@@ -5,6 +5,7 @@ import { collectTranslatableStrings, localizeTemplate } from "@/lib/template-i18
 import { applyAbcSeed, applyLetterPosterSeed, applyNameBoardSeed, KIDS_LAYER_IDS } from "./seed-template";
 import { applyKidsChoices, kidsSourceTexts } from "./render-kids";
 import { KIDS_PALETTES } from "./colors";
+import { DESIGN_CHOICES, letterPatterns, ringSpots } from "./designs";
 
 const base = (): Template => ({
   version: 1,
@@ -110,5 +111,53 @@ describe("kundens val", () => {
     expect(kidsSourceTexts(kids, layers).name).toBe("Elsa");
     const v = { [KIDS_LAYER_IDS.name]: { kind: "text" as const, text: "Åke", overrideText: "Åke", font: "Fredoka", fontSizePt: null, visible: true } };
     expect(kidsSourceTexts(kids, layers, v).name).toBe("Åke");
+  });
+
+  it("låter ett valt mönster gälla alla bokstäver, och blandat vara mallens utseende", () => {
+    const abc = templateSchema.parse(applyAbcSeed(base())).defaultLayout.landscape.layers;
+    const pick = (v: Record<string, unknown>) =>
+      applyKidsChoices(abc, { [KIDS_LAYER_IDS.scene]: { kind: "kids", ...v } }).find((l): l is KidsLayer => l.type === "kids")!.defaults;
+    for (const pattern of ["solid", "stripes", "dots", "flowers", "watercolor"] as const) {
+      const d = pick({ pattern });
+      expect(d.onePattern).toBe(true);
+      expect(letterPatterns(d)).toEqual([pattern]);
+    }
+    const mixed = pick({ pattern: "mixed" });
+    expect(mixed.pattern).toBe("dots");
+    expect(letterPatterns(mixed)).toEqual(["dots", "watercolor", "flowers", "stripes"]);
+    expect(letterPatterns({ pattern: "dots" })).toEqual(letterPatterns(mixed));
+    // Bara mönstret är valt: bokstävernas färger är kvar som i mallen.
+    expect(pick({ pattern: "dots" }).palette).toBe("rosa");
+  });
+
+  it("låter en vald färg gälla alla syskon, och blandade färger vara mallens", () => {
+    const sib = templateSchema.parse(applyNameBoardSeed(base())).extraLayouts.find((l) => l.name === "Syskon")!.defaultLayout.portrait.layers;
+    const pick = (v: Record<string, unknown>) =>
+      applyKidsChoices(sib, { [KIDS_LAYER_IDS.scene]: { kind: "kids", ...v } }).find((l): l is KidsLayer => l.type === "kids")!.defaults;
+    expect(pick({ palette: "dimbla" })).toMatchObject({ palette: "dimbla", onePalette: true });
+    expect(pick({ palette: "mixed" })).toMatchObject({ palette: "sand", onePalette: false });
+  });
+
+  it("har mönsterval i alla ABC- och namnmotiv", () => {
+    for (const d of ["abcFriends", "abcSea", "nameAnimals", "siblings"] as const) expect(DESIGN_CHOICES[d].pattern, d).toBe(true);
+  });
+});
+
+describe("alfabetet runt havet", () => {
+  it("ger bokstäverna jämn luft även när breda och stora bokstäver står intill varandra", () => {
+    // L och M är namnets bokstäver (1,3 gånger större), W är bred.
+    const sizes = Array.from({ length: 29 }, (_, i) => (i === 11 || i === 12 ? { w: 1.5, h: 1.3 } : i === 22 ? { w: 1.4, h: 1 } : { w: 0.9, h: 1 }));
+    const R = 400;
+    const spots = ringSpots(sizes, R, 92);
+    for (let i = 0; i < sizes.length; i++) {
+      const j = (i + 1) % sizes.length;
+      const [a, b] = [spots[i]!, spots[j]!];
+      const dx = Math.abs(Math.cos(a.a) - Math.cos(b.a)) * R;
+      const dy = Math.abs(Math.sin(a.a) - Math.sin(b.a)) * R;
+      const clearX = dx - ((sizes[i]!.w + sizes[j]!.w) / 2) * a.k;
+      const clearY = dy - ((sizes[i]!.h + sizes[j]!.h) / 2) * a.k;
+      // Rutorna går fria i minst en riktning.
+      expect(Math.max(clearX, clearY), `${i}`).toBeGreaterThan(-0.12 * a.k);
+    }
   });
 });

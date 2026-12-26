@@ -724,6 +724,12 @@ export const kidsDefaultsSchema = z.object({
   placeholder: z.string().optional(),
   palette: z.enum(KIDS_PALETTE_IDS).default("salvia"),
   pattern: z.enum(KIDS_PATTERN_IDS).default("flowers"),
+  /** Motiv med flera bokstäver: alla bokstäver får mönstret (kundens val).
+   *  Utelämnat ⇒ mönstren växlar mellan bokstäverna, med pattern först. */
+  onePattern: z.boolean().optional(),
+  /** Syskonmotivet: alla barns bokstäver får palettens färger (kundens val).
+   *  Utelämnat ⇒ varje barn har sin egen färg. */
+  onePalette: z.boolean().optional(),
   animal: z.enum(KIDS_ANIMAL_IDS).default("nalle"),
   /** Alfabetet (ABC-motiven). "auto" ⇒ butikens språk. */
   alphabetLang: z.enum(["auto", "sv", "da", "fi", "en", "de", "fr"]).default("auto"),

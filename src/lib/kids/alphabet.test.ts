@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALPHABETS, alphabetHits, firstLetter, kidsLangFor, nameLetters, parseSiblings, parseTraits, toAlphabet } from "./alphabet";
+import { ALPHABETS, alphabetHits, firstLetter, kidsLangFor, nameLetters, parseSiblings, parseTraits, splitAt, toAlphabet } from "./alphabet";
 import { suggestTrait, traitsFor } from "./traits";
 
 describe("alfabet", () => {
@@ -32,6 +32,13 @@ describe("alfabet", () => {
     expect(firstLetter("", "sv", "E")).toBe("E");
     expect(firstLetter("3 maj", "sv", "E")).toBe("M");
     expect([...alphabetHits("Zoë", "sv")]).toEqual(["Z", "O", "E"]);
+  });
+
+  it("delar långa namn vid bindestrecket, annars på mitten", () => {
+    expect(splitAt("Åsa-Lisa", "sv", 7)).toBe(3);
+    expect(splitAt("Anna-Karin Lind", "sv", 9)).toBe(4);
+    expect(splitAt("Alexander", "sv", 9)).toBe(5);
+    expect(splitAt("Jean-Baptistebertrand", "fr", 12)).toBe(4);
   });
 
   it("läser syskonrader", () => {

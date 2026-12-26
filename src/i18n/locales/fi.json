@@ -754,6 +754,7 @@
       "dinosaurie": "Dinosaurus"
     },
     "patterns": {
+      "mixed": "Sekoitus",
       "solid": "Yksivärinen",
       "stripes": "Raidallinen",
       "dots": "Pilkullinen",
@@ -762,6 +763,7 @@
       "balloon": "Ilmapallo"
     },
     "palettes": {
+      "mixed": "Eri värejä",
       "salvia": "Salvia",
       "sand": "Hiekka",
       "dimbla": "Utusininen",

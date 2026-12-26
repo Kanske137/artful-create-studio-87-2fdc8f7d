@@ -754,6 +754,7 @@
       "dinosaurie": "Dinosaure"
     },
     "patterns": {
+      "mixed": "Mélange",
       "solid": "Uni",
       "stripes": "Rayé",
       "dots": "À pois",
@@ -762,6 +763,7 @@
       "balloon": "Ballon"
     },
     "palettes": {
+      "mixed": "Couleurs variées",
       "salvia": "Sauge",
       "sand": "Sable",
       "dimbla": "Bleu brume",

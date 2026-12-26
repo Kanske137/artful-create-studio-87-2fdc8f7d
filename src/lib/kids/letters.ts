@@ -19,6 +19,8 @@ interface Glyph {
   /** Versalhöjdens överkant i masken: det som sticker upp över den är
    *  prickar, ringar eller accenter (Å, Ä, Ö, É). */
   capY: number;
+  /** Baslinjen i masken. */
+  baseY: number;
 }
 
 const fontCss = (font: string, weight: number, px: number) => `${weight} ${px}px "${font}"`;
@@ -52,7 +54,7 @@ export function glyph(ch: string, font: string, weight: number, px: number): Gly
   g.textAlign = "left";
   g.fillText(ch, pad + left, pad + asc);
   const cap = measure("H", font, weight, px).asc;
-  return { canvas: c, w, h, pad, inkW, inkH, capY: pad + Math.max(0, asc - cap) };
+  return { canvas: c, w, h, pad, inkW, inkH, capY: pad + Math.max(0, asc - cap), baseY: pad + asc };
 }
 
 /** Teckenstorleken (px) som gör bokstaven så stor som möjligt i w × h. */
@@ -61,6 +63,27 @@ export function fitPx(ch: string, font: string, weight: number, w: number, h: nu
   const inkW = Math.max(1, m.left + m.right);
   const inkH = Math.max(1, m.asc + m.desc);
   return Math.max(2, Math.min(w / inkW, h / inkH) * 1000);
+}
+
+const REF = 1000;
+
+/** Versalhöjden vid storleken 1 px. */
+export function capHeight(font = KIDS_LETTER_FONT, weight = 600): number {
+  return Math.max(0.01, measure("H", font, weight, REF).asc / REF);
+}
+
+/** Bokstavens synliga bredd vid storleken 1 px. */
+export function inkWidth(ch: string, font = KIDS_LETTER_FONT, weight = 600): number {
+  const m = measure(ch, font, weight, REF);
+  return Math.max(0.01, (m.left + m.right) / REF);
+}
+
+/** Gemensam teckenstorlek (px): alla bokstäver blir lika höga. Versalhöjden
+ *  ryms i h och den bredaste bokstaven i w (annars blir W, M och Å mindre än
+ *  bokstäverna bredvid). */
+export function commonPx(chars: string[], w: number, h: number, font = KIDS_LETTER_FONT, weight = 600): number {
+  const widest = Math.max(...chars.map((c) => inkWidth(c, font, weight)));
+  return Math.max(2, Math.min(h / capHeight(font, weight), w / widest));
 }
 
 export function fitGlyph(ch: string, font: string, weight: number, w: number, h: number): Glyph {
@@ -245,6 +268,9 @@ export interface LetterOpts {
   seed?: number;
   shadow?: boolean;
   edge?: boolean;
+  /** Fast teckenstorlek: bokstaven centreras i sidled i rutan och ställs med
+   *  baslinjen på rutans nederkant. Utelämnad ⇒ så stor som ryms i rutan. */
+  px?: number;
   pxPerMm: number;
 }
 
@@ -269,9 +295,9 @@ export function drawLetter(ctx: Ctx, ch: string, box: LetterBox, o: LetterOpts):
   const fill = o.fill ?? "solid";
   const p = o.palette;
   const seed = o.seed ?? 3;
-  const gl = fitGlyph(ch, font, weight, box.w, box.h);
+  const gl = o.px ? glyph(ch, font, weight, o.px) : fitGlyph(ch, font, weight, box.w, box.h);
   const x = box.x + (box.w - gl.w) / 2;
-  const y = box.y + (box.h - gl.h) / 2;
+  const y = o.px ? box.y + box.h - gl.baseY : box.y + (box.h - gl.h) / 2;
   const src = gl.canvas as unknown as CanvasImageSource;
 
   const c = makeCanvas(gl.w, gl.h);

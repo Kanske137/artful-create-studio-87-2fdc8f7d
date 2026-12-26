@@ -1,4 +1,4 @@
-import type { KidsAnimal, KidsPaletteId, KidsPattern } from "@/lib/kids/ids";
+import type { KidsAnimal, KidsPaletteChoice, KidsPatternChoice } from "@/lib/kids/ids";
 import { create } from "zustand";
 import type { Orientation, ProductConfig } from "@/lib/product-config";
 import { getEffectiveSizes } from "@/lib/product-config";
@@ -164,11 +164,12 @@ export interface StarmapLayerValue {
 }
 
 /** Barntavlor: kundens val av djur, mönster och färg på barnlagret.
- *  Utelämnat fält ⇒ mallens val. */
+ *  Utelämnat fält ⇒ mallens val. "mixed" ⇒ bokstäverna växlar mönster
+ *  respektive färg, som i mallen. */
 export interface KidsLayerValue {
   kind: "kids";
-  palette?: KidsPaletteId;
-  pattern?: KidsPattern;
+  palette?: KidsPaletteChoice;
+  pattern?: KidsPatternChoice;
   animal?: KidsAnimal;
 }
 

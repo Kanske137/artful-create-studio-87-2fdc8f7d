@@ -754,6 +754,7 @@
       "dinosaurie": "Dinosaurie"
     },
     "patterns": {
+      "mixed": "Blandat",
       "solid": "Enfärgad",
       "stripes": "Randig",
       "dots": "Prickig",
@@ -762,6 +763,7 @@
       "balloon": "Ballong"
     },
     "palettes": {
+      "mixed": "Blandade färger",
       "salvia": "Salvia",
       "sand": "Sand",
       "dimbla": "Dimblå",

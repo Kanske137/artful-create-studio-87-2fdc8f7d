@@ -4,7 +4,22 @@
 // mönster och färg. Namn och datum ligger i vanliga textlager ovanpå.
 import { paper, roundRect, grainOver, circle, fillEllipse, type Ctx, type Frame } from "./canvas";
 import { KIDS_PALETTES, SCENE, mix, rgba, shade, tint, type KidsPalette } from "./colors";
-import { bodyTopAt, bottomAttach, drawLetter, hasMarks, inkSpan, peakNear, probeLetter, topAt, type DrawnLetter, type KidsPattern } from "./letters";
+import {
+  bodyTopAt,
+  bottomAttach,
+  capHeight,
+  commonPx,
+  drawLetter,
+  fitPx,
+  hasMarks,
+  inkSpan,
+  inkWidth,
+  peakNear,
+  probeLetter,
+  topAt,
+  type DrawnLetter,
+  type KidsPattern,
+} from "./letters";
 import { PEEK_ANIMALS, SITTING_ANIMALS, drawAnimal, drawPaws, furOf, handPoint, peekChin, type KidsAnimal } from "./animals";
 import {
   balloon,
@@ -35,7 +50,7 @@ import {
   waves,
 } from "./scene";
 import { arcText, drawText } from "./text";
-import { ALPHABETS, alphabetHits, firstLetter, nameLetters, parseSiblings, parseTraits, type KidsLang } from "./alphabet";
+import { ALPHABETS, alphabetHits, firstLetter, nameLetters, parseSiblings, parseTraits, splitAt, type KidsLang } from "./alphabet";
 import { traitsFor } from "./traits";
 import { KIDS_DESIGN_IDS, type KidsDesign } from "./ids";
 export { KIDS_DESIGN_IDS, type KidsDesign };
@@ -48,6 +63,10 @@ export interface KidsScene {
   f: Frame;
   p: KidsPalette;
   pattern: KidsPattern;
+  /** Alla bokstäver får mönstret (annars växlar de mönster). */
+  onePattern?: boolean;
+  /** Alla barns bokstäver får palettens färger (annars har varje barn sin färg). */
+  onePalette?: boolean;
   animal: KidsAnimal;
   lang: KidsLang;
   /** Namnfältets text (bokstäverna hämtas härifrån). */
@@ -56,18 +75,30 @@ export interface KidsScene {
   list: string;
 }
 
+interface DesignChoices {
+  animals: KidsAnimal[];
+  pattern: boolean;
+  /** Bokstäverna växlar mönster om kunden inte väljer ett eget ("Blandat"). */
+  mixedPattern?: boolean;
+  /** Bokstäverna har olika färger om kunden inte väljer en egen ("Blandade"). */
+  mixedPalette?: boolean;
+  /** Mönstret som visas som valt när kunden inte har valt (motiv där mallens
+   *  mönster inte används som det är). */
+  defaultPattern?: KidsPattern;
+}
+
 /** Vilka val kunden har i varje motiv. */
-export const DESIGN_CHOICES: Record<KidsDesign, { animals: KidsAnimal[]; pattern: boolean }> = {
+export const DESIGN_CHOICES: Record<KidsDesign, DesignChoices> = {
   meadow: { animals: SITTING_ANIMALS, pattern: true },
   sunrise: { animals: SITTING_ANIMALS, pattern: true },
   rainbow: { animals: PEEK_ANIMALS, pattern: true },
-  siblings: { animals: SITTING_ANIMALS, pattern: true },
+  siblings: { animals: SITTING_ANIMALS, pattern: true, mixedPattern: true, mixedPalette: true },
   balloons: { animals: SITTING_ANIMALS, pattern: true },
-  nameAnimals: { animals: SITTING_ANIMALS, pattern: true },
+  nameAnimals: { animals: SITTING_ANIMALS, pattern: true, mixedPattern: true },
   traits: { animals: SITTING_ANIMALS, pattern: false },
   dino: { animals: [], pattern: true },
-  abcSea: { animals: [], pattern: false },
-  abcFriends: { animals: [], pattern: true },
+  abcSea: { animals: [], pattern: true, defaultPattern: "flowers" },
+  abcFriends: { animals: [], pattern: true, mixedPattern: true },
 };
 
 const GREEN = SCENE.green;
@@ -87,6 +118,16 @@ function others(chosen: KidsAnimal, pool: KidsAnimal[]): KidsAnimal[] {
 }
 
 const lo = (s: KidsScene) => ({ pxPerMm: s.f.pxPerMm });
+
+/** Storleken som gör att bokstaven (med prickar och ringar) ryms i w × h. */
+const letterPx = (ch: string, w: number, h: number) => fitPx(ch, NAME_FONT, 600, w, h);
+
+/** Färgerna för en bokstav som ska synas mot de andra: på blommiga bokstäver
+ *  är botten färgad och blommorna ljusa, så att bokstaven syns lika tydligt
+ *  som med de andra mönstren. */
+function boldLetter(p: KidsPalette, color: string): KidsPalette {
+  return { ...p, main: color, second: tint(color, 0.5), soft: tint(color, 0.12), accent: tint(color, 0.62) };
+}
 
 // ------------------------------------------------------------ 1. Ängen
 
@@ -231,25 +272,45 @@ function rainbowDesign(ctx: Ctx, s: KidsScene): void {
 
 // ------------------------------------------------------------ 4. Syskon
 
-const KID_PALETTES: KidsPalette[] = [KIDS_PALETTES.rosa, KIDS_PALETTES.dimbla, KIDS_PALETTES.salvia, KIDS_PALETTES.ockra];
+/** Barnens färger när kunden inte har valt en egen ("Blandade färger"). */
+export const SIBLING_PALETTES: KidsPalette[] = [KIDS_PALETTES.rosa, KIDS_PALETTES.dimbla, KIDS_PALETTES.salvia, KIDS_PALETTES.ockra];
 const PATTERN_CYCLE: KidsPattern[] = ["flowers", "stripes", "dots", "watercolor"];
 
-function patternCycle(start: KidsPattern): KidsPattern[] {
-  const base = start === "solid" || start === "balloon" ? "flowers" : start;
+/** Mönstren som bokstäverna får i tur och ordning: kundens eget mönster på
+ *  alla, annars en blandning som börjar med mallens. */
+export function letterPatterns(s: Pick<KidsScene, "pattern" | "onePattern">): KidsPattern[] {
+  if (s.onePattern) return [s.pattern];
+  const base = s.pattern === "solid" || s.pattern === "balloon" ? "flowers" : s.pattern;
   const i = PATTERN_CYCLE.indexOf(base);
   return [...PATTERN_CYCLE.slice(i), ...PATTERN_CYCLE.slice(0, i)];
+}
+
+/** Fyra toner ur samma palett, för motiv med flera bokstäver. */
+function toneRow(p: KidsPalette): KidsPalette[] {
+  return [
+    p,
+    { ...p, main: p.accent, second: tint(p.accent, 0.5) },
+    { ...p, main: mix(p.second, p.main, 0.25) },
+    { ...p, main: mix(p.main, p.ink, 0.1) },
+  ];
 }
 
 function siblingsDesign(ctx: Ctx, s: KidsScene): void {
   const { f, p } = s;
   const { W, H } = f;
   paper(ctx, f, p.bg);
-  bunting(ctx, f.ox - W * 0.02, H * 0.03, f.ox + f.OW + W * 0.02, H * 0.03, H * 0.06, 9, [
-    KIDS_PALETTES.rosa.main,
-    KIDS_PALETTES.dimbla.main,
-    KIDS_PALETTES.salvia.main,
-    SCENE.yellow,
-  ]);
+  // Ett barn per färg, eller kundens färg på alla.
+  const kidPals = s.onePalette ? toneRow(p) : SIBLING_PALETTES.map((k) => ({ ...k, bg: p.bg }));
+  bunting(
+    ctx,
+    f.ox - W * 0.02,
+    H * 0.03,
+    f.ox + f.OW + W * 0.02,
+    H * 0.03,
+    H * 0.06,
+    9,
+    s.onePalette ? kidPals.map((k) => k.main) : [KIDS_PALETTES.rosa.main, KIDS_PALETTES.dimbla.main, KIDS_PALETTES.salvia.main, SCENE.yellow],
+  );
   const back = hills(ctx, f, [{ y: 0.6, amp: 0.018, freq: 1.2, phase: 0.8, color: "#D3DBC4" }], 2)[0]!;
   let kids = parseSiblings(s.list, s.lang, 4);
   if (!kids.length) kids = [{ name: s.name.trim() || "Alva", detail: "", letter: firstLetter(s.name, s.lang, "A") }];
@@ -258,24 +319,29 @@ function siblingsDesign(ctx: Ctx, s: KidsScene): void {
   const cw = Math.min(n === 1 ? W * 0.42 : W * 0.3, (W * 0.9 - (n - 1) * gap) / n);
   const lh = n >= 4 ? H * 0.24 : H * 0.3;
   const x0 = (W - n * cw - (n - 1) * gap) / 2;
-  const fills = patternCycle(s.pattern);
+  const fills = letterPatterns(s);
   const pool = [s.animal, ...others(s.animal, ["kanin", "nalle", "uggla", "rav", "igelkott", "lejon"])].filter((a) =>
     DESIGN_CHOICES.siblings.animals.includes(a),
   );
   const Ls = kids.map((k, i) => {
-    const pal = { ...KID_PALETTES[i % KID_PALETTES.length]!, bg: p.bg };
     const bx = x0 + i * (cw + gap);
     const bottom = back(bx + cw / 2) + H * 0.01;
-    return drawLetter(ctx, k.letter, { x: bx, y: bottom - lh, w: cw, h: lh }, { fill: fills[i % fills.length], palette: pal, seed: i + 3, ...lo(s) });
+    // Bokstaven står på kullen även när bredden bestämmer storleken (M, W).
+    return drawLetter(ctx, k.letter, { x: bx, y: bottom - lh, w: cw, h: lh }, {
+      fill: fills[i % fills.length],
+      palette: kidPals[i % kidPals.length]!,
+      seed: i + 3,
+      px: letterPx(k.letter, cw, lh),
+      ...lo(s),
+    });
   });
   const front = hills(ctx, f, [{ y: 0.7, amp: 0.025, freq: 0.9, phase: 2.4, color: "#E4E9D9" }], 5)[0]!;
   const nameSize = n >= 4 ? H * 0.04 : H * 0.05;
   kids.forEach((k, i) => {
     const L = Ls[i]!;
-    const pal = { ...KID_PALETTES[i % KID_PALETTES.length]!, bg: p.bg };
     const ink = inkSpan(L);
     const ax = ink.left + (ink.right - ink.left) * 0.82;
-    drawAnimal(ctx, pool[i % pool.length]!, ax, back(ax) + H * 0.035, n >= 4 ? H * 0.11 : H * 0.13, pal, { ...lo(s), seed: i + 2 });
+    drawAnimal(ctx, pool[i % pool.length]!, ax, back(ax) + H * 0.035, n >= 4 ? H * 0.11 : H * 0.13, kidPals[i % kidPals.length]!, { ...lo(s), seed: i + 2 });
     const cx = x0 + i * (cw + gap) + cw / 2;
     drawText(ctx, k.name, cx, H * 0.79, { font: NAME_FONT, weight: 600, size: nameSize, color: p.ink, maxW: cw * 0.98 });
     if (k.detail) {
@@ -289,9 +355,9 @@ function siblingsDesign(ctx: Ctx, s: KidsScene): void {
       });
     }
   });
-  meadow(ctx, f, front, [W * 0.04, W * 0.96], { seed: 8, colors: [KIDS_PALETTES.rosa.main, SCENE.yellow] });
-  heart(ctx, W * 0.5, H * 0.3, W * 0.03, KIDS_PALETTES.rosa.accent);
-  butterfly(ctx, W * 0.9, H * 0.28, W * 0.045, KIDS_PALETTES.dimbla.main, 0.25);
+  meadow(ctx, f, front, [W * 0.04, W * 0.96], { seed: 8, colors: [kidPals[0]!.main, SCENE.yellow] });
+  heart(ctx, W * 0.5, H * 0.3, W * 0.03, kidPals[0]!.accent);
+  butterfly(ctx, W * 0.9, H * 0.28, W * 0.045, kidPals[1]!.main, 0.25);
   butterfly(ctx, W * 0.1, H * 0.3, W * 0.038, SCENE.yellow, -0.3);
 }
 
@@ -363,30 +429,37 @@ function nameAnimalsDesign(ctx: Ctx, s: KidsScene): void {
   if (!letters.length) letters = ["E", "L", "S", "A"];
   const n = letters.length;
   // Upp till sex bokstäver på en rad, annars två rader (den nedre på kullen).
-  const rows = n <= 6 ? [letters] : [letters.slice(0, Math.ceil(n / 2)), letters.slice(Math.ceil(n / 2))];
-  const rowLen = rows[0]!.length;
-  const cw = Math.min(rows.length > 1 ? W * 0.15 : W * 0.17, ((rows.length > 1 ? 0.62 : 0.7) * W) / rowLen);
-  const lh = rows.length > 1 ? Math.min(H * 0.165, cw * 1.5) : Math.min(H * 0.25, cw * 1.6);
-  const fills = patternCycle(s.pattern);
-  const pals: KidsPalette[] = [
-    p,
-    { ...p, main: p.accent, second: tint(p.accent, 0.5) },
-    { ...p, main: mix(p.second, p.main, 0.25) },
-    { ...p, main: mix(p.main, p.ink, 0.1) },
-  ];
+  // Alla är lika höga och står på kullen, med samma luft mellan bokstäverna.
+  const split = splitAt(s.name, s.lang, n);
+  const rows = n <= 6 ? [letters] : [letters.slice(0, split), letters.slice(split)];
+  const cap = capHeight();
+  const air = cap * 0.12;
+  const rowEm = rows.map((row) => row.reduce((a, ch) => a + inkWidth(ch), 0) + air * (row.length - 1));
+  const px = Math.min((H * (rows.length > 1 ? 0.135 : 0.2)) / cap, (W * (rows.length > 1 ? 0.6 : 0.68)) / Math.max(...rowEm));
+  const capPx = cap * px;
+  const fills = letterPatterns(s);
+  const pals = toneRow(p);
   const Ls: DrawnLetter[] = [];
   let k = 0;
   rows.forEach((row, r) => {
-    const x0 = (W - row.length * cw) / 2;
-    row.forEach((ch, i) => {
-      const bx = x0 + i * cw;
-      const ground = back(bx + cw / 2) + H * 0.008;
-      const bottom = ground - (rows.length - 1 - r) * (lh * 0.98);
+    let bx = (W - rowEm[r]! * px) / 2;
+    // Raden under får plats med prickar och ringar (Å, Ä, Ö).
+    const lift = r < rows.length - 1 ? capPx * (rows[r + 1]!.some((ch) => /[^A-Z]/.test(ch)) ? 1.42 : 1.16) : 0;
+    for (const ch of row) {
+      const bw = inkWidth(ch) * px;
+      const bottom = back(bx + bw / 2) + H * 0.006 - lift;
       Ls.push(
-        drawLetter(ctx, ch, { x: bx, y: bottom - lh, w: cw * 0.97, h: lh }, { fill: fills[k % fills.length], palette: pals[k % pals.length]!, seed: k + 7, ...lo(s) }),
+        drawLetter(ctx, ch, { x: bx, y: bottom - capPx, w: bw, h: capPx }, {
+          fill: fills[k % fills.length],
+          palette: pals[k % pals.length]!,
+          seed: k + 7,
+          px,
+          ...lo(s),
+        }),
       );
+      bx += bw + air * px;
       k++;
-    });
+    }
   });
   const lastRow = rows[rows.length - 1]!;
   const lastStart = n - lastRow.length;
@@ -397,13 +470,17 @@ function nameAnimalsDesign(ctx: Ctx, s: KidsScene): void {
   const leftAnimal = pool[1]!;
   const mid = Ls[Math.floor((rows[0]!.length - 1) / 2)]!;
   const perch = peakNear(mid, 0.5, 0.3, true);
-  drawAnimal(ctx, topAnimal, perch.x, perch.y + H * 0.012, Math.min(H * 0.1, cw * 0.75), p, lo(s));
+  drawAnimal(ctx, topAnimal, perch.x, perch.y + H * 0.012, Math.min(H * 0.095, capPx * 0.62), p, lo(s));
   const firstInk = inkSpan(Ls[lastStart]!);
   const lastInk = inkSpan(Ls[n - 1]!);
-  const lx = Math.max(W * 0.08, firstInk.left - W * 0.075);
-  const rx = Math.min(W * 0.9, lastInk.right + W * 0.075);
-  drawAnimal(ctx, leftAnimal, lx, back(lx) + H * 0.02, H * 0.13, p, { flip: true, ...lo(s) });
-  drawAnimal(ctx, animal, rx, back(rx) + H * 0.02, H * 0.14, p, lo(s));
+  // Vännerna står bredvid namnet; vid långa namn blir de lite mindre så att de
+  // inte skymmer den första eller sista bokstaven.
+  const lx = Math.max(W * 0.085, firstInk.left - W * 0.075);
+  const rx = Math.min(W * 0.915, lastInk.right + W * 0.075);
+  const room = Math.min(firstInk.left - W * 0.02, W * 0.98 - lastInk.right);
+  const friend = Math.min(H * 0.14, room * 1.45);
+  drawAnimal(ctx, leftAnimal, lx, back(lx) + H * 0.02, friend * 0.93, p, { flip: true, ...lo(s) });
+  drawAnimal(ctx, animal, rx, back(rx) + H * 0.02, friend, p, lo(s));
   const front = hills(ctx, f, [{ y: 0.74, amp: 0.03, freq: 0.8, phase: 2.2, color: grass(p, 0.62) }], 5)[0]!;
   meadow(ctx, f, front, [W * 0.05, W * 0.17, W * 0.83, W * 0.95], { seed: 9 });
   butterfly(ctx, W * 0.2, H * 0.3, W * 0.03, p.accent, -0.3);
@@ -527,6 +604,30 @@ function dinoDesign(ctx: Ctx, s: KidsScene): void {
 
 // ------------------------------------------------------------ 9. Alfabetet runt havet
 
+/** Placerar bokstäver runt en cirkel med radien R så att de får lika mycket
+ *  luft, även breda (W) och stora (namnets). sizes: bredd och höjd i
+ *  versalhöjder. Ger vinkeln för varje bokstav och versalhöjden k (px), högst
+ *  maxK. Den första bokstaven står överst. */
+export function ringSpots(sizes: Array<{ w: number; h: number }>, R: number, maxK: number): Array<{ a: number; k: number }> {
+  const n = sizes.length;
+  let angles = sizes.map((_, i) => -Math.PI / 2 + (i * Math.PI * 2) / n);
+  let k = maxK;
+  const AIR = 0.3;
+  for (let round = 0; round < 6; round++) {
+    // Platsen längs cirkeln: bredden överst och nederst, höjden på sidorna.
+    const need = sizes.map((z, i) => Math.abs(Math.sin(angles[i]!)) * z.w + Math.abs(Math.cos(angles[i]!)) * z.h + AIR);
+    const total = need.reduce((a, b) => a + b, 0);
+    k = Math.min(maxK, (2 * Math.PI * R) / total);
+    const unit = (Math.PI * 2) / total;
+    let at = -Math.PI / 2;
+    angles = need.map((w, i) => {
+      if (i) at += ((need[i - 1]! + w) / 2) * unit;
+      return at;
+    });
+  }
+  return angles.map((a) => ({ a, k }));
+}
+
 function abcSeaDesign(ctx: Ctx, s: KidsScene): void {
   const { f, p } = s;
   const { W, H } = f;
@@ -536,7 +637,7 @@ function abcSeaDesign(ctx: Ctx, s: KidsScene): void {
   const cy = landscape ? H * 0.45 : H * 0.43;
   const R = landscape ? H * 0.34 : Math.min(W * 0.37, H * 0.3);
   const abc = ALPHABETS[s.lang];
-  const size = Math.min((2 * Math.PI * R) / abc.length * 0.82, R * 0.26);
+  const hits = alphabetHits(s.name, s.lang);
   const water = R * 0.78;
   ctx.save();
   ctx.beginPath();
@@ -560,20 +661,26 @@ function abcSeaDesign(ctx: Ctx, s: KidsScene): void {
   seaweed(ctx, cx + water * 0.62, cy + water * 0.95, water * 0.38, "#93AA90");
   star(ctx, cx + water * 0.4, cy + water * 0.78, water * 0.09, SCENE.coral, 5, 0.2);
   ctx.restore();
-  const hits = alphabetHits(s.name, s.lang);
-  const tones = [p.main, p.accent, mix(p.second, p.main, 0.35), mix(p.main, p.ink, 0.2)];
+  // Namnets bokstäver är större och har starkare färg; resten av alfabetet är
+  // ljusare. Väljer kunden ett eget mönster får alla bokstäver det.
+  const tones = [p.main, p.accent, mix(p.second, p.main, 0.35), mix(p.main, p.ink, 0.2)].map((c) => tint(c, 0.28));
+  const strong = boldLetter(p, mix(p.accent, p.ink, 0.12));
+  const BIG = 1.3;
+  const spots = ringSpots(abc.map((ch) => ({ w: (inkWidth(ch) / capHeight()) * (hits.has(ch) ? BIG : 1), h: hits.has(ch) ? BIG : 1 })), R, R * 0.23);
   abc.forEach((ch, i) => {
-    const a = -Math.PI / 2 + (i * Math.PI * 2) / abc.length;
+    const { a, k } = spots[i]!;
     const x = cx + Math.cos(a) * R;
     const y = cy + Math.sin(a) * R;
     const hit = hits.has(ch);
-    const sz = hit ? size * 1.3 : size;
-    drawLetter(ctx, ch, { x: x - sz / 2, y: y - sz / 2, w: sz, h: sz }, {
-      fill: hit ? "flowers" : "solid",
-      palette: hit ? { ...p, soft: tint(p.accent, 0.55) } : { ...p, main: tones[i % 4]! },
+    const h = hit ? k * BIG : k;
+    const tone = tones[i % 4]!;
+    drawLetter(ctx, ch, { x: x - h, y: y - h / 2, w: h * 2, h }, {
+      fill: s.onePattern ? s.pattern : hit ? "flowers" : "solid",
+      palette: hit ? strong : { ...p, main: tone, second: tint(tone, 0.32), soft: tint(tone, 0.3), accent: tint(tone, 0.6) },
       seed: i,
       shadow: hit,
       edge: hit,
+      px: h / capHeight(),
       ...lo(s),
     });
   });
@@ -621,46 +728,57 @@ function abcFriendsDesign(ctx: Ctx, s: KidsScene): void {
   paper(ctx, f, p.bg);
   bunting(ctx, f.ox - W * 0.02, H * 0.015, f.ox + f.OW + W * 0.02, H * 0.015, H * 0.045, landscape ? 13 : 9, [
     p.main,
-    "#BFCBB0",
-    "#EBC3A1",
+    mix("#BFCBB0", p.second, 0.35),
+    mix("#EBC3A1", p.second, 0.35),
     tint(p.accent, 0.2),
   ], { flagH: landscape ? 0.075 : 0.1 });
   const abc = ALPHABETS[s.lang];
   const hits = alphabetHits(s.name, s.lang);
   const cols = landscape ? Math.ceil(abc.length / 3) : 6;
   const rows = Math.ceil(abc.length / cols);
-  const cell = landscape ? Math.min((W * 0.8) / cols, (H * 0.42) / rows) : Math.min((W * 0.84) / cols, (H * 0.5) / rows);
+  const cell = landscape ? Math.min((W * 0.8) / cols, (H * 0.42) / rows) : Math.min((W * 0.82) / cols, (H * 0.5) / rows);
+  // Raderna får plats med ringen och prickarna på Å, Ä och Ö.
+  const pitch = cell * (landscape ? 1.15 : 1.07);
   const x0 = (W - cols * cell) / 2;
-  const y0 = landscape ? H * 0.16 : H * 0.12;
-  const fills = patternCycle(s.pattern === "solid" ? "dots" : s.pattern).slice(0, 3);
+  const y0 = landscape ? H * 0.145 : H * 0.112;
+  const fills = letterPatterns(s).slice(0, 3);
+  // Alla bokstäver är lika höga (W, M och Å med samma storlek som de andra).
+  const px = commonPx(abc, cell * 0.98, cell * 0.76);
+  const cap = capHeight() * px;
+  const strong = [boldLetter(p, shade(p.main, 0.12)), boldLetter(p, p.accent)];
+  const quiet: KidsPalette = {
+    ...p,
+    main: mix(p.second, p.bg, 0.2),
+    second: mix(p.second, p.bg, 0.55),
+    soft: mix(p.second, p.bg, 0.5),
+    accent: mix(p.main, p.bg, 0.45),
+  };
   let k = 0;
   abc.forEach((ch, i) => {
     const row = Math.floor(i / cols);
     const inRow = Math.min(cols, abc.length - row * cols);
     const rowX0 = x0 + ((cols - inRow) * cell) / 2;
     const x = rowX0 + (i % cols) * cell;
-    const y = y0 + row * cell;
+    const y = y0 + row * pitch;
     const hit = hits.has(ch);
-    const pal = hit
-      ? k % 2
-        ? { ...p, main: p.accent, second: tint(p.accent, 0.45) }
-        : { ...p, main: shade(p.main, 0.12), second: tint(p.main, 0.35) }
-      : { ...p, main: mix(p.second, p.bg, 0.2) };
-    drawLetter(ctx, ch, { x: x + cell * 0.1, y: y + cell * 0.1, w: cell * 0.8, h: cell * 0.8 }, {
-      fill: hit ? fills[k % fills.length] : "solid",
-      palette: pal,
+    // Namnets bokstäver i starka färger, resten av alfabetet i en ljus ton.
+    // Väljer kunden ett eget mönster får alla bokstäver det.
+    drawLetter(ctx, ch, { x, y: y + cell * 0.9 - cap, w: cell, h: cap }, {
+      fill: hit ? fills[k % fills.length] : s.onePattern ? s.pattern : "solid",
+      palette: hit ? strong[k % 2]! : quiet,
       seed: i,
       shadow: hit,
       edge: hit,
+      px,
       ...lo(s),
     });
     if (hit) {
-      circle(ctx, x + cell / 2, y + cell * 0.99, cell * 0.035, p.accent);
+      circle(ctx, x + cell / 2, y + cell * 1.0, cell * 0.035, p.accent);
       k++;
     }
   });
-  const hillY = landscape ? 0.7 : 0.72;
-  const back = hills(ctx, f, [{ y: hillY, amp: landscape ? 0.05 : 0.03, freq: landscape ? 1.4 : 1.1, phase: 0.2, color: "#DCE4D2" }], 2)[0]!;
+  const hillY = landscape ? 0.7 : 0.735;
+  const back = hills(ctx, f, [{ y: hillY, amp: landscape ? 0.05 : 0.03, freq: landscape ? 1.4 : 1.1, phase: 0.2, color: grass(p, 0.6) }], 2)[0]!;
   const a = landscape ? H * 0.2 : W * 0.15;
   const spots: Array<[KidsAnimal, number, number]> = landscape
     ? [
@@ -681,8 +799,8 @@ function abcFriendsDesign(ctx: Ctx, s: KidsScene): void {
     colors: [p.main, SCENE.yellow],
     s: Math.min(W, H) * 0.018,
   });
-  butterfly(ctx, W * 0.32, H * (landscape ? 0.58 : 0.64), Math.min(W, H) * 0.034, p.accent, -0.3);
-  butterfly(ctx, W * 0.68, H * (landscape ? 0.6 : 0.66), Math.min(W, H) * 0.03, SCENE.sky, 0.3);
+  butterfly(ctx, W * (landscape ? 0.32 : 0.44), H * (landscape ? 0.6 : 0.68), Math.min(W, H) * 0.034, p.accent, -0.3);
+  butterfly(ctx, W * (landscape ? 0.68 : 0.57), H * (landscape ? 0.61 : 0.69), Math.min(W, H) * 0.03, mix(SCENE.sky, p.main, 0.4), 0.3);
 }
 
 export const DESIGNS: Record<KidsDesign, (ctx: Ctx, s: KidsScene) => void> = {

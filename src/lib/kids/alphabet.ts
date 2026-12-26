@@ -63,6 +63,17 @@ export function nameLetters(text: string, lang: KidsLang, max = 12): string[] {
     .slice(0, max);
 }
 
+/** Där ett långt namn (n bokstäver) delas på två rader: vid bindestrecket
+ *  (Åsa-Lisa ⇒ ÅSA och LISA), annars på mitten. */
+export function splitAt(text: string, lang: KidsLang, n: number): number {
+  const half = Math.ceil(n / 2);
+  const word = firstWord(text);
+  const i = word.indexOf("-");
+  if (i < 0) return half;
+  const first = nameLetters(word.slice(0, i), lang).length;
+  return first > 0 && first < n && Math.max(first, n - first) <= 8 ? first : half;
+}
+
 /** Första bokstaven i namnet, i versal. Tomt namn ⇒ fallback. */
 export function firstLetter(text: string, lang: KidsLang, fallback = "A"): string {
   return nameLetters(text, lang, 1)[0] ?? fallback;
