@@ -10,6 +10,7 @@ import { LANDSKAP_FLOWER_SIZE, V, drawFlower, greenery, ink, makeStyle, petal, w
 import { BOUQUET_SIZE, birthFlower } from "./birth-flowers";
 import { landskapById } from "./landskap";
 import { LOCALES, capitalize, monthName } from "./format";
+import { drawWithin } from "./reach";
 import type { SpeciesLang } from "./species";
 
 type Ctx = CanvasRenderingContext2D;
@@ -311,6 +312,14 @@ function drawVase(ctx: Ctx, cx: number, knotY: number, height: number, d: Flower
 
 // ------------------------------------------------------------ rad med namn
 
+/** Blommans plats i en rad: den egna kolumnen och lite av grannarnas (bladen får
+ *  gå in i varandra), men aldrig utanför lagret. */
+function column(r: Rect, pitch: number, i: number, top: number, bottom: number): Rect {
+  const x0 = Math.max(r.x, r.x + pitch * (i - 0.14));
+  const x1 = Math.min(r.x + r.w, r.x + pitch * (i + 1.14));
+  return { x: x0, y: top, w: x1 - x0, h: bottom - top };
+}
+
 function drawRow(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts): void {
   const st = styleFor(d, o);
   const people = shownPeople(d);
@@ -328,7 +337,9 @@ function drawRow(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts): v
     const x = r.x + pitch * (i + 0.5);
     const h = 460 * sizeOf(id).h * u;
     const dx = (i % 2 ? 6 : -6) * u;
-    drawFlower(ctx, id, { base: V(x, baseY), head: V(x + dx, baseY - h * 1.08), size: ((62 * sizeOf(id).r) / 0.85) * u, bend: i % 2 ? 0.08 : -0.08, seed: 40 + i * 11, flip: i % 2 === 0, leafScale: 0.85 }, st);
+    drawWithin(ctx, column(r, pitch, i, r.y, baseY + 4 * u), (c) =>
+      drawFlower(c, id, { base: V(x, baseY), head: V(x + dx, baseY - h * 1.08), size: ((62 * sizeOf(id).r) / 0.85) * u, bend: i % 2 ? 0.08 : -0.08, seed: 40 + i * 11, flip: i % 2 === 0, leafScale: 0.85 }, st),
+    );
   });
   // Linjen som blommorna står på.
   ctx.fillStyle = d.ink;
@@ -384,10 +395,12 @@ function drawSingle(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts)
   // Designens ruta: x 228–628, y 80–840 (900 × 1200-tavlan), centrerad i lagret.
   const u = Math.min(r.w / 420, r.h / 770);
   const T = (x: number, y: number) => V(r.x + r.w / 2 + (x - 428) * u, r.y + r.h / 2 + (y - 460) * u);
-  greenery(ctx, "blad", { base: T(400, 820), head: T(300, 420), size: 70 * u, bend: 0.2, seed: 501 }, st);
-  greenery(ctx, "blad", { base: T(400, 820), head: T(560, 470), size: 62 * u, bend: -0.2, seed: 502 }, st);
   const sz = sizeOf(id);
-  drawFlower(ctx, id, { base: T(380, 830), head: T(395, 830 - 625 * Math.min(1, sz.h / 0.85)), size: 112 * u * (sz.r / 0.9), seed: 77, leafScale: 0.7 }, st);
+  drawWithin(ctx, r, (c) => {
+    greenery(c, "blad", { base: T(400, 820), head: T(300, 420), size: 70 * u, bend: 0.2, seed: 501 }, st);
+    greenery(c, "blad", { base: T(400, 820), head: T(560, 470), size: 62 * u, bend: -0.2, seed: 502 }, st);
+    drawFlower(c, id, { base: T(380, 830), head: T(395, 830 - 625 * Math.min(1, sz.h / 0.85)), size: 112 * u * (sz.r / 0.9), seed: 77, leafScale: 0.7 }, st);
+  });
 }
 
 // ------------------------------------------------------------ herbarium
@@ -421,7 +434,9 @@ function drawHerbarium(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOp
     const cx = r.x + r.w / 2 + (col - (inRow - 1) / 2) * cw;
     const top = top0 + row * cellH;
     const sz = sizeOf(f.id);
-    drawFlower(ctx, f.id, { base: V(cx, top + 270 * u), head: V(cx, top + (40 + (1 - Math.min(1, sz.h)) * 60) * u), size: ((42 * sz.r) / 0.85) * u, bend: 0.06, seed: 120 + i * 9, flip: col === cols - 1 && cols > 1 }, st);
+    drawWithin(ctx, { x: cx - cw / 2, y: Math.max(r.y, top), w: cw, h: top + 274 * u - Math.max(r.y, top) }, (c) =>
+      drawFlower(c, f.id, { base: V(cx, top + 270 * u), head: V(cx, top + (40 + (1 - Math.min(1, sz.h)) * 60) * u), size: ((42 * sz.r) / 0.85) * u, bend: 0.06, seed: 120 + i * 9, flip: col === cols - 1 && cols > 1 }, st),
+    );
     if (!d.labels) return;
     const y1 = top + 270 * u + nm.px * 1.45;
     drawLine(ctx, `${i + 1}. ${f.name}`, cx, y1, nm, cw * 0.92, o.lang);
@@ -452,22 +467,24 @@ function drawPressed(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts
     const cx = r.x + pitch * (i + 0.5);
     const base = V(cx + Math.sin(tilt) * 420 * u, y0 + 830 * u);
     const head = V(cx - Math.sin(tilt) * 20 * u, y0 + 350 * u);
-    drawFlower(ctx, f.id, { base, head, size: ((62 * sizeOf(f.id).r) / 0.85) * u, bend: tilt, seed: 200 + i * 17, leafScale: 0.85 }, st);
-    // Tejpbit över stjälken
+    // Blomman och tejpbiten över stjälken hör ihop och flyttas tillsammans.
     const tp = V(base.x - (base.x - head.x) * 0.18, base.y - (base.y - head.y) * 0.18);
-    ctx.save();
-    ctx.translate(tp.x, tp.y);
-    ctx.rotate(-0.5 + tilt);
-    ctx.globalAlpha = 0.72;
-    ctx.fillStyle = TAPES[i % TAPES.length];
-    ctx.beginPath();
-    const tw = 80 * u, th = 24 * u;
-    ctx.moveTo(-tw / 2, -th / 2);
-    for (let k = 0; k <= 6; k++) ctx.lineTo(-tw / 2 + (k % 2 ? 3 * u : 0), -th / 2 + (k * th) / 6);
-    for (let k = 0; k <= 6; k++) ctx.lineTo(tw / 2 - (k % 2 ? 3 * u : 0), th / 2 - (k * th) / 6);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+    drawWithin(ctx, column(r, pitch, i, r.y, base.y + 4 * u), (c) => {
+      drawFlower(c, f.id, { base, head, size: ((62 * sizeOf(f.id).r) / 0.85) * u, bend: tilt, seed: 200 + i * 17, leafScale: 0.85 }, st);
+      c.save();
+      c.translate(tp.x, tp.y);
+      c.rotate(-0.5 + tilt);
+      c.globalAlpha = 0.72;
+      c.fillStyle = TAPES[i % TAPES.length];
+      c.beginPath();
+      const tw = 80 * u, th = 24 * u;
+      c.moveTo(-tw / 2, -th / 2);
+      for (let k = 0; k <= 6; k++) c.lineTo(-tw / 2 + (k % 2 ? 3 * u : 0), -th / 2 + (k * th) / 6);
+      for (let k = 0; k <= 6; k++) c.lineTo(tw / 2 - (k % 2 ? 3 * u : 0), th / 2 - (k * th) / 6);
+      c.closePath();
+      c.fill();
+      c.restore();
+    });
     if (!d.labels) return;
     // Etikett: papperslapp med namn och månad.
     const ly = y0 + 905 * u;
@@ -505,13 +522,15 @@ function drawPair(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts): 
   // Designens ruta: x 225–695, y 250–860 (900 × 1200-tavlan), centrerad i lagret.
   const u = Math.min(r.w / 470, r.h / 610);
   const T = (x: number, y: number) => V(r.x + r.w / 2 + (x - 460) * u, r.y + r.h / 2 + (y - 555) * u);
-  greenery(ctx, "blad", { base: T(450, 830), head: T(300, 380), size: 56 * u, bend: 0.2, seed: 31 }, st);
-  greenery(ctx, "blad", { base: T(450, 830), head: T(615, 400), size: 56 * u, bend: -0.2, seed: 32 }, st);
   const [a, b] = people.map((p) => flowerFor(p, d.source, o.lang).id);
   const ha = Math.min(1, sizeOf(a).h / 0.85);
   const hb = Math.min(1, sizeOf(b).h / 0.85);
-  drawFlower(ctx, a, { base: T(475, 845), head: T(480 - 160 * ha, 845 - 545 * ha), size: 86 * u * (sizeOf(a).r / 0.85), bend: -0.12, seed: 21, leafScale: 0.75 }, st);
-  drawFlower(ctx, b, { base: T(440, 845), head: T(435 + 160 * hb, 845 - 525 * hb), size: 86 * u * (sizeOf(b).r / 0.85), bend: 0.12, seed: 22, flip: true, leafScale: 0.75 }, st);
+  drawWithin(ctx, r, (c) => {
+    greenery(c, "blad", { base: T(450, 830), head: T(300, 380), size: 56 * u, bend: 0.2, seed: 31 }, st);
+    greenery(c, "blad", { base: T(450, 830), head: T(615, 400), size: 56 * u, bend: -0.2, seed: 32 }, st);
+    drawFlower(c, a, { base: T(475, 845), head: T(480 - 160 * ha, 845 - 545 * ha), size: 86 * u * (sizeOf(a).r / 0.85), bend: -0.12, seed: 21, leafScale: 0.75 }, st);
+    drawFlower(c, b, { base: T(440, 845), head: T(435 + 160 * hb, 845 - 525 * hb), size: 86 * u * (sizeOf(b).r / 0.85), bend: 0.12, seed: 22, flip: true, leafScale: 0.75 }, st);
+  });
 }
 
 export function drawFlowersLayer(ctx: Ctx, r: Rect, d: FlowersDefaults, o: FlowersRenderOpts): void {

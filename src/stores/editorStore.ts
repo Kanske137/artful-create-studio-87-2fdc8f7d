@@ -2032,7 +2032,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setFlowersPeople: (ids, people) => {
     const state = get();
     const next = { ...state.layerValues };
-    for (const id of ids) next[id] = { kind: "flowers", people: people.map((p) => ({ name: p.name, month: p.month })) };
+    for (const id of ids) next[id] = { kind: "flowers", people: people.map((p) => ({ ...p })) };
     set({ layerValues: next });
   },
 

@@ -113,7 +113,7 @@ export const LANDSKAP: Landskap[] = [
   L("uppland", "Uppland", "kungsangslilja", "Fritillaria meleagris",
     N("Kungsängslilja", "Snake's head fritillary", "Vibeæg", "Kirjopikarililja", "Schachbrettblume", "Fritillaire pintade"),
     HAVSORN, HAVSORN),
-  L("varmland", "Värmland", "skogsstjarna", "Trientalis europaea",
+  L("varmland", "Värmland", "skogsstjarna", "Lysimachia europaea",
     N("Skogsstjärna", "Chickweed wintergreen", "Skovstjerne", "Metsätähti", "Siebenstern", "Trientale d'Europe"),
     N("Varg", "Wolf", "Ulv", "Susi", "Wolf", "Loup gris"),
     N("Smålom", "Red-throated diver", "Rødstrubet lom", "Kaakkuri", "Sterntaucher", "Plongeon catmarin")),
