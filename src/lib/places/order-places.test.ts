@@ -9,7 +9,7 @@ import type { Template } from "@/lib/template-schema";
 import { useEditorStore } from "@/stores/editorStore";
 import { PLACE_LAYER_IDS as ids, PLACE_SEEDS } from "./seed-places";
 
-vi.mock("@/lib/analytics", () => ({ track: vi.fn(), ensureSession: vi.fn() }));
+vi.mock("@/lib/analytics", () => ({ track: vi.fn(), trackIfInteracted: vi.fn(), ensureSession: vi.fn() }));
 
 const base: Template = {
   version: 1,

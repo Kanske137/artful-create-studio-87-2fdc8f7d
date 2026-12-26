@@ -26,7 +26,7 @@ import { canConfirmOrderBlock } from "./order-block";
 import { getActiveLayoutBlock } from "./template-schema";
 import { resolveTemplate } from "./template-migrate";
 
-vi.mock("@/lib/analytics", () => ({ track: vi.fn(), ensureSession: vi.fn() }));
+vi.mock("@/lib/analytics", () => ({ track: vi.fn(), trackIfInteracted: vi.fn(), ensureSession: vi.fn() }));
 
 const base: Template = {
   version: 1,
