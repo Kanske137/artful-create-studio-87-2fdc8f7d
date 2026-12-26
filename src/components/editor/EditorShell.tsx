@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
@@ -9,7 +9,9 @@ import { cn } from "@/lib/utils";
 import { postEditorResize } from "@/lib/iframe-resize";
 import { AiBusyOverlay } from "./AiBusyOverlay";
 import { OrderBlockNotice } from "./OrderBlockNotice";
-import { useIsAnyAiBusy } from "@/stores/aiBusyStore";
+import { useAiBusyStore, useIsAnyAiBusy } from "@/stores/aiBusyStore";
+import { useEditorStore } from "@/stores/editorStore";
+import { trackOnce, watchLeaving } from "@/lib/analytics";
 import { useResultActionsStore } from "@/stores/resultActionsStore";
 import { useDesktopLayout } from "@/hooks/useDesktopLayout";
 import { useParentViewport } from "@/hooks/useParentViewport";
@@ -78,11 +80,29 @@ export function EditorShell({ configs, activeHandle, activeProductType, onProduc
     if (mobileOpen) setSnap("content");
   }, [mobileOpen, activeId]);
 
+  // Analys: vilka flikar kunderna hittar till (en gång per flik och besök).
+  const onSelectDesktop = (id: SectionId) => {
+    setActiveId(id);
+    trackOnce("section_opened", id, { section: id, handle: activeHandle });
+  };
+
   const onSelectMobile = (id: SectionId) => {
     if (isAiBusy) return;
     setActiveId(id);
     setMobileOpen(true);
+    trackOnce("section_opened", id, { section: id, handle: activeHandle });
   };
+
+  // Analys: vad som saknades när kunden lämnade sidan (se watchLeaving).
+  const leavingRef = useRef<{ section: SectionId | null; handle: string }>({ section: null, handle: activeHandle });
+  leavingRef.current = { section: activeId, handle: activeHandle };
+  useEffect(() => {
+    watchLeaving(() => ({
+      ...leavingRef.current,
+      block: useEditorStore.getState().orderBlockDetails()?.reason ?? null,
+      busy: Object.keys(useAiBusyStore.getState().jobs).length > 0,
+    }));
+  }, []);
 
 
   const activeMeta = sections.find((s) => s.id === activeId);
@@ -115,7 +135,7 @@ export function EditorShell({ configs, activeHandle, activeProductType, onProduc
         <NavRail
           sections={sections}
           activeId={(activeId ?? sections[0]?.id) as SectionId}
-          onSelect={(id) => setActiveId(id)}
+          onSelect={onSelectDesktop}
           orientation="vertical"
           className="shrink-0"
         />

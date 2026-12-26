@@ -12,7 +12,7 @@ import { toast } from "sonner";
 
 import i18n from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
-import { getSessionKey } from "@/lib/analytics";
+import { getSessionKey, track } from "@/lib/analytics";
 
 const EMAIL_KEY = "arthena-subscriber-email";
 const GEN_COUNT_KEY = "arthena-gen-count";
@@ -70,10 +70,12 @@ let pending: Promise<boolean> | null = null;
 /** Öppna e-postdialogen. true = kunden registrerade sig, false = stängde. */
 export function requestSubscriberGate(): Promise<boolean> {
   if (pending) return pending;
+  track("email_gate_shown");
   pending = new Promise<boolean>((outer) => {
     useSubscriberGateStore.setState({
       open: true,
       resolve: (registered: boolean) => {
+        track(registered ? "email_gate_registered" : "email_gate_closed");
         pending = null;
         useSubscriberGateStore.setState({ open: false, resolve: null });
         outer(registered);

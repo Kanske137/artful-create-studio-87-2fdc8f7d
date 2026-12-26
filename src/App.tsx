@@ -10,6 +10,7 @@ import AdminConfigs from "./pages/AdminConfigs.tsx";
 import DesignerPage from "./pages/admin/DesignerPage.tsx";
 import AnalyticsPage from "./pages/admin/AnalyticsPage.tsx";
 import ChatPage from "./pages/admin/ChatPage.tsx";
+import DropoffPage from "./pages/admin/DropoffPage.tsx";
 import PortraitTestPage from "./pages/admin/PortraitTestPage.tsx";
 import VehicleTestPage from "./pages/admin/VehicleTestPage.tsx";
 import { RequireAdmin } from "./components/admin/RequireAdmin.tsx";
@@ -33,6 +34,7 @@ const AppRoutes = () => {
       <Route path="/admin/designer/:handle" element={<RequireAdmin><DesignerPage /></RequireAdmin>} />
       <Route path="/admin/analytics" element={<RequireAdmin><AnalyticsPage /></RequireAdmin>} />
       <Route path="/admin/kundchatt" element={<RequireAdmin><ChatPage /></RequireAdmin>} />
+      <Route path="/admin/avhopp" element={<RequireAdmin><DropoffPage /></RequireAdmin>} />
       <Route path="/admin/portratt-test" element={<RequireAdmin><PortraitTestPage /></RequireAdmin>} />
       <Route path="/admin/fordonstest" element={<RequireAdmin><VehicleTestPage /></RequireAdmin>} />
       <Route path="*" element={<NotFound />} />

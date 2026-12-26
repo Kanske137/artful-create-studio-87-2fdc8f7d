@@ -655,6 +655,9 @@ export default function AnalyticsPage() {
               <Link to="/">Mallar</Link>
             </Button>
             <Button variant="outline" asChild>
+              <Link to="/admin/avhopp">Avhopp</Link>
+            </Button>
+            <Button variant="outline" asChild>
               <Link to="/admin/kundchatt">
                 <Bot className="h-4 w-4 mr-2" />
                 Kundchatt

@@ -183,3 +183,45 @@ export function watchFirstInteraction(handle?: string): void {
   window.addEventListener("pointerdown", onFirst, true);
   window.addEventListener("keydown", onFirst, true);
 }
+
+const trackedOnce = new Set<string>();
+/** Loggar en händelse högst en gång per sidladdning och nyckel. */
+export function trackOnce(type: string, key: string, payload: Record<string, unknown> = {}): void {
+  const k = `${type}:${key}`;
+  if (trackedOnce.has(k)) return;
+  trackedOnce.add(k);
+  track(type, payload);
+}
+
+const LEFT_MAX = 5;
+let leavingWatched = false;
+let leftCount = 0;
+
+/** Loggar "editor_left" när kunden lämnar eller byter bort fliken efter att ha
+ *  gjort något: hur länge hon hållit på, vilken flik som var öppen och vad som
+ *  fortfarande saknades för att beställa. Visar var editorn är svår att förstå. */
+export function watchLeaving(describe: () => Record<string, unknown>): void {
+  if (leavingWatched || typeof document === "undefined") return;
+  if (currentBot()) return;
+  leavingWatched = true;
+  const opened = Date.now();
+  let interacted = false;
+  const onFirst = () => {
+    interacted = true;
+    window.removeEventListener("pointerdown", onFirst, true);
+    window.removeEventListener("keydown", onFirst, true);
+  };
+  window.addEventListener("pointerdown", onFirst, true);
+  window.addEventListener("keydown", onFirst, true);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "hidden" || !interacted || leftCount >= LEFT_MAX) return;
+    leftCount++;
+    let info: Record<string, unknown> = {};
+    try {
+      info = describe();
+    } catch {
+      /* spårning får aldrig störa editorn */
+    }
+    track("editor_left", { sec: Math.round((Date.now() - opened) / 1000), ...info });
+  });
+}

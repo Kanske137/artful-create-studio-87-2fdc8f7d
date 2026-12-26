@@ -302,3 +302,50 @@ export function cartPreviewUrl(designId: string): string {
 export function shopifyOrderAdminUrl(shopifyOrderId: string): string {
   return `https://admin.shopify.com/store/wdxugd-yq/orders/${shopifyOrderId}`;
 }
+
+/** Databasen lämnar högst 1 000 rader per fråga, oavsett limit. Hämta därför
+ *  sida för sida tills allt är läst. */
+const PAGE = 1000;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function fetchAll<T>(build: () => any, max = 40000): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; from < max; from += PAGE) {
+    const { data, error } = await build().range(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    const rows = (data ?? []) as T[];
+    out.push(...rows);
+    if (rows.length < PAGE) break;
+  }
+  return out;
+}
+
+export interface DropoffData {
+  sessions: SessionRow[];
+  events: EventRow[];
+  generations: GenerationRow[];
+}
+
+/** Underlaget till avhoppsrapporten: allt besökarna gjort sedan ett datum. */
+export async function fetchDropoffData(sinceIso: string): Promise<DropoffData> {
+  const [events, generations] = await Promise.all([
+    fetchAll<EventRow>(() =>
+      anyFrom("editor_events")
+        .select("id,session_key,ts,type,handle,payload")
+        .not("type", "in", "(editor_opened,bot_visit)")
+        .gte("ts", sinceIso)
+        .order("id", { ascending: false }),
+    ),
+    fetchAll<GenerationRow>(() =>
+      anyFrom("generations")
+        .select("id,session_key,created_at,status,duration_ms,handle")
+        .or(NOT_PORTRAIT_TEST)
+        .gte("created_at", sinceIso)
+        .order("created_at", { ascending: false }),
+    ),
+  ]);
+  const keys = new Set<string>();
+  for (const e of events) keys.add(e.session_key);
+  for (const g of generations) if (g.session_key) keys.add(g.session_key);
+  const sessions = await fetchSessionsByKeys([...keys]);
+  return { sessions, events, generations };
+}
