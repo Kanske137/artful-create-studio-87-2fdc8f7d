@@ -37,6 +37,7 @@ describe("alfabet", () => {
   it("delar långa namn vid bindestrecket, annars på mitten", () => {
     expect(splitAt("Åsa-Lisa", "sv", 7)).toBe(3);
     expect(splitAt("Anna-Karin Lind", "sv", 9)).toBe(4);
+    expect(splitAt("Ann-Charlotte Lind", "sv", 12)).toBe(3);
     expect(splitAt("Alexander", "sv", 9)).toBe(5);
     expect(splitAt("Jean-Baptistebertrand", "fr", 12)).toBe(4);
   });
