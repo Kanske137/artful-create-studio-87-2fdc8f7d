@@ -10,6 +10,7 @@ import { A4_SHORT_PT } from "@/lib/text-typography";
 import { FIGURE_BOX, type Box } from "./bbox";
 import { drawBird } from "./draw/birds";
 import { V, ink, makeStyle, type P, type Style } from "./draw/flowers";
+import { ctx2d, makeCanvas, type AnyCanvas } from "@/lib/kids/canvas";
 import { LOCALES } from "./format";
 import { birdName, birdSeed, gardenBird } from "./garden-birds";
 import type { SpeciesLang } from "./species";
@@ -45,7 +46,7 @@ export function birdBox(id: string): Box {
 
 /** En vanlig fågel (talgoxen). Alla fåglar som ryms i den här ytan ritas lika
  *  stora; fåglar med lång stjärt eller tofs krymps bara så mycket de måste. */
-const STD: Box = [-0.6, -1.03, 0.9, 0.04];
+const STD: Box = [-0.62, -0.97, 0.86, 0.06];
 
 /** Kroppslängden (px) som gör att ytan ryms i w × h. */
 function fitSize(box: Box, w: number, h: number): number {
@@ -170,9 +171,48 @@ function drawTwig(ctx: Ctx, x0: number, y0: number, x1: number, y1: number, amp:
   }
 }
 
+// Fåglarna har många fjädrar. I förhandsvisningen sparas de som färdiga bilder,
+// så att en långsam telefon inte ritar om dem för varje bokstav kunden skriver.
+const READY_MAX_PX = 520;
+const READY_MAX = 24;
+const ready = new Map<string, AnyCanvas>();
+
 /** Ritar fågeln med fötterna i (x, y) och kroppslängden size. */
 function bird(ctx: Ctx, id: string, x: number, y: number, size: number, st: Style): void {
-  if (size > 0) drawBird(ctx, { id, x, y, size, st, seed: birdSeed(id) });
+  if (size <= 0) return;
+  const draw = (c: Ctx, bx: number, by: number) => drawBird(c, { id, x: bx, y: by, size, st, seed: birdSeed(id) });
+  // Tryckfilen (stora fåglar) ritas direkt, i full skärpa.
+  if (size > READY_MAX_PX) {
+    draw(ctx, x, y);
+    return;
+  }
+  const [x0, y0, x1, y1] = birdBox(id);
+  const pad = 3;
+  const left = Math.floor(x + x0 * size) - pad;
+  const top = Math.floor(y + y0 * size) - pad;
+  const key = [id, size.toFixed(2), st.mode, st.paper, st.lineColor ?? st.ink, st.scale.toFixed(3), (x - left).toFixed(2), (y - top).toFixed(2)].join("|");
+  let img = ready.get(key);
+  if (!img) {
+    let c: AnyCanvas | null = null;
+    let g: Ctx | null = null;
+    try {
+      c = makeCanvas((x1 - x0) * size + pad * 2 + 1, (y1 - y0) * size + pad * 2 + 1);
+      g = ctx2d(c);
+    } catch {
+      /* ingen duk utanför skärmen (testmiljön): rita direkt */
+    }
+    if (!c || !g) {
+      draw(ctx, x, y);
+      return;
+    }
+    draw(g, x - left, y - top);
+    img = c;
+    if (ready.size >= READY_MAX) ready.delete(ready.keys().next().value as string);
+  } else {
+    ready.delete(key);
+  }
+  ready.set(key, img);
+  ctx.drawImage(img as unknown as CanvasImageSource, left, top);
 }
 
 /** Fåglarnas mittpunkter i ett rutnät med cols kolumner; den sista raden

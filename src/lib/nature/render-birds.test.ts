@@ -9,10 +9,22 @@ import { applySpeciesChoices, birdsState } from "./apply";
 import { GARDEN_BIRDS, birdsTextFor, gardenBird } from "./garden-birds";
 import { drawBirdsLayer, shownBirds } from "./render-birds";
 import { FIGURE_BOX } from "./bbox";
-import { BIRDS, drawBird } from "./draw/birds";
-import { makeStyle } from "./draw/flowers";
+import { BIRDS } from "./draw/birds";
 import { SPECIES_LANGS } from "./species";
 import { recorder } from "./recorder.testutil";
+
+// Här provas layouten, så varje fågel ritas som sin uppmätta ruta. Att själva
+// teckningen håller sig inom rutan kontrolleras i draw/birds.test.ts.
+vi.mock("./draw/birds", async (original) => ({
+  ...(await original<typeof import("./draw/birds")>()),
+  drawBird: (ctx: CanvasRenderingContext2D, o: { id: string; x: number; y: number; size: number }) => {
+    const [x0, y0, x1, y1] = FIGURE_BOX[o.id]!.body;
+    ctx.beginPath();
+    ctx.moveTo(o.x + x0 * o.size, o.y + y0 * o.size);
+    ctx.lineTo(o.x + x1 * o.size, o.y + y1 * o.size);
+    ctx.stroke();
+  },
+}));
 
 const base = (): Template => ({
   version: 1,
@@ -126,15 +138,6 @@ describe("fåglarna", () => {
       for (const lang of SPECIES_LANGS) expect(b.names[lang], `${b.id} ${lang}`).toBeTruthy();
     }
     expect(gardenBird("okänd").id).toBe("talgoxe");
-  });
-
-  it("ritar varje fågel i färg, linjeteckning och vintage", () => {
-    for (const b of GARDEN_BIRDS) {
-      for (const mode of ["color", "line", "vintage"] as const) {
-        const { ctx } = recorder();
-        expect(() => drawBird(ctx, { id: b.id, x: 300, y: 400, size: 200, st: makeStyle(mode), seed: 11 })).not.toThrow();
-      }
-    }
   });
 });
 
