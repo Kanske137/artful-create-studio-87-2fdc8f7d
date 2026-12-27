@@ -34,7 +34,7 @@ const set = (s: string) => new Set(s.trim().split(/\s*\|\s*/));
 /** Exempelnamnen i mallarna (människor, djur, bilen, motorcykeln och varumärket). */
 const NAMES = set(`
   anna|erik|elsa|noah|alva|liam|saga|nils|otto|olle|nora|dante|maja|tyra|ella|kristina|sara|johan|lars|maria|emma|karin
-  |alexander|victoria|sofia|alice|lorenzo|greta|viktor|astrid|max|linnea|wilma|ebba|hugo|oskar|vera|ali|moa
+  |alexander|victoria|sofia|alice|lorenzo|andrea|greta|viktor|astrid|max|linnea|wilma|ebba|hugo|oskar|vera|ali|moa
   |buddy|luna|bella|milo|findus|rosie|stormen|icon
   |lind|lindgren|lindqvist|andersson|berg|holm|ek|lindgården`);
 

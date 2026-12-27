@@ -54,6 +54,8 @@ export const FONT_CATALOG: FontDef[] = [
   { family: "PT Serif", category: "serif", googleSpec: `PT+Serif:wght@400;700` },
   // Fraunces: födelsetavlans namn.
   { family: "Fraunces", category: "serif", googleSpec: `Fraunces:${W}` },
+  // Cinzel: kungliga porträtt, renässansporträtt och filmtitlar.
+  { family: "Cinzel", category: "serif", googleSpec: `Cinzel:${W}` },
 
   // Display
   { family: "Bebas Neue", category: "display", googleSpec: `Bebas+Neue` },
