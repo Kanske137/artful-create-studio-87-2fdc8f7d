@@ -5,7 +5,7 @@
 // kan skalas in i rutan utan att något hamnar utanför.
 import { drawBird } from "./draw/birds";
 import { drawHedgehog, drawPeacock } from "./draw/creatures";
-import { drawFox, drawHare, drawMoose, drawOwl, drawRoeDeer, drawSquirrel } from "./draw/animals";
+import { drawFox, drawHare, drawMoose, drawOwl, drawRoeDeer, drawSquirrel } from "./draw/mammals";
 import { drawBrimstone, drawBumblebee, drawLadybird } from "./draw/insects";
 import { drawFish } from "./draw/fish";
 import { V, drawFlower, ink, makeStyle, type Mode, type P, type Style } from "./draw/flowers";
@@ -158,11 +158,11 @@ export function drawUnitFigure(ctx: CanvasRenderingContext2D, s: Species, unit: 
 
 /** Skuggan under däggdjuren: mitt (x) och halva bredden, i enheter. */
 const SHADOW: Record<string, [number, number]> = {
-  ekorre: [0.05, 0.42],
-  rav: [-0.05, 0.42],
-  radjur: [-0.02, 0.36],
-  alg: [0, 0.4],
-  falthare: [0, 0.42],
+  ekorre: [0.04, 0.38],
+  rav: [0.09, 0.44],
+  radjur: [0.11, 0.38],
+  alg: [0.12, 0.4],
+  falthare: [0.08, 0.46],
 };
 
 /** Kvisten fågeln sitter på (som på förslaget Naturlig storlek). */
@@ -228,6 +228,13 @@ export function figureBox(s: Species, mode: FigureMode, variant: FigureVariant):
 /** Artens verkliga mått (figureCm) ligger längs höjden (växter, ugglan, ekorren) eller bredden (övriga djur). */
 export function realAxisIsHeight(s: Species): boolean {
   return s.group === "flower" || !!s.upright;
+}
+
+/** Kroppslängden mäts från nos till bak. Djur med svansen i profil har egna mått, i enheter. */
+const LENGTH_SPAN: Record<string, [number, number]> = { rav: [-0.537, 0.46], falthare: [-0.527, 0.474] };
+/** Var måttlinjen för längden börjar och slutar. */
+export function lengthSpan(s: Species, body: readonly [number, number, number, number]): [number, number] {
+  return LENGTH_SPAN[s.id] ?? [body[0], body[2]];
 }
 
 export const SCALE_STEPS = [1, 2, 5, 10, 20, 50, 100];

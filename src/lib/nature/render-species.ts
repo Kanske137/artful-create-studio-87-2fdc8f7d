@@ -5,7 +5,7 @@ import type { SpeciesDefaults } from "@/lib/template-schema";
 import { mix, rgba, shade } from "@/lib/kids/colors";
 import { A4_SHORT_PT } from "@/lib/text-typography";
 import { V, type P } from "./draw/flowers";
-import { drawFigure, drawFlowerCloseUp, figureBox, placeFigure, realAxisIsHeight, type FigureStyle, type Rect } from "./figure";
+import { drawFigure, drawFlowerCloseUp, figureBox, lengthSpan, placeFigure, realAxisIsHeight, type FigureStyle, type Rect } from "./figure";
 import {
   FACT_LABELS,
   LOCALES,
@@ -155,10 +155,11 @@ function drawFigureLayout(ctx: Ctx, r: Rect, d: SpeciesDefaults, s: Species, o: 
   drawFigure(ctx, s, place, fs, d.variant);
   if (withBar && size) {
     const { body } = figureBox(s, d.mode, d.variant);
+    const [x0, x1] = vertical ? [body[0], body[2]] : lengthSpan(s, body);
     const bodyRect = {
-      x: place.origin.x + body[0] * place.unit,
+      x: place.origin.x + x0 * place.unit,
       y: place.origin.y + body[1] * place.unit,
-      w: (body[2] - body[0]) * place.unit,
+      w: (x1 - x0) * place.unit,
       h: (body[3] - body[1]) * place.unit,
     };
     const text = `${FACT_LABELS[size][o.lang]} ${formatRange(s[size]!, o.lang)}`;

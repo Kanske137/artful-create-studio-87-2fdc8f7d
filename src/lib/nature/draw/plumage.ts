@@ -105,7 +105,7 @@ export interface FieldOpts {
 export class Pen {
   readonly line: boolean;
   /** Konturen: överkanten och underkanten från näbben till stjärten. */
-  private flowPts: Array<{ p: P; d: P }> = [];
+  protected flowPts: Array<{ p: P; d: P }> = [];
   body: P[] = [];
 
   constructor(
