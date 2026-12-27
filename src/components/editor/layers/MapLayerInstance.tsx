@@ -8,6 +8,7 @@ import type mapboxgl from "mapbox-gl";
 import { useEditorStore } from "@/stores/editorStore";
 import { reverseGeocode, styleUrl } from "@/lib/mapbox";
 import { loadMapbox, type MapboxLib } from "@/lib/load-mapbox";
+import { EditorMoves } from "@/lib/editor-moves";
 import {
   applyRouteToMap,
   isRouteLayerId,
@@ -119,7 +120,7 @@ export function MapLayerInstance({
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
-  const programmaticRef = useRef(false);
+  const movesRef = useRef(new EditorMoves());
   const reverseTimerRef = useRef<number | null>(null);
   // Ruttkarta: senaste props i ref (eventhandlers registreras en gång),
   // vilken bana vi senast anpassat kartan till, och om kunden själv panorerat.
@@ -220,6 +221,7 @@ export function MapLayerInstance({
         const r = routeRef.current;
         if (r?.route && !userMovedRef.current) fitToRoute(map, r.route, r.opts);
         else if (r?.route) constrainToRoute(map, r.route);
+        else movesRef.current.resized(map);
         // center/zoom visar olika mycket beroende på rutans bredd — spara den
         // så att kundvagnsbild och tryckfil visar exakt samma område.
         useEditorStore.getState().setLayerMapViewWidth(layerId, map.getContainer().clientWidth);
@@ -239,10 +241,8 @@ export function MapLayerInstance({
       });
 
       map.on("moveend", (e: { originalEvent?: unknown }) => {
-        if (isHidden()) {
-          programmaticRef.current = false;
-          return;
-        }
+        const own = movesRef.current.ended();
+        if (isHidden()) return;
         useEditorStore.getState().setLayerMapViewWidth(layerId, map.getContainer().clientWidth);
         if (routeRef.current) {
           // Tryckfilen återskapar exakt detta utsnitt.
@@ -250,10 +250,7 @@ export function MapLayerInstance({
           if (vb) useEditorStore.getState().setLayerMapViewBounds(layerId, vb);
           if (e?.originalEvent) userMovedRef.current = true;
         }
-        if (programmaticRef.current) {
-          programmaticRef.current = false;
-          return;
-        }
+        if (own) return;
         const c = map.getCenter();
         const z = map.getZoom();
         const store = useEditorStore.getState();
@@ -369,8 +366,7 @@ export function MapLayerInstance({
     const latDiff = Math.abs(cur.lat - center[1]);
     const zoomDiff = Math.abs(curZoom - zoom);
     if (lngDiff > 1e-4 || latDiff > 1e-4 || zoomDiff > 0.05) {
-      programmaticRef.current = true;
-      map.flyTo({ center, zoom, duration: 800 });
+      movesRef.current.flyTo(map, { center, zoom });
     }
   }, [center, zoom]);
 
