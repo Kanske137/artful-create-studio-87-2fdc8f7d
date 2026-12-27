@@ -944,7 +944,7 @@ Object.assign(SPECIES, {
     const bell = (x: number, y: number, k: number, sd: number) => {
       const end = V(top.x + x * R * s, top.y + y * R);
       const lift = R * (0.34 + 0.1 * Math.abs(x));
-      ink(ctx, cubicPts(top, V(top.x + (end.x - top.x) * 0.3, top.y - lift), V(end.x, Math.min(top.y, end.y) - lift * 0.9), end, 12), st, sd, { w: 0.9, color: st.mode === "line" ? undefined : col(st, "#7F9A62") });
+      ink(ctx, cubicPts(top, V(top.x + (end.x - top.x) * 0.3, top.y - lift), V(end.x, Math.min(top.y, end.y) - lift * 0.9), end, 32), st, sd, { w: 0.9, color: st.mode === "line" ? undefined : col(st, "#7F9A62") });
       const a = Math.PI / 2 - x * 0.34 * s;
       const L = R * 0.56 * k;
       const tip = add(end, rot(V(L * 0.94, 0), a));
@@ -954,7 +954,7 @@ Object.assign(SPECIES, {
         shape(ctx, lobe, "#F3C431", st, sd + 11 + da * 7, { edge: 2, inkW: 0.65, base: tip, baseR: R * 0.26 * k, baseAlpha: 0.4 });
       }
       // Uppblåst, blekgrönt foder med åsar
-      const calyx = place(petal(L, R * 0.36 * k, { tip: "blunt", belly: 0.62, baseW: 0.3 }), end, a);
+      const calyx = place(petal(L, R * 0.42 * k, { tip: "blunt", belly: 0.5, baseW: 0.07 }), end, a);
       shape(ctx, calyx, "#D3DFA6", st, sd + 5, { base: end, baseR: L * 0.7, baseAlpha: 0.3, edge: 2, inkW: 0.75 });
       for (const w of [-0.2, 0.2]) {
         ink(ctx, place(cubicPts(V(L * 0.08, 0), V(L * 0.35, w * R * 0.46 * k), V(L * 0.7, w * R * 0.46 * k), V(L * 0.92, w * R * 0.24 * k), 6), end, a), st, sd + w * 10, { w: 0.4, alpha: 0.6 });
@@ -1136,7 +1136,7 @@ Object.assign(SPECIES, {
     stem(ctx, curve, 2 * st.scale, "#B08A6E", st, seed + 2, { taper: 0.25 });
     for (const sd of [-1, 1]) {
       const end = add(fork, add(mul(perp(dir), sd * R * 0.62), mul(dir, R * 0.12)));
-      ink(ctx, cubicPts(fork, add(fork, mul(dir, R * 0.34)), add(end, mul(dir, R * 0.3)), end, 10), st, seed + 3 + sd, { w: 1, color: st.mode === "line" ? undefined : col(st, "#9A7A60") });
+      ink(ctx, cubicPts(fork, add(fork, mul(dir, R * 0.34)), add(end, mul(dir, R * 0.3)), end, 28), st, seed + 3 + sd, { w: 1, color: st.mode === "line" ? undefined : col(st, "#9A7A60") });
       // Klockan: smal upptill, vidgar sig i fem flikar, mörkare rosa inuti
       const down = Math.PI / 2 - sd * 0.16;
       const L = R * 0.95;
@@ -1205,7 +1205,7 @@ Object.assign(SPECIES, {
       for (let j = 0; j < 7; j++) {
         const p = add(fc, rot(V(r * 0.28, 0), (j / 7) * Math.PI * 2));
         ink(ctx, [fc, p], st, seed + i * 41 + j, { w: 0.4, alpha: 0.7 });
-        shape(ctx, ellipsePts(p, r * 0.055, r * 0.055, 0, 10), "#E3B23C", st, seed + i * 43 + j, { edge: 1, inkW: 0.4, grain: false });
+        shape(ctx, ellipsePts(p, r * 0.055, r * 0.055, 0, 24), "#E3B23C", st, seed + i * 43 + j, { edge: 1, inkW: 0.4, grain: false });
       }
     });
   },
@@ -1440,11 +1440,11 @@ function flower5(ctx, c: P, r: number, a: number, color: string, eye: string, st
     }
   }
   if (o.ring) {
-    const ring = ellipsePts(c, r * 0.34, r * 0.34 * (o.squash ?? 1), a, 16);
+    const ring = ellipsePts(c, r * 0.34, r * 0.34 * (o.squash ?? 1), a, 40);
     wash(ctx, ring, o.ring, st, seed + 9, { alpha: 0.9 });
   }
   if (o.stamens) dots(ctx, c, r * 0.32, 14, o.stamens, st, seed + 13, 1.1);
-  const e = ellipsePts(c, r * 0.17, r * 0.17 * (o.squash ?? 1), a, 12);
+  const e = ellipsePts(c, r * 0.17, r * 0.17 * (o.squash ?? 1), a, 32);
   shape(ctx, e, eye, st, seed + 11, { edge: 1, inkW: 0.5 });
 }
 
@@ -1565,7 +1565,7 @@ Object.assign(SPECIES, {
     const crook: Array<[number, number, number]> = [[0.2, -1.12, 0.17], [0.4, -1.27, 0.155], [0.62, -1.31, 0.14], [0.81, -1.22, 0.125], [0.9, -1.05, 0.11], [0.83, -0.91, 0.09]];
     ink(ctx, cubicPts(U(0, 0.2), U(-0.05, -0.8), U(0.2, -1.5), U(0.86, -1.24), 14), st, seed + 80, { w: 0.8, color: st.mode === "line" ? undefined : col(st, "#7F9A62") });
     crook.forEach(([x, y, k], i) => {
-      const b = ellipsePts(U(x, y), R * k, R * k * 0.82, up + 0.4 + i * 0.35, 14);
+      const b = ellipsePts(U(x, y), R * k, R * k * 0.82, up + 0.4 + i * 0.35, 30);
       shape(ctx, b, i < 2 ? "#B9A9DC" : "#E3AFC6", st, seed + 90 + i, { edge: 1.5, inkW: 0.5 });
     });
     fl.forEach(([x, y, k], i) => flower5(ctx, U(x, y), R * 0.42 * k, up + i * 0.4, "#86AEE6", "#F0C84A", st, seed + i * 31, { ring: "#F7F3E3", squash: 0.92 }));
@@ -1641,7 +1641,7 @@ Object.assign(SPECIES, {
         shape(ctx, banner, "#F4C836", st, seed + j * 60 + i, { base: fc, baseR: R * 0.32, baseAlpha: 0.4, edge: 2, inkW: 0.6 });
         const keel = place(petal(R * 0.4 * k2, R * 0.23 * k2, { tip: "round", belly: 0.52, baseW: 0.2 }), fc, a + (side || 0.4) * 0.42);
         shape(ctx, keel, "#E9AE2B", st, seed + j * 70 + i, { edge: 2, inkW: 0.55 });
-        shape(ctx, ellipsePts(fc, R * 0.09 * k2, R * 0.075 * k2, a, 12), "#9DB07A", st, seed + j * 80 + i, { edge: 1, inkW: 0.5 });
+        shape(ctx, ellipsePts(fc, R * 0.09 * k2, R * 0.075 * k2, a, 28), "#9DB07A", st, seed + j * 80 + i, { edge: 1, inkW: 0.5 });
       }
     });
   },
@@ -1863,7 +1863,7 @@ Object.assign(SPECIES, {
       const [a, d] = drupes[i]!;
       const p = add(bc, V(Math.cos(a) * d * R, Math.sin(a) * d * R * 0.92));
       const dr = R * 0.13;
-      shape(ctx, ellipsePts(p, dr, dr, 0, 14), "#B3263A", st, seed + 30 + i, { edge: 1, light: add(p, V(-dr * 0.3, -dr * 0.3)), lightR: dr * 0.4, inkW: 0.45 });
+      shape(ctx, ellipsePts(p, dr, dr, 0, 28), "#B3263A", st, seed + 30 + i, { edge: 1, light: add(p, V(-dr * 0.3, -dr * 0.3)), lightR: dr * 0.4, inkW: 0.45 });
     }
     // Blomman: rosaröd med fem–sex kronblad
     flower5(ctx, spec.head, R * 0.9, ang(curve.tan(1)) + 0.3, "#D9507A", "#F1C84B", st, seed + 60, { n: 6, squash: 0.86, belly: 0.6, stamens: "#C0303F" });
@@ -1878,7 +1878,7 @@ Object.assign(SPECIES, {
     const c = spec.head;
     const X = (x: number, y: number) => V(c.x + x * R * s, c.y + y * R);
     // Skaften under vattnet: blommans, knoppens och bladens möts vid basen.
-    const under: Array<[number, number, number]> = [[-1.12, 0.62, 2.2], [1.1, 0.68, 2.2], [0.86, 0.36, 2.4], [0, 0.4, 3]];
+    const under: Array<[number, number, number]> = [[-1.12, 0.62, 2.2], [1.1, 0.68, 2.2], [0.86, 0.36, 2.4], [0, 0.22, 3]];
     under.forEach(([x, y, w], i) => {
       const cv = stemCurve(spec.base, X(x, y), x === 0 ? spec.bend ?? 0.08 : 0.16 * x * s);
       stem(ctx, cv, w * st.scale, "#93A372", st, seed + 2 + i, { taper: 0.2 });
@@ -1891,8 +1891,8 @@ Object.assign(SPECIES, {
     for (const [x, y, k, cutAt] of [[-1.05, 0.62, 1, 0.9], [1.02, 0.7, 0.92, 2.2]] as const) {
       const pc = X(x, y);
       const pad: P[] = [pc];
-      for (let i = 0; i <= 44; i++) {
-        const t = cutAt + 0.2 + (i / 44) * (Math.PI * 2 - 0.4);
+      for (let i = 0; i <= 120; i++) {
+        const t = cutAt + 0.2 + (i / 120) * (Math.PI * 2 - 0.4);
         pad.push(V(pc.x + Math.cos(t) * R * 0.98 * k * ls * s, pc.y + Math.sin(t) * R * 0.36 * k * ls));
       }
       shape(ctx, pad, "#5F8754", st, seed + x * 30, { base: pc, baseR: R * k, baseAlpha: 0.3, edge: 4, inkW: 0.85 });
@@ -1922,9 +1922,17 @@ Object.assign(SPECIES, {
         if (st.mode !== "line") wash(ctx, p, "#C9CFD2", st, seed + n * 17 + i, { knock: false, alpha: 0.09, grain: false });
       }
     }
-    const ctr = ellipsePts(V(c.x, c.y + R * 0.12), R * 0.3, R * 0.15, 0, 20);
-    shape(ctx, ctr, "#EDBF3C", st, seed + 80, { edge: 2, inkW: 0.7 });
-    dots(ctx, V(c.x, c.y + R * 0.08), R * 0.24, 18, "#C9902A", st, seed + 81, 1.2);
+    // Ståndarna: ett tätt, gult knippe i mitten som täcker kronbladens fästen
+    const mid = V(c.x, c.y + R * 0.2);
+    for (let i = 0; i < 26; i++) {
+      const a = -Math.PI * (0.04 + (i / 25) * 0.92);
+      const k = 0.92 + 0.3 * Math.abs(Math.sin(i * 2.3));
+      const from = V(mid.x + Math.cos(a) * R * 0.2, mid.y + Math.sin(a) * R * 0.1);
+      const to = V(mid.x + Math.cos(a) * R * 0.36 * k, mid.y + Math.sin(a) * R * 0.25 * k);
+      ink(ctx, [from, to], st, seed + 90 + i, { w: 1.5, color: st.mode === "line" ? undefined : col(st, i % 2 ? "#E3A52E" : "#F0C64B") });
+    }
+    shape(ctx, ellipsePts(mid, R * 0.27, R * 0.15, 0, 60), "#EDBF3C", st, seed + 80, { edge: 2, inkW: 0.7, base: V(mid.x, mid.y + R * 0.08), baseR: R * 0.26, baseAlpha: 0.35 });
+    dots(ctx, mid, R * 0.12, 16, "#C9902A", st, seed + 81, 1.2);
   },
 
   // ---------- Västerbotten: kung Karls spira (Pedicularis sceptrum-carolinum)
@@ -1987,7 +1995,7 @@ Object.assign(SPECIES, {
         const a = ang(curve.tan(t)) + side * (0.85 + r() * 0.3);
         const k2 = 1 - (i / (N - 1)) * 0.5;
         const p = add(at, rot(V(R * 0.05 * k2, 0), a));
-        const bellPts = place(petal(R * 0.34 * k2, R * 0.24 * k2, { tip: "notch", belly: 0.62, baseW: 0.4 }), p, a);
+        const bellPts = place(petal(R * 0.34 * k2, R * 0.24 * k2, { tip: "notch", belly: 0.58, baseW: 0.12 }), p, a);
         shape(ctx, bellPts, i % 4 === 0 ? "#DDB0D6" : i % 2 ? "#C684BE" : "#CF97C8", st, seed + j * 50 + i, { edge: 2, inkW: 0.5, base: p, baseR: R * 0.24, baseAlpha: 0.4 });
       }
     });
@@ -2022,7 +2030,7 @@ Object.assign(SPECIES, {
     grow(spec.base, ang(norm(d)) + 0.03 * s, Lh * 0.34, 0, seed + 1);
     // Läderartade, avlånga blad i par
     for (const l of leaves) {
-      const lf = place(petal(R * 0.92 * l.k * ls, R * 0.3 * l.k * ls, { tip: "round", belly: 0.6, baseW: 0.16 }), l.at, l.a);
+      const lf = place(petal(R * 0.92 * l.k * ls, R * 0.3 * l.k * ls, { tip: "round", belly: 0.6, baseW: 0.06 }), l.at, l.a);
       shape(ctx, lf, l.sd % 3 ? "#B2C066" : "#9FB058", st, l.sd, { base: l.at, baseR: R * 0.6, baseAlpha: 0.3, edge: 3, inkW: 0.75 });
       ink(ctx, place([V(R * 0.08, 0), V(R * 0.78 * l.k * ls, 0)], l.at, l.a), st, l.sd + 1, { w: 0.4, alpha: 0.6 });
     }
@@ -2031,7 +2039,7 @@ Object.assign(SPECIES, {
       for (const [x, y] of [[0.02, -0.15], [0.02, 0.15], [0.2, 0]] as const) {
         const bp = add(b.at, rot(V(R * x, R * y), b.a));
         const br = R * 0.15;
-        shape(ctx, ellipsePts(bp, br, br, 0, 18), "#F4F2E6", st, b.sd + x * 50 + y * 20, { edge: 1.5, base: add(bp, V(br * 0.3, br * 0.4)), baseR: br * 1.1, baseAlpha: 0.22, light: add(bp, V(-br * 0.3, -br * 0.3)), lightR: br * 0.4, inkW: 0.7, grain: false });
+        shape(ctx, ellipsePts(bp, br, br, 0, 36), "#F4F2E6", st, b.sd + x * 50 + y * 20, { edge: 1.5, base: add(bp, V(br * 0.3, br * 0.4)), baseR: br * 1.1, baseAlpha: 0.22, light: add(bp, V(-br * 0.3, -br * 0.3)), lightR: br * 0.4, inkW: 0.7, grain: false });
       }
     }
   },
