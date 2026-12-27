@@ -24,6 +24,7 @@ import { getActiveLayoutBlock, applyContentVariant } from "./template-schema";
 import type { LayerValue, MapIcon } from "@/stores/editorStore";
 import { getActiveMarginInsetsPct, expandRectForRemovedMargin, layerFillsWrap } from "./layer-utils";
 import { isAiPhotoOriginal } from "./ai-photo-original";
+import { HALO_COLOR, HALO_EM } from "./readable-ink";
 import {
   buildEffectiveTextWithSpans,
   cssFontFor,
@@ -552,6 +553,11 @@ function drawTextLayer(
   const spacing = canvasSpacing(ctx, layout.letterPx);
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
+  const halo = layer.defaults.halo;
+  if (halo) {
+    ctx.shadowColor = HALO_COLOR[halo];
+    ctx.shadowBlur = layout.fontPx * HALO_EM;
+  }
   for (const line of layout.lines) {
     const midY = line.y + line.height / 2;
     let x = line.x;

@@ -306,6 +306,9 @@ export const textDefaultsSchema = z.object({
   spans: z.array(textSpanSchema).optional(),
   // Decoration around the text content.
   decoration: textDecorationSchema.optional(),
+  // Mjuk skugga runt text som ligger på en bild med både ljusa och mörka ytor.
+  // Sätts av editorn (readable-ink.ts), inte av mallen.
+  halo: z.enum(["dark", "light"]).optional(),
   // Blend mode against underlying layers. "multiply" låter underliggande
   // tyg/skuggor lysa igenom texten — tryckt-i-tyget-känsla för t.ex.
   // tröjnummer. Default normal.

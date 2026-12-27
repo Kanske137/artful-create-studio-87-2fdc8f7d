@@ -1,4 +1,5 @@
-// Mallen exakt som den ska tryckas: kundens dolda lager borttagna. Flödes-
+// Mallen exakt som den ska tryckas: kundens dolda lager borttagna, och texter på
+// foton lika läsbara som i förhandsvisningen (readable-ink.ts). Flödes-
 // grupperna i mallen räknar sedan om placeringen (borttagna lager lämnar
 // inget hål) inne i template-snapshot. Används av kundvagn/tryck OCH
 // mockuper, så att allt kunden ser bygger på samma underlag.
@@ -6,6 +7,7 @@ import { mutateActiveLayoutBlock } from "./freeform-layers";
 import type { Orientation, Template } from "./template-schema";
 import { getActiveLayoutBlock } from "./template-schema";
 import { raceInactiveLayerIds } from "./race/derive";
+import { applyInks, hasInks, type Inks } from "./readable-ink";
 
 export function buildPrintableTemplate(
   template: Template,
@@ -14,15 +16,16 @@ export function buildPrintableTemplate(
   orientation: Orientation,
   hiddenLayerIds: Record<string, true>,
   race?: { route: { ele: number[] | null } | null; splits?: unknown[] | null } | null,
+  inks?: Inks,
 ): Template {
   // Lopplager utan data räknas som dolda (ingen tom yta i trycket).
   const inactive =
     race && template.productOptions.raceOptions?.enabled
       ? raceInactiveLayerIds(getActiveLayoutBlock(template, productType, layoutId)[orientation].layers, race)
       : new Set<string>();
-  if (Object.keys(hiddenLayerIds).length === 0 && inactive.size === 0) return template;
+  if (Object.keys(hiddenLayerIds).length === 0 && inactive.size === 0 && !hasInks(inks)) return template;
   return mutateActiveLayoutBlock(template, productType, layoutId, orientation, (ls) =>
-    ls.filter((l) => !hiddenLayerIds[l.id] && !inactive.has(l.id)),
+    applyInks(ls.filter((l) => !hiddenLayerIds[l.id] && !inactive.has(l.id)), inks),
   );
 }
 

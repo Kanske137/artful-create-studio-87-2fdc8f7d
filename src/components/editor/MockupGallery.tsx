@@ -11,6 +11,7 @@ import { renderTemplateSnapshot } from "@/lib/template-snapshot";
 import { CANVAS_BLEED_CM, canvasWrapExtCm } from "@/lib/gelato-geometry";
 import { getProductDetailsFor, type ProductDetail } from "./product-details";
 import { buildPrintableTemplate } from "@/lib/printable-template";
+import { inkScope, inksIn, useInkStore } from "@/stores/inkStore";
 import { useRaceStore, raceLocaleFor } from "@/stores/raceStore";
 import { birthRenderInput, useBirthStore } from "@/stores/birthStore";
 
@@ -52,6 +53,9 @@ export function MockupGallery() {
     templateLayers,
     hiddenLayerIds,
   } = useEditorStore();
+  // Text på foton: samma färg som i förhandsvisningen.
+  const inksFor = inkScope(config?.shopify_handle, config?.product_type, layoutId, orientation);
+  const inks = useInkStore((s) => inksIn(s, inksFor));
   // Lopptavla: mockuperna ska visa banan och kundens värden precis som trycket.
   const raceRoute = useRaceStore((s) => s.route);
   const raceFields = useRaceStore((s) => s.fields);
@@ -105,7 +109,7 @@ export function MockupGallery() {
           template: buildPrintableTemplate(template, config.product_type, layoutId, orientation, hiddenLayerIds, {
             route: raceRoute,
             splits: raceSplits,
-          }),
+          }, inks),
           race: isRace
             ? {
                 route: raceRoute,
@@ -203,7 +207,7 @@ export function MockupGallery() {
     text, textFont, textVisible,
     photoSources, photoAiResults,
     aiPhotoResults, aiPhotoOriginalUrls,
-    hiddenLayerIds,
+    hiddenLayerIds, inks,
     raceRoute, raceFields, raceShow, raceRouteColor, raceSplits, i18n.language,
     birthChildren, birthPlacement,
   ]);

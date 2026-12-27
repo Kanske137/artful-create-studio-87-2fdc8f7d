@@ -48,6 +48,7 @@ import { numericVariantId, productTypeLabel } from "@/lib/variant-match";
 import { hangerColorFromVariant } from "@/lib/mockup-scenes";
 import { FRAME_FRONT_CM, CANVAS_BLEED_CM, canvasWrapExtCm } from "@/lib/gelato-geometry";
 import { buildPrintableTemplate, withTemplateAlias } from "@/lib/printable-template";
+import { inkScope, inksIn, useInkStore } from "@/stores/inkStore";
 import {
   RACE_CATALOG,
   RACE_TEMPLATE_ALIASES,
@@ -722,6 +723,7 @@ export default function EditorPage() {
       orientation,
       hiddenLayerIds,
       isRaceTemplate ? raceState : null,
+      inksIn(useInkStore.getState(), inkScope(config.shopify_handle, config.product_type, layoutId, orientation)),
     );
     const baseTemplateInput = {
       template: printableTemplate,

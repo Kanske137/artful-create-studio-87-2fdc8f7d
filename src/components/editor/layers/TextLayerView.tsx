@@ -21,6 +21,7 @@ import {
   displayText,
 } from "@/lib/text-typography";
 import { designTextFor, layoutTextLayer, segmentsToLines, type Rect } from "@/lib/text-fit";
+import { HALO_COLOR, HALO_EM } from "@/lib/readable-ink";
 
 let measureCtx: CanvasRenderingContext2D | null = null;
 function measureText(text: string, cssFont: string): number {
@@ -199,6 +200,7 @@ export function TextLayerView({
         layout.lines.map((line, i) => (
           <div
             key={i}
+            data-text-line=""
             style={{
               position: "absolute",
               left: line.x,
@@ -210,6 +212,7 @@ export function TextLayerView({
               fontSize: `${layout.fontPx}px`,
               letterSpacing: `${layout.letterPx}px`,
               color: d.color,
+              textShadow: d.halo ? `0 0 ${HALO_EM}em ${HALO_COLOR[d.halo]}` : undefined,
             }}
           >
             {line.pieces.length === 0

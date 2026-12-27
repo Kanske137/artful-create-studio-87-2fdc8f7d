@@ -51,6 +51,9 @@ import { MapIconsOverlay } from "./MapIconsOverlay";
 import { WatermarkOverlay } from "./WatermarkOverlay";
 import { isCustomLayerId } from "@/lib/freeform-layers";
 import { isAiPhotoOriginal } from "@/lib/ai-photo-original";
+import { applyInks, TONE_CSS } from "@/lib/readable-ink";
+import { inkScope, inksIn, useInkStore } from "@/stores/inkStore";
+import { useReadableInks } from "./useReadableInks";
 
 interface Props {
   frameColor?: string;
@@ -464,6 +467,11 @@ export function MapPreview({
     ...visibleWithKids.filter((l) => l.type !== "margin"),
     ...visibleWithKids.filter((l) => l.type === "margin"),
   ];
+  // Text ovanpå ett foto får en färg som syns på just den bilden. I Skapa själv
+  // väljer kunden färgerna, och där rör vi dem inte.
+  const inksFor = inkScope(config?.shopify_handle, config?.product_type, useEditorStore((s) => s.layoutId), orientation);
+  const inks = useInkStore((s) => inksIn(s, inksFor));
+  useReadableInks(frameRef, layers, inksFor, !isFreeform, posterBgColor);
 
   useEffect(() => {
     const el = frameRef.current;
@@ -705,7 +713,7 @@ export function MapPreview({
       `}</style>
       <div ref={frameRef} className="relative shadow-[0_30px_60px_-20px_rgba(0,0,0,0.25)]" style={frameStyle}>
         {/* Loop all template layers in zIndex order */}
-        {layers.map((l) => {
+        {applyInks(layers, { ...inks, tone: undefined }).map((l) => {
           const rect = layerToEditorRect(l);
           // Only layers that actually need pointer interaction in the
           // customer preview should catch clicks/drags. Otherwise an
@@ -862,6 +870,7 @@ export function MapPreview({
                       zoom={zoom}
                       draggable={!!src}
                     />
+                    {inks.tone?.includes(l.id) ? <PhotoTone clipPath={clip} /> : null}
                     {/* Vattenmärke ENDAST när kundens AI-stylade resultat visas
                         (Akrams beslut 2026-07-25) — rena uppladdade foton är
                         kundens egna och märks inte. */}
@@ -993,6 +1002,7 @@ export function MapPreview({
                         zoom={zoom}
                         draggable={!!src && !usingRefOrSwap}
                       />
+                      {inks.tone?.includes(l.id) ? <PhotoTone clipPath={clip} /> : null}
                       {/* Vattenmärke ENDAST när kundens eget AI-resultat visas —
                           referens/exempelbilder märks av exempelpillen i stället. */}
                       {aiResultUrl &&
@@ -1110,7 +1120,7 @@ export function MapPreview({
             const effectiveFont = tv?.font || d.font;
             const layerHeightPx = (l.hPct / 100) * (frameShortPx > 0 ? frameShortPx : 0);
             return (
-              <div key={l.id} style={wrapStyle}>
+              <div key={l.id} style={wrapStyle} data-text-layer={l.id}>
                 <TextLayerView
                   layer={l}
                   effectiveText={effectiveText}
@@ -1545,6 +1555,15 @@ interface PhotoLayerViewProps {
   draggable: boolean;
 }
 
+/** Mörk toning i fotots nederkant när texten annars inte syns (readable-ink.ts). */
+function PhotoTone({ clipPath }: { clipPath?: string }) {
+  return (
+    <div aria-hidden="true" style={{ position: "absolute", inset: 0, clipPath, pointerEvents: "none" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: "50%", bottom: 0, background: TONE_CSS }} />
+    </div>
+  );
+}
+
 function PhotoLayerView({
   layerId,
   src,
@@ -1906,6 +1925,7 @@ function PhotoLayerView({
           ref={imgRef}
           src={src}
           alt=""
+          data-photo-image={shape === "rect" ? layerId : undefined}
           onLoad={(e) => {
             const i = e.currentTarget;
             if (i.naturalWidth && i.naturalHeight) {
