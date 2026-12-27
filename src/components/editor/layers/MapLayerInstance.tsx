@@ -9,9 +9,9 @@ import { useEditorStore } from "@/stores/editorStore";
 import { reverseGeocode, styleUrl } from "@/lib/mapbox";
 import { loadMapbox, type MapboxLib } from "@/lib/load-mapbox";
 import { EditorMoves } from "@/lib/editor-moves";
+import { applyLabelVisibility } from "@/lib/map-labels";
 import {
   applyRouteToMap,
-  isRouteLayerId,
   paddedBounds,
   routeFitPaddingPx,
   routeViewLimits,
@@ -85,25 +85,6 @@ interface Props {
   onMapReady?: (map: mapboxgl.Map | null) => void;
   /** Bara för ruttkartor (mallens map-lager har routeStyle). */
   route?: MapRouteProp;
-}
-
-function applyLabelVisibility(map: mapboxgl.Map, show: boolean) {
-  const apply = () => {
-    try {
-      const style = map.getStyle();
-      if (!style?.layers) return;
-      for (const layer of style.layers) {
-        if (isRouteLayerId(layer.id)) continue;
-        if (layer.type === "symbol" || layer.id.startsWith("label-")) {
-          map.setLayoutProperty(layer.id, "visibility", show ? "visible" : "none");
-        }
-      }
-    } catch (e) {
-      console.warn("[MapLayerInstance] applyLabelVisibility failed", e);
-    }
-  };
-  if (map.isStyleLoaded()) apply();
-  else map.once("idle", apply);
 }
 
 export function MapLayerInstance({
@@ -348,7 +329,9 @@ export function MapLayerInstance({
 
   // style change
   useEffect(() => {
-    if (mapRef.current) mapRef.current.setStyle(styleUrl(styleId));
+    // diff: false läser alltid om stilen, så att "style.load" kommer och sätter
+    // områdesnamn och rutt även när bara färgerna skiljer.
+    mapRef.current?.setStyle(styleUrl(styleId), { diff: false } as Parameters<mapboxgl.Map["setStyle"]>[1]);
   }, [styleId]);
 
   // labels
