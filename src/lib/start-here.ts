@@ -7,6 +7,9 @@ export type StartKind = "map" | "starmap" | "race";
 type Center = readonly [number, number];
 const moved = (a: Center, b: readonly unknown[]) => Math.abs(a[0] - Number(b[0])) > 1e-6 || Math.abs(a[1] - Number(b[1])) > 1e-6;
 
+/** Står det en rubrik överst på tavlan? Då sätts knappen under den, så att namnen syns. */
+export const titleAtTop = (layers: TemplateLayer[]): boolean => layers.some((l) => l.type === "text" && l.yPct < 14);
+
 /** Vad kunden ska börja med, eller null när mallen har foto, saknar karta eller
  *  kunden redan har valt. */
 export function startKindFor(

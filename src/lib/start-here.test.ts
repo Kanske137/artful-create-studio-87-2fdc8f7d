@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LayerValue } from "@/stores/editorStore";
 import type { TemplateLayer } from "@/lib/template-schema";
-import { startKindFor } from "./start-here";
+import { startKindFor, titleAtTop } from "./start-here";
 
 const locks = { position: false, style: false, shape: false, visibility: false, size: false, move: false };
 const map = { id: "m", type: "map", locks, defaults: { center: [18.06, 59.33], zoom: 12, placeName: "Stockholm, Sverige" } } as unknown as TemplateLayer;
@@ -34,5 +34,12 @@ describe("startknappen", () => {
     expect(startKindFor([], {}, none)).toBeNull();
     const locked = { ...map, locks: { ...locks, position: true } } as unknown as TemplateLayer;
     expect(startKindFor([locked], mapValue([18.06, 59.33]), none)).toBeNull();
+  });
+
+  it("ställer sig under rubriken när den står överst", () => {
+    const text = (yPct: number) => ({ id: "t", type: "text", yPct, locks, defaults: { text: "Anna & Erik" } }) as unknown as TemplateLayer;
+    expect(titleAtTop([map, text(6)])).toBe(true);
+    expect(titleAtTop([map, text(76)])).toBe(false);
+    expect(titleAtTop([map])).toBe(false);
   });
 });

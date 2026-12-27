@@ -404,7 +404,9 @@ export function MapLayerInstance({
 
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ clipPath }}>
-      <div ref={containerRef} className="absolute inset-0" />
+      {/* Läget står i style: kartbibliotekets css laddas efter vår egen och sätter
+          position: relative, och då blir kartan noll pixlar hög. */}
+      <div ref={containerRef} data-testid="map-container" style={{ position: "absolute", inset: 0 }} />
       {zoomHint && (
         <div
           className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-black/35 p-4 text-center text-sm font-medium text-white"

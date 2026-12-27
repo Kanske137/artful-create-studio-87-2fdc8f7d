@@ -7,7 +7,7 @@ import { useEditorStore } from "@/stores/editorStore";
 import { useRaceStore } from "@/stores/raceStore";
 import { useResultActionsStore } from "@/stores/resultActionsStore";
 import { track } from "@/lib/analytics";
-import { startKindFor } from "@/lib/start-here";
+import { startKindFor, titleAtTop } from "@/lib/start-here";
 import { StartButton } from "./StartButton";
 
 const TARGET = {
@@ -27,7 +27,8 @@ export function StartHereCta() {
   const raceChosen = useRaceStore((s) => !!s.route && !s.autoSelected);
   const openSection = useResultActionsStore((s) => s.openSection);
 
-  const kind = startKindFor(templateLayers(), layerValues, { enabled: raceEnabled, chosen: raceChosen });
+  const layers = templateLayers();
+  const kind = startKindFor(layers, layerValues, { enabled: raceEnabled, chosen: raceChosen });
   // Den som bor på exempelorten har bekräftat att den stämmer.
   if (!kind || confirmed.design) return null;
   const { section, icon: Icon, key } = TARGET[kind];
@@ -37,7 +38,7 @@ export function StartHereCta() {
       icon={<Icon className="h-4 w-4" />}
       title={t(`editor.${key}`)}
       hint={t(`editor.${key}Hint`)}
-      low={kind === "race"}
+      low={kind === "race" || titleAtTop(layers)}
       onClick={() => {
         track("start_here", { kind });
         openSection(section);

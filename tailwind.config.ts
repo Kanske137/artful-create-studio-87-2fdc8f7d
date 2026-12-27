@@ -84,9 +84,11 @@ export default {
             height: "0",
           },
         },
+        // Egenskapen scale, inte transform: märkena som pulserar är centrerade med
+        // translate, och en transform i animationen tog bort centreringen.
         "pulse-scale": {
-          "0%, 100%": { transform: "scale(1)" },
-          "50%": { transform: "scale(1.06)" },
+          "0%, 100%": { scale: "1" },
+          "50%": { scale: "1.06" },
         },
         "fade-in": {
           "0%": { opacity: "0", transform: "translateY(4px)" },
