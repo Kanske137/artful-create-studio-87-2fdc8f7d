@@ -44,6 +44,7 @@ import { speciesLangFor } from "@/lib/nature/species";
 import { markExampleTexts, untouchedExamples, untouchedStarDates, type ExampleContext } from "@/lib/example-texts";
 import { markChoiceTexts, withChoiceTexts } from "@/lib/choice-texts";
 import { swapExamples } from "@/lib/example-swaps";
+import { fixLayouts } from "@/lib/layout-fixes";
 
 /** Namn på lager som kunden lägger till själv (fri mall), på kundens språk. */
 const FREEFORM_LAYER_NAME_KEY: Record<string, string> = {
@@ -970,7 +971,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     // Exempelraderna och raderna som följer kundens val märks på den svenska
     // texten, före översättningen.
     const template = localizeTemplate(
-      markChoiceTexts(markExampleTexts(swapExamples(resolveTemplate(config, rawTemplate).template))),
+      markChoiceTexts(markExampleTexts(swapExamples(fixLayouts(resolveTemplate(config, rawTemplate).template)))),
       i18n.language,
       LOADED_TEMPLATE_STRINGS,
     );
