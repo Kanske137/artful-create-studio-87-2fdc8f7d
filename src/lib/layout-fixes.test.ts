@@ -41,4 +41,16 @@ describe("raka layouter", () => {
     const egen = mall({ ...trippel, photo2: [6, 43, 88, 27] });
     expect(fixLayouts(egen)).toBe(egen);
   });
+
+  it("ger text på ljusgrön botten en färg som går att läsa, men rör inte text på fotot", () => {
+    const t = mall({ hus: [8, 14, 84, 66], pafoto: [10, 60, 80, 5], adress: [5, 82, 90, 5], linje: [35, 90, 30, 0.3] });
+    const o = t.extraLayouts[0].defaultLayout.portrait;
+    Object.assign(o, { background: { color: "#C8D4C0" } });
+    const typ = { hus: "aiPhoto", linje: "line" } as Record<string, string>;
+    for (const l of o.layers) Object.assign(l, { type: typ[l.id] ?? "text", defaults: { color: "#FFFFFF" } });
+    const farg = (x: Template) => Object.fromEntries(x.extraLayouts[0].defaultLayout.portrait.layers.map((l) => [l.id, (l.defaults as { color?: string }).color]));
+    expect(farg(fixLayouts(t))).toMatchObject({ adress: "#33443A", linje: "#33443A", pafoto: "#FFFFFF" });
+    Object.assign(o, { background: { color: "#1F3A33" } });
+    expect(fixLayouts(t)).toBe(t);
+  });
 });

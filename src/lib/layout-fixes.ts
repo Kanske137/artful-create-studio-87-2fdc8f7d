@@ -1,6 +1,6 @@
 // Rätningar i publicerade mallar: foton som inte låg i linje med varandra, texter som
-// krockade med en linje eller ett foto, och centrerade texter som stod vid sidan av
-// mitten. Mallarna ligger i databasen. En rätning gäller bara så länge layouten har
+// krockade med en linje eller ett foto, centrerade texter som stod vid sidan av mitten
+// och vit text på ljus bakgrund. Mallarna ligger i databasen. En rätning gäller bara så länge layouten har
 // exakt de gamla måtten; ändras den i admin gäller måtten där.
 import type { OrientationLayout, Template, TemplateLayer } from "@/lib/template-schema";
 
@@ -41,9 +41,29 @@ const FIXES: Fix[] = [
 const centerText = (l: TemplateLayer): TemplateLayer =>
   l.type === "text" && l.defaults.align === "center" && l.xPct === 10 && l.wPct === 85 ? { ...l, xPct: 7.5 } : l;
 
+/** Bakgrunder där stilens vita text inte gick att läsa, och färgen som gör det. */
+const INK_ON: Record<string, string> = {
+  "#C8D4C0": "#33443A", // Husposter, Modern: ljusgrön
+  "#C9A86A": "#3A2A12", // Prinsesstavla, Gyllene: guld
+};
+
+/** Texter och linjer direkt på bakgrunden. Text på ett foto sköts av readable-ink. */
+function inkOnGround(o: OrientationLayout): (l: TemplateLayer) => TemplateLayer {
+  const ink = INK_ON[o.background?.color?.toUpperCase() ?? ""];
+  if (!ink) return (l) => l;
+  const photos = o.layers.filter((l) => l.type === "photo" || l.type === "aiPhoto");
+  return (l) => {
+    if ((l.type !== "text" && l.type !== "line") || l.defaults.color?.toUpperCase() !== "#FFFFFF") return l;
+    const [x, y] = [l.xPct + l.wPct / 2, l.yPct + l.hPct / 2];
+    if (photos.some((p) => x > p.xPct && x < p.xPct + p.wPct && y > p.yPct && y < p.yPct + p.hPct)) return l;
+    return { ...l, defaults: { ...l.defaults, color: ink } } as TemplateLayer;
+  };
+}
+
 function fixLayout(from: OrientationLayout): OrientationLayout {
   if (!from?.layers) return from;
-  const layers = from.layers.map(centerText);
+  const ink = inkOnGround(from);
+  const layers = from.layers.map((l) => ink(centerText(l)));
   const o = layers.some((l, i) => l !== from.layers[i]) ? { ...from, layers } : from;
   const box = (id: string): Box | null => {
     const l = o.layers.find((x) => x.id === id);
