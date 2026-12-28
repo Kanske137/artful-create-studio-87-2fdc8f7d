@@ -1,0 +1,17 @@
+node_modules
+venv
+__pycache__/
+bilder*/
+prov/
+*.ram/
+*.wav
+tyst*.mp4
+logg*.txt
+hamtat/
+package-lock.json
+*-prov*.jpg
+koll*.jpg
+film3d/tavla/elin.jpg
+film3d/tavla/tom.png
+insta/tmp/
+insta/reels/

@@ -1,0 +1,7 @@
+{
+  "name": "arthena-filmstudio",
+  "private": true,
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1"
+  }
+}

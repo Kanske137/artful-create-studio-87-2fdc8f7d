@@ -1,0 +1,176 @@
+{
+ "09-0": [
+  {
+   "nr": 1,
+   "sv": "Aortabågen",
+   "la": "Arcus aortae",
+   "x": 595,
+   "y": 693
+  },
+  {
+   "nr": 2,
+   "sv": "Övre hålvenen",
+   "la": "Vena cava superior",
+   "x": 316,
+   "y": 681
+  },
+  {
+   "nr": 3,
+   "sv": "Lungartärstammen",
+   "la": "Truncus pulmonalis",
+   "x": 612,
+   "y": 890
+  },
+  {
+   "nr": 4,
+   "sv": "Höger förmak",
+   "la": "Atrium dextrum",
+   "x": 276,
+   "y": 1192
+  },
+  {
+   "nr": 5,
+   "sv": "Höger kammare",
+   "la": "Ventriculus dexter",
+   "x": 519,
+   "y": 1296
+  },
+  {
+   "nr": 6,
+   "sv": "Vänster kammare",
+   "la": "Ventriculus sinister",
+   "x": 786,
+   "y": 1343
+  },
+  {
+   "nr": 7,
+   "sv": "Höger kranskärl",
+   "la": "Arteria coronaria dextra",
+   "x": 357,
+   "y": 1238
+  },
+  {
+   "nr": 8,
+   "sv": "Hjärtspetsen",
+   "la": "Apex cordis",
+   "x": 751,
+   "y": 1563
+  }
+ ],
+ "09-1": [
+  {
+   "nr": 1,
+   "sv": "Aortabågen",
+   "la": "Arcus aortae",
+   "x": 569,
+   "y": 519
+  },
+  {
+   "nr": 2,
+   "sv": "Övre hålvenen",
+   "la": "Vena cava superior",
+   "x": 341,
+   "y": 509
+  },
+  {
+   "nr": 3,
+   "sv": "Lungartärstammen",
+   "la": "Truncus pulmonalis",
+   "x": 583,
+   "y": 680
+  },
+  {
+   "nr": 4,
+   "sv": "Höger förmak",
+   "la": "Atrium dextrum",
+   "x": 307,
+   "y": 927
+  },
+  {
+   "nr": 5,
+   "sv": "Höger kammare",
+   "la": "Ventriculus dexter",
+   "x": 507,
+   "y": 1013
+  },
+  {
+   "nr": 6,
+   "sv": "Vänster kammare",
+   "la": "Ventriculus sinister",
+   "x": 725,
+   "y": 1051
+  },
+  {
+   "nr": 7,
+   "sv": "Höger kranskärl",
+   "la": "Arteria coronaria dextra",
+   "x": 374,
+   "y": 965
+  },
+  {
+   "nr": 8,
+   "sv": "Hjärtspetsen",
+   "la": "Apex cordis",
+   "x": 697,
+   "y": 1231
+  }
+ ],
+ "09-2": [
+  {
+   "nr": 1,
+   "sv": "Aortabågen",
+   "la": "Arcus aortae",
+   "x": 560,
+   "y": 276
+  },
+  {
+   "nr": 2,
+   "sv": "Övre hålvenen",
+   "la": "Vena cava superior",
+   "x": 404,
+   "y": 270
+  },
+  {
+   "nr": 3,
+   "sv": "Lungartärstammen",
+   "la": "Truncus pulmonalis",
+   "x": 569,
+   "y": 387
+  },
+  {
+   "nr": 4,
+   "sv": "Höger förmak",
+   "la": "Atrium dextrum",
+   "x": 381,
+   "y": 556
+  },
+  {
+   "nr": 5,
+   "sv": "Höger kammare",
+   "la": "Ventriculus dexter",
+   "x": 517,
+   "y": 614
+  },
+  {
+   "nr": 6,
+   "sv": "Vänster kammare",
+   "la": "Ventriculus sinister",
+   "x": 667,
+   "y": 640
+  },
+  {
+   "nr": 7,
+   "sv": "Höger kranskärl",
+   "la": "Arteria coronaria dextra",
+   "x": 426,
+   "y": 582
+  },
+  {
+   "nr": 8,
+   "sv": "Hjärtspetsen",
+   "la": "Apex cordis",
+   "x": 647,
+   "y": 764
+  }
+ ]
+}

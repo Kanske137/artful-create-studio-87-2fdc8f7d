@@ -1,0 +1,3 @@
+const { L, fs } = require('./studio.cjs'); const src = fs.readFileSync('namn.cjs', 'utf8').match(/const N = '([^']+)'/)[1].split(' ');
+const ok = [], nej = []; for (const n of [...new Set(src)].sort((a, b) => a.localeCompare(b, 'sv'))) { const r = L.spellWithElements(n); const s = r.tokens.map((k) => (k.kind === 'element' ? k.element.symbol : k.text.toUpperCase())).join(' '); if (r.matchedLetters === r.totalLetters) ok.push([n, r.tokens.map((k) => k.element.symbol).join(' '), r.tokens.map((k) => k.element.names.sv).join(', ')]); else nej.push([n, r.tokens.filter((k) => k.kind === 'letter').map((k) => k.text.toUpperCase()).join(', ')]); }
+fs.writeFileSync('namnlista.json', JSON.stringify({ ok, nej })); console.log(ok.length, nej.length, ok.slice(0, 3), nej.slice(0, 3));

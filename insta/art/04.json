@@ -1,0 +1,187 @@
+{
+ "04-1": [
+  {
+   "x": 206.66666666666666,
+   "y": 655,
+   "landskap": "Skåne",
+   "blomma": "Prästkrage",
+   "bredd": 333.3333333333333
+  },
+  {
+   "x": 540,
+   "y": 655,
+   "landskap": "Blekinge",
+   "blomma": "Ek",
+   "bredd": 333.3333333333333
+  },
+  {
+   "x": 873.3333333333333,
+   "y": 655,
+   "landskap": "Halland",
+   "blomma": "Hårginst",
+   "bredd": 333.3333333333333
+  },
+  {
+   "x": 290,
+   "y": 1180,
+   "landskap": "Småland",
+   "blomma": "Linnea",
+   "bredd": 500
+  },
+  {
+   "x": 790,
+   "y": 1180,
+   "landskap": "Öland",
+   "blomma": "Ölandssolvända",
+   "bredd": 500
+  }
+ ],
+ "04-2": [
+  {
+   "x": 206.66666666666666,
+   "y": 655,
+   "landskap": "Gotland",
+   "blomma": "Murgröna",
+   "bredd": 333.3333333333333
+  },
+  {
+   "x": 540,
+   "y": 655,
+   "landskap": "Östergötland",
+   "blomma": "Blåklint",
+   "bredd": 333.3333333333333
+  },
+  {
+   "x": 873.3333333333333,
+   "y": 655,
+   "landskap": "Västergötland",
+   "blomma": "Ljung",
+   "bredd": 333.3333333333333
+  },
+  {
+   "x": 290,
+   "y": 1180,
+   "landskap": "Dalsland",
+   "blomma": "Förgätmigej",
+   "bredd": 500
+  },
+  {
+   "x": 790,
+   "y": 1180,
+   "landskap": "Bohuslän",
+   "blomma": "Vildkaprifol",
+   "bredd": 500
+  }
+ ],
+ "04-3": [
+  {
+   "x": 206.66666666666666,
+   "y": 655,
+   "landskap": "Närke",
+   "blomma": "Gullviva",
+   "bredd": 333.3333333333333
+  },
+  {
+   "x": 540,
+   "y": 655,
+   "landskap": "Södermanland",
+   "blomma": "Vit näckros",
+   "bredd": 333.3333333333333
+  },
+  {
+   "x": 873.3333333333333,
+   "y": 655,
+   "landskap": "Uppland",
+   "blomma": "Kungsängslilja",
+   "bredd": 333.3333333333333
+  },
+  {
+   "x": 206.66666666666666,
+   "y": 1180,
+   "landskap": "Västmanland",
+   "blomma": "Mistel",
+   "bredd": 333.3333333333333
+  },
+  {
+   "x": 540,
+   "y": 1180,
+   "landskap": "Värmland",
+   "blomma": "Skogsstjärna",
+   "bredd": 333.3333333333333
+  },
+  {
+   "x": 873.3333333333333,
+   "y": 1180,
+   "landskap": "Dalarna",
+   "blomma": "Blåklocka",
+   "bredd": 333.3333333333333
+  }
+ ],
+ "04-4": [
+  {
+   "x": 206.66666666666666,
+   "y": 655,
+   "landskap": "Gästrikland",
+   "blomma": "Liljekonvalj",
+   "bredd": 333.3333333333333
+  },
+  {
+   "x": 540,
+   "y": 655,
+   "landskap": "Hälsingland",
+   "blomma": "Lin",
+   "bredd": 333.3333333333333
+  },
+  {
+   "x": 873.3333333333333,
+   "y": 655,
+   "landskap": "Härjedalen",
+   "blomma": "Mosippa",
+   "bredd": 333.3333333333333
+  },
+  {
+   "x": 290,
+   "y": 1180,
+   "landskap": "Medelpad",
+   "blomma": "Gran",
+   "bredd": 500
+  },
+  {
+   "x": 790,
+   "y": 1180,
+   "landskap": "Ångermanland",
+   "blomma": "Styvmorsviol",
+   "bredd": 500
+  }
+ ],
+ "04-5": [
+  {
+   "x": 290,
+   "y": 655,
+   "landskap": "Jämtland",
+   "blomma": "Brunkulla",
+   "bredd": 500
+  },
+  {
+   "x": 790,
+   "y": 655,
+   "landskap": "Västerbotten",
+   "blomma": "Kung Karls spira",
+   "bredd": 500
+  },
+  {
+   "x": 290,
+   "y": 1180,
+   "landskap": "Norrbotten",
+   "blomma": "Åkerbär",
+   "bredd": 500
+  },
+  {
+   "x": 790,
+   "y": 1180,
+   "landskap": "Lappland",
+   "blomma": "Fjällsippa",
+   "bredd": 500
+  }
+ ]
+}
