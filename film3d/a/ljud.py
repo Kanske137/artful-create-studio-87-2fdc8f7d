@@ -19,6 +19,10 @@ for i,(t,ac,d) in enumerate(((0,('D3','A3','D4','F4'),.30),(.6*2/3+.0,('D3','A3'
     if t<T1: s.läg(t,brass([nr(q) for q in ac],d,1.25),1,-.1+.05*i,.4); s.läg(t,bas(nr(ac[0])-12,1.,d+.1),1,0,.05)
 in_(s,.42,pan_svep(tuta(.8),.8,-.9),1.); in_(s,.40,pan_svep(sus(.85,1.),.8,-.9),.8); in_(s,1.42,pan_svep(raketljud(1.05),.8,-.9),2.0)
 N=int((T1+.02)*SR); t=np.arange(N)/SR; el=band(r.normal(0,1,N),120,900)*(1+.5*np.interp(t,np.arange(0,T1+.1,.03),r.uniform(-1,1,len(np.arange(0,T1+.1,.03)))))*.28; el[-1200:]*=np.linspace(1,0,1200); s.läg(0,el,1,-.35,.05)
+# klockan tickar mot 19:56 och piper
+for n in range(1,7): s.läg(.3+n*.3397,tok(1500,.30),1,.25,.1)
+for q in (0,.11):
+    N=int(.075*SR); t=np.arange(N)/SR; s.läg(2.678+q,(np.sin(2*np.pi*2093*t)+.3*np.sin(2*np.pi*4186*t))*np.minimum(1,t/.004)*np.minimum(1,(.075-t)/.01)*.34,1,.2,.3)
 # hemma
 s.läg(T1,tok(1500,.5),1,0,.2); s.läg(T1+.03,tok(1100,.5),1,0,.2); in_(s,T1+.06,pan_svep(sus(.46,1.),0,0),1.); 
 for n,v in (('C4',.8),('E4',.8),('G4',.8),('C5',.9),('E5',.7)): s.läg(T1+.46+.012*('CEGCE'.index(n[0])),pluck(nr(n),v,1.4),.8,.1,.5)

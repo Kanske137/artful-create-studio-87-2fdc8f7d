@@ -17,6 +17,7 @@ Skripten använder de fasta sökvägarna /home/claude/film3d och /home/claude/in
 | film3d/c | Realistisk stil. `manniska.py` kropp och rörelser, `loppet.py` och `tavlan.py` scenerna |
 | film3d/tavla | Löpartavlan ritad med butikens egen kod (`race.cjs`). Tid, namn, titel och nummer ändras överst i `rita()` i `tavla.cjs` |
 | film3d/b3.py, satt.cjs | Gemensamt: material, former, ljus, kamera, rendering, och text plus kodning |
+| filmer | Den senaste 3D-filmen (goran-5km-under-20.mp4) och de två andra stildemorna |
 | insta | Januariseriens filmer och bilder. `film.cjs` och `ljud.py` är grunden, `reel*.cjs` en film var, `konst*.cjs` bilderna. Prova med `node reel01.cjs prov 5.8`. Stjärnhimlen (`himmel.cjs`, `reel03.cjs`) behöver även huvudgrenen utcheckad i /home/claude/artful-create-studio-87-2fdc8f7d. De färdiga filerna ligger i grenen instagram-januari-2027 |
 
 ## Göra om 3D-filmen "5 km under 20"
@@ -25,11 +26,14 @@ cd /home/claude/film3d/tavla && node tavla.cjs
 cd /home/claude/film3d/a && node bib.cjs && . ../venv/bin/activate
 W=720 H=1280 SPP=10 python lopp.py film bilder      # 70 bilder, cirka 14 s per bild på 2 kärnor
 W=720 H=1280 SPP=8 python hemma.py film bilder      # 94 bilder
-node ../satt.cjs plan.cjs && python3 ljud.py        # text, kodning, ljud -> "Demo 3D-figur.mp4"
+python horn.py && deactivate && python3 skarp.py bilder skarpa   # lägger tavlans riktiga bild på plats i full skärpa
+node ../satt.cjs plan.cjs && . ../venv/bin/activate && python3 ljud.py   # text, kodning, ljud -> "Demo 3D-figur.mp4"
 ```
 - Prova först några bilder i liten storlek: `W=405 H=720 SPP=6 python hemma.py 40,66 prov`.
 - Renderingen kan avbrytas och startas om. Bilder som redan finns hoppas över (sätt `OM=1` för att räkna om dem).
 - Kör långa renderingar i bakgrunden och en i taget, datorn har två kärnor.
+- `skarp.py` behövs för att tid, tempo och namn på tavlan ska gå att läsa. Den använder tavlans originalbild och räknar hörnen med `horn.py`. Kräver OpenCV (finns i arbetsytans vanliga python3).
+- Klockan i filmen (tid och tempo) ritas i `plan.cjs`.
 - 24 bilder per sekund. Bilderna räknas i 720×1280 och skalas upp till 1080×1920, texten läggs på i full storlek.
 
 ## Regler
