@@ -22,6 +22,8 @@ Skripten använder de fasta sökvägarna /home/claude/film3d och /home/claude/in
 
 ## Figurerna
 - Göran (`film3d/a/figur3d.py`, klassen `Figur`) är en av Arthenas maskotar. Ändra inte hans utseende: mustasch, lockigt hår, pannband, orange linne, nummerlapp, randiga strumpor och gula skor. Bild: `figurer/goran.jpg`.
+- Petra (`film3d/a/petra.py`) är ett utkast och inte godkänd än. Hon kan ändras.
+- Figurblad: `bash blad.sh petra` eller `bash blad.sh goran` i `film3d/a` räknar fram helkropp och fyra miner till mappen `figur`.
 - `film3d/a/varld.py` har den trötta Göran (`Trött`), pappan (`Pappa`), barnvagnen med det sovande barnet (`Vagn`), svetten, gång med fötterna i marken och armar som når en punkt (`arm`).
 
 ## Hela filmen "5 km under 20" (15 sekunder, går runt i en loop)
