@@ -1,5 +1,5 @@
 // Dopfilmen: "När du blir bjuden på dop". node ../satt.cjs plan.cjs   (BILD=mapp, UT=fil)
-const fs = require('fs'); const A = '/home/claude/film3d/dop/', B = A + (process.env.BILD || 'bilder') + '/', UT = process.env.UT || 'film-tyst.mp4'; const p = (q, i) => `${B}${q}${String(i).padStart(4, '0')}.jpg`, r = (n, a, q) => Array.from({ length: n }, (_, i) => p(q, a + i));
+const fs = require('fs'); const A = '/home/claude/film3d/dop/', B = A + (process.env.BILD || 'bilder') + '/', UT = process.env.UT || 'film-tyst.mp4'; const SK = A + (process.env.BILD || 'bilder') + '-skarp/'; const p = (q, i) => { const n = `${q}${String(i).padStart(4, '0')}.jpg`; return ('efg'.includes(q) && fs.existsSync(SK + n) ? SK : B) + n; }, r = (n, a, q) => Array.from({ length: n }, (_, i) => p(q, a + i));
 const DEL = [['A', 'g', 73, 68], ['B', 'b', 1, 72], ['C', 'c', 1, 54], ['D', 'd', 1, 162], ['E', 'e', 1, 56], ['F', 'f', 1, 84], ['G', 'g', 1, 72]]; const S = {}; let n = 0; for (const [k, , , l] of DEL) { S[k] = n; n += l; } S.ALLT = n;
 let MÅ; try { MÅ = JSON.parse(fs.readFileSync(A + 'matt.json')); } catch { MÅ = {}; }
 module.exports = ({ text, fas, ease, studs, W, H }) => { const NAVY = '#16213E', OR = '#FC4C02', LJ = 'rgba(255,250,242,.9)';

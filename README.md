@@ -62,6 +62,8 @@ W=360 H=640 SPP=5 bash rakna.sh utkast               # litet utkast, cirka 20 mi
 W=720 H=1280 SPP=10 bash rakna.sh bilder             # full kvalitet, cirka 3,5 timmar på 2 kärnor
 . ../venv/bin/activate; BILD=utkast UT=utkast-tyst.mp4 node ../satt.cjs plan.cjs && python ljud.py utkast-tyst.mp4 utkast.mp4
 ```
+- Full kvalitet: `horn.py e|f|g` räknar var tavlorna sitter och `python3 skarp.py bilder bilder-skarp e|f|g` lägger originalbilderna på plats, så att namnen går att läsa (kräver OpenCV). `plan.cjs` använder mappen `bilder-skarp` om den finns.
+- `film3d/alla.sh` räknar fram både stjärnfilmen och dopfilmen i full kvalitet, cirka 6 timmar. Den kan startas om, färdiga bilder hoppas över.
 - Tavlorna ritas av butikens egen tryckrenderare. `barn.cjs` är byggd ur huvudgrenen med `bygg.sh`. Namn, datum, vikt och längd ändras i `ALMA` i `tavlor.cjs`, och samma uppgifter står i `mobil.cjs`.
 - `plan.cjs` har texterna och tiderna, `rum.py` rum, saker och mobilen, `hander.py` händerna (`grepp` håller mobilen, `pekare` är pekfingret).
 - Mobilens skärm är den riktiga butiken: `butik/kategori.html` följer kategorisidan med de riktiga produktbilderna, och `butik/e0–e4, f0–ft, n1` är skärmbilder av den riktiga editorn. `mobil.cjs` sätter ihop dem och bestämmer var fingret trycker (`TIP`).
