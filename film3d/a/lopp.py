@@ -11,7 +11,8 @@ def springsteg(f):
     for i in (0,1):
         p=c+.5*i; l.append((0,-float(HOFT(p%1))*1.12-10,0)); k.append(float(KNA(p%1))); fo.append(-float(ANK(p%1))); q=math.cos(2*math.pi*(p)); a.append(((1,-1)[i]*(16+7*q),62*q+10,0)); ar.append((0,-(100-20*q),0))
     F.håll(f,loc=(X,0,.565+b),höft=(5*math.sin(2*math.pi*c),13,-11*math.cos(2*math.pi*c)),rygg=(0,14,20*math.cos(2*math.pi*c)),huv=(-6*tit,-26+6*tit,-30*tit+34*tit2*0-8*math.cos(2*math.pi*c)),lår=l,knä=k,fot=fo,axel=a,armb=ar,lock=(-60+16*tit,-60+22*tit) ,bryn=((-10*(1-tit),0,-.002+.012*tit),(10*(1-tit)+8*tit,0,-.002+.022*tit)),blick=(-6*tit+20*tit2,0)); F.vind(f,t,1.1); return X
-Xs={f:springsteg(f) for f in range(0,N+2)}
+FÖRE=16   # bilder före start, till loopen i slutet av filmen
+Xs={f:springsteg(f) for f in range(-FÖRE,N+2)}
 # marken
 GR=mat('gräs','#86B85A',.9); GR2=mat('gräs2','#6FA64E',.9); AS=mat('asfalt','#4A4F6A',.85); LJ=mat('linje','#FFF4DE',.7); ST=mat('stam','#8A5A3A',.8); BL=[mat('b1','#4E9A57',.85),mat('b2','#3E8656',.85),mat('b3','#7DB04A',.85),mat('b4','#F2A03D',.85)]
 def plan(x0,x1,y0,y1,z,m): return obj('p',[(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z)],[(0,1,2,3)],m,slät=False)
@@ -53,7 +54,16 @@ for f in range(-16,N+1):
         ff0=f+j/6; X=V0*(ff0-1)/FPS-.02; sd=rnd.choice((-1,1)); r=rnd.uniform(.06,.15); o=bpy.data.objects.new('eld',fm[rnd.choice((0,1,1,2,2))]); s.collection.objects.link(o); o.rotation_euler=(rnd.uniform(-.3,.3),rnd.uniform(-.9,-.3),0); liv(o,ff0,rnd.uniform(8,15),(r,r*.9,r*rnd.uniform(1.1,2.0)),(X,sd*.10+rnd.uniform(-.07,.07),.04),.004,-.02)
     for j in range(2):
         ff0=f+j/2; X=V0*(ff0-1)/FPS-.6; r=rnd.uniform(.16,.36); o=bpy.data.objects.new('rök',rv.data); s.collection.objects.link(o); liv(o,ff0,rnd.uniform(20,30),(r,r,r),(X,rnd.choice((-1,1))*rnd.uniform(.12,.50),.10+r*.5),.018,-.05)
+# samma eld och rök för bilderna före start, med egen slump så att resten av scenen inte ändras
+r2=random.Random(77)
+for f in range(-16-FÖRE,-16):
+    for j in range(6):
+        ff0=f+j/6; X=V0*(ff0-1)/FPS-.02; sd=r2.choice((-1,1)); r=r2.uniform(.06,.15); o=bpy.data.objects.new('eld',fm[r2.choice((0,1,1,2,2))]); s.collection.objects.link(o); o.rotation_euler=(r2.uniform(-.3,.3),r2.uniform(-.9,-.3),0); liv(o,ff0,r2.uniform(8,15),(r,r*.9,r*r2.uniform(1.1,2.0)),(X,sd*.10+r2.uniform(-.07,.07),.04),.004,-.02)
+    for j in range(2):
+        ff0=f+j/2; X=V0*(ff0-1)/FPS-.6; r=r2.uniform(.16,.36); o=bpy.data.objects.new('rök',rv.data); s.collection.objects.link(o); liv(o,ff0,r2.uniform(20,30),(r,r,r),(X,r2.choice((-1,1))*r2.uniform(.12,.50),.10+r*.5),.018,-.05)
+for i in range(16): sd=1 if i%4 else -1; träd(-24-i*1.7+r2.uniform(-.6,.6),.6+sd*r2.uniform(3.4,11),r2.uniform(1.5,3.1),r2.choice((0,0,1,1,2,3)))
 SL=mat('streck','#FFFFFF',.5,glöd=2.2)
+for i in range(18): o=obj('sl',*rör([(-r2.uniform(.3,.9),0,0),(r2.uniform(.3,.9),0,0)],[.0032,.0032],6),SL,None,(r2.uniform(-20,-4),r2.uniform(.7,3.2),r2.uniform(.25,1.9)))
 for i in range(90): o=obj('sl',*rör([(-rnd.uniform(.3,.9),0,0),(rnd.uniform(.3,.9),0,0)],[.0032,.0032],6),SL,None,(rnd.uniform(-4,80),rnd.uniform(.7,3.2),rnd.uniform(.25,1.9)))
 # bilen
 B=nod('bil'); BM=mat('billack','#27A3A0',.25,coat=.9); DK=mat('däck','#1B2033',.7); KR=mat('krom','#E9EDF2',.2,metall=.8); SI=mat('sits','#F7E3C4',.7)
@@ -67,7 +77,7 @@ D=nod('förare',B,(-.20,-.02,.60)); HD=mat('hud2','#C98A62',.5,sss=.1); obj('hv'
 for sd in (-1,1): e=nod('e',D,(.085,sd*.05,.135)); obj('v',*klot(.036,.040,.048,20,12),mat('öga','#FFFFFF',.12,coat=.6),e); s_p=obj('p',*klot(.009,.013,.013,12,8),mat('svart','#101525'),e,(.030,-.012,0))
 obj('mun',*klot(.02,.030,.040,16,10),mat('munröd','#8A1F2C'),D,(.108,0,.015)); HT=nod('hatt',D,(-.02,0,.25)); HM=mat('hatt','#6B3E8E',.7); obj('b',*ringar([((0,0,0),.17,.17,2),((0,0,.018),.17,.17,2)],28),HM,HT); obj('k',*ringar([((0,0,0),.11,.10,2.2),((0,0,.09),.10,.09,2.2),((0,0,.12),.07,.06,2.2)],24),HM,HT)
 def rel(t,a,b,x0,x1): return x0+(x1-x0)*(t-a)/(b-a)
-for f in range(0,N+2):
+for f in range(-FÖRE,N+2):
     t=(f-1)/FPS; x=V0*t+rel(t,.45,1.75,3.2,-8.5); nyckel(B,f,loc=(x,1.62,.012*math.sin(t*50)),rot=(0,.012*math.sin(t*41),0)); u=max(0,t-1.0); nyckel(HT,f,loc=(-.02-1.9*u,.25*u,.25+.9*u-1.0*u*u),rot=(.0,-6*u,2*u)); nyckel(D,f,rot=(0,-.05,-math.radians(20+55*st(t,.8,1.4))*1))
 # raketen
 Ra=nod('raket'); RV=mat('rvit','#FFF8EC',.35,coat=.6); RR=mat('rröd','#E8413A',.35,coat=.6); vr=lambda VF:([(z,y,x) for x,y,z in VF[0]],[tuple(reversed(q)) for q in VF[1]])
@@ -77,15 +87,15 @@ G=nod('fönster',Ra,(.12,-.205,.03)); G.rotation_euler=(0,0,0); obj('gr',*[(lamb
 for sd in (-1,1): obj('ö',*klot(.015,.008,.019,14,8),mat('öga','#FFFFFF'),G,(sd*.019,-.040,.006)); obj('p',*klot(.006,.005,.006,10,6),mat('svart','#101525'),G,(sd*.019-.004,-.047,.004))
 obj('mu',*klot(.010,.006,.014,12,8),mat('munröd','#8A1F2C'),G,(0,-.040,-.030)); fl=[]
 for m,k in ((FL[2],1.),(FL[1],.72),(FL[0],.46)): o=obj('rf',*vr(ringar([((0,0,-z),r*k,r*k,2) for z,r in [(0,.10),(.08,.125),(.25,.10),(.45,.05),(.62,.006)]],20)),m,Ra,(-.64,0,0)); fl.append(o)
-for f in range(0,N+2):
+for f in range(-FÖRE,N+2):
     t=(f-1)/FPS; x=V0*t+rel(t,1.6,2.85,3.4,-9); nyckel(Ra,f,loc=(x,1.30,1.42+.03*math.sin(t*23)),rot=(.25*math.sin(t*9)*.4,-.06+.03*math.sin(t*31),.02*math.sin(t*17)))
     for i,o in enumerate(fl): nyckel(o,f,skala=(1+.35*math.sin(t*90+i),1,1))
 # ljus
 ljus(s,'SUN','sol',4.2,'#FFD3A0',rot=(math.radians(52),0,math.radians(-38)),vinkel=.05)
 KR_=nod('ljusrigg'); fy=ljus(s,'AREA','fyll',60,'#FFF1E0',(2.4,-2.2,1.6),(0,0,.8),storlek=2.2); fy.parent=KR_; ka=ljus(s,'AREA','kant',70,'#FFB070',(-1.7,1.5,1.7),(0,0,.9),storlek=.9); ka.parent=KR_
 k=kamera(s,27); kr=random.Random(9); sk=[(kr.uniform(-1,1),kr.uniform(-1,1),kr.uniform(-1,1)) for _ in range(N+4)]
-for f in range(0,N+2):
+for f in range(-FÖRE,N+2):
     t=(f-1)/FPS; X=V0*t; nyckel(KR_,f,loc=(X,0,0)); a=.010*(1+1.5*(st(t,.9,1.05)-st(t,1.2,1.5))+2.*(st(t,2.0,2.2)-st(t,2.4,2.7))); q=sk[f]; u=st(t,0,3.1); sikta(k,(X+2.02-.08*u+a*q[0],-1.06+.14*u+a*q[1],.50-.06*u+a*q[2]),(X+.02,.06,.93),f)
 linjär(); s.frame_start,s.frame_end=1,N
 if __name__=='__main__':
-    b=range(1,N+1) if sys.argv[1]=='film' else [int(q) for q in sys.argv[1].split(',')]; rendera(s,sys.argv[2],b,'l')
+    b=range(-13,N+1) if sys.argv[1]=='film' else [int(q) for q in sys.argv[1].split(',')]; rendera(s,sys.argv[2],b,'l')

@@ -20,7 +20,29 @@ Skripten använder de fasta sökvägarna /home/claude/film3d och /home/claude/in
 | filmer | Den senaste 3D-filmen (goran-5km-under-20.mp4) och de två andra stildemorna |
 | insta | Januariseriens filmer och bilder. `film.cjs` och `ljud.py` är grunden, `reel*.cjs` en film var, `konst*.cjs` bilderna. Prova med `node reel01.cjs prov 5.8`. Stjärnhimlen (`himmel.cjs`, `reel03.cjs`) behöver även huvudgrenen utcheckad i /home/claude/artful-create-studio-87-2fdc8f7d. De färdiga filerna ligger i grenen instagram-januari-2027 |
 
-## Göra om 3D-filmen "5 km under 20"
+## Figurerna
+- Göran (`film3d/a/figur3d.py`, klassen `Figur`) är en av Arthenas maskotar. Ändra inte hans utseende: mustasch, lockigt hår, pannband, orange linne, nummerlapp, randiga strumpor och gula skor. Bild: `figurer/goran.jpg`.
+- `film3d/a/varld.py` har den trötta Göran (`Trött`), pappan (`Pappa`), barnvagnen med det sovande barnet (`Vagn`), svetten, gång med fötterna i marken och armar som når en punkt (`arm`).
+
+## Hela filmen "5 km under 20" (15 sekunder, går runt i en loop)
+| Scen | Fil | Bilder |
+|---|---|---|
+| 1. Loppet, plus 14 bilder före start till loopen | `lopp.py` | l-013 till l0070 |
+| 2. Hur det ser ut | `verklighet.py` | v0001–v0084 |
+| 3 och 4. Målet, eldspåret och kameran upp till tavlan | `mal.py` | m0001–m0096 |
+| 5. Hemma med tavlan | `hemma.py` | h0001–h0094 |
+```
+cd /home/claude/film3d/tavla && node tavla.cjs
+cd /home/claude/film3d/a && node bib.cjs && node klocka.cjs && node tavlor.cjs && . ../venv/bin/activate
+W=720 H=1280 SPP=10 bash rakna.sh bilder            # cirka 95 minuter på 2 kärnor. Litet utkast: W=360 H=640 SPP=5 bash rakna.sh utkast (10 minuter)
+python horn-hemma.py && python horn.py && deactivate && python3 skarp.py bilder skarpa && . ../venv/bin/activate
+SKARP=skarpa UT=film-tyst.mp4 node ../satt.cjs plan-film.cjs && python ljud-film.py film-tyst.mp4 film.mp4
+```
+- `plan-film.cjs` har texterna, tiderna och övergångarna. Marken i `mal.py` är tavlan i skala 40 meter bred, så eldspåret ligger exakt på tavlans bana.
+- Loopen: tavlan i sista scenen blir ett fönster in i loppet, som växer till hela bilden och möter filmens första bild.
+- Ny tid eller ny distans: ändra tavlan (`tavla.cjs`), nummerlappen (`bib.cjs`), klockan (`klocka.cjs`) och texterna (`plan-film.cjs`).
+
+## Göra om den första korta 3D-filmen "5 km under 20"
 ```
 cd /home/claude/film3d/tavla && node tavla.cjs
 cd /home/claude/film3d/a && node bib.cjs && . ../venv/bin/activate
