@@ -17,7 +17,7 @@ Skripten använder de fasta sökvägarna /home/claude/film3d och /home/claude/in
 | film3d/c | Realistisk stil. `manniska.py` kropp och rörelser, `loppet.py` och `tavlan.py` scenerna |
 | film3d/tavla | Löpartavlan ritad med butikens egen kod (`race.cjs`). Tid, namn, titel och nummer ändras överst i `rita()` i `tavla.cjs` |
 | film3d/b3.py, satt.cjs | Gemensamt: material, former, ljus, kamera, rendering, och text plus kodning |
-| filmer | Den senaste 3D-filmen (goran-5km-under-20.mp4) och de två andra stildemorna |
+| filmer | Hela filmen (goran-5km-under-20-hela.mp4, 15,5 s med loop), den första korta (goran-5km-under-20.mp4) och de två andra stildemorna |
 | insta | Januariseriens filmer och bilder. `film.cjs` och `ljud.py` är grunden, `reel*.cjs` en film var, `konst*.cjs` bilderna. Prova med `node reel01.cjs prov 5.8`. Stjärnhimlen (`himmel.cjs`, `reel03.cjs`) behöver även huvudgrenen utcheckad i /home/claude/artful-create-studio-87-2fdc8f7d. De färdiga filerna ligger i grenen instagram-januari-2027 |
 
 ## Figurerna
