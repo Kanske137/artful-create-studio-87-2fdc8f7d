@@ -259,7 +259,8 @@
   "result": {
     "done": "Fertig! So sieht dein Motiv aus.",
     "changePhoto": "Foto ändern",
-    "changeStyle": "Stil ändern"
+    "changeStyle": "Stil ändern",
+    "writeText": "Text schreiben"
   },
   "feedback": {
     "question": "Zufrieden mit dem Ergebnis?",
@@ -330,6 +331,20 @@
     "listMore": "+{{count}} weitere",
     "blockedBirth": "Gib Name und Größe ein, bevor du bestellst",
     "blockedBirthFit": "Passt in diesem Format nicht im Maßstab 1:1 – siehe Reiter Baby"
+  },
+  "orderSheet": {
+    "title": "Was soll auf dem Bild stehen?",
+    "body": "Der Text, den du jetzt siehst, ist ein Beispiel. Schreib deinen eigenen. Eine leere Zeile wird nicht gedruckt.",
+    "titleDate": "Welchen Abend soll der Himmel zeigen?",
+    "bodyDate": "Wähle das Datum, und wir zeichnen die Sterne so, wie sie damals standen.",
+    "date": "Datum des Sternenhimmels",
+    "dateMissing": "Wähle zuerst ein Datum",
+    "sky": "Der Himmel wird für {{place}} um {{time}} Uhr gezeichnet.",
+    "skyEdit": "Ändern",
+    "example": "Z. B. {{text}}",
+    "submit": "In den Warenkorb",
+    "submitNoText": "Ohne Text in den Warenkorb",
+    "keepDesigning": "Weiter gestalten"
   },
   "scene": {
     "livingroom": "Wohnzimmer",

@@ -445,7 +445,7 @@
   button { font: inherit; }
   .launcher { position: fixed; right: 16px; bottom: var(--ac-bottom, 16px); z-index: 9000; width: 48px; height: 48px; border-radius: 50%;
     border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; display: grid; place-items: center; padding: 0;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, .08); transition: box-shadow .2s ease, transform .2s ease; }
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .08); transition: box-shadow .2s ease, transform .2s ease, translate .18s ease; translate: 0 var(--ac-shift, 0px); }
   .launcher:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, .13); transform: translateY(-1px); }
   .launcher svg { width: 22px; height: 22px; }
   .launcher .x { display: none; }
@@ -461,7 +461,6 @@
   @keyframes ac-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
   @media (max-width: 640px) {
     .launcher { right: 12px; bottom: var(--ac-bottom-m, 12px); width: 46px; height: 46px; }
-    .nudge { right: 66px; bottom: calc(var(--ac-bottom-m, 12px) + 5px); }
     .panel { inset: 0; width: 100%; height: 100%; height: 100dvh; border-radius: 0; border: 0; bottom: 0; right: 0; animation: none; }
     header { padding-top: calc(12px + env(safe-area-inset-top)); }
   }
@@ -539,12 +538,14 @@
   .box .lead { margin: 0; font-size: 13px; color: #3f3f46; }
   .box .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .box .actions + .small { margin-top: 8px; }
-  .nudge { position: fixed; right: 72px; bottom: calc(var(--ac-bottom, 16px) + 6px); z-index: 9000; display: flex; align-items: center; gap: 2px;
+  .nudge { position: fixed; right: 72px; bottom: calc(var(--ac-bottom, 16px) + 6px); z-index: 9000; translate: 0 var(--ac-shift, 0px); transition: translate .18s ease; display: flex; align-items: center; gap: 2px;
     max-width: min(270px, calc(100vw - 96px)); background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 18px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, .10); padding: 2px 3px 2px 13px; animation: ac-in .25s ease; }
   .nudge .nt { border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 13px; line-height: 1.3; padding: 8px 2px; text-align: left; }
   .nudge .nx { border: 0; background: transparent; color: var(--muted); cursor: pointer; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border-radius: 50%; flex: 0 0 auto; }
   .nudge .nx svg { width: 13px; height: 13px; }
+  /* Efter grundregeln, annars gäller datorns läge även på telefonen. */
+  @media (max-width: 640px) { .nudge { right: 66px; bottom: calc(var(--ac-bottom-m, 12px) + 5px); } }
   .composer { border-top: 1px solid var(--line); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #fff; }
   .row { display: flex; gap: 6px; align-items: flex-end; border: 1px solid #e4e4e7; border-radius: 22px; padding: 4px 4px 4px 14px; background: #fff; transition: border-color .15s ease; }
   .row:focus-within { border-color: #a8a29e; }
@@ -597,6 +598,47 @@
     launcher.appendChild(dot);
     if (state.key) dot.hidden = false;
     shadow.appendChild(launcher);
+
+    // Väj för editorns beställrad, så att chattknappen aldrig täcker Beställ.
+    // Editorn (iframe) säger var raden ligger (EDITOR_CTA) och läget räknas om
+    // till fönstret när besökaren rullar.
+    const bar = { frame: null, top: 0, height: 0, raf: 0, asked: 0 };
+    function dodge() {
+      bar.raf = 0;
+      let shift = 0;
+      if (bar.frame && bar.height && !state.open) {
+        const low = window.innerHeight - (parseFloat(getComputedStyle(launcher).bottom) || 0);
+        const high = low - launcher.offsetHeight;
+        const top = bar.frame.getBoundingClientRect().top + bar.top;
+        if (top + bar.height > high - 8 && top < low + 8) shift = Math.max(0, Math.min(low + 10 - top, high - 8));
+      }
+      host.style.setProperty("--ac-shift", `${-Math.round(shift)}px`);
+    }
+    function scheduleDodge() {
+      if (!bar.raf && bar.height) bar.raf = requestAnimationFrame(dodge);
+    }
+    function askForBar() {
+      if (bar.height || bar.asked >= 6) return;
+      bar.asked += 1;
+      const f = bar.frame || document.querySelector('iframe[src*="/editor?"]');
+      if (!f) return;
+      bar.frame = f;
+      if (f.contentWindow) f.contentWindow.postMessage({ type: "EDITOR_CTA_REQUEST" }, "*");
+      setTimeout(askForBar, 1500 * bar.asked);
+    }
+    window.addEventListener("message", (e) => {
+      const d = e.data;
+      if (!d || d.type !== "EDITOR_CTA" || !(d.height > 0)) return;
+      const f = bar.frame || document.querySelector('iframe[src*="/editor?"]');
+      if (!f || e.source !== f.contentWindow) return;
+      bar.frame = f;
+      bar.top = Number(d.top) || 0;
+      bar.height = Number(d.height);
+      scheduleDodge();
+    });
+    window.addEventListener("scroll", scheduleDodge, { passive: true });
+    window.addEventListener("resize", scheduleDodge);
+    askForBar();
 
     // Bubbla "Behöver du hjälp?" vid den stängda knappen, en gång per sida (per besök om
     // besökaren godkänt inställningscookies). Visas inte för den som redan har chattat.
@@ -719,6 +761,7 @@
       if (open && !panel) buildPanel();
       state.open = open;
       launcher.setAttribute("aria-expanded", String(open));
+      scheduleDodge();
       panel.hidden = !open;
       const small = !!(window.matchMedia && window.matchMedia("(max-width: 640px)").matches);
       const docStyle = document.documentElement.style;

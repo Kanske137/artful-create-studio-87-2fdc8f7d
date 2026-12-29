@@ -13,14 +13,14 @@ interface Props {
   salePercent?: number | null;
   summary?: string;
   loading?: boolean;
-  disabled?: boolean;
-  /** Förklaring som visas när knappen är inaktiverad — talar om VAD kunden
-   *  behöver göra innan beställning (t.ex. ladda upp bild / trycka Skapa). */
-  disabledHint?: string;
-  onAdd: () => void;
-  /** Tryck på den gråa knappen: visa vad som saknas i stället för att inget
-   *  händer. Utan den är knappen helt inaktiverad som förut. */
-  onBlockedClick?: () => void;
+  /** Något saknas innan tavlan kan beställas (t.ex. fotot). Knappen ser ändå
+   *  likadan ut: en grå knapp ser avstängd ut och kunderna slutar trycka
+   *  (24–29 dec 2026). Trycket visar i stället vad som saknas. */
+  blocked?: boolean;
+  /** En rad under priset om vad som saknas. */
+  blockedHint?: string;
+  /** Tryck på Beställ, även när något saknas. */
+  onOrder: () => void;
   /** Show a pulsing "Är du nöjd?"-badge above the cart button (mobile only). */
   showCartHint?: boolean;
   /** Redigerar en rad från kundvagnen: knappen uppdaterar raden. */
@@ -31,27 +31,23 @@ interface Props {
   className?: string;
 }
 
-export function StickyCta({ price, compareAtPrice, salePercent, summary, loading, disabled, disabledHint, onAdd, onBlockedClick, showCartHint, isUpdate, loadingText, className }: Props) {
+export function StickyCta({ price, compareAtPrice, salePercent, summary, loading, blocked, blockedHint, onOrder, showCartHint, isUpdate, loadingText, className }: Props) {
   const { t } = useTranslation();
-  const hintVisible = !!showCartHint && !loading && !disabled;
-  // Kort markering av hinten efter ett tryck på den gråa knappen.
+  const hintVisible = !!showCartHint && !loading && !blocked;
+  // Kort markering av raden under priset när något saknas.
   const [flash, setFlash] = useState(0);
   useEffect(() => {
     if (!flash) return;
     const id = window.setTimeout(() => setFlash(0), 2400);
     return () => window.clearTimeout(id);
   }, [flash]);
-  const blocked = !!disabled && !!onBlockedClick;
   const onClick = () => {
-    if (blocked) {
-      setFlash((n) => n + 1);
-      onBlockedClick!();
-      return;
-    }
-    onAdd();
+    if (blocked) setFlash((n) => n + 1);
+    onOrder();
   };
   return (
     <div
+      data-order-bar=""
       className={cn(
         "relative w-full bg-foreground text-background border-t border-foreground/20",
         "flex items-center gap-3 px-4 py-3",
@@ -86,7 +82,7 @@ export function StickyCta({ price, compareAtPrice, salePercent, summary, loading
             {loadingText}
           </div>
         )}
-        {disabled && !loading && disabledHint && (
+        {blocked && !loading && blockedHint && (
           <div
             className={cn(
               "text-[11px] leading-tight mt-0.5 transition-colors",
@@ -94,20 +90,16 @@ export function StickyCta({ price, compareAtPrice, salePercent, summary, loading
             )}
             data-testid="cta-block-hint"
           >
-            {disabledHint}
+            {blockedHint}
           </div>
         )}
       </div>
       <Button
         onClick={onClick}
-        disabled={loading || (disabled && !blocked)}
-        aria-disabled={disabled || undefined}
+        disabled={loading}
         aria-label={t(isUpdate ? "cart.update" : "common.addToCart")}
-        title={blocked ? disabledHint : undefined}
-        className={cn(
-          "h-12 md:h-12 rounded-full bg-background text-foreground hover:bg-background/90 px-5 md:px-7 font-semibold disabled:opacity-50",
-          blocked && "opacity-50 hover:bg-background",
-        )}
+        title={blocked ? blockedHint : undefined}
+        className="h-12 md:h-12 rounded-full bg-background text-foreground hover:bg-background/90 px-5 md:px-7 font-semibold disabled:opacity-50"
       >
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin" />

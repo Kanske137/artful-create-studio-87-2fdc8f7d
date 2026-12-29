@@ -67,12 +67,23 @@ const ACTION_LABEL: Record<string, string> = {
   song_mode: "bytte låtläge",
   ai_style_original: "valde originalbilden",
   order_blocked_click: "tryckte Beställ men stoppades",
+  order_clicked: "tryckte Beställ",
+  order_sheet_shown: "fick frågan om texten",
+  order_sheet_done: "svarade och beställde",
+  order_sheet_closed: "stängde frågan om texten",
+  order_failed: "beställningen misslyckades",
   order_examples_confirmed: "godkände exemplet",
   add_to_cart: "lade i varukorgen",
   order_placed: "köpte",
   gen_ok: "fick en AI-bild",
   gen_fail: "AI-bilden misslyckades",
   gen_started: "lämnade medan AI-bilden skapades",
+  ai_auto_create: "AI-bilden startade direkt",
+  start_here: "tryckte på startknappen",
+  draft_offered: "erbjöds sin sparade tavla",
+  draft_resumed: "öppnade sin sparade tavla",
+  draft_restored: "sparade tavlan öppnades igen",
+  draft_discarded: "började om",
   email_gate_shown: "fick frågan om e-post",
   email_gate_registered: "angav e-post",
   email_gate_closed: "stängde frågan om e-post",
@@ -101,7 +112,7 @@ export const BLOCK_LABEL: Record<string, string> = {
 };
 
 /** Sådant som bara följer med och aldrig är besökarens sista egna handling. */
-const NOT_ACTIONS = new Set(["editor_opened", "bot_visit", "section_opened", "editor_left"]);
+const NOT_ACTIONS = new Set(["editor_opened", "bot_visit", "section_opened", "editor_left", "ai_auto_create", "draft_offered", "draft_restored"]);
 const EDITS = new Set(["layout_changed", "text_edited", "map_edited", "star_date_edited", "race_selected", "race_gpx_uploaded", "song_selected", "song_mode", "ai_style_original"]);
 const GAP_MS = 10 * 60 * 1000;
 /** Så länge efter en handling räknas en ny sidladdning som omladdning. */

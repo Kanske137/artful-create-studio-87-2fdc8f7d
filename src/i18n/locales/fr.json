@@ -259,7 +259,8 @@
   "result": {
     "done": "C'est prêt ! Voici votre création.",
     "changePhoto": "Changer de photo",
-    "changeStyle": "Changer de style"
+    "changeStyle": "Changer de style",
+    "writeText": "Écrire votre texte"
   },
   "feedback": {
     "question": "Satisfait du résultat ?",
@@ -330,6 +331,20 @@
     "listMore": "+{{count}} autres",
     "blockedBirth": "Indiquez le prénom et la taille avant de commander",
     "blockedBirthFit": "Ne tient pas à l'échelle 1:1 sur ce format : voir l'onglet Enfants"
+  },
+  "orderSheet": {
+    "title": "Quel texte souhaitez-vous ?",
+    "body": "Le texte affiché est un exemple. Écrivez le vôtre. Une ligne vide n'est pas imprimée.",
+    "titleDate": "Quelle nuit le ciel doit-il montrer ?",
+    "bodyDate": "Choisissez la date et nous dessinerons les étoiles telles qu'elles étaient ce soir-là.",
+    "date": "Date du ciel étoilé",
+    "dateMissing": "Choisissez d'abord une date",
+    "sky": "Le ciel est dessiné pour {{place}} à {{time}}.",
+    "skyEdit": "Modifier",
+    "example": "Ex. : {{text}}",
+    "submit": "Ajouter au panier",
+    "submitNoText": "Ajouter au panier sans texte",
+    "keepDesigning": "Continuer la création"
   },
   "scene": {
     "livingroom": "Salon",

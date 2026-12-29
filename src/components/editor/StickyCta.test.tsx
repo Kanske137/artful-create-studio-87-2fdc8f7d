@@ -25,7 +25,7 @@ function mount(ui: React.ReactElement) {
 describe("StickyCta under förberedelse av tryckfilen", () => {
   it("visar texten medan knappen laddar", () => {
     const { host, unmount } = mount(
-      <StickyCta price="189 kr" loading loadingText="Förbereder din tavla för tryck…" onAdd={() => {}} />,
+      <StickyCta price="189 kr" loading loadingText="Förbereder din tavla för tryck…" onOrder={() => {}} />,
     );
     const el = host.querySelector('[data-testid="cta-loading-text"]');
     expect(el?.textContent).toBe("Förbereder din tavla för tryck…");
@@ -35,7 +35,7 @@ describe("StickyCta under förberedelse av tryckfilen", () => {
 
   it("visar ingen text när knappen inte laddar", () => {
     const { host, unmount } = mount(
-      <StickyCta price="189 kr" loadingText="Förbereder din tavla för tryck…" onAdd={() => {}} />,
+      <StickyCta price="189 kr" loadingText="Förbereder din tavla för tryck…" onOrder={() => {}} />,
     );
     expect(host.querySelector('[data-testid="cta-loading-text"]')).toBeNull();
     unmount();

@@ -84,14 +84,24 @@ export function useOnboarding() {
     }
   }, [layerValues, layers, completed.karta, markCompleted]);
 
+  // Bilden är klar och exempeltexten är kvar: visa Text före Stil. Nästan alla
+  // som beställer har skrivit något eget (35 av 37 fototavlor i varukorgen
+  // 29 nov–23 dec 2026).
+  const orderSheet = useEditorStore((s) => s.orderSheet);
+  const imageLayers = layers.filter((l) => l.type === "photo" || l.type === "aiPhoto");
+  const imageDone =
+    imageLayers.length > 0 && imageLayers.every((l) => (l.type === "photo" ? !!photoSources[l.id] : !!aiPhotoResults[l.id]));
+  const textNext = imageDone && (orderSheet()?.texts.length ?? 0) > 0;
+
   const activeHintSection: SectionId | null = useMemo(() => {
+    if (textNext && !completed.text && !dismissed.text && sections.some((s) => s.id === "text")) return "text";
     for (const s of sections) {
       if (completed[s.id]) continue;
       if (dismissed[s.id]) continue;
       return s.id;
     }
     return null;
-  }, [sections, completed, dismissed]);
+  }, [sections, completed, dismissed, textNext]);
 
   const hasAnyCompleted = useMemo(
     () => Object.values(completed).some(Boolean),

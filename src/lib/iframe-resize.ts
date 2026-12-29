@@ -1,3 +1,5 @@
+import { postOrderBar } from "@/lib/parent-signals";
+
 let lastSent = 0;
 
 /**
@@ -8,6 +10,7 @@ let lastSent = 0;
 export function postEditorResize() {
   if (typeof window === "undefined") return;
   if (window.self === window.top) return;
+  postOrderBar();
   const root = document.querySelector(".editor-root") as HTMLElement | null;
   if (!root) return;
   // Mät det verkliga innehållet. I en iframe sträcks <html>, <body> och

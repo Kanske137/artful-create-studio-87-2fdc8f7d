@@ -259,7 +259,8 @@
   "result": {
     "done": "Klart! Så här blir din tavla.",
     "changePhoto": "Byt bild",
-    "changeStyle": "Byt stil"
+    "changeStyle": "Byt stil",
+    "writeText": "Skriv din text"
   },
   "feedback": {
     "question": "Blev resultatet bra?",
@@ -330,6 +331,20 @@
     "listMore": "+{{count}} till",
     "blockedBirth": "Fyll i namn och längd innan du beställer",
     "blockedBirthFit": "Får inte plats i skala 1:1 på det här formatet – se fliken Barn"
+  },
+  "orderSheet": {
+    "title": "Vad ska det stå på tavlan?",
+    "body": "Texten du ser nu är ett exempel. Skriv din egen. En tom rad trycks inte.",
+    "titleDate": "Vilken kväll ska himlen visa?",
+    "bodyDate": "Välj datumet, så ritar vi stjärnorna som de stod just då.",
+    "date": "Datum för stjärnhimlen",
+    "dateMissing": "Välj ett datum först",
+    "sky": "Himlen ritas över {{place}} klockan {{time}}.",
+    "skyEdit": "Ändra",
+    "example": "T.ex. {{text}}",
+    "submit": "Lägg i varukorgen",
+    "submitNoText": "Lägg i varukorgen utan text",
+    "keepDesigning": "Fortsätt designa"
   },
   "scene": {
     "livingroom": "Vardagsrum",

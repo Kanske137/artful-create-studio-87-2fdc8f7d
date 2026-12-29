@@ -259,7 +259,8 @@
   "result": {
     "done": "Færdig! Sådan bliver dit billede.",
     "changePhoto": "Skift foto",
-    "changeStyle": "Skift stil"
+    "changeStyle": "Skift stil",
+    "writeText": "Skriv din tekst"
   },
   "feedback": {
     "question": "Blev resultatet godt?",
@@ -330,6 +331,20 @@
     "listMore": "+{{count}} mere",
     "blockedBirth": "Udfyld navn og længde, før du bestiller",
     "blockedBirthFit": "Er ikke plads i skala 1:1 på dette format – se fanen Barn"
+  },
+  "orderSheet": {
+    "title": "Hvad skal der stå på billedet?",
+    "body": "Teksten, du ser nu, er et eksempel. Skriv din egen. En tom linje bliver ikke trykt.",
+    "titleDate": "Hvilken aften skal himlen vise?",
+    "bodyDate": "Vælg datoen, så tegner vi stjernerne, som de stod netop da.",
+    "date": "Dato for stjernehimlen",
+    "dateMissing": "Vælg en dato først",
+    "sky": "Himlen tegnes over {{place}} kl. {{time}}.",
+    "skyEdit": "Skift",
+    "example": "F.eks. {{text}}",
+    "submit": "Læg i kurven",
+    "submitNoText": "Læg i kurven uden tekst",
+    "keepDesigning": "Fortsæt med at designe"
   },
   "scene": {
     "livingroom": "Stue",

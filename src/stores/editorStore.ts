@@ -40,6 +40,7 @@ import {
 } from "@/lib/face-swap-cache";
 import { track, trackIfInteracted } from "@/lib/analytics";
 import { canConfirmOrderBlock, type OrderBlockDetails, type OrderBlockTarget } from "@/lib/order-block";
+import { MAX_SHEET_TEXTS, type OrderSheet, type OrderSheetAnswers } from "@/lib/order-sheet";
 import { speciesLangFor } from "@/lib/nature/species";
 import { markExampleTexts, untouchedExamples, untouchedStarDates, type ExampleContext } from "@/lib/example-texts";
 import { markChoiceTexts, withChoiceTexts } from "@/lib/choice-texts";
@@ -553,6 +554,11 @@ export interface EditorState {
   confirmedExamples: Record<string, string>;
   /** "Det stämmer, behåll det så här": bekräftar det spärren pekar på nu. */
   confirmExamples: () => void;
+  /** Det som kan fyllas i direkt i beställrutan (lib/order-sheet), eller null
+   *  när något annat saknas, till exempel fotot. */
+  orderSheet: () => OrderSheet | null;
+  /** Fyller i svaren från beställrutan. En tom rad döljs. */
+  answerOrderSheet: (answers: OrderSheetAnswers) => void;
 
   // ---------- legacy globals (derived getters; mutators apply to first layer) ----------
   // These setters/getters keep older code (EditorPage cart payload, snapshot
@@ -680,6 +686,39 @@ function untouchedSongTexts(state: EditorState, layers: TemplateLayer[]): OrderB
     return [{ layerId: l.id, label: (l.name ?? "").trim() || l.id, section: "text" as const, sig }];
   });
 }
+
+/** Fri mall: mallens exempeltexter som är orörda när kunden redan har lagt in
+ *  sitt innehåll. null = något annat saknas, till exempel fotot. */
+function freeformExampleTexts(state: EditorState, layers: TemplateLayer[]): OrderBlockTarget[] | null {
+  let content = false;
+  const out: OrderBlockTarget[] = [];
+  for (const l of layers) {
+    const custom = isCustomLayerId(l.id);
+    const v = state.layerValues[l.id];
+    if (l.type === "photo") {
+      const src = state.photoSources[l.id];
+      if (src?.previewUrl || src?.originalUrl) content = true;
+      else if (!custom) return null;
+    } else if (l.type === "aiPhoto") {
+      const src = state.aiPhotoSources[l.id];
+      if (state.aiPhotoResults[l.id] || src?.previewUrl || src?.uploadedUrl) content = true;
+      else if (!custom) return null;
+    } else if (l.type === "map") {
+      if (v?.kind === "map" && v.placeName) content = true;
+    } else if (l.type === "text" && v?.kind === "text") {
+      if (custom || v.overrideText !== null) {
+        if ((v.overrideText ?? v.text).trim()) content = true;
+      } else if (v.visible !== false && v.text.trim()) {
+        const sig = textSig(v.text);
+        if (state.confirmedExamples[l.id] === sig) content = true;
+        else out.push({ layerId: l.id, label: (l.name ?? "").trim() || l.id, section: "text", sig });
+      }
+    }
+  }
+  return content && out.length > 0 ? out : null;
+}
+
+const textSig = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
 
 function hydrateLayerValues(
   template: Template,
@@ -2434,7 +2473,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   orderBlockDetails: () => {
     const state = get();
     if (state.config?.is_freeform) {
-      return state.hasDesignContent() ? null : { reason: "freeformEmpty", section: "lager", targets: [] };
+      if (state.hasDesignContent()) return null;
+      // Mallens bildruta är tom: visa var fotot läggs i, inte lagerlistan.
+      const empty = state
+        .templateLayers()
+        .find((l) => l.type === "photo" && !isCustomLayerId(l.id) && !state.hiddenLayerIds[l.id] && !state.photoSources[l.id]);
+      if (!empty) return { reason: "freeformEmpty", section: "lager", targets: [] };
+      return { reason: "freeformEmpty", section: "bild", targets: [{ layerId: empty.id, label: (empty.name ?? "").trim() || empty.id, section: "bild" }] };
     }
     const reason = state.orderBlockReason();
     if (!reason) return null;
@@ -2524,6 +2569,62 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (details.reason === "customize") confirmed.design = "ok";
     set({ confirmedExamples: confirmed });
   },
+  orderSheet: () => {
+    const state = get();
+    if (!state.template) return null;
+    const layers = state.templateLayers().filter((l) => !state.hiddenLayerIds[l.id]);
+    let targets: OrderBlockTarget[];
+    let dates: OrderBlockTarget[] = [];
+    if (state.config?.is_freeform) {
+      const own = freeformExampleTexts(state, layers);
+      if (!own) return null;
+      targets = own;
+    } else {
+      const reason = state.orderBlockReason();
+      if (reason !== "exampleTexts" && reason !== "starDate" && reason !== "songTexts") return null;
+      const ctx = exampleContext(state, layers);
+      dates = untouchedStarDates(ctx);
+      targets = state.template.productOptions.songOptions?.enabled ? untouchedSongTexts(state, layers) : untouchedExamples(ctx);
+    }
+    const sheet: OrderSheet = { texts: [], dates: [] };
+    for (const d of dates) {
+      const v = state.layerValues[d.layerId];
+      if (v?.kind !== "starmap") return null;
+      sheet.dates.push({ layerId: d.layerId, label: d.label, place: v.placeName ?? "", time: v.timeHHMM });
+    }
+    for (const x of targets) {
+      const l = layers.find((y) => y.id === x.layerId);
+      const v = state.layerValues[x.layerId];
+      // Personer, fångster, kartor och loppets uppgifter fylls i i sin egen flik.
+      if (x.section !== "text" || x.sig === undefined || l?.type !== "text" || v?.kind !== "text" || l.locks.content) return null;
+      const example = v.text || l.defaults.text;
+      sheet.texts.push({ layerId: x.layerId, label: x.label, example, sig: x.sig, multiline: example.includes("\n") });
+    }
+    if (sheet.texts.length > MAX_SHEET_TEXTS || sheet.texts.length + sheet.dates.length === 0) return null;
+    return sheet;
+  },
+  answerOrderSheet: ({ texts, dates }) => {
+    const sheet = get().orderSheet();
+    if (!sheet) return;
+    // Datumet först: det skriver om texterna som hör till himlen.
+    for (const d of sheet.dates) {
+      const dateISO = dates[d.layerId];
+      if (dateISO) get().patchStarmapLayer(d.layerId, { dateISO });
+    }
+    const confirmed: Record<string, string> = {};
+    for (const x of sheet.texts) {
+      const text = (texts[x.layerId] ?? "").trim();
+      if (!text) {
+        get().setLayerTextVisible(x.layerId, false);
+        continue;
+      }
+      get().setLayerText(x.layerId, text);
+      // Skriver kunden precis det som exemplet säger är det hennes egen uppgift.
+      const v = get().layerValues[x.layerId];
+      if (v?.kind === "text" && v.overrideText === null) confirmed[x.layerId] = x.sig;
+    }
+    if (Object.keys(confirmed).length > 0) set({ confirmedExamples: { ...get().confirmedExamples, ...confirmed } });
+  },
   hasDesignContent: () => {
     const state = get();
     const layers = state.templateLayers();
@@ -2556,7 +2657,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
           } else if (v.overrideText !== null && v.overrideText !== undefined) {
             if (v.overrideText.trim().length > 0) content = true;
           } else if (v.visible !== false && (v.text ?? "").trim().length > 0) {
-            return false;
+            if (state.confirmedExamples[layer.id] !== textSig(v.text)) return false;
+            content = true;
           }
         }
       }

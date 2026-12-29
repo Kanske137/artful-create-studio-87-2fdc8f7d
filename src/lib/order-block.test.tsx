@@ -131,28 +131,28 @@ describe("StickyCta när beställning är spärrad", () => {
 
   beforeEach(() => cleanup());
 
-  it("går att trycka på och visar varför i stället för att lägga i varukorgen", () => {
-    const onAdd = vi.fn();
-    const onBlocked = vi.fn();
-    render(
-      <StickyCta price="189 kr" disabled disabledHint="Ladda upp din bild innan du beställer" onAdd={onAdd} onBlockedClick={onBlocked} />,
-    );
+  it("ser likadan ut när något saknas, går att trycka på och visar vad som saknas", () => {
+    const onOrder = vi.fn();
+    render(<StickyCta price="189 kr" onOrder={onOrder} />);
+    const vanlig = orderButton().className;
+    cleanup();
+    render(<StickyCta price="189 kr" blocked blockedHint="Ladda upp din bild innan du beställer" onOrder={onOrder} />);
+    // En grå knapp ser avstängd ut och kunderna slutar trycka (24–29 dec 2026).
+    expect(orderButton().className).toBe(vanlig);
     expect(orderButton().disabled).toBe(false);
-    expect(orderButton().getAttribute("aria-disabled")).toBe("true");
+    expect(orderButton().getAttribute("aria-disabled")).toBeNull();
     act(() => orderButton().click());
-    expect(onBlocked).toHaveBeenCalledTimes(1);
-    expect(onAdd).not.toHaveBeenCalled();
+    expect(onOrder).toHaveBeenCalledTimes(1);
     expect(host!.querySelector('[data-testid="cta-block-hint"]')?.className).toContain("text-amber-300");
     cleanup();
   });
 
-  it("lägger i varukorgen som vanligt när inget saknas", () => {
-    const onAdd = vi.fn();
-    const onBlocked = vi.fn();
-    render(<StickyCta price="189 kr" onAdd={onAdd} onBlockedClick={onBlocked} />);
+  it("visar ingen rad under priset när inget saknas", () => {
+    const onOrder = vi.fn();
+    render(<StickyCta price="189 kr" blockedHint="Ladda upp din bild" onOrder={onOrder} />);
     act(() => orderButton().click());
-    expect(onAdd).toHaveBeenCalledTimes(1);
-    expect(onBlocked).not.toHaveBeenCalled();
+    expect(onOrder).toHaveBeenCalledTimes(1);
+    expect(host!.querySelector('[data-testid="cta-block-hint"]')).toBeNull();
     cleanup();
   });
 });

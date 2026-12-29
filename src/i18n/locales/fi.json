@@ -259,7 +259,8 @@
   "result": {
     "done": "Valmis! Tältä kuvasi näyttää.",
     "changePhoto": "Vaihda kuva",
-    "changeStyle": "Vaihda tyyli"
+    "changeStyle": "Vaihda tyyli",
+    "writeText": "Kirjoita tekstisi"
   },
   "feedback": {
     "question": "Oliko tulos hyvä?",
@@ -330,6 +331,20 @@
     "listMore": "+{{count}} lisää",
     "blockedBirth": "Täytä nimi ja pituus ennen tilaamista",
     "blockedBirthFit": "Ei mahdu tähän kokoon mittakaavassa 1:1 – katso Vauva-välilehti"
+  },
+  "orderSheet": {
+    "title": "Mitä taulussa pitäisi lukea?",
+    "body": "Nyt näkyvä teksti on esimerkki. Kirjoita omasi. Tyhjää riviä ei paineta.",
+    "titleDate": "Minkä illan tähtitaivaan haluat?",
+    "bodyDate": "Valitse päivämäärä, niin piirrämme tähdet juuri sellaisina kuin ne silloin olivat.",
+    "date": "Tähtitaivaan päivämäärä",
+    "dateMissing": "Valitse ensin päivämäärä",
+    "sky": "Taivaan paikka ja aika: {{place}}, klo {{time}}.",
+    "skyEdit": "Muuta",
+    "example": "Esim. {{text}}",
+    "submit": "Lisää ostoskoriin",
+    "submitNoText": "Lisää ostoskoriin ilman tekstiä",
+    "keepDesigning": "Jatka suunnittelua"
   },
   "scene": {
     "livingroom": "Olohuone",

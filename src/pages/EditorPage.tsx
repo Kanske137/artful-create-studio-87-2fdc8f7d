@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { saleCampaignKey, salePercent } from "@/lib/sale";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Check, Palette, Upload } from "lucide-react";
+import { Check, Palette, Type, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useResultActionsStore } from "@/stores/resultActionsStore";
 import { useOrderBlockStore } from "@/stores/orderBlockStore";
@@ -32,11 +32,14 @@ import { useDesignDraft } from "@/hooks/useDesignDraft";
 import { GenerationFeedback } from "@/components/editor/GenerationFeedback";
 import { ReviewBadge } from "@/components/editor/ReviewBadge";
 import { StickyCta } from "@/components/editor/StickyCta";
+import { OrderSheetDialog } from "@/components/editor/OrderSheetDialog";
 import { DeliveryTrustRow } from "@/components/editor/DeliveryTrustRow";
 import { freeShippingThresholdSek } from "@/lib/delivery";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { MockupGallery } from "@/components/editor/MockupGallery";
 import { postEditorResize } from "@/lib/iframe-resize";
+import { startParentSignals } from "@/lib/parent-signals";
+import type { OrderSheetAnswers } from "@/lib/order-sheet";
 import { useCartStore } from "@/stores/cartStore";
 import { CartDrawer } from "@/components/CartDrawer";
 import { renderTemplateSnapshot } from "@/lib/template-snapshot";
@@ -167,6 +170,7 @@ export default function EditorPage() {
     aiPrintFileUrl,
     aiPhotoResults,
     aiPhotoOriginalUrls,
+    photoSources,
     shopifyVariantId,
     shopifyVariantResolving,
     setShopifyVariantId,
@@ -325,6 +329,22 @@ export default function EditorPage() {
     };
   }, [loading, config]);
 
+  // Butikens sida får veta när kunden designar, och vi får veta om tavlan inte
+  // kom i varukorgen (temat visar felet för kunden).
+  useEffect(() => {
+    const stop = startParentSignals();
+    const onMessage = (e: MessageEvent) => {
+      const d = e.data as { type?: string; reason?: string } | null;
+      if (d?.type !== "ADD_TO_CART_FAILED") return;
+      track("order_failed", { step: "cart", reason: String(d.reason ?? "").slice(0, 160), handle: useEditorStore.getState().config?.shopify_handle });
+    };
+    window.addEventListener("message", onMessage);
+    return () => {
+      stop();
+      window.removeEventListener("message", onMessage);
+    };
+  }, []);
+
   // Resolva aktiv config från redan laddade configs när URL-params ändras.
   // Detta undviker omladdning/spinner vid produkttyp-byte i konsoliderade mallar.
   useEffect(() => {
@@ -404,6 +424,38 @@ export default function EditorPage() {
     : isFreeform && !hasDesignContent()
       ? t("cartAdd.freeformEmpty")
       : undefined;
+  // Återstår bara exempeltexter eller himlens datum fyller kunden i dem i en
+  // ruta när hon trycker på Beställ (lib/order-sheet), och tavlan läggs i
+  // varukorgen i samma steg.
+  const orderSheet = useEditorStore((s) => s.orderSheet)();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [orderQueued, setOrderQueued] = useState(false);
+
+  // Beställ. Knappen är aldrig grå: saknas något visar trycket vad.
+  const handleOrder = () => {
+    track("order_clicked", {
+      handle: config?.shopify_handle,
+      block: orderSheet ? "sheet" : (blockReason ?? (canAddToCart ? null : "freeformEmpty")),
+    });
+    if (canAddToCart) {
+      void handleAddToCart();
+      return;
+    }
+    if (orderSheet) {
+      track("order_sheet_shown", { handle: config?.shopify_handle, texts: orderSheet.texts.length, dates: orderSheet.dates.length });
+      setSheetOpen(true);
+      return;
+    }
+    handleBlockedClick();
+  };
+  const submitSheet = (answers: OrderSheetAnswers) => {
+    const filled = Object.values(answers.texts).filter((x) => x.trim()).length;
+    track("order_sheet_done", { handle: config?.shopify_handle, filled, empty: (orderSheet?.texts.length ?? 0) - filled });
+    useEditorStore.getState().answerOrderSheet(answers);
+    setSheetOpen(false);
+    // Tavlan läggs i varukorgen när sidan har ritats om med kundens svar.
+    setOrderQueued(true);
+  };
 
   // Tryck på den gråa beställ-knappen: visa rutan "Innan du kan beställa"
   // överst i panelen, öppna fliken där det saknas något och markera fälten.
@@ -796,6 +848,14 @@ export default function EditorPage() {
     } catch (err) {
       console.error("[print-pipeline] failed", err);
       const msg = err instanceof Error ? err.message : t("common.unknownError");
+      track("order_failed", {
+        step: printFileUrl ? "preview" : "print",
+        reason: msg.slice(0, 160),
+        handle: effectiveHandle,
+        productType: config.product_type,
+        size,
+        ms: Math.round(performance.now() - tStart),
+      });
       toast.error(t("cartAdd.prepareFailed"), { description: msg });
       setIsPreparing(false);
       return; // ABORT — do NOT add a broken item to the cart.
@@ -981,6 +1041,7 @@ export default function EditorPage() {
     }
 
     if (!variantGid) {
+      track("order_failed", { step: "variant", handle: effectiveHandle, productType: config.product_type, size, variant });
       toast.error(t("cartAdd.variantUnavailable"), {
         description: t("cartAdd.variantUnavailableHint", { size, variant, handle: effectiveHandle }),
       });
@@ -998,6 +1059,15 @@ export default function EditorPage() {
     });
     draft.forget();
   };
+
+  // Svaren från beställrutan ligger nu i designen: lägg den i varukorgen.
+  useEffect(() => {
+    if (!orderQueued) return;
+    setOrderQueued(false);
+    if (canAddToCart) void handleAddToCart();
+    else handleBlockedClick();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderQueued]);
 
   if (!loading && notFound) {
     return (
@@ -1056,21 +1126,33 @@ export default function EditorPage() {
   const hasStyleLayer = templateLayers().some(
     (l) => l.type === "aiPhoto" && l.defaults.subjectKind === "removeBackground",
   );
+  // Fotot räcker för de tavlor som inte görs om av AI.
+  const photoLayers = templateLayers().filter((l) => l.type === "photo");
+  const isRace = Boolean(template?.productOptions.raceOptions?.enabled);
+  const photoDone = !isRace && photoLayers.length > 0 && photoLayers.every((l) => !!photoSources[l.id]);
+  const examplesLeft = blockReason === "exampleTexts" || (isFreeform && orderSheet !== null);
+  const hasTextTab = templateLayers().some((l) => l.type === "text" && !l.locks.content);
   const ctaNode = (
     <div className="w-full">
-      {firstAiResult && (
-        <div className="px-4 pt-3 pb-1 space-y-2">
+      {(firstAiResult || photoDone) && (
+        <div className="px-4 pt-3 pb-3 space-y-2">
           <p className="flex items-center gap-1.5 text-sm font-medium">
             <Check className="h-4 w-4 text-green-600" />
             {t("result.done", { defaultValue: "Done! Here's your poster." })}
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            {examplesLeft && hasTextTab && (
+              <Button type="button" size="sm" className="gap-1.5" onClick={() => openSection("text")}>
+                <Type className="h-3.5 w-3.5" />
+                {t("result.writeText")}
+              </Button>
+            )}
             <Button
               type="button"
               variant="outline"
               size="sm"
               className="gap-1.5"
-              onClick={() => openSection("forvandling")}
+              onClick={() => openSection(firstAiResult && !photoDone ? "forvandling" : "bild")}
             >
               <Upload className="h-3.5 w-3.5" />
               {t("result.changePhoto", { defaultValue: "Change photo" })}
@@ -1090,11 +1172,26 @@ export default function EditorPage() {
           </div>
         </div>
       )}
+      {/* Beställraden direkt under tavlan och flikarna. Förut låg leverans och
+          kampanj emellan, så att knappen hamnade nedanför telefonens skärm. */}
+      <StickyCta
+        price={displayPrice}
+        compareAtPrice={compareAtDisplay}
+        salePercent={salePct}
+        summary={summary}
+        loading={isAdding || isPreparing}
+        loadingText={isPreparing ? t("cart.preparing") : undefined}
+        blocked={!canAddToCart && !orderSheet}
+        blockedHint={blockHint}
+        onOrder={handleOrder}
+        showCartHint={showCartHint}
+        isUpdate={editRestored}
+      />
       {shopCtx.reviewCount ? (
         <ReviewBadge
           rating={shopCtx.reviewRating ?? 0}
           count={shopCtx.reviewCount}
-          className="mb-1"
+          className="mt-2"
         />
       ) : null}
       <DeliveryTrustRow
@@ -1103,27 +1200,28 @@ export default function EditorPage() {
         freeShippingDisplay={freeShipDisplay}
       />
       {compareAtDisplay && (
-        <div className="mx-4 mb-1 rounded-md bg-red-50 border border-red-200 px-3 py-1.5 text-center text-xs font-semibold text-red-700">
+        <div className="mx-4 mb-2 rounded-md bg-red-50 border border-red-200 px-3 py-1.5 text-center text-xs font-semibold text-red-700">
           {t(saleCampaignKey(), { pct: salePct })}
         </div>
       )}
-      <StickyCta
-        price={displayPrice}
-        compareAtPrice={compareAtDisplay}
-        salePercent={salePct}
-        summary={summary}
-        loading={isAdding || isPreparing}
-        loadingText={isPreparing ? t("cart.preparing") : undefined}
-        disabled={!canAddToCart}
-        disabledHint={blockHint}
-        onAdd={handleAddToCart}
-        onBlockedClick={handleBlockedClick}
-        showCartHint={showCartHint}
-        isUpdate={editRestored}
-      />
       {feedbackAiResult && (
         <GenerationFeedback resultUrl={feedbackAiResult} className="mx-4 mt-3 mb-2" />
       )}
+      <OrderSheetDialog
+        sheet={orderSheet}
+        open={sheetOpen}
+        price={displayPrice}
+        maxChars={config.text_config?.maxChars ?? 160}
+        onSubmit={submitSheet}
+        onClose={() => {
+          track("order_sheet_closed", { handle: config.shopify_handle });
+          setSheetOpen(false);
+        }}
+        onEditSky={() => {
+          setSheetOpen(false);
+          openSection("stjarnhimmel");
+        }}
+      />
     </div>
   );
 

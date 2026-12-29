@@ -326,6 +326,20 @@
     "blockedBirth": "Fill in name and length before you order",
     "blockedBirthFit": "Doesn't fit at 1:1 scale on this format – see the Baby tab"
   },
+  "orderSheet": {
+    "title": "What should it say?",
+    "body": "The text you see now is an example. Write your own. An empty line isn't printed.",
+    "titleDate": "Which night should the sky show?",
+    "bodyDate": "Choose the date and we'll draw the stars as they stood that night.",
+    "date": "Date of the night sky",
+    "dateMissing": "Choose a date first",
+    "sky": "The sky is drawn over {{place}} at {{time}}.",
+    "skyEdit": "Change",
+    "example": "E.g. {{text}}",
+    "submit": "Add to cart",
+    "submitNoText": "Add to cart without text",
+    "keepDesigning": "Keep designing"
+  },
   "scene": {
     "livingroom": "Living room",
     "bedroom": "Bedroom",
@@ -488,7 +502,8 @@
   "result": {
     "done": "Done! Here's your artwork.",
     "changePhoto": "Change photo",
-    "changeStyle": "Change style"
+    "changeStyle": "Change style",
+    "writeText": "Add your text"
   },
   "race": {
     "pickTitle": "Choose your race",
