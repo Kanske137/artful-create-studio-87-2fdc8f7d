@@ -24,7 +24,7 @@ def topp(rubrik,namn):
         over,ut=mini(n)
         rader.append(f'<tr{"" if over else " class=\"ng-gar\""}><td>{i}</td><td>{e(n)}{"" if over else " <span aria-hidden=\"true\">✓</span><span class=\"ng-dolt\"> går att skriva</span>"}</td><td>{ut}</td></tr>')
     return f'<table><caption>{rubrik}</caption><tbody>{"".join(rader)}</tbody></table>'
-def lista(namn): return '<ul class="ng-namn">'+''.join(f'<li><a href="#namn-med-grundamnen" data-ng="{e(n)}">{e(n)}</a></li>' for n in namn)+'</ul>'
+def lista(namn): return '<div class="not-rte"><ul class="ng-namn">'+''.join(f'<li><a href="#namn-med-grundamnen" data-ng="{e(n)}">{e(n)}</a></li>' for n in namn)+'</ul></div>'
 def ruta(sym):
     a=S[sym.lower()]
     return (f'<div class="ng__ruta ng-{KAT[a["category"]]}"><span class="ng__nr">{a["z"]}</span><span class="ng__te">{a["symbol"]}</span>'
@@ -36,7 +36,7 @@ js=re.sub(r'^\s*//.*\n','',js,flags=re.M); js=re.sub(r'\s*/\*.*?\*/\s*',' ',js);
 css=css.replace('\n','')
 PLANSCH='/products/periodiska-systemet-tavla'
 BILD='https://cdn.shopify.com/s/files/1/0913/2356/4378/files/periodiska-systemet-tavla-3-stilar.jpg?v=1797501754'
-verktyg=f'''<div class="ng" id="namn-med-grundamnen">
+verktyg=f'''<div class="ng not-rte" id="namn-med-grundamnen">
 <form autocomplete="off"><label class="ng__label" for="ng-falt">Skriv ett namn eller ett ord</label>
 <div class="ng__rad"><input class="ng__falt" id="ng-falt" name="ord" type="text" value="Namn" maxlength="30" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="ng__rensa" type="button" aria-label="Töm fältet" hidden>×</button></div></form>
 <div class="ng__rutor"><div class="ng__ord">{ruta("Na")}{ruta("Mn")}</div></div>
@@ -51,7 +51,7 @@ body=f'''<style>{css}</style>
 {verktyg}
 <h2>Topplistan 2025: fyra av tjugo namn går</h2>
 <p>Bland de tio vanligaste flicknamnen och de tio vanligaste pojknamnen på barn födda 2025 går Alice, Alba, Liam och Oliver att skriva hela vägen. I de andra blir minst en bokstav över, och den har fått en streckad ruta.</p>
-<div class="ng-toppar">{topp("Flicknamn",FLICKOR)}{topp("Pojknamn",POJKAR)}</div>
+<div class="ng-toppar not-rte">{topp("Flicknamn",FLICKOR)}{topp("Pojknamn",POJKAR)}</div>
 <p>Topplistan kommer från Skatteverket. Listan för 2026 publiceras i januari 2027.</p>
 <h2>Namn som går att skriva med grundämnen</h2>
 <p>Vi testade drygt 600 förnamn som är vanliga i Sverige, och vart fjärde går att skriva helt med kemiska tecken. Här är {len(VISAS)} av dem. Tryck på ett namn så visas det i rutorna.</p>
