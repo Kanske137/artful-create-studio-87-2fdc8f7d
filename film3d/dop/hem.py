@@ -1,5 +1,5 @@
 """Petra hemma. SCEN=b: inbjudan, glädjen och insikten (72 bilder). SCEN=c: letar i lådan (54). SCEN=e: vilken tavla? (56)."""
-from rum import *
+from hander import *
 SC=os.environ.get('SCEN','b'); N={'b':72,'c':54,'e':56}[SC]
 s=scen(W,H,FPS,SPP,blur=.45); himmel(s,[(-1,'#B9A58F'),(0,'#F3EADF'),(1,'#DCE6F0')],.6)
 rum('#BFDDD4'); matta(.15,0,.66,.92,'#F6B9A2','#FFF3E2'); fönsterljus(s,-.95,5.2,us=(-.62,-.32,-.26,.04)); studioljus(s,1.05)
@@ -15,17 +15,24 @@ P=Petra(); P.visa(0,'glad')
 def min_(f,m): P.visa(f,m)
 k=kamera(s,46,f=7.)
 if SC=='b':
-    MB=Mobil(P.rot,glöd=.9); MB.visa(D_+'skarm/las30.jpg'); mu={}
+    # mobilen med ett riktigt grepp: fingrarna runt kanten, tummen på andra sidan. Handens egen knytnäve göms.
+    MB=Mobil(P.rot,glöd=.9); MB.visa(D_+'skarm/las40.jpg'); GH=grepp(MB.rot,-1,underarm=False)
+    for o in P.H['h'].children_recursive: o.hide_render=True
     for f in range(0,N+2):
         t=(f-1)/FPS; läs=1-st(t,.30,.45); h1=max(0,math.sin(math.pi*min(1,max(0,(t-.46)/.40)))); h2=max(0,math.sin(math.pi*min(1,max(0,(t-.98)/.40)))); hopp=.17*(h1+h2); upp=st(t,.32,.55)*(1-st(t,1.92,2.12)); dans=st(t,1.40,1.52)*(1-st(t,1.95,2.05)); fr=st(t,2.00,2.14); vg=math.sin((t-1.4)*17)*dans
         land=sum(max(0,1-abs(t-a)/.09) for a in (.46,.88,.98,1.40)); bj=5+20*land+10*dans*abs(math.sin((t-1.4)*17)); ben=(bj+34*h1+10*h2,bj+12*h1+36*h2)
         rygg=(9*vg,-2-5*(h1+h2)+3*läs+2*fr,8*vg); höft=(-7*vg,2*läs,0); huv=(-7*vg+4*math.sin(t*3)*läs+5*fr,25*läs-14*upp-2*fr,-14*läs+8*vg)
         bas=pose(P,f,0,0,0,ben=ben,hopp=hopp,höft=höft,rygg=rygg,huv=huv,lock=(-52*läs-68*(1-läs)-4*fr+100*blink(t,2.62)*fr,)*2,bryn=((-16*fr,0,.016+.012*upp-.002*fr),(16*fr,0,.016+.012*upp-.002*fr)),blick=(-6*läs+6*math.sin((t-2.3)*9)*st(t,2.3,2.4)*(1-st(t,2.7,2.8)),-14*läs+2*fr))
         zz=bas.translation.z
-        hm=Vector((.235,-.050,zz+.185)).lerp(Vector((.05,-.30-.03*vg,zz+.66+.05*vg)),upp).lerp(Vector((.20,-.18,zz+.16)),fr); vm=Vector((.10,.20,zz+.10)).lerp(Vector((.05,.30-.03*vg,zz+.66-.05*vg)),upp).lerp(Vector((.12,.09,zz+.475)),fr)
+        # mobilens läge och riktning i figurens rum: läser (skärmen mot henne), hoppar (skärmen mot oss), stelnar (ner mot bröstet)
+        kv=lambda x,y,z:Euler((math.radians(x),math.radians(y),math.radians(z)),'XYZ').to_quaternion()
+        ql=Quaternion((0,0,1),math.pi-.10)@kv(0,-34,0); qu=kv(-9,-4,6); qf=kv(6,-8,26)
+        if ql.dot(qu)<0: ql=-ql
+        if qf.dot(qu)<0: qf=-qf
+        q_=ql.slerp(qu,upp).slerp(qf,fr); mp=Vector((.205,-.015,zz+.335)).lerp(Vector((.085,-.315-.03*vg,zz+.735+.05*vg)),upp).lerp(Vector((.235,-.150,zz+.225)),fr)
+        MB.rot.rotation_mode='QUATERNION'; MB.rot.rotation_quaternion=q_; MB.rot.location=mp-Vector((0,0,zz)); MB.rot.keyframe_insert('rotation_quaternion',frame=f); MB.rot.keyframe_insert('location',frame=f)
+        hm=mp+q_@Vector((HANDLED[0],-HANDLED[1],HANDLED[2]+.012)); vm=Vector((.10,.20,zz+.10)).lerp(Vector((.05,.30-.03*vg,zz+.66-.05*vg)),upp).lerp(Vector((.12,.09,zz+.475)),fr)
         arm(P,f,bas,'h',-1,hm,(-.3,.9,-.6)); arm(P,f,bas,'v',1,vm,(-.3,.9,-.6)); P.vind(f,t,0)
-        # mobilen vänds mot henne när hon läser, mot oss när hon hoppar
-        nyckel(MB.rot,f,rot=(math.radians(-8*upp+10*vg*0),math.radians(-28*läs*-1*-1-6*upp+10*fr),math.radians(180*läs-24*läs+38*fr)),loc=hm+Vector((.030+.012*läs,-.004,.062+.012*upp))-Vector((0,0,zz)),skala=1.22)
         min_(f,'oj' if t<.34 else 'glad' if t<2.06 else 'liten' if t<2.36 else 'orolig')
         u=st(t,0,1.9); q=.012*math.exp(-(t-2.06)*9)*math.sin((t-2.06)*60) if t>2.06 else 0; z2=st(t,2.02,2.95); D=3.26-.08*u-.62*z2; sikta(k,(D,-.05+q,1.00+.10*z2),(0,0,.96+.16*z2),f); k.data.dof.focus_distance=D-.15; k.data.dof.keyframe_insert('focus_distance',frame=f)
 elif SC=='c':

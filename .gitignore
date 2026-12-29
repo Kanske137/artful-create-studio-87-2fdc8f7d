@@ -45,3 +45,10 @@ film3d/dop/still*
 film3d/dop/matt.json
 film3d/dop/ark*.jpg
 film3d/dop/provhog/
+film3d/dop/butik/*.webp
+film3d/dop/butik/ark.png
+film3d/dop/butik/ed-f.png
+film3d/dop/butik/prov.jpg
+film3d/dop/editor-config.json
+film3d/dop/tryck.json
+film3d/dop/steg-prov.cjs

@@ -27,8 +27,12 @@ def skratt(n=5,bas_=430,v=1.):
 def ack(t,noter,v=1.,dur=.9,riv=.012,pan=0.): [s.läg(t+i*riv,pluck(nr(n),v,dur),.75,pan,.3) for i,n in enumerate(noter)]
 def melodi(t0,steg_,noter,inst=marimba,v=.6,pan=.2): [s.läg(t0+i*steg_,inst(nr(n),v),1,pan*(-1)**i,.3) for i,n in enumerate(noter) if n]
 CC,GG,AM,FF=('G3','C4','E4','C5'),('G3','B3','D4','G4'),('A3','C4','E4','A4'),('A3','C4','F4','A4')
-# A: inbjudan plingar och vecklas ut
-s.läg(A,pling(1.),1,.05,.5); s.läg(A+.02,surr(.24,.55),1,0,.05); in_(s,A+.36,pan_svep(sus(.34,.55),-.2,.2),.8); [s.läg(A+.44+i*.055,dosa(nr(n),.38),1,-.3+.1*i,.7) for i,n in enumerate(('C5','E5','G5','C6','E6','G6'))]; s.läg(A+1.02,plopp(420,.45),1,0,.2)
+# A: inbjudan plingar, läses, vecklas ut och får stå kvar
+s.läg(A,pling(1.),1,.05,.5); s.läg(A+.02,surr(.24,.55),1,0,.05); in_(s,A+.56,pan_svep(sus(.36,.55),-.2,.2),.8); s.läg(A+.56,surr(.14,.3),1,0,.05)
+for i,n in enumerate(('C5','E5','G5','C6','E6','G6')): s.läg(A+.64+i*.07,dosa(nr(n),.36),1,-.3+.1*i,.7)
+s.läg(A+.98,plopp(360,.35),1,-.2,.2); s.läg(A+1.06,plopp(420,.35),1,.2,.2); s.läg(A+1.16,plopp(500,.45),1,0,.2)
+for i,(n,d) in enumerate((('E5',1.36),('G5',1.58),('C6',1.80),('B5',2.02),('G5',2.24),('A5',2.46))): s.läg(A+d,dosa(nr(n),.34),1,-.2+.08*i,.8)
+for q,h in ((1.36,'C3'),(2.02,'G2')): s.läg(A+q,bas(nr(h),.4,.7),1,0,.1)
 # B: glädjedansen
 s.läg(B+.02,röst(330,520,.30,OO,.55),1,-.05,.3); b=.26; t0=B+.46
 for i,h in enumerate((CC,CC,FF,GG,CC,GG)): 
@@ -43,18 +47,20 @@ s.läg(C+.09,ankpip(.9),1,-.4,.3); s.läg(C+.44,ankpip(.75),1,.3,.3); s.läg(C+.
 s.läg(C+1.34,tok(760,.5),1,-.4,.35); s.läg(C+1.66,tok(980,.5),1,.4,.35)
 for i,(n,d) in enumerate((('G3',.17),('F#3',.17),('F3',.17))): pass
 for q,n,d in ((1.90,'Bb3',.16),(2.04,'A3',.30)): s.läg(C+q,brass([nr(n),nr(n)-12],d,1.0),1,0,.35)
-# D: mobilen. stämningen byggs upp
-b=.25
-for i in range(16):
-    t=D+.05+i*b; h=(CC,CC,AM,AM,FF,FF,GG,GG)[(i//1)%8]; v=.35+.03*i; s.läg(t,pluck(nr(h[1+i%3]),v,.35),.8,-.25,.2); s.läg(t+b/2,pluck(nr(h[1+(i+1)%3])+12,v*.7,.3),.7,.25,.2)
-    if i%2==0: s.läg(t,bas(nr(h[0])-12,.55,.35),1,0,.05); s.läg(t,kick(.45),1,0,.05)
-    if i>=6: s.läg(t+b/2,hatt(.28),1,.3,.1)
-for f in (2,10,18): in_(s,D+f/24,pan_svep(sus(.30,.5),.4,-.1),.9)
-for i in range(24): q=1-(1-i/23)**.45; s.läg(D+.06+1.2*q,klick(.22),1,.1,.05)
-def tryck(t): s.läg(t,plopp(520,.55),1,.2,.2); s.läg(t,klick(.6),1,.2,.1)
-tryck(D+34/24); in_(s,D+36/24,pan_svep(sus(.32,.6),0,0),.9)
-for i,f in enumerate((48,54,60,66)): [s.läg(D+(f-4+j)/24,klick(.30),1,-.1+.1*j,.05) for j in range(4)]; s.läg(D+f/24,dosa(nr(('C6','D6','E6','G6')[i]),.6),1,-.2+.13*i,.6)
-tryck(D+70/24); [s.läg(D+71/24+.05*i,dosa(nr(n),.6),1,.1,.7) for i,n in enumerate(('C6','E6','G6','C7'))]; in_(s,D+76/24,pan_svep(sus(.36,.6),.5,-.5),1.); s.läg(D+86/24,plopp(420,.4),1,0,.2)
+# D: butiken i mobilen. svep, tryck och skrivljud ligger på samma bilder som fingret
+b=.25; k_=lambda f:D+(f-1)/24
+for i in range(26):
+    t=D+.05+i*b; h=(CC,CC,AM,AM,FF,FF,GG,GG)[i%8]; v=.34+.013*i; s.läg(t,pluck(nr(h[1+i%3]),v,.35),.8,-.25,.2); s.läg(t+b/2,pluck(nr(h[1+(i+1)%3])+12,v*.7,.3),.7,.25,.2)
+    if i%2==0: s.läg(t,bas(nr(h[0])-12,.5,.35),1,0,.05); s.läg(t,kick(.42),1,0,.05)
+    if i>=8: s.läg(t+b/2,hatt(.24),1,.3,.1)
+melodi(D+2.05,b,('E5','G5','A5','G5','C6','A5','G5','E5','G5','A5','C6','D6','E6','D6','C6'),v=.34)
+for f in (4,17): in_(s,k_(f),pan_svep(sus(.32,.42),.3,0),.9)
+for i in range(16): s.läg(k_(4)+.95*(1-(1-i/15)**.6),klick(.16),1,.1,.05)
+def tryck(f,f0=520): s.läg(k_(f),plopp(f0,.5),1,.2,.2); s.läg(k_(f),klick(.5),1,.2,.1)
+tryck(35); in_(s,k_(37),pan_svep(sus(.34,.5),.6,0),.9); tryck(49,560); in_(s,k_(51),pan_svep(sus(.26,.35),0,0),.8); tryck(62,640); [s.läg(k_(63)+.05*i,dosa(nr(n),.42),1,.1*i,.7) for i,n in enumerate(('E6','A6'))]; in_(s,k_(69),pan_svep(sus(.26,.35),0,0),.8)
+tryck(82,560); in_(s,k_(84),pan_svep(sus(.26,.35),0,0),.8)
+for f0,fs,n in ((91,(93,94,95,96),'C6'),(97,(99,100),'D6'),(102,(104,105,106,107),'E6'),(108,(110,112),'G6')): tryck(f0,480); [s.läg(k_(f),klick(.5),1,-.1,.05) for f in fs]; s.läg(k_(fs[-1])+.05,dosa(nr(n),.55),1,.1,.6)
+in_(s,k_(118),pan_svep(sus(.28,.4),0,0),.8); tryck(134,520); [s.läg(k_(136)+.05*i,dosa(nr(n),.6),1,.1,.7) for i,n in enumerate(('C6','E6','G6','C7'))]; in_(s,k_(141),pan_svep(sus(.36,.6),.5,-.5),1.); s.läg(k_(149),plopp(420,.4),1,0,.2)
 # E: hit och dit, sedan båda
 for q,f,p in ((.22,700,-.5),(.62,930,.5),(1.02,700,-.5),(1.26,930,.5)): s.läg(E_+q,tok(f,.75),1,p,.35); s.läg(E_+q,bas(nr('G2' if p<0 else 'C3'),.55,.3),1,p*.3,.1)
 s.läg(E_+1.44,röst(260,430,.16,II,.30),1,0,.25); tb=E_+1.60

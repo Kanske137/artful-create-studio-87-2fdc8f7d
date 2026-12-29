@@ -1,6 +1,6 @@
 // Dopfilmen: "När du blir bjuden på dop". node ../satt.cjs plan.cjs   (BILD=mapp, UT=fil)
 const fs = require('fs'); const A = '/home/claude/film3d/dop/', B = A + (process.env.BILD || 'bilder') + '/', UT = process.env.UT || 'film-tyst.mp4'; const p = (q, i) => `${B}${q}${String(i).padStart(4, '0')}.jpg`, r = (n, a, q) => Array.from({ length: n }, (_, i) => p(q, a + i));
-const DEL = [['A', 'g', 73, 30], ['B', 'b', 1, 72], ['C', 'c', 1, 54], ['D', 'd', 1, 96], ['E', 'e', 1, 56], ['F', 'f', 1, 84], ['G', 'g', 1, 72]]; const S = {}; let n = 0; for (const [k, , , l] of DEL) { S[k] = n; n += l; } S.ALLT = n;
+const DEL = [['A', 'g', 73, 68], ['B', 'b', 1, 72], ['C', 'c', 1, 54], ['D', 'd', 1, 162], ['E', 'e', 1, 56], ['F', 'f', 1, 84], ['G', 'g', 1, 72]]; const S = {}; let n = 0; for (const [k, , , l] of DEL) { S[k] = n; n += l; } S.ALLT = n;
 let MÅ; try { MÅ = JSON.parse(fs.readFileSync(A + 'matt.json')); } catch { MÅ = {}; }
 module.exports = ({ text, fas, ease, studs, W, H }) => { const NAVY = '#16213E', OR = '#FC4C02', LJ = 'rgba(255,250,242,.9)';
   // rader som poppar in vid bild a och försvinner vid bild b
@@ -9,9 +9,10 @@ module.exports = ({ text, fas, ease, studs, W, H }) => { const NAVY = '#16213E',
     rita(x, im, t, i) { x.drawImage(im, 0, 0, W, H);
       rad(x, i, 0, S.B + 47, ['När du blir', 'bjuden på dop'], 292, 98);
       rad(x, i, S.B + 52, S.C + 51, ['och inte har', 'någon present'], 292, 98);
-      rad(x, i, S.D + 5, S.D + 40, ['Tills du hittar', 'Arthena'], 292, 98);
-      rad(x, i, S.D + 46, S.D + 77, ['Allt du behöver', 'står i inbjudan'], 292, 98);
-      rad(x, i, S.D + 81, S.D + 94, ['Eller', 'namntavlan?'], 292, 98);
+      rad(x, i, S.D + 5, S.D + 44, ['Tills du hittar', 'Arthena'], 292, 98);
+      rad(x, i, S.D + 50, S.D + 78, ['Välj en stil'], 340, 112);
+      rad(x, i, S.D + 84, S.D + 132, ['Allt du behöver', 'står i inbjudan'], 292, 98);
+      rad(x, i, S.D + 143, S.D + 159, ['Eller', 'namntavlan?'], 292, 98);
       rad(x, i, S.E + 3, S.E + 34, ['Svårt', 'att välja?'], 292, 98);
       rad(x, i, S.E + 39, S.E + 53, ['Ta båda!'], 350, 150, { fill: OR });
       rad(x, i, S.F + 33, S.F + 81, ['Lika lång', 'på tavlan'], 292, 98);
