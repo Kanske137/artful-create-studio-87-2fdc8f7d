@@ -66,6 +66,7 @@ import {
 import { raceLocaleFor, raceRenderInput, useRaceStore } from "@/stores/raceStore";
 import { songDisplayTitle, songRenderInput, useSongStore } from "@/stores/songStore";
 import { moleculeDefaultsWithChoice, moleculeTextFor } from "@/lib/molecules/apply";
+import { CHEM_NAME_LAYER_ID, nameFromParam } from "@/lib/elements/name-param";
 import { birdsState, catchFieldsUsed, catchState, flowersPeople, shownSpecies } from "@/lib/nature/apply";
 import { anatomyState, anatomySummary, hasAnatomyFields } from "@/lib/anatomy/apply";
 import { motifFromParam } from "@/lib/anatomy/labels";
@@ -679,6 +680,24 @@ export default function EditorPage() {
     platsDone.current = true;
     st.setPlace(placeLayers.map((l) => l.id), { place });
   }, [config, editId, platsParam, raceTemplate]);
+
+  // Periodiska systemet: djuplänk ?namn=Alice (från sidan "Skriv ditt namn med
+  // grundämnen") skriver namnet på tavlan.
+  const namnParam = params.get("namn");
+  const namnDone = useRef(false);
+  useEffect(() => {
+    if (namnDone.current || editId || !config || !namnParam) return;
+    const name = nameFromParam(namnParam);
+    if (!name) {
+      namnDone.current = true;
+      return;
+    }
+    const st = useEditorStore.getState();
+    // Mallen är inte inläst än (eller saknar namnfältet): försök igen när den finns.
+    if (!st.templateLayers().some((l) => l.id === CHEM_NAME_LAYER_ID && l.type === "text")) return;
+    namnDone.current = true;
+    st.setLayerText(CHEM_NAME_LAYER_ID, name, { fromLink: true });
+  }, [config, editId, namnParam, raceTemplate]);
 
   // Låttavla: produktsidan bestämmer startläget (Låttext-tavla → låttext,
   // Vår låt → ljudvåg). Kunden kan sedan växla fritt i editorn.

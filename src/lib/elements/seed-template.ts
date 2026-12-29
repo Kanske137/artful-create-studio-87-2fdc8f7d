@@ -18,12 +18,13 @@ import {
   type Template,
   type TemplateLayer,
 } from "@/lib/template-schema";
+import { CHEM_NAME_LAYER_ID } from "./name-param";
 
 // Egna id:n för det som är unikt för en stil (familjelistan, paret, rubriker
 // och datum med annan betydelse), så att text kunden ändrat bara följer med
 // till stilar där den betyder samma sak.
 export const CHEM_LAYER_IDS = {
-  name: "chem-name",
+  name: CHEM_NAME_LAYER_ID,
   couple: "chem-couple",
   family: "chem-family",
   familyTitle: "chem-family-title",

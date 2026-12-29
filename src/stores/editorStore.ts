@@ -450,7 +450,8 @@ export interface EditorState {
   updateMapLayerFromPan: (id: string, args: ApplyPlaceArgs) => void;
   /** Starmap: datum/tid/toggles. Plats sätts via `applyPlaceToLayer`. */
   patchStarmapLayer: (id: string, patch: Partial<Omit<StarmapLayerValue, "kind">>) => void;
-  setLayerText: (id: string, t: string) => void;
+  /** `fromLink`: texten kom med länken, så den räknas inte som skriven av kunden i statistiken. */
+  setLayerText: (id: string, t: string, opts?: { fromLink?: boolean }) => void;
   setLayerTextFont: (id: string, f: string) => void;
   setLayerTextFontSizePt: (id: string, pt: number | null) => void;
   setLayerTextVisible: (id: string, v: boolean) => void;
@@ -1995,8 +1996,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     patchStarmap(set, get, id, patch);
   },
 
-  setLayerText: (id, t) => {
-    trackEditOnce("text_edited", id);
+  setLayerText: (id, t, opts) => {
+    if (!opts?.fromLink) trackEditOnce("text_edited", id);
     const state = get();
     const layer = activeTextLayer(state, id);
     if (layer?.defaults.sumTimesOf?.length) {
