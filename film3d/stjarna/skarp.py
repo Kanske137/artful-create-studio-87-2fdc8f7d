@@ -8,8 +8,8 @@ for f in ([int(q) for q in sys.argv[4].split(',')] if len(sys.argv)>4 else sorte
     if not os.path.exists(fil): continue
     R=cv2.resize(cv2.imread(fil),(1080,1920),interpolation=cv2.INTER_CUBIC).astype(np.float32); a,b=np.array(H[str(f)][0]),np.array(H[str(f)][1]); rör=np.abs(a-b).max(); bredd=np.linalg.norm(a[1]-a[0]); ut=f'{UT}/{Q}{f:04d}.jpg'
     if rör>26 or bredd<120: cv2.imwrite(ut,R.astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,97]); continue
-    k=max(1,min(4,int(P0.shape[1]/bredd/1.6))); P=cv2.resize(P0,(P0.shape[1]//k,P0.shape[0]//k),interpolation=cv2.INTER_AREA) if k>1 else P0; h,w=P.shape[:2]; u=np.linspace(0,1,w)[None,:]; v=np.linspace(0,1,h)[:,None]; m=((np.minimum(u,1-u)>.012)&(np.minimum(v,1-v)>.009)).astype(np.float32); m[((u<.10)|(u>.90))&(v>.42)&(v<.71)]=0
-    if Q=='d': m[(u>.76)&(v<.15)]=0
+    k=max(1,min(4,int(P0.shape[1]/bredd/1.6))); P=cv2.resize(P0,(P0.shape[1]//k,P0.shape[0]//k),interpolation=cv2.INTER_AREA) if k>1 else P0; h,w=P.shape[:2]; u=np.linspace(0,1,w)[None,:]; v=np.linspace(0,1,h)[:,None]; m=((np.minimum(u,1-u)>.012)&(np.minimum(v,1-v)>.009)).astype(np.float32); 
+    if Q=='d': m[((u<.10)|(u>.90))&(v>.42)&(v<.71)]=0; m[(u>.76)&(v<.15)]=0   # händerna och rosetten
     m=G_(m,w*.004); T=[a+(b-a)*t for t in (np.linspace(0,1,13) if rör>1.2 else (.5,))]; al=np.array(T).reshape(-1,2); x0,y0=np.maximum(np.floor(al.min(0)).astype(int)-4,-400); x1,y1=np.minimum(np.ceil(al.max(0)).astype(int)+4,(1480,2320)); bw,bh=x1-x0,y1-y0; S=2; W=sum(lager(P,q,bw,bh,x0,y0,S) for q in T)/len(T); MM=sum(lager(m,q,bw,bh,x0,y0,S) for q in T)/len(T)
     cx0,cy0,cx1,cy1=max(0,x0),max(0,y0),min(1080,x1),min(1920,y1); W=W[cy0-y0:cy1-y0,cx0-x0:cx1-x0]; MM=MM[cy0-y0:cy1-y0,cx0-x0:cx1-x0]; r=R[cy0:cy1,cx0:cx1]; inne=MM>.95; g=W.mean(2); vit=inne&(g>250); nav=inne&(g<40)
     if vit.sum()<200 or nav.sum()<100: cv2.imwrite(ut,R.astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,97]); continue
