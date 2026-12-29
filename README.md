@@ -22,7 +22,8 @@ Skripten använder de fasta sökvägarna /home/claude/film3d och /home/claude/in
 
 ## Figurerna
 - Göran (`film3d/a/figur3d.py`, klassen `Figur`) är en av Arthenas maskotar. Ändra inte hans utseende: mustasch, lockigt hår, pannband, orange linne, nummerlapp, randiga strumpor och gula skor. Bild: `figurer/goran.jpg`.
-- Petra (`film3d/a/petra.py`) är ett utkast och inte godkänd än. Hon kan ändras.
+- Petra (`film3d/a/petra.py`) är den andra maskoten, godkänd 29 december 2026. Klassen `Mjuk` har fransar, bryn och fyra munnar som fler figurer kan använda.
+- Sofia, barnet Alma och kaninen finns i `film3d/dop/figurer.py`.
 - Figurblad: `bash blad.sh petra` eller `bash blad.sh goran` i `film3d/a` räknar fram helkropp och fyra miner till mappen `figur`.
 - `film3d/a/varld.py` har den trötta Göran (`Trött`), pappan (`Pappa`), barnvagnen med det sovande barnet (`Vagn`), svetten, gång med fötterna i marken och armar som når en punkt (`arm`).
 
@@ -43,6 +44,26 @@ SKARP=skarpa UT=film-tyst.mp4 node ../satt.cjs plan-film.cjs && python ljud-film
 - `plan-film.cjs` har texterna, tiderna och övergångarna. Marken i `mal.py` är tavlan i skala 40 meter bred, så eldspåret ligger exakt på tavlans bana.
 - Loopen: tavlan i sista scenen blir ett fönster in i loppet, som växer till hela bilden och möter filmens första bild.
 - Ny tid eller ny distans: ändra tavlan (`tavla.cjs`), nummerlappen (`bib.cjs`), klockan (`klocka.cjs`) och texterna (`plan-film.cjs`).
+
+## Dopfilmen "När du blir bjuden på dop" (utkast, 19,3 sekunder, loop)
+| Scen | Fil | Bilder |
+|---|---|---|
+| 1. Inbjudan i mobilen (och slutets svep ner till den) | `barnrum.py` | g0073–g0102 |
+| 2. Glädjen och insikten | `hem.py`, SCEN=b | b0001–b0072 |
+| 3. Letar i lådan | `hem.py`, SCEN=c | c0001–c0054 |
+| 4. Mobilen | `mobilen.py` | d0001–d0096 |
+| 5. Vilken tavla? | `hem.py`, SCEN=e | e0001–e0056 |
+| 6. Dopet, barnet bredvid tavlan i verklig storlek | `dopet.py` | f0001–f0084 |
+| 7. Barnrummet | `barnrum.py` | g0001–g0072 |
+```
+cd /home/claude/film3d/dop && ln -s ../../node_modules node_modules
+node tavlor.cjs && node mobil.cjs                    # tavlorna och mobilens skärm
+W=360 H=640 SPP=5 bash rakna.sh utkast               # litet utkast, cirka 20 minuter
+W=720 H=1280 SPP=10 bash rakna.sh bilder             # full kvalitet, cirka 2,5 timmar på 2 kärnor
+. ../venv/bin/activate; BILD=utkast UT=utkast-tyst.mp4 node ../satt.cjs plan.cjs && python ljud.py utkast-tyst.mp4 utkast.mp4
+```
+- Tavlorna ritas av butikens egen tryckrenderare. `barn.cjs` är byggd ur huvudgrenen med `bygg.sh`. Namn, datum, vikt och längd ändras i `ALMA` i `tavlor.cjs`, och samma uppgifter står i `mobil.cjs`.
+- `plan.cjs` har texterna och tiderna, `rum.py` rum, saker och mobilen.
 
 ## Göra om den första korta 3D-filmen "5 km under 20"
 ```
