@@ -1,0 +1,15 @@
+prov/
+utkast/
+bilder/
+komp-*/
+mallar/
+*.log
+*.mp4
+*.wav
+still/
+*-skarp/
+still-ut*
+prov2/
+rutor/
+himmelprov.cjs
+__pycache__/

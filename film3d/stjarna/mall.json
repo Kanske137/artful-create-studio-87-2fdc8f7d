@@ -1,0 +1,480 @@
+{
+ "version": 1,
+ "publishedAt": null,
+ "orientations": [
+  "portrait"
+ ],
+ "defaultLayout": {
+  "landscape": {
+   "aspect": "4:3",
+   "background": {
+    "color": "#FFFFFF"
+   },
+   "layers": [
+    {
+     "defaults": {
+      "color": "#FFFFFF",
+      "thicknessPct": 4
+     },
+     "hPct": 100,
+     "id": "margin",
+     "locks": {
+      "content": true,
+      "font": true,
+      "move": true,
+      "position": true,
+      "shape": true,
+      "size": true,
+      "style": true,
+      "visibility": false
+     },
+     "name": "Vit kant",
+     "rotation": 0,
+     "type": "margin",
+     "wPct": 100,
+     "xPct": 0,
+     "yPct": 0,
+     "zIndex": 1
+    },
+    {
+     "defaults": {
+      "bgColor": "#0B1830",
+      "center": [
+       18.0686,
+       59.3293
+      ],
+      "dateISO": "2000-01-01",
+      "lineColor": "#7E93B8",
+      "placeName": "Stockholm",
+      "showConstellations": true,
+      "showGrid": false,
+      "starColor": "#FFFFFF",
+      "timeHHMM": "22:00"
+     },
+     "hPct": 57,
+     "id": "starmap",
+     "locks": {
+      "content": false,
+      "font": true,
+      "move": true,
+      "position": false,
+      "shape": false,
+      "size": true,
+      "style": false,
+      "visibility": true
+     },
+     "name": "Stjärnhimmel",
+     "rotation": 0,
+     "type": "starmap",
+     "wPct": 45,
+     "xPct": 27.5,
+     "yPct": 9.5,
+     "zIndex": 2
+    },
+    {
+     "defaults": {
+      "color": "#1A1A1A",
+      "gapMm": 1.4,
+      "kind": "frame-double",
+      "strokeMm": 0.5
+     },
+     "hPct": 89.6,
+     "id": "keyline",
+     "locks": {
+      "content": true,
+      "font": true,
+      "move": true,
+      "position": true,
+      "shape": true,
+      "size": true,
+      "style": true,
+      "visibility": false
+     },
+     "name": "Keyline-ram",
+     "rotation": 0,
+     "type": "shape",
+     "wPct": 92.2,
+     "xPct": 3.9,
+     "yPct": 5.2,
+     "zIndex": 9
+    },
+    {
+     "defaults": {
+      "align": "center",
+      "color": "#1A1A1A",
+      "font": "Dancing Script",
+      "fontSizePt": 30,
+      "lineHeight": 1.1,
+      "spans": [],
+      "text": "Emma & Alexander"
+     },
+     "hPct": 9,
+     "id": "names",
+     "locks": {
+      "content": false,
+      "font": true,
+      "move": true,
+      "position": true,
+      "shape": true,
+      "size": true,
+      "style": true,
+      "visibility": true
+     },
+     "name": "Namn",
+     "rotation": 0,
+     "type": "text",
+     "wPct": 80,
+     "xPct": 10,
+     "yPct": 70.5,
+     "zIndex": 4
+    },
+    {
+     "defaults": {
+      "align": "center",
+      "color": "#6A6A6A",
+      "font": "Inter",
+      "fontSizePt": 12,
+      "letterSpacingEm": 0.06,
+      "lineHeight": 1.15,
+      "spans": [],
+      "text": "Under dessa stjärnor började allt"
+     },
+     "hPct": 4,
+     "id": "dedication",
+     "locks": {
+      "content": false,
+      "font": true,
+      "move": true,
+      "position": true,
+      "shape": true,
+      "size": true,
+      "style": true,
+      "visibility": true
+     },
+     "name": "Dedikation",
+     "rotation": 0,
+     "type": "text",
+     "wPct": 80,
+     "xPct": 10,
+     "yPct": 79.5,
+     "zIndex": 5
+    },
+    {
+     "defaults": {
+      "align": "center",
+      "color": "#1A1A1A",
+      "font": "Montserrat",
+      "fontSizePt": 15,
+      "letterSpacingEm": 0.15,
+      "lineHeight": 1.15,
+      "linkedMapLayerId": "starmap",
+      "linkedTokens": [
+       "date"
+      ],
+      "spans": [],
+      "text": "[[date]]"
+     },
+     "hPct": 4.5,
+     "id": "datum",
+     "locks": {
+      "content": false,
+      "font": true,
+      "move": true,
+      "position": true,
+      "shape": true,
+      "size": true,
+      "style": true,
+      "visibility": true
+     },
+     "name": "Datum",
+     "rotation": 0,
+     "type": "text",
+     "wPct": 80,
+     "xPct": 10,
+     "yPct": 84,
+     "zIndex": 6
+    },
+    {
+     "defaults": {
+      "align": "center",
+      "color": "#8A8A8A",
+      "font": "Inter",
+      "fontSizePt": 11,
+      "letterSpacingEm": 0.15,
+      "lineHeight": 1.15,
+      "linkedMapLayerId": "starmap",
+      "linkedTokens": [
+       "city",
+       "coordinates"
+      ],
+      "spans": [],
+      "text": "[[city]] · [[coords]]"
+     },
+     "hPct": 3.5,
+     "id": "plats",
+     "locks": {
+      "content": false,
+      "font": true,
+      "move": true,
+      "position": true,
+      "shape": true,
+      "size": true,
+      "style": true,
+      "visibility": true
+     },
+     "name": "Plats",
+     "rotation": 0,
+     "type": "text",
+     "wPct": 80,
+     "xPct": 10,
+     "yPct": 89,
+     "zIndex": 7
+    }
+   ]
+  },
+  "portrait": {
+   "aspect": "3:4",
+   "background": {
+    "color": "#FFFFFF"
+   },
+   "layers": [
+    {
+     "defaults": {
+      "color": "#FFFFFF",
+      "thicknessPct": 4
+     },
+     "hPct": 100,
+     "id": "margin",
+     "locks": {
+      "content": true,
+      "font": true,
+      "move": true,
+      "position": true,
+      "shape": true,
+      "size": true,
+      "style": true,
+      "visibility": false
+     },
+     "name": "Vit kant",
+     "rotation": 0,
+     "type": "margin",
+     "wPct": 100,
+     "xPct": 0,
+     "yPct": 0,
+     "zIndex": 1
+    },
+    {
+     "defaults": {
+      "bgColor": "#0B1830",
+      "center": [
+       18.0686,
+       59.3293
+      ],
+      "dateISO": "2000-01-01",
+      "lineColor": "#7E93B8",
+      "placeName": "Stockholm",
+      "showConstellations": true,
+      "showGrid": false,
+      "starColor": "#FFFFFF",
+      "timeHHMM": "22:00"
+     },
+     "hPct": 47.5,
+     "id": "starmap",
+     "locks": {
+      "content": false,
+      "font": true,
+      "move": true,
+      "position": false,
+      "shape": false,
+      "size": true,
+      "style": false,
+      "visibility": true
+     },
+     "name": "Stjärnhimmel",
+     "rotation": 0,
+     "type": "starmap",
+     "wPct": 75,
+     "xPct": 12.5,
+     "yPct": 8.5,
+     "zIndex": 2
+    },
+    {
+     "defaults": {
+      "color": "#1A1A1A",
+      "gapMm": 1.4,
+      "kind": "frame-double",
+      "strokeMm": 0.5
+     },
+     "hPct": 92.2,
+     "id": "keyline",
+     "locks": {
+      "content": true,
+      "font": true,
+      "move": true,
+      "position": true,
+      "shape": true,
+      "size": true,
+      "style": true,
+      "visibility": false
+     },
+     "name": "Keyline-ram",
+     "rotation": 0,
+     "type": "shape",
+     "wPct": 89.6,
+     "xPct": 5.2,
+     "yPct": 3.9,
+     "zIndex": 9
+    },
+    {
+     "defaults": {
+      "align": "center",
+      "color": "#1A1A1A",
+      "font": "Dancing Script",
+      "fontSizePt": 34,
+      "lineHeight": 1.1,
+      "spans": [],
+      "text": "Emma & Alexander"
+     },
+     "hPct": 8,
+     "id": "names",
+     "locks": {
+      "content": false,
+      "font": true,
+      "move": true,
+      "position": true,
+      "shape": true,
+      "size": true,
+      "style": true,
+      "visibility": true
+     },
+     "name": "Namn",
+     "rotation": 0,
+     "type": "text",
+     "wPct": 88,
+     "xPct": 6,
+     "yPct": 58.5,
+     "zIndex": 4
+    },
+    {
+     "defaults": {
+      "align": "center",
+      "color": "#6A6A6A",
+      "font": "Inter",
+      "fontSizePt": 13,
+      "letterSpacingEm": 0.06,
+      "lineHeight": 1.15,
+      "spans": [],
+      "text": "Under dessa stjärnor började allt"
+     },
+     "hPct": 3.8,
+     "id": "dedication",
+     "locks": {
+      "content": false,
+      "font": true,
+      "move": true,
+      "position": true,
+      "shape": true,
+      "size": true,
+      "style": true,
+      "visibility": true
+     },
+     "name": "Dedikation",
+     "rotation": 0,
+     "type": "text",
+     "wPct": 88,
+     "xPct": 6,
+     "yPct": 67,
+     "zIndex": 5
+    },
+    {
+     "defaults": {
+      "align": "center",
+      "color": "#1A1A1A",
+      "font": "Montserrat",
+      "fontSizePt": 16,
+      "letterSpacingEm": 0.15,
+      "lineHeight": 1.15,
+      "linkedMapLayerId": "starmap",
+      "linkedTokens": [
+       "date"
+      ],
+      "spans": [],
+      "text": "[[date]]"
+     },
+     "hPct": 4.5,
+     "id": "datum",
+     "locks": {
+      "content": false,
+      "font": true,
+      "move": true,
+      "position": true,
+      "shape": true,
+      "size": true,
+      "style": true,
+      "visibility": true
+     },
+     "name": "Datum",
+     "rotation": 0,
+     "type": "text",
+     "wPct": 88,
+     "xPct": 6,
+     "yPct": 72,
+     "zIndex": 6
+    },
+    {
+     "defaults": {
+      "align": "center",
+      "color": "#8A8A8A",
+      "font": "Inter",
+      "fontSizePt": 12,
+      "letterSpacingEm": 0.15,
+      "lineHeight": 1.15,
+      "linkedMapLayerId": "starmap",
+      "linkedTokens": [
+       "city",
+       "coordinates"
+      ],
+      "spans": [],
+      "text": "[[city]] · [[coords]]"
+     },
+     "hPct": 3.5,
+     "id": "plats",
+     "locks": {
+      "content": false,
+      "font": true,
+      "move": true,
+      "position": true,
+      "shape": true,
+      "size": true,
+      "style": true,
+      "visibility": true
+     },
+     "name": "Plats",
+     "rotation": 0,
+     "type": "text",
+     "wPct": 88,
+     "xPct": 6,
+     "yPct": 77.2,
+     "zIndex": 7
+    }
+   ]
+  }
+ },
+ "sizeOverrides": {},
+ "extraLayouts": [],
+ "contentVariants": [],
+ "productOptions": {
+  "poster": {
+   "enabled": true,
+   "allowedSizes": [
+    "30x40",
+    "40x50",
+    "50x70",
+    "70x100"
+   ],
+   "allowedFrames": [
+    "Ingen"
+   ]
+  }
+ }
+}

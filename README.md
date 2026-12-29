@@ -67,6 +67,30 @@ W=720 H=1280 SPP=10 bash rakna.sh bilder             # full kvalitet, cirka 3,5 
 - Mobilens skärm är den riktiga butiken: `butik/kategori.html` följer kategorisidan med de riktiga produktbilderna, och `butik/e0–e4, f0–ft, n1` är skärmbilder av den riktiga editorn. `mobil.cjs` sätter ihop dem och bestämmer var fingret trycker (`TIP`).
 - Nya skärmbilder av editorn: kör huvudgrenen lokalt med `vite --port 8099` (påhittade VITE_SUPABASE-värden räcker), `node editor-config.cjs`, sedan `VH=765 STEG=editor-steg.cjs node editor-skott.cjs fodelsetavla-1-1 butik/` och samma med `VAD=namn` och `namntavla-barn`. Leveransraden och priset göms i bilden.
 
+## Stjärnfilmen "Samma himmel" (utkast 1, 23 sekunder, loop)
+Göran och Petra är ett par. De kysser varandra på gräset, kameran vänds upp mot stjärnorna, himlen zoomas ut och blir tavlan. Ett år senare ger Göran tavlan till Petra. Allt ligger i `film3d/stjarna`.
+
+| Scen | Kod | Bilder |
+|---|---|---|
+| 1. Gräset, kyssen, kameran upp (och ner igen på slutet) | `kvall.py` | k0001–k0160 (PNG utan himmel) |
+| 2. Himlen, stjärnbilderna, utzoomningen till tavlan | `himmel.cjs`, `komp.cjs` | a0000–a0251, n0000–n0045 |
+| 3. Vardagsrummet, Göran ger tavlan | `hemma.py` med SCEN=d | d0001–d0132 |
+| 4. Tavlan över soffan, in i himlen | `hemma.py` med SCEN=e | e0001–e0122 |
+```
+cd /home/claude/film3d/stjarna && node tavla.cjs     # tavlan, ritad av butikens egen kod
+W=360 H=640 SPP=6 bash rakna.sh utkast               # litet utkast, cirka 25 minuter
+W=720 H=1280 SPP=10 bash rakna.sh bilder             # full kvalitet
+BILD=utkast node komp.cjs                            # lägger himlen bakom paret
+bash skarpa.sh utkast utkast-skarp                   # tavlans originalbild på plats i full skärpa (kräver OpenCV)
+bash bygg-film.sh utkast "Stjarnfilmen utkast.mp4" 5 # text, ljud och kodning, 5 Mbit/s blir cirka 16 MB
+```
+- Ändras kameran eller tavlans rörelse i `hemma.py` räknas `horn-d.json` och `horn-e.json` om när skriptet körs.
+- Himlen är den riktiga över Visby den 23 augusti 2025 kl. 22.47: samma stjärnor, klockslag och räkning som på tavlan. Datum, klockslag och plats ändras i `tid.cjs`, namnen i `tavla.cjs`. Vintergatan, stjärnfallen och de svagaste stjärnorna är dekoration och tonas bort innan himlen blir tavla.
+- Himlens kamera är samma som 3D-kamerans (`kvall.json`). Blender tittar mot -x, som är söder på himlen, så norr hamnar uppåt på tavlan när kameran pekar rakt upp.
+- Tavlan är "Natten vi träffades" i standardstilen. `mall.json` är mallens layout.
+- `par.py` har Görans långbyxor och årsdagsskjorta med rosett, händerna som håller i varandra, pussmunnarna och hjärtana.
+- `horn-d.json` och `horn-e.json` säger var tavlan sitter i bild.
+
 ## Göra om den första korta 3D-filmen "5 km under 20"
 ```
 cd /home/claude/film3d/tavla && node tavla.cjs
