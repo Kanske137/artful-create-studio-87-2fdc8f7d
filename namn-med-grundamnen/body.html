@@ -1,0 +1,224 @@
+<style>.ng{margin:1.75rem 0 2.5rem;padding:clamp(18px,4vw,36px);background:#f4f0e8;border-radius:16px;color:#171717;text-align:center;line-height:1.45}.ng *,.ng-toppar *{box-sizing:border-box}.ng p,.ng form{margin:0}.ng [hidden]{display:none!important}.ng__label{display:block;margin:0 0 10px;font-size:1rem;font-weight:600}.ng__rad{position:relative;max-width:460px;margin:0 auto}.ng__falt{display:block;width:100%;height:58px;margin:0;padding:0 52px;border:1.5px solid #171717;border-radius:12px;background:#fff;color:#171717;font:inherit;font-size:1.375rem;font-weight:600;text-align:center;-webkit-appearance:none;appearance:none}.ng__falt:focus{outline:3px solid #1d3557;outline-offset:2px;box-shadow:none}.ng__rensa{position:absolute;top:7px;right:7px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#171717;font-size:26px;line-height:44px;cursor:pointer}.ng__rutor{--ng-r:96px;display:grid;gap:10px;align-content:center;min-height:122px;margin:22px 0 18px}.ng__ord{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.ng__ruta{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:var(--ng-r);height:var(--ng-r);padding-top:calc(var(--ng-r)*.06);border-radius:calc(var(--ng-r)*.07);background:var(--ng-f,#fff);line-height:1.15;animation:ng-in .28s ease-out backwards;animation-delay:calc(var(--i,0)*35ms)}.ng__ruta--kvar{animation:none}.ng__ruta--tom{padding-top:0;border:1.5px dashed #6b6459;background:none;color:#4d473e}.ng__nr{position:absolute;top:7%;left:9%;font-size:max(10px,calc(var(--ng-r)*.13))}.ng__te{font-size:calc(var(--ng-r)*.4);font-weight:700;letter-spacing:-.02em;line-height:1.1}.ng__na{font-size:calc(var(--ng-r)*.12);white-space:nowrap}.ng__ma{font-size:calc(var(--ng-r)*.105);opacity:.75}.ng__rutor--sma .ng__na,.ng__rutor--sma .ng__ma{display:none}.ng .ng__svar{font-size:1.1875rem}.ng .ng__fakta{min-height:1.5em;margin-top:6px;font-size:.9375rem;color:#4d473e}.ng__knappar{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}.ng .ng__gor,.ng__annan,.ng__dela{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;border:1.5px solid #171717;border-radius:999px;background:none;color:#171717;font:inherit;font-size:1rem;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer}.ng .ng__gor{background:#171717;color:#fff}.ng .ng__gor:hover{background:#3a3a3a;color:#fff}.ng__annan:hover,.ng__dela:hover{background:#fff}.ng a:focus-visible,.ng button:focus-visible,.ng-namn a:focus-visible{outline:3px solid #1d3557;outline-offset:2px}.ng-a{--ng-f:#f2bcae}.ng-b{--ng-f:#f4d5a8}.ng-c{--ng-f:#eadb9f}.ng-d{--ng-f:#d2e2c1}.ng-e{--ng-f:#c2ded3}.ng-f{--ng-f:#c1d7e8}.ng-g{--ng-f:#cfcbe9}.ng-h{--ng-f:#e4c8df}.ng-i{--ng-f:#eed3ca}.ng-j{--ng-f:#ded3c4}.ng-k{--ng-f:#dcdcdc}.rte .ng-namn,.ng-namn{display:flex;flex-wrap:wrap;gap:6px;margin:1.25rem 0;padding:0;list-style:none}.ng-namn li{margin:0;padding:0;list-style:none}.ng-namn li::before,.ng-namn li::marker{content:none;display:none}.ng-namn a{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid #cfc8bb;border-radius:999px;color:#171717;font-size:.9375rem;line-height:1.2;text-decoration:none}.ng-namn a:hover{border-color:#171717;background:#f4f0e8}.ng-toppar{display:grid;gap:28px 48px;margin:1.5rem 0}.ng-toppar table{width:100%;margin:0;border-collapse:collapse;font-size:1rem}.ng-toppar caption{padding:0 0 8px;font-weight:700;text-align:left}.ng-toppar td{padding:7px 8px 7px 0;border:0;border-top:1px solid #ded8cc;text-align:left;vertical-align:middle}.ng-toppar td:first-child{width:2em;color:#6b6459}.ng-toppar td:last-child{padding-right:0;text-align:right;white-space:nowrap}.ng-mini{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;margin-left:3px;padding:0 5px;border-radius:4px;background:var(--ng-f,#fff);font-size:.9375rem;font-weight:700;line-height:1}.ng-mini--tom{border:1px dashed #8a8276;background:none;color:#5d564b;font-weight:500}.ng-dolt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.ng-toppar tr.ng-gar td:nth-child(2){font-weight:700}@keyframes ng-in{from{opacity:0;transform:translateY(8px)}}@media (max-width:599px){.ng .ng__gor{flex:1 0 100%}.ng__annan,.ng__dela{flex:0 1 auto;padding-inline:16px}}@media (min-width:750px){.ng-toppar{grid-template-columns:1fr 1fr}.ng__rutor{min-height:140px}}@media (prefers-reduced-motion:reduce){.ng__ruta{animation:none}}</style>
+<p>Går ditt namn att skriva med grundämnen? Skriv det i rutan så ser du svaret direkt. Själva ordet namn går faktiskt: natrium (Na) och mangan (Mn).</p>
+<div class="ng" id="namn-med-grundamnen">
+<form autocomplete="off"><label class="ng__label" for="ng-falt">Skriv ett namn eller ett ord</label>
+<div class="ng__rad"><input class="ng__falt" id="ng-falt" name="ord" type="text" value="Namn" maxlength="30" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="ng__rensa" type="button" aria-label="Töm fältet" hidden>×</button></div></form>
+<div class="ng__rutor"><div class="ng__ord"><div class="ng__ruta ng-a"><span class="ng__nr">11</span><span class="ng__te">Na</span><span class="ng__na">Natrium</span><span class="ng__ma">22,99</span></div><div class="ng__ruta ng-c"><span class="ng__nr">25</span><span class="ng__te">Mn</span><span class="ng__na">Mangan</span><span class="ng__ma">54,938</span></div></div></div>
+<p class="ng__svar" aria-live="polite"><strong>Ja!</strong> Namn går att skriva med två grundämnen.</p>
+<p class="ng__fakta">Natrium och mangan. 36 protoner, molmassa 77,9 g/mol.</p>
+<div class="ng__knappar"><a class="ng__gor" href="/products/periodiska-systemet-tavla" data-till="/products/periodiska-systemet-tavla">Gör en tavla av ditt namn</a><button class="ng__annan" type="button" hidden>Annan stavning</button><button class="ng__dela" type="button" hidden>Dela</button></div>
+</div>
+<h2>Topplistan 2025: fyra av tjugo namn går</h2>
+<p>Bland de tio vanligaste flicknamnen och de tio vanligaste pojknamnen på barn födda 2025 går Alice, Alba, Liam och Oliver att skriva hela vägen. I de andra blir minst en bokstav över, och den har fått en streckad ruta.</p>
+<div class="ng-toppar"><table><caption>Flicknamn</caption><tbody><tr><td>1</td><td>Vera</td><td><span class="ng-mini ng-c">V</span><span class="ng-mini ng-i">Er</span><span class="ng-mini ng-mini--tom">a</span></td></tr><tr><td>2</td><td>Astrid</td><td><span class="ng-mini ng-e">As</span><span class="ng-mini ng-mini--tom">t</span><span class="ng-mini ng-mini--tom">r</span><span class="ng-mini ng-g">I</span><span class="ng-mini ng-mini--tom">d</span></td></tr><tr><td>3</td><td>Olivia</td><td><span class="ng-mini ng-f">O</span><span class="ng-mini ng-a">Li</span><span class="ng-mini ng-c">V</span><span class="ng-mini ng-g">I</span><span class="ng-mini ng-mini--tom">a</span></td></tr><tr class="ng-gar"><td>4</td><td>Alice <span aria-hidden="true">✓</span><span class="ng-dolt"> går att skriva</span></td><td><span class="ng-mini ng-d">Al</span><span class="ng-mini ng-g">I</span><span class="ng-mini ng-i">Ce</span></td></tr><tr><td>5</td><td>Elsa</td><td><span class="ng-mini ng-mini--tom">e</span><span class="ng-mini ng-mini--tom">l</span><span class="ng-mini ng-f">S</span><span class="ng-mini ng-mini--tom">a</span></td></tr><tr><td>6</td><td>Alma</td><td><span class="ng-mini ng-d">Al</span><span class="ng-mini ng-mini--tom">m</span><span class="ng-mini ng-mini--tom">a</span></td></tr><tr><td>7</td><td>Freja</td><td><span class="ng-mini ng-g">F</span><span class="ng-mini ng-c">Re</span><span class="ng-mini ng-mini--tom">j</span><span class="ng-mini ng-mini--tom">a</span></td></tr><tr><td>8</td><td>Selma</td><td><span class="ng-mini ng-f">Se</span><span class="ng-mini ng-mini--tom">l</span><span class="ng-mini ng-mini--tom">m</span><span class="ng-mini ng-mini--tom">a</span></td></tr><tr><td>9</td><td>Ella</td><td><span class="ng-mini ng-mini--tom">e</span><span class="ng-mini ng-mini--tom">l</span><span class="ng-mini ng-i">La</span></td></tr><tr class="ng-gar"><td>10</td><td>Alba <span aria-hidden="true">✓</span><span class="ng-dolt"> går att skriva</span></td><td><span class="ng-mini ng-d">Al</span><span class="ng-mini ng-b">Ba</span></td></tr></tbody></table><table><caption>Pojknamn</caption><tbody><tr><td>1</td><td>Noah</td><td><span class="ng-mini ng-j">No</span><span class="ng-mini ng-mini--tom">a</span><span class="ng-mini ng-f">H</span></td></tr><tr><td>2</td><td>Hugo</td><td><span class="ng-mini ng-f">H</span><span class="ng-mini ng-j">U</span><span class="ng-mini ng-mini--tom">g</span><span class="ng-mini ng-f">O</span></td></tr><tr class="ng-gar"><td>3</td><td>Liam <span aria-hidden="true">✓</span><span class="ng-dolt"> går att skriva</span></td><td><span class="ng-mini ng-a">Li</span><span class="ng-mini ng-j">Am</span></td></tr><tr><td>4</td><td>Nils</td><td><span class="ng-mini ng-c">Ni</span><span class="ng-mini ng-mini--tom">l</span><span class="ng-mini ng-f">S</span></td></tr><tr><td>5</td><td>Alfred</td><td><span class="ng-mini ng-d">Al</span><span class="ng-mini ng-g">F</span><span class="ng-mini ng-c">Re</span><span class="ng-mini ng-mini--tom">d</span></td></tr><tr><td>6</td><td>August</td><td><span class="ng-mini ng-c">Au</span><span class="ng-mini ng-mini--tom">g</span><span class="ng-mini ng-j">U</span><span class="ng-mini ng-f">S</span><span class="ng-mini ng-mini--tom">t</span></td></tr><tr class="ng-gar"><td>7</td><td>Oliver <span aria-hidden="true">✓</span><span class="ng-dolt"> går att skriva</span></td><td><span class="ng-mini ng-f">O</span><span class="ng-mini ng-a">Li</span><span class="ng-mini ng-c">V</span><span class="ng-mini ng-i">Er</span></td></tr><tr><td>8</td><td>William</td><td><span class="ng-mini ng-c">W</span><span class="ng-mini ng-g">I</span><span class="ng-mini ng-mini--tom">l</span><span class="ng-mini ng-a">Li</span><span class="ng-mini ng-j">Am</span></td></tr><tr><td>9</td><td>Leo</td><td><span class="ng-mini ng-mini--tom">l</span><span class="ng-mini ng-mini--tom">e</span><span class="ng-mini ng-f">O</span></td></tr><tr><td>10</td><td>Otto</td><td><span class="ng-mini ng-f">O</span><span class="ng-mini ng-mini--tom">t</span><span class="ng-mini ng-mini--tom">t</span><span class="ng-mini ng-f">O</span></td></tr></tbody></table></div>
+<p>Topplistan kommer från Skatteverket. Listan för 2026 publiceras i januari 2027.</p>
+<h2>Namn som går att skriva med grundämnen</h2>
+<p>Vi testade drygt 600 förnamn som är vanliga i Sverige, och vart fjärde går att skriva helt med kemiska tecken. Här är 90 av dem. Tryck på ett namn så visas det i rutorna.</p>
+<ul class="ng-namn"><li><a href="#namn-med-grundamnen" data-ng="Agnes">Agnes</a></li><li><a href="#namn-med-grundamnen" data-ng="Alba">Alba</a></li><li><a href="#namn-med-grundamnen" data-ng="Albin">Albin</a></li><li><a href="#namn-med-grundamnen" data-ng="Ali">Ali</a></li><li><a href="#namn-med-grundamnen" data-ng="Alice">Alice</a></li><li><a href="#namn-med-grundamnen" data-ng="Allan">Allan</a></li><li><a href="#namn-med-grundamnen" data-ng="Alvar">Alvar</a></li><li><a href="#namn-med-grundamnen" data-ng="Alvin">Alvin</a></li><li><a href="#namn-med-grundamnen" data-ng="Amina">Amina</a></li><li><a href="#namn-med-grundamnen" data-ng="Amir">Amir</a></li><li><a href="#namn-med-grundamnen" data-ng="Arne">Arne</a></li><li><a href="#namn-med-grundamnen" data-ng="Aron">Aron</a></li><li><a href="#namn-med-grundamnen" data-ng="Asta">Asta</a></li><li><a href="#namn-med-grundamnen" data-ng="Barbro">Barbro</a></li><li><a href="#namn-med-grundamnen" data-ng="Benny">Benny</a></li><li><a href="#namn-med-grundamnen" data-ng="Bo">Bo</a></li><li><a href="#namn-med-grundamnen" data-ng="Bruno">Bruno</a></li><li><a href="#namn-med-grundamnen" data-ng="Carin">Carin</a></li><li><a href="#namn-med-grundamnen" data-ng="Carina">Carina</a></li><li><a href="#namn-med-grundamnen" data-ng="Caroline">Caroline</a></li><li><a href="#namn-med-grundamnen" data-ng="Casper">Casper</a></li><li><a href="#namn-med-grundamnen" data-ng="Clara">Clara</a></li><li><a href="#namn-med-grundamnen" data-ng="Eric">Eric</a></li><li><a href="#namn-med-grundamnen" data-ng="Erica">Erica</a></li><li><a href="#namn-med-grundamnen" data-ng="Erik">Erik</a></li><li><a href="#namn-med-grundamnen" data-ng="Filip">Filip</a></li><li><a href="#namn-med-grundamnen" data-ng="Filippa">Filippa</a></li><li><a href="#namn-med-grundamnen" data-ng="Finn">Finn</a></li><li><a href="#namn-med-grundamnen" data-ng="Frank">Frank</a></li><li><a href="#namn-med-grundamnen" data-ng="Frans">Frans</a></li><li><a href="#namn-med-grundamnen" data-ng="Hampus">Hampus</a></li><li><a href="#namn-med-grundamnen" data-ng="Ina">Ina</a></li><li><a href="#namn-med-grundamnen" data-ng="Ines">Ines</a></li><li><a href="#namn-med-grundamnen" data-ng="Inga">Inga</a></li><li><a href="#namn-med-grundamnen" data-ng="Ingeborg">Ingeborg</a></li><li><a href="#namn-med-grundamnen" data-ng="Irene">Irene</a></li><li><a href="#namn-med-grundamnen" data-ng="Iris">Iris</a></li><li><a href="#namn-med-grundamnen" data-ng="Ivar">Ivar</a></li><li><a href="#namn-med-grundamnen" data-ng="Karin">Karin</a></li><li><a href="#namn-med-grundamnen" data-ng="Katarina">Katarina</a></li><li><a href="#namn-med-grundamnen" data-ng="Kerstin">Kerstin</a></li><li><a href="#namn-med-grundamnen" data-ng="Klara">Klara</a></li><li><a href="#namn-med-grundamnen" data-ng="Klas">Klas</a></li><li><a href="#namn-med-grundamnen" data-ng="Kristin">Kristin</a></li><li><a href="#namn-med-grundamnen" data-ng="Kristina">Kristina</a></li><li><a href="#namn-med-grundamnen" data-ng="Laura">Laura</a></li><li><a href="#namn-med-grundamnen" data-ng="Liam">Liam</a></li><li><a href="#namn-med-grundamnen" data-ng="Lina">Lina</a></li><li><a href="#namn-med-grundamnen" data-ng="Linn">Linn</a></li><li><a href="#namn-med-grundamnen" data-ng="Linus">Linus</a></li><li><a href="#namn-med-grundamnen" data-ng="Liv">Liv</a></li><li><a href="#namn-med-grundamnen" data-ng="Luca">Luca</a></li><li><a href="#namn-med-grundamnen" data-ng="Lucas">Lucas</a></li><li><a href="#namn-med-grundamnen" data-ng="Lukas">Lukas</a></li><li><a href="#namn-med-grundamnen" data-ng="Luna">Luna</a></li><li><a href="#namn-med-grundamnen" data-ng="Mona">Mona</a></li><li><a href="#namn-med-grundamnen" data-ng="Monica">Monica</a></li><li><a href="#namn-med-grundamnen" data-ng="Neo">Neo</a></li><li><a href="#namn-med-grundamnen" data-ng="Nicolas">Nicolas</a></li><li><a href="#namn-med-grundamnen" data-ng="Niklas">Niklas</a></li><li><a href="#namn-med-grundamnen" data-ng="Nina">Nina</a></li><li><a href="#namn-med-grundamnen" data-ng="Nora">Nora</a></li><li><a href="#namn-med-grundamnen" data-ng="Ola">Ola</a></li><li><a href="#namn-med-grundamnen" data-ng="Oliver">Oliver</a></li><li><a href="#namn-med-grundamnen" data-ng="Oscar">Oscar</a></li><li><a href="#namn-med-grundamnen" data-ng="Oskar">Oskar</a></li><li><a href="#namn-med-grundamnen" data-ng="Paula">Paula</a></li><li><a href="#namn-med-grundamnen" data-ng="Per">Per</a></li><li><a href="#namn-med-grundamnen" data-ng="Rasmus">Rasmus</a></li><li><a href="#namn-med-grundamnen" data-ng="Rebecca">Rebecca</a></li><li><a href="#namn-med-grundamnen" data-ng="Rune">Rune</a></li><li><a href="#namn-med-grundamnen" data-ng="Ruth">Ruth</a></li><li><a href="#namn-med-grundamnen" data-ng="Sam">Sam</a></li><li><a href="#namn-med-grundamnen" data-ng="Samira">Samira</a></li><li><a href="#namn-med-grundamnen" data-ng="Seth">Seth</a></li><li><a href="#namn-med-grundamnen" data-ng="Simon">Simon</a></li><li><a href="#namn-med-grundamnen" data-ng="Siri">Siri</a></li><li><a href="#namn-med-grundamnen" data-ng="Siv">Siv</a></li><li><a href="#namn-med-grundamnen" data-ng="Stina">Stina</a></li><li><a href="#namn-med-grundamnen" data-ng="Sune">Sune</a></li><li><a href="#namn-med-grundamnen" data-ng="Tage">Tage</a></li><li><a href="#namn-med-grundamnen" data-ng="Tina">Tina</a></li><li><a href="#namn-med-grundamnen" data-ng="Tindra">Tindra</a></li><li><a href="#namn-med-grundamnen" data-ng="Ulrik">Ulrik</a></li><li><a href="#namn-med-grundamnen" data-ng="Uno">Uno</a></li><li><a href="#namn-med-grundamnen" data-ng="Veronica">Veronica</a></li><li><a href="#namn-med-grundamnen" data-ng="Viola">Viola</a></li><li><a href="#namn-med-grundamnen" data-ng="Vivi">Vivi</a></li><li><a href="#namn-med-grundamnen" data-ng="Yusuf">Yusuf</a></li><li><a href="#namn-med-grundamnen" data-ng="Yvonne">Yvonne</a></li></ul>
+<p>Ibland hänger det på stavningen. Erica, Monica, Rebecca och Veronica går, men inte Erika, Monika, Rebecka och Veronika. Ca är kalcium, medan Ka inte finns. Tyngst av alla namn vi testade är Ulrik, som börjar med uran och lawrencium. Lättast är Bo.</p>
+<h2>Efternamn, orter och länder</h2>
+<p>Heter du Eriksson, Persson, Fransson, Berg, Lind, Lindberg, Lundberg, Nyberg, Lundin eller Wallin går efternamnet också. Andersson, Johansson, Karlsson och Nilsson gör det inte.</p>
+<p>Av Sveriges 290 kommuner går 31 att skriva med grundämnen. Längst är Skinnskatteberg, som behöver tio.</p>
+<ul class="ng-namn"><li><a href="#namn-med-grundamnen" data-ng="Alvesta">Alvesta</a></li><li><a href="#namn-med-grundamnen" data-ng="Arboga">Arboga</a></li><li><a href="#namn-med-grundamnen" data-ng="Askersund">Askersund</a></li><li><a href="#namn-med-grundamnen" data-ng="Berg">Berg</a></li><li><a href="#namn-med-grundamnen" data-ng="Essunga">Essunga</a></li><li><a href="#namn-med-grundamnen" data-ng="Fagersta">Fagersta</a></li><li><a href="#namn-med-grundamnen" data-ng="Falun">Falun</a></li><li><a href="#namn-med-grundamnen" data-ng="Heby">Heby</a></li><li><a href="#namn-med-grundamnen" data-ng="Kiruna">Kiruna</a></li><li><a href="#namn-med-grundamnen" data-ng="Klippan">Klippan</a></li><li><a href="#namn-med-grundamnen" data-ng="Knivsta">Knivsta</a></li><li><a href="#namn-med-grundamnen" data-ng="Kristinehamn">Kristinehamn</a></li><li><a href="#namn-med-grundamnen" data-ng="Landskrona">Landskrona</a></li><li><a href="#namn-med-grundamnen" data-ng="Lindesberg">Lindesberg</a></li><li><a href="#namn-med-grundamnen" data-ng="Lund">Lund</a></li><li><a href="#namn-med-grundamnen" data-ng="Mora">Mora</a></li><li><a href="#namn-med-grundamnen" data-ng="Motala">Motala</a></li><li><a href="#namn-med-grundamnen" data-ng="Nora">Nora</a></li><li><a href="#namn-med-grundamnen" data-ng="Nybro">Nybro</a></li><li><a href="#namn-med-grundamnen" data-ng="Nykvarn">Nykvarn</a></li><li><a href="#namn-med-grundamnen" data-ng="Osby">Osby</a></li><li><a href="#namn-med-grundamnen" data-ng="Oskarshamn">Oskarshamn</a></li><li><a href="#namn-med-grundamnen" data-ng="Skinnskatteberg">Skinnskatteberg</a></li><li><a href="#namn-med-grundamnen" data-ng="Skurup">Skurup</a></li><li><a href="#namn-med-grundamnen" data-ng="Sundbyberg">Sundbyberg</a></li><li><a href="#namn-med-grundamnen" data-ng="Sunne">Sunne</a></li><li><a href="#namn-med-grundamnen" data-ng="Tibro">Tibro</a></li><li><a href="#namn-med-grundamnen" data-ng="Tierp">Tierp</a></li><li><a href="#namn-med-grundamnen" data-ng="Ulricehamn">Ulricehamn</a></li><li><a href="#namn-med-grundamnen" data-ng="Upplands-Bro">Upplands-Bro</a></li><li><a href="#namn-med-grundamnen" data-ng="Varberg">Varberg</a></li></ul>
+<p>Sverige går med svavel, vanadin, erbium, jod och germanium. Det gör Finland och Island också, men inte Norge och Danmark.</p>
+<h2>Så fungerar det</h2>
+<ul>
+<li>Det finns 118 grundämnen, och varje grundämne har ett tecken med en eller två bokstäver.</li>
+<li>Fjorton bokstäver är egna grundämnen: B, C, F, H, I, K, N, O, P, S, U, V, W och Y.</li>
+<li>A, D, E, G, L, M, R, T, X och Z finns bara ihop med en annan bokstav, som i Al, Er och Ti.</li>
+<li>J, Q, Å, Ä och Ö finns inte i något kemiskt tecken.</li>
+<li>Första bokstaven är stor och den andra liten. Co är kobolt, men CO är kolmonoxid.</li>
+</ul>
+<h2>Tips till kemilektionen</h2>
+<p>Låt klassen skriva sina namn med grundämnen och räkna ut molmassan genom att lägga ihop atommassorna. Den som har det tyngsta namnet vinner. Verktyget högst upp ger facit och räknar protonerna också. Upplägget finns som <a href="https://www.krc.su.se/polopoly_fs/1.455157.1569247003!/menu/standard/file/Skriv%20ditt%20namn%20p%C3%A5%20kemiska.pdf" rel="noopener" target="_blank">färdig övning</a> hos Kemilärarnas resurscentrum vid Stockholms universitet.</p>
+<ul>
+<li>Vilka i klassen har ett namn som går hela vägen?</li>
+<li>Går namnet att skriva på flera sätt, och vilket är tyngst?</li>
+<li>Vilket är det längsta ordet ni kan skriva?</li>
+<li>Går det att skriva en hel mening?</li>
+</ul>
+<h2>Gör en tavla av namnet</h2>
+<p>På <a href="/products/periodiska-systemet-tavla">Periodiska systemet med namn</a> skriver du namnet, så hittar editorn grundämnena åt dig. Välj hela systemet med namnet markerat, eller låt namnet ta hela platsen. En bokstav som saknas får en egen ruta i samma stil.</p>
+<p><a href="/products/periodiska-systemet-tavla"><img src="https://cdn.shopify.com/s/files/1/0913/2356/4378/files/periodiska-systemet-tavla-3-stilar.jpg?v=1797501754" alt="Fyra stilar av tavlan med namnet i grundämnen: Atomer, Laboratorium, Skolplansch och Familjen" width="2000" height="2000" loading="lazy"></a></p>
+<p>Är ni två? I <a href="/products/vi-har-kemi">Vi har kemi</a> blir paret en egen molekyl. Fler motiv i samma stil finns bland våra <a href="/collections/skolplanscher">skolplanscher</a>.</p>
+<h2>Vanliga frågor</h2>
+<h3>Vilka bokstäver finns inte i periodiska systemet?</h3>
+<p>J och Q finns inte i något kemiskt tecken. Det gör inte Å, Ä och Ö heller.</p>
+<h3>Kan samma namn skrivas på flera sätt?</h3>
+<p>Ja, ibland. Nina blir antingen nickel och natrium eller kväve, jod och natrium. Nicolas går på fyra sätt.</p>
+<h3>Hur räknar man ut molmassan för ett namn?</h3>
+<p>Slå upp atommassan för varje grundämne och lägg ihop dem. Alice blir 26,98 + 126,90 + 140,12 = 294,00 g/mol. Radioaktiva ämnen som americium har ingen bestämd atommassa, så där används masstalet, 243.</p>
+<script>(function () {
+var rot = document.getElementById('namn-med-grundamnen');
+if (!rot || rot.dataset.klar) return;
+rot.dataset.klar = '1';
+var AMNEN = 'H|väte|1.008|f;He|helium|4.003|h;Li|litium|6.94|a;Be|beryllium|9.012|b;B|bor|10.81|e;C|kol|12.011|f;N|kväve|14.007|f;O|syre|15.999|f;F|fluor|18.998|g;Ne|neon|20.18|h;Na|natrium|22.99|a;Mg|magnesium|24.305|b;Al|aluminium|26.982|d;Si|kisel|28.085|e;P|fosfor|30.974|f;S|svavel|32.06|f;Cl|klor|35.45|g;Ar|argon|39.948|h;K|kalium|39.098|a;Ca|kalcium|40.078|b;Sc|skandium|44.956|c;Ti|titan|47.867|c;V|vanadin|50.941|c;Cr|krom|51.996|c;Mn|mangan|54.938|c;Fe|järn|55.845|c;Co|kobolt|58.933|c;Ni|nickel|58.693|c;Cu|koppar|63.546|c;Zn|zink|65.38|c;Ga|gallium|69.723|d;Ge|germanium|72.63|e;As|arsenik|74.922|e;Se|selen|78.971|f;Br|brom|79.904|g;Kr|krypton|83.798|h;Rb|rubidium|85.468|a;Sr|strontium|87.62|b;Y|yttrium|88.906|c;Zr|zirkonium|91.224|c;Nb|niob|92.906|c;Mo|molybden|95.95|c;Tc|teknetium|[97]|c;Ru|rutenium|101.07|c;Rh|rodium|102.906|c;Pd|palladium|106.42|c;Ag|silver|107.868|c;Cd|kadmium|112.414|c;In|indium|114.818|d;Sn|tenn|118.71|d;Sb|antimon|121.76|e;Te|tellur|127.6|e;I|jod|126.904|g;Xe|xenon|131.293|h;Cs|cesium|132.905|a;Ba|barium|137.327|b;La|lantan|138.905|i;Ce|cerium|140.116|i;Pr|praseodym|140.908|i;Nd|neodym|144.242|i;Pm|prometium|[145]|i;Sm|samarium|150.36|i;Eu|europium|151.964|i;Gd|gadolinium|157.25|i;Tb|terbium|158.925|i;Dy|dysprosium|162.5|i;Ho|holmium|164.93|i;Er|erbium|167.259|i;Tm|tulium|168.934|i;Yb|ytterbium|173.045|i;Lu|lutetium|174.967|c;Hf|hafnium|178.49|c;Ta|tantal|180.948|c;W|volfram|183.84|c;Re|rhenium|186.207|c;Os|osmium|190.23|c;Ir|iridium|192.217|c;Pt|platina|195.084|c;Au|guld|196.967|c;Hg|kvicksilver|200.592|c;Tl|tallium|204.38|d;Pb|bly|207.2|d;Bi|vismut|208.98|d;Po|polonium|[209]|e;At|astat|[210]|g;Rn|radon|[222]|h;Fr|francium|[223]|a;Ra|radium|[226]|b;Ac|aktinium|[227]|j;Th|torium|232.038|j;Pa|protaktinium|231.036|j;U|uran|238.029|j;Np|neptunium|[237]|j;Pu|plutonium|[244]|j;Am|americium|[243]|j;Cm|curium|[247]|j;Bk|berkelium|[247]|j;Cf|californium|[251]|j;Es|einsteinium|[252]|j;Fm|fermium|[257]|j;Md|mendelevium|[258]|j;No|nobelium|[259]|j;Lr|lawrencium|[266]|c;Rf|rutherfordium|[267]|c;Db|dubnium|[268]|c;Sg|seaborgium|[269]|c;Bh|bohrium|[270]|c;Hs|hassium|[269]|c;Mt|meitnerium|[278]|k;Ds|darmstadtium|[281]|k;Rg|röntgenium|[282]|k;Cn|copernicium|[285]|k;Nh|nihonium|[286]|k;Fl|flerovium|[289]|k;Mc|moskovium|[290]|k;Lv|livermorium|[293]|k;Ts|tenness|[294]|k;Og|oganesson|[294]|k'.split(';').map(function (r, i) {
+var d = r.split('|'), m = d[2];
+return { z: i + 1, t: d[0], n: d[1], m: m, v: parseFloat(m.replace('[', '')), g: d[3] };
+});
+var TECKEN = {};
+AMNEN.forEach(function (a) { TECKEN[a.t.toLowerCase()] = a; });
+var TAL = ['noll', 'ett', 'två', 'tre', 'fyra', 'fem', 'sex', 'sju', 'åtta', 'nio', 'tio', 'elva', 'tolv'];
+function dela(ord) {
+var b = Array.from(ord), n = b.length, kvar = new Array(n + 1), i;
+kvar[n] = [0, 0];
+for (i = n - 1; i >= 0; i--) {
+var val = [[kvar[i + 1][0] + 1, kvar[i + 1][1] + 1]];
+if (TECKEN[b[i].toLowerCase()]) val.push([kvar[i + 1][0], kvar[i + 1][1] + 1]);
+if (i + 1 < n && TECKEN[(b[i] + b[i + 1]).toLowerCase()]) val.push([kvar[i + 2][0], kvar[i + 2][1] + 1]);
+val.sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; });
+kvar[i] = val[0];
+}
+var ut = [];
+(function ga(i, rutor, over) {
+if (ut.length >= 400 || over + kvar[i][0] > kvar[0][0]) return;
+if (i === n) { ut.push(rutor); return; }
+var par = i + 1 < n && TECKEN[(b[i] + b[i + 1]).toLowerCase()];
+if (par) ga(i + 2, rutor.concat(par), over);
+var en = TECKEN[b[i].toLowerCase()];
+if (en) ga(i + 1, rutor.concat(en), over);
+else ga(i + 1, rutor.concat(b[i].toUpperCase()), over + 1);
+})(0, [], 0);
+ut.sort(function (x, y) { return x.length - y.length; });
+return ut.slice(0, 12);
+}
+var falt = rot.querySelector('.ng__falt'), rensa = rot.querySelector('.ng__rensa'),
+rutor = rot.querySelector('.ng__rutor'), svar = rot.querySelector('.ng__svar'),
+fakta = rot.querySelector('.ng__fakta'), gor = rot.querySelector('.ng__gor'),
+annan = rot.querySelector('.ng__annan'), delaKnapp = rot.querySelector('.ng__dela');
+var nu = { text: '', val: 0, antal: 1, rader: [] }, forra = [], spara;
+function el(tagg, klass, text) {
+var e = document.createElement(tagg);
+e.className = klass;
+if (text != null) e.textContent = text;
+return e;
+}
+function lista(ord) {
+return ord.length < 2 ? ord.join('') : ord.slice(0, -1).join(', ') + ' och ' + ord[ord.length - 1];
+}
+function stor(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function stada(s) {
+return s.normalize('NFC').replace(/[^\p{L}\s\-]/gu, '').replace(/\s+/g, ' ').replace(/^[\s\-]+|[\s\-]+$/g, '').slice(0, 30);
+}
+function storlek() {
+if (!nu.rader.length) return;
+var bredd = rutor.clientWidth, glipa = 6, minst = 120;
+nu.rader.forEach(function (rad) {
+var rader = 1, s;
+do { s = (bredd - glipa * (Math.ceil(rad.length / rader) - 1)) / Math.ceil(rad.length / rader); rader++; } while (s < 54 && rader < 8);
+minst = Math.min(minst, Math.floor(s));
+});
+rutor.style.setProperty('--ng-r', minst + 'px');
+rutor.classList.toggle('ng__rutor--sma', minst < 84);
+}
+function rita() {
+var ord = nu.text ? nu.text.split(/[\s\-]+/).filter(Boolean) : [];
+rensa.hidden = !falt.value;
+rutor.textContent = '';
+if (!ord.length) {
+nu.rader = forra = [];
+svar.textContent = 'Skriv ett namn så visas det här.';
+fakta.textContent = '';
+annan.hidden = true;
+gor.textContent = 'Gör en tavla av ditt namn';
+gor.href = gor.dataset.till;
+return;
+}
+var delar = ord.map(dela);
+nu.antal = delar.reduce(function (a, d) { return Math.min(a * d.length, 999); }, 1);
+var rest = nu.val % nu.antal;
+nu.rader = [];
+for (var i = delar.length - 1; i >= 0; i--) {
+nu.rader.unshift(delar[i][rest % delar[i].length]);
+rest = Math.floor(rest / delar[i].length);
+}
+var amnen = [], over = [], k = 0, visas = [], samma = 0;
+nu.rader.forEach(function (rad) { rad.forEach(function (a) { visas.push(a.t || a); }); });
+while (samma < visas.length && visas[samma] === forra[samma]) samma++;
+forra = visas;
+nu.rader.forEach(function (rad) {
+var r = el('div', 'ng__ord');
+rad.forEach(function (a) {
+var ruta = el('div', 'ng__ruta' + (typeof a === 'string' ? ' ng__ruta--tom' : ' ng-' + a.g));
+if (k < samma) ruta.classList.add('ng__ruta--kvar');
+else ruta.style.setProperty('--i', k - samma);
+k++;
+if (typeof a === 'string') {
+if (over.indexOf(a) < 0) over.push(a);
+ruta.appendChild(el('span', 'ng__te', a));
+} else {
+amnen.push(a);
+ruta.appendChild(el('span', 'ng__nr', a.z));
+ruta.appendChild(el('span', 'ng__te', a.t));
+ruta.appendChild(el('span', 'ng__na', stor(a.n)));
+ruta.appendChild(el('span', 'ng__ma', a.m.replace('.', ',')));
+}
+r.appendChild(ruta);
+});
+rutor.appendChild(r);
+});
+storlek();
+var namn = nu.text.split(' ').map(stor).join(' ');
+svar.textContent = '';
+svar.appendChild(el('strong', '', !over.length ? 'Ja!' : !amnen.length ? 'Nej.' : over.length < 2 ? 'Nästan!' : 'Inte hela vägen.'));
+svar.appendChild(document.createTextNode(' ' + (!over.length
+? namn + ' går att skriva med ' + (TAL[amnen.length] || amnen.length) + (amnen.length < 2 ? ' grundämne.' : ' grundämnen.')
+: !amnen.length ? 'Ingen bokstav i ' + namn + ' är ett kemiskt tecken.'
+: lista(over) + ' blir över i ' + namn + '.')));
+fakta.textContent = !amnen.length ? '' : stor(lista(amnen.map(function (a) { return a.n; }))) + '. ' +
+amnen.reduce(function (s, a) { return s + a.z; }, 0) + '\u00a0protoner, molmassa ' +
+amnen.reduce(function (s, a) { return s + a.v; }, 0).toFixed(1).replace('.', ',') + '\u00a0g/mol.';
+annan.hidden = nu.antal < 2;
+annan.textContent = 'Annan stavning (' + (nu.val % nu.antal + 1) + ' av ' + nu.antal + ')';
+var egen = namn !== 'Namn';
+gor.textContent = 'Gör en tavla av ' + (!egen ? 'ditt namn' : namn.length < 15 ? namn : 'namnet');
+gor.href = gor.dataset.till + (egen ? '?namn=' + encodeURIComponent(namn) : '');
+}
+function lank() { return location.href.split('#')[0].split('?')[0] + '#namn=' + encodeURIComponent(nu.text); }
+function visa(text, fran) {
+nu.text = stada(text);
+nu.val = 0;
+if (fran !== 'falt') falt.value = nu.text;
+rita();
+clearTimeout(spara);
+if (fran) spara = setTimeout(function () {
+try { history.replaceState(history.state, '', nu.text ? lank() : location.href.split('#')[0]); } catch (e) { }
+}, 600);
+}
+function franAdress() {
+var m = /[#&?]namn=([^&]*)/.exec(location.hash) || /[?&]namn=([^&#]*)/.exec(location.search);
+try { return m ? stada(decodeURIComponent(m[1].replace(/\+/g, ' '))) : ''; } catch (e) { return ''; }
+}
+falt.addEventListener('input', function () { visa(falt.value, 'falt'); });
+falt.addEventListener('focus', function () { setTimeout(function () { falt.select(); }, 0); });
+rot.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); falt.blur(); });
+rensa.addEventListener('click', function () { visa('', 'knapp'); falt.focus(); });
+annan.addEventListener('click', function () { nu.val = (nu.val + 1) % nu.antal; rita(); });
+if (navigator.share || (navigator.clipboard && window.isSecureContext)) {
+delaKnapp.hidden = false;
+delaKnapp.addEventListener('click', function () {
+var namn = nu.text || 'Namn', url = nu.text ? lank() : location.href.split('#')[0];
+if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+navigator.share({ title: namn + ' i grundämnen', url: url }).catch(function () {});
+} else {
+navigator.clipboard.writeText(url).then(function () {
+delaKnapp.textContent = 'Länken är kopierad';
+setTimeout(function () { delaKnapp.textContent = 'Dela'; }, 2500);
+}, function () {});
+}
+});
+}
+document.addEventListener('click', function (e) {
+var a = e.target.closest && e.target.closest('a[data-ng]');
+if (!a) return;
+e.preventDefault();
+visa(a.dataset.ng || a.textContent, 'lista');
+var lugn = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var topp = rot.getBoundingClientRect().top + window.scrollY - 96;
+window.scrollTo({ top: topp, behavior: lugn ? 'auto' : 'smooth' });
+});
+window.addEventListener('hashchange', function () { var n = franAdress(); if (n) visa(n); });
+if ('ResizeObserver' in window) new ResizeObserver(storlek).observe(rutor.parentNode);
+else window.addEventListener('resize', storlek);
+visa(franAdress() || falt.value);
+})();</script>
