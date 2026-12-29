@@ -30,6 +30,9 @@ interface Props {
 
 const EMPTY: OrderSheetAnswers = { texts: {}, dates: {} };
 
+/** Höjden på butikens fasta sidhuvud (temat), som täcker överkanten av det synliga. */
+const SHOP_HEADER = 92;
+
 export function OrderSheetDialog({ sheet, open, price, maxChars, onSubmit, onClose, onEditSky }: Props) {
   const { t } = useTranslation();
   const { visibleTop, visibleHeight } = useParentViewport();
@@ -52,7 +55,10 @@ export function OrderSheetDialog({ sheet, open, price, maxChars, onSubmit, onClo
   // tangentbordet flyttar fönstret och rutan skulle hoppa.
   const active = typeof document === "undefined" ? null : document.activeElement;
   const typing = !!active && active.tagName !== "BUTTON" && !!cardRef.current?.contains(active) && active !== cardRef.current;
-  const top = typing && topRef.current !== null ? topRef.current : Math.round(visibleTop + Math.min(56, visibleHeight * 0.08));
+  // Har kunden rullat förbi editorns överkant ligger butikens fasta sidhuvud över
+  // den översta delen av det som syns. Då börjar rutan under det.
+  const gap = visibleTop > 0 ? SHOP_HEADER + 12 : Math.min(56, visibleHeight * 0.08);
+  const top = typing && topRef.current !== null ? topRef.current : Math.round(visibleTop + gap);
   topRef.current = open ? top : null;
 
   if (!shown) return null;
@@ -94,7 +100,7 @@ export function OrderSheetDialog({ sheet, open, price, maxChars, onSubmit, onClo
           aria-describedby="order-sheet-body"
           onPointerDownOutside={(e) => e.preventDefault()}
           className="fixed inset-x-3 z-[71] mx-auto max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-background p-5 shadow-xl focus:outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-4"
-          style={{ top, maxHeight: visibleHeight > 0 ? Math.max(260, Math.round(visibleHeight - 72)) : undefined }}
+          style={{ top, maxHeight: visibleHeight > 0 ? Math.max(260, Math.round(visibleHeight - gap - 16)) : undefined }}
         >
           <div className="flex items-start justify-between gap-3">
             <DialogPrimitive.Title className="font-serif-display text-2xl font-semibold leading-tight">
@@ -158,10 +164,13 @@ export function OrderSheetDialog({ sheet, open, price, maxChars, onSubmit, onClo
                 </div>
               );
             })}
-            <Button type="submit" className="h-12 w-full gap-2 rounded-full text-base font-semibold">
-              <ShoppingCart className="h-4 w-4" />
-              {t(!onlyDate && filled === 0 ? "orderSheet.submitNoText" : "orderSheet.submit")}
-              <span className="font-normal opacity-80">· {price}</span>
+            {/* Långa språk och höga priser får gå ner på en andra rad i stället för att rinna ut ur knappen. */}
+            <Button type="submit" className="h-auto min-h-12 w-full gap-2 whitespace-normal rounded-3xl px-4 py-2 text-base font-semibold leading-tight">
+              <ShoppingCart className="h-4 w-4 shrink-0" />
+              <span className="text-balance">
+                {t(!onlyDate && filled === 0 ? "orderSheet.submitNoText" : "orderSheet.submit")}{" "}
+                <span className="whitespace-nowrap font-normal opacity-80">· {price}</span>
+              </span>
             </Button>
             <button type="button" onClick={onClose} className="block w-full py-1 text-center text-sm font-medium text-muted-foreground underline-offset-4 hover:underline">
               {t("orderSheet.keepDesigning")}
