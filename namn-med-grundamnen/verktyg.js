@@ -150,6 +150,10 @@
     try { return m ? stada(decodeURIComponent(m[1].replace(/\+/g, ' '))) : ''; } catch (e) { return ''; }
   }
 
+  // Nyhetsbrevsrutan väntar medan någon provar namn (temats newsletter-popup.js läser arthenaBusyAt).
+  ['input', 'click', 'focusin'].forEach(function (h) {
+    rot.addEventListener(h, function () { window.arthenaBusyAt = Date.now(); });
+  });
   falt.addEventListener('input', function () { visa(falt.value, 'falt'); });
   falt.addEventListener('focus', function () { setTimeout(function () { falt.select(); }, 0); });
   rot.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); falt.blur(); });
@@ -174,6 +178,7 @@
     var a = e.target.closest && e.target.closest('a[data-ng]');
     if (!a) return;
     e.preventDefault();
+    window.arthenaBusyAt = Date.now();
     visa(a.dataset.ng || a.textContent, 'lista');
     var lugn = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var topp = rot.getBoundingClientRect().top + window.scrollY - 96;
