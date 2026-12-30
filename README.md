@@ -20,6 +20,9 @@ Skripten använder de fasta sökvägarna /home/claude/film3d och /home/claude/in
 | filmer | Hela filmen (goran-5km-under-20-hela.mp4, 15,5 s med loop), den första korta (goran-5km-under-20.mp4) och de två andra stildemorna |
 | insta | Januariseriens filmer och bilder. `film.cjs` och `ljud.py` är grunden, `reel*.cjs` en film var, `konst*.cjs` bilderna. Prova med `node reel01.cjs prov 5.8`. Stjärnhimlen (`himmel.cjs`, `reel03.cjs`) behöver även huvudgrenen utcheckad i /home/claude/artful-create-studio-87-2fdc8f7d. De färdiga filerna ligger i grenen instagram-januari-2027 |
 
+## Färdiga filmer
+Mappen `filmer`: `5-km-under-20.mp4`, `samma-himmel.mp4` och `dopet.mp4`, alla 1080×1920 med ljud och under 20 MB. De är inte publicerade förrän Akram säger till.
+
 ## Figurerna
 - Göran (`film3d/a/figur3d.py`, klassen `Figur`) är en av Arthenas maskotar. Ändra inte hans utseende: mustasch, lockigt hår, pannband, orange linne, nummerlapp, randiga strumpor och gula skor. Bild: `figurer/goran.jpg`.
 - Petra (`film3d/a/petra.py`) är den andra maskoten, godkänd 29 december 2026. Klassen `Mjuk` har fransar, bryn och fyra munnar som fler figurer kan använda.
