@@ -96,6 +96,29 @@ bash bygg-film.sh utkast "Stjarnfilmen utkast.mp4" 5 # text, ljud och kodning, 5
 - `par.py` har Görans långbyxor och årsdagsskjorta med rosett, händerna som håller i varandra, pussmunnarna och hjärtana.
 - `horn-d.json` och `horn-e.json` säger var tavlan sitter i bild.
 
+## Nyårsfilmen "2026 blir 2027" (utkast 1, 20,6 sekunder, loop)
+Petra bläddrar bland djurtavlorna, hunden och katten smiter ut, Göran och Petra springer efter. Hunden Buddy är kung och katten Blixt-Findus superhjälte, som på tavlorna. Katten flyger in i skylten 2026 och sexan blir en sjua. Allt ligger i `film3d/nyar`.
+
+| Scen | Kod | Bilder |
+|---|---|---|
+| 1. In genom fönstret, Petra i soffan, djuren smyger iväg | `soffa.py` med SCEN=r | r0001–r0072 (r0029 är filmens första) |
+| 2. Petras egen vy med mobilen, djuren smiter ut | `vy.py` | v0001–v0066 |
+| 3. Hon ropar på Göran | `soffa.py` med SCEN=b | b0001–b0060 |
+| 4. Jakten med namnskyltarna | `jakt.py` | j0001–j0112 |
+| 5. Porten med 2026 som blir 2027 | `skylt.py` | s0001–s0130 |
+| 6. Himlen med uppmaningen | `komp.cjs` | h0001–h0054 |
+```
+cd /home/claude/film3d/nyar && python3 tyg.py && node sida.cjs && node mobil.cjs
+W=360 H=640 SPP=6 bash rakna.sh utkast               # litet utkast, cirka 40 minuter
+W=720 H=1280 SPP=10 bash rakna.sh bilder             # full kvalitet
+bash bygg-film.sh utkast "Nyarsfilmen utkast.mp4" 5
+```
+- `djur.py` har hunden och katten med galopp, sittställning och kläder (`klä(False)` ger vanliga husdjur). `rummet.py` har rummet och den smygande gången, `by.py` vinterbyn.
+- Kattens dräkt och tassmärke är egna. Produktbilden på Blixt-Findus i butiken har ett skyddat märke och får inte ritas av.
+- Tiderna för alla scener står i `tider.cjs`. Himlen, stjärnorna, fyrverkerierna och snön ritas i `himmel.cjs` genom samma kamera som 3D-bilderna (`kam-*.json`).
+- Melodin efter tolvslaget är Auld Lang Syne, en fri folkmelodi.
+- Mobilens sida byggs av `butik/kategori.html` med de riktiga produktbilderna. Superhjälteprodukten visas med sin tredje bild.
+
 ## Göra om den första korta 3D-filmen "5 km under 20"
 ```
 cd /home/claude/film3d/tavla && node tavla.cjs

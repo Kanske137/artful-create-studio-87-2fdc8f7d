@@ -1,0 +1,15 @@
+kalla/
+prov/
+utkast/
+bilder/
+komp-*/
+*-skarp/
+*-mjuk/
+still*/
+rutor/
+skarm/
+*.log
+*.mp4
+*.wav
+*-prov*.jpg
+__pycache__/
