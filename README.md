@@ -45,7 +45,7 @@ SKARP=skarpa UT=film-tyst.mp4 node ../satt.cjs plan-film.cjs && python ljud-film
 - Loopen: tavlan i sista scenen blir ett fönster in i loppet, som växer till hela bilden och möter filmens första bild.
 - Ny tid eller ny distans: ändra tavlan (`tavla.cjs`), nummerlappen (`bib.cjs`), klockan (`klocka.cjs`) och texterna (`plan-film.cjs`).
 
-## Dopfilmen "När du blir bjuden på dop" (utkast 2, 23,7 sekunder, loop)
+## Dopfilmen "När du blir bjuden på dop" (klar i full kvalitet 30 december, 23,7 sekunder, loop)
 | Scen | Fil | Bilder |
 |---|---|---|
 | 1. Inbjudan i mobilen (och slutets svep ner till den) | `barnrum.py` | g0073–g0140 |
@@ -62,14 +62,14 @@ W=360 H=640 SPP=5 bash rakna.sh utkast               # litet utkast, cirka 20 mi
 W=720 H=1280 SPP=10 bash rakna.sh bilder             # full kvalitet, cirka 3,5 timmar på 2 kärnor
 . ../venv/bin/activate; BILD=utkast UT=utkast-tyst.mp4 node ../satt.cjs plan.cjs && python ljud.py utkast-tyst.mp4 utkast.mp4
 ```
-- Full kvalitet: `horn.py e|f|g` räknar var tavlorna sitter och `python3 skarp.py bilder bilder-skarp e|f|g` lägger originalbilderna på plats, så att namnen går att läsa (kräver OpenCV). `plan.cjs` använder mappen `bilder-skarp` om den finns.
+- Full kvalitet: `horn.py e|f|g` räknar var tavlorna sitter och `python3 skarp.py bilder bilder-skarp e|f|g` lägger originalbilderna på plats, så att namnen går att läsa (kräver OpenCV). `plan.cjs` använder mappen `bilder-skarp` om den finns. Sedan `bash bygg-film.sh bilder "film.mp4" 6.2`, som ger cirka 19 MB.
 - `film3d/alla.sh` räknar fram både stjärnfilmen och dopfilmen i full kvalitet, cirka 6 timmar. Den kan startas om, färdiga bilder hoppas över.
 - Tavlorna ritas av butikens egen tryckrenderare. `barn.cjs` är byggd ur huvudgrenen med `bygg.sh`. Namn, datum, vikt och längd ändras i `ALMA` i `tavlor.cjs`, och samma uppgifter står i `mobil.cjs`.
 - `plan.cjs` har texterna och tiderna, `rum.py` rum, saker och mobilen, `hander.py` händerna (`grepp` håller mobilen, `pekare` är pekfingret).
 - Mobilens skärm är den riktiga butiken: `butik/kategori.html` följer kategorisidan med de riktiga produktbilderna, och `butik/e0–e4, f0–ft, n1` är skärmbilder av den riktiga editorn. `mobil.cjs` sätter ihop dem och bestämmer var fingret trycker (`TIP`).
 - Nya skärmbilder av editorn: kör huvudgrenen lokalt med `vite --port 8099` (påhittade VITE_SUPABASE-värden räcker), `node editor-config.cjs`, sedan `VH=765 STEG=editor-steg.cjs node editor-skott.cjs fodelsetavla-1-1 butik/` och samma med `VAD=namn` och `namntavla-barn`. Leveransraden och priset göms i bilden.
 
-## Stjärnfilmen "Samma himmel" (utkast 1, 23 sekunder, loop)
+## Stjärnfilmen "Samma himmel" (klar i full kvalitet 30 december, 23 sekunder, loop)
 Göran och Petra är ett par. De kysser varandra på gräset, kameran vänds upp mot stjärnorna, himlen zoomas ut och blir tavlan. Ett år senare ger Göran tavlan till Petra. Allt ligger i `film3d/stjarna`.
 
 | Scen | Kod | Bilder |
